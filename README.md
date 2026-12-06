@@ -76,10 +76,17 @@ pnpm exec tsc --noEmit
 pnpm run test:unit:coverage
 ANALYZE=true VITE_BASE_PATH=/Internet-Archive-Explorer/ pnpm run build
 pnpm run check:bundle-size
-CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e
+CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright test --project=chromium
 ```
 
-When `CI=true`, the E2E configuration serves the built `dist/` output, so build it before running Playwright.
+When `CI=true`, Playwright serves the built `dist/` output, so build it before running tests. The main browser job runs the full suite in Chromium; a separate CI job runs tagged smoke tests in Firefox, WebKit, and Pixel 7 mobile Chrome. These are targeted smoke checks, not comprehensive browser certification.
+
+To reproduce the cross-browser smoke job locally:
+
+```bash
+pnpm exec playwright install --with-deps chromium firefox webkit
+CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright test --grep @smoke --project=firefox-smoke --project=webkit-smoke --project=mobile-chrome-smoke
+```
 
 ## PWA, accessibility, and offline use
 
