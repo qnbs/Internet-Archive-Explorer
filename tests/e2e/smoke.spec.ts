@@ -90,6 +90,10 @@ test('Desktop view content clears the fixed header', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./?view=movies', { waitUntil: 'load', timeout: 60_000 });
   await waitForAppShell(page);
+  await expect(page.locator('#main-content > [role="status"][aria-busy="true"]')).toHaveCount(0, {
+    timeout: 60_000,
+  });
+  await expect(page.locator('#main-content > [role="alert"]')).toHaveCount(0);
   await expect(page.locator('#main-content > *').first()).toBeVisible({ timeout: 60_000 });
 
   const headerBottom = await page.locator('header').evaluate((header) => {
@@ -103,6 +107,14 @@ test('Desktop view content clears the fixed header', async ({ page }) => {
     });
 
   expect(contentTop).toBeGreaterThanOrEqual(headerBottom);
+});
+
+test('Tablet view keeps content clear of fixed bottom navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto('./?view=movies', { waitUntil: 'load', timeout: 60_000 });
+  await waitForAppShell(page);
+
+  await expect(page.locator('#main-content')).toHaveCSS('padding-bottom', '96px');
 });
 
 test('Uploader-Hub zeigt Beitragende', async ({ page }) => {

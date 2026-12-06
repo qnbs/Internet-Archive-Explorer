@@ -133,11 +133,11 @@ function createSyntheticThumbnail(identifier) {
 
 function createScreenshotSearchResponse(url) {
   const query = url.searchParams.get('q') ?? '';
-  const requestedMediaType = query.match(/\bmediatype:\(?([a-z]+)/i)?.[1]?.toLowerCase();
+  const queryMediaType = query.match(/\bmediatype:\(?([a-z]+)/i)?.[1]?.toLowerCase();
+  const requestedMediaType =
+    queryMediaType ?? (/\b(?:collection|subject):/i.test(query) ? 'movies' : null);
   const items = SCREENSHOT_ITEMS.filter(
-    (item) =>
-      (!requestedMediaType || item.mediatype === requestedMediaType) &&
-      (!query.includes('feature_films') || item.mediatype === 'movies'),
+    (item) => !requestedMediaType || item.mediatype === requestedMediaType,
   );
   const requestedRows = Number(url.searchParams.get('rows') ?? SCREENSHOT_ITEMS.length);
   const page = Number(url.searchParams.get('page') ?? 1);
@@ -220,6 +220,19 @@ async function fulfillScreenshotArchiveRequest(route, unexpectedRequests) {
 
 const CAPTURES = [
   {
+    file: 'narrow-explore.png',
+    width: 540,
+    height: 960,
+    path: '?view=explore&q=sample+collection',
+    waitFor: '#main-content',
+    beforeScreenshot: async (page) => {
+      await page
+        .locator('#main-content [role="button"][aria-label^="View details for"]')
+        .first()
+        .waitFor({ state: 'visible', timeout: 90_000 });
+    },
+  },
+  {
     file: 'narrow-detail.png',
     width: 540,
     height: 960,
@@ -272,19 +285,6 @@ const CAPTURES = [
     path: '?view=scriptorium',
     waitFor: '#main-content',
   },
-  {
-    file: 'narrow-explore.png',
-    width: 540,
-    height: 960,
-    path: '?view=explore&q=sample+collection',
-    waitFor: '#main-content',
-    beforeScreenshot: async (page) => {
-      await page
-        .locator('#main-content [role="button"][aria-label^="View details for"]')
-        .first()
-        .waitFor({ state: 'visible', timeout: 90_000 });
-    },
-  },
 ];
 
 async function waitForPreviewReady(url, timeoutMs = 120_000) {
@@ -310,6 +310,14 @@ function startPreview() {
 }
 
 async function main() {
+  const iconsOnly = process.env.CAPTURE_PWA_ICONS_ONLY === '1';
+  const screenshotsOnly = process.env.CAPTURE_PWA_SCREENSHOTS_ONLY === '1';
+  if (iconsOnly && screenshotsOnly) {
+    throw new Error(
+      'CAPTURE_PWA_ICONS_ONLY and CAPTURE_PWA_SCREENSHOTS_ONLY cannot both be set to 1.',
+    );
+  }
+
   const distIndex = join(root, 'dist/index.html');
   try {
     await import('node:fs/promises').then((fs) => fs.access(distIndex));
@@ -357,9 +365,6 @@ async function main() {
       { libraryItems: SCREENSHOT_LIBRARY_ITEMS, collections: SCREENSHOT_COLLECTIONS },
     );
 
-    const iconsOnly = process.env.CAPTURE_PWA_ICONS_ONLY === '1';
-    const screenshotsOnly = process.env.CAPTURE_PWA_SCREENSHOTS_ONLY === '1';
-
     if (!iconsOnly) {
       for (const shot of CAPTURES) {
         const page = await context.newPage();
@@ -383,7 +388,10 @@ async function main() {
         });
         await page.waitForTimeout(1500);
         if (shot.file === 'narrow-explore.png') {
-          await page.clock.setFixedTime(new Date());
+          // Relative cache age varies with capture timing and is not useful in the static image.
+          await page
+            .locator('#main-content [aria-label^="Cached "]')
+            .evaluateAll((indicators) => indicators.forEach((indicator) => indicator.remove()));
         }
         await page.screenshot({
           path: join(shotsDir, shot.file),

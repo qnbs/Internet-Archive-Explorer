@@ -291,7 +291,7 @@ const AppContent: React.FC = () => {
         onOpenCommandPalette={openCommandPalette}
       />
 
-      <main id="main-content" className={`p-4 pt-20 sm:px-6 sm:pb-6 ${mainContentPadding}`}>
+      <main id="main-content" className={`p-4 pt-20 sm:px-6 ${mainContentPadding}`}>
         <PwaWorkerBridge />
         <OfflineHubBanner />
         <HubErrorBoundary key={activeView}>
