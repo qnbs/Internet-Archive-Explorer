@@ -50,6 +50,44 @@ describe('asset provenance inventory validation', () => {
     expect(errors).toEqual([]);
   });
 
+  it('requires an authoritative source before verifying asset rights', () => {
+    const verifiedAsset = {
+      ...asset,
+      license: {
+        ...asset.license,
+        status: 'verified',
+        spdxExpression: 'OFL-1.1',
+        openQuestions: [],
+      },
+    };
+    const errors = validateAssetInventory(
+      { schemaVersion: 1, assets: [verifiedAsset] },
+      ['manifest.json', 'screenshots/screenshot.png'],
+      manifest,
+    );
+    const sourcedErrors = validateAssetInventory(
+      {
+        schemaVersion: 1,
+        assets: [
+          {
+            ...verifiedAsset,
+            source: {
+              ...verifiedAsset.source,
+              authoritativeSource: 'https://example.test/verified-asset',
+            },
+          },
+        ],
+      },
+      ['manifest.json', 'screenshots/screenshot.png'],
+      manifest,
+    );
+
+    expect(errors).toContain(
+      'pwa-screenshot must provide an authoritative source when its license is verified.',
+    );
+    expect(sourcedErrors).toEqual([]);
+  });
+
   it('rejects new production media that has no inventory record', () => {
     const errors = validateAssetInventory(
       { schemaVersion: 1, assets: [asset] },

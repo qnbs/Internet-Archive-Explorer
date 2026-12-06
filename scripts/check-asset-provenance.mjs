@@ -140,6 +140,13 @@ function validateAssetSource(asset, label, errors) {
     errors.push(`${label} must record a source location, even when ownership is unresolved.`);
     return;
   }
+  if (
+    asset?.license?.status === 'verified' &&
+    (typeof source.authoritativeSource !== 'string' ||
+      source.authoritativeSource.trim().length === 0)
+  ) {
+    errors.push(`${label} must provide an authoritative source when its license is verified.`);
+  }
   if (source.location.startsWith('npm:')) {
     if (
       typeof source.version !== 'string' ||
