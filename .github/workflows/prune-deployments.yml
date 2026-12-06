@@ -57,10 +57,26 @@ jobs:
               exit 1
             fi
             echo "Deactivating GitHub Pages deployment $id..."
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
-              -f state=inactive >/dev/null
+            if ! response=$(gh api --include --method POST \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
+              -f state=inactive 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; skipping."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
             echo "Deleting GitHub Pages deployment $id..."
-            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/deployments/$id" >/dev/null
+            if ! response=$(gh api --include --method DELETE \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id" 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; continuing."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
           done <<< "$ids"
 
           remaining=$(gh api --paginate \

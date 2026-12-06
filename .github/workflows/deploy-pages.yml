@@ -8,16 +8,15 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: pages-deploy
-  cancel-in-progress: false
-
 jobs:
   deploy:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: true
     permissions:
       contents: read
       actions: read
@@ -193,6 +192,18 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
+      - name: Verify deployment source is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
+            echo "::error::Main advanced during deployment: Pages contains $SOURCE_SHA while current main is $current_main_sha. The queued deployment for current main must complete next."
+            exit 1
+          fi
+
       - name: Prune old deployments
         env:
           GH_TOKEN: ${{ github.token }}
@@ -221,10 +232,26 @@ jobs:
               exit 1
             fi
             echo "Deactivating GitHub Pages deployment $id..."
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
-              -f state=inactive >/dev/null
+            if ! response=$(gh api --include --method POST \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
+              -f state=inactive 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; skipping."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
             echo "Deleting GitHub Pages deployment $id..."
-            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/deployments/$id" >/dev/null
+            if ! response=$(gh api --include --method DELETE \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id" 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; continuing."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
           done <<< "$ids"
 
           remaining=$(gh api --paginate \
@@ -235,15 +262,3 @@ jobs:
             exit 1
           fi
           echo "Pruning complete. $remaining GitHub Pages deployment(s) remain."
-
-      - name: Verify deployment source is still current
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
-        run: |
-          set -euo pipefail
-          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
-            echo "::error::Main advanced during deployment: Pages contains $SOURCE_SHA while current main is $current_main_sha. The queued deployment for current main must complete next."
-            exit 1
-          fi
