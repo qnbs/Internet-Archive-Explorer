@@ -15,6 +15,69 @@ permissions:
   contents: read
 
 jobs:
+  sbom-lockfile:
+    name: Lockfile SBOM (SPDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Generate and validate lockfile SBOM
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          syft_version='1.57.2'
+          syft_archive_sha256='ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b'
+          syft_archive="$RUNNER_TEMP/syft_${syft_version}_linux_amd64.tar.gz"
+          syft_dir="$RUNNER_TEMP/syft"
+          sbom_dir="$RUNNER_TEMP/sbom"
+
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          mkdir -p "$syft_dir" "$sbom_dir"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://github.com/anchore/syft/releases/download/v${syft_version}/syft_${syft_version}_linux_amd64.tar.gz" \
+            --output "$syft_archive"
+          printf '%s  %s\n' "$syft_archive_sha256" "$syft_archive" | sha256sum --check -
+          tar -xzf "$syft_archive" -C "$syft_dir" syft
+          "$syft_dir/syft" version | grep -F "Version:       $syft_version"
+
+          "$syft_dir/syft" scan file:pnpm-lock.yaml \
+            --base-path . \
+            --source-name internet-archive-explorer-pnpm-lock \
+            --source-version "$SOURCE_SHA" \
+            -o "spdx-json=$sbom_dir/pnpm-lock.spdx.json" \
+            -q
+          node scripts/check-lockfile-sbom.mjs \
+            "$sbom_dir/pnpm-lock.spdx.json" \
+            "$sbom_dir/provenance.json" \
+            "$SOURCE_SHA" \
+            "$syft_version" \
+            "$syft_archive_sha256"
+      - name: Upload lockfile SBOM
+        id: upload-sbom
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sbom-pnpm-lock-${{ github.sha }}-run-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sbom/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record artifact digest
+        env:
+          ARTIFACT_DIGEST: ${{ steps.upload-sbom.outputs.artifact-digest }}
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test -n "$ARTIFACT_DIGEST"
+          printf -- '- Lockfile SBOM artifact: `sbom-pnpm-lock-%s-run-%s`\n- Artifact archive SHA-256: `%s`\n' \
+            "$SOURCE_SHA" "$RUN_ATTEMPT" "$ARTIFACT_DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
   security:
     name: Security audit
     runs-on: ubuntu-latest
@@ -257,6 +320,7 @@ jobs:
       - security
       - static-analysis
       - unit
+      - sbom-lockfile
       - build-bundle
       - e2e-a11y
       - cross-browser-smoke
@@ -279,6 +343,7 @@ jobs:
           check security "${{ needs.security.result }}"
           check static-analysis "${{ needs.static-analysis.result }}"
           check unit "${{ needs.unit.result }}"
+          check sbom-lockfile "${{ needs.sbom-lockfile.result }}"
           check build-bundle "${{ needs.build-bundle.result }}"
           check e2e-a11y "${{ needs.e2e-a11y.result }}"
           check cross-browser-smoke "${{ needs.cross-browser-smoke.result }}"
