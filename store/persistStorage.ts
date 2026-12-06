@@ -22,15 +22,27 @@ const KV_STORE = 'kv';
 const DB_VERSION = 1;
 
 const memoryCache = new Map<string, unknown>();
+const indexedDbWriteGenerations = new Map<string, number>();
+let nextIndexedDbWriteGeneration = 0;
 let dbPromise: Promise<IDBDatabase> | null = null;
 let hydratePromise: Promise<void> | null = null;
 
 /** Test-only reset (Vitest isolation). */
 export function resetPersistStorageForTests(): void {
   memoryCache.clear();
+  indexedDbWriteGenerations.clear();
   hydratePromise = null;
   dbPromise = null;
 }
+
+const beginIndexedDbWrite = (key: string): number => {
+  const generation = ++nextIndexedDbWriteGeneration;
+  indexedDbWriteGenerations.set(key, generation);
+  return generation;
+};
+
+const isCurrentIndexedDbWrite = (key: string, generation: number): boolean =>
+  indexedDbWriteGenerations.get(key) === generation;
 
 const openDb = (): Promise<IDBDatabase> => {
   if (dbPromise) {
@@ -65,10 +77,14 @@ const idbPut = async (key: string, value: unknown): Promise<void> => {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(KV_STORE, 'readwrite');
-    const store = tx.objectStore(KV_STORE);
-    const request = store.put(value, key);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () =>
+      reject(tx.error ?? new DOMException('IndexedDB write transaction failed', 'UnknownError'));
+    tx.onabort = () =>
+      reject(tx.error ?? new DOMException('IndexedDB write transaction aborted', 'AbortError'));
+    const request = tx.objectStore(KV_STORE).put(value, key);
+    request.onerror = () =>
+      reject(request.error ?? new DOMException('IndexedDB write failed', 'UnknownError'));
   });
 };
 
@@ -92,6 +108,32 @@ const idbClear = async (): Promise<void> => {
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });
+};
+
+const persistIndexedDbValue = (
+  key: string,
+  value: unknown,
+  fallbackRaw: () => string,
+  failureMessage: string,
+): void => {
+  const generation = beginIndexedDbWrite(key);
+  void Promise.resolve()
+    .then(async () => {
+      if (isCurrentIndexedDbWrite(key, generation)) {
+        await idbPut(key, value);
+      }
+    })
+    .catch((error) => {
+      logger.warn(failureMessage, error);
+      if (!isCurrentIndexedDbWrite(key, generation)) {
+        return;
+      }
+      try {
+        localStorage.setItem(key, fallbackRaw());
+      } catch (lsError) {
+        logger.error(`[Persist] localStorage fallback failed for "${key}"`, lsError);
+      }
+    });
 };
 
 /**
@@ -178,11 +220,18 @@ export function readPersistedRaw(key: string): string | null {
 export function writePersistedRaw(key: string, raw: string | null): void {
   if (raw === null) {
     if (isIndexedDbPersistKey(key)) {
+      const generation = beginIndexedDbWrite(key);
       memoryCache.delete(key);
       localStorage.removeItem(key);
-      void idbDelete(key).catch((error) => {
-        logger.warn(`[Persist] IDB delete failed for "${key}"`, error);
-      });
+      void Promise.resolve()
+        .then(async () => {
+          if (isCurrentIndexedDbWrite(key, generation)) {
+            await idbDelete(key);
+          }
+        })
+        .catch((error) => {
+          logger.warn(`[Persist] IDB delete failed for "${key}"`, error);
+        });
       return;
     }
     localStorage.removeItem(key);
@@ -198,14 +247,12 @@ export function writePersistedRaw(key: string, raw: string | null): void {
     const parsed = JSON.parse(raw) as unknown;
     memoryCache.set(key, parsed);
     localStorage.removeItem(key);
-    void idbPut(key, parsed).catch((error) => {
-      logger.warn(`[Persist] IDB write failed for "${key}", keeping localStorage fallback`, error);
-      try {
-        localStorage.setItem(key, raw);
-      } catch (lsError) {
-        logger.error(`[Persist] localStorage fallback failed for "${key}"`, lsError);
-      }
-    });
+    persistIndexedDbValue(
+      key,
+      parsed,
+      () => raw,
+      `[Persist] IDB write failed for "${key}", keeping localStorage fallback`,
+    );
   } catch (error) {
     logger.error(`[Persist] Invalid JSON for key "${key}"`, error);
     throw error;
@@ -215,6 +262,9 @@ export function writePersistedRaw(key: string, raw: string | null): void {
 /** Clears IndexedDB persist store and in-memory cache (localStorage cleared separately). */
 export async function clearIndexedDbPersistStore(): Promise<void> {
   memoryCache.clear();
+  for (const key of PERSIST_INDEXEDDB_KEYS) {
+    beginIndexedDbWrite(key);
+  }
   try {
     await idbClear();
   } catch (error) {
@@ -242,24 +292,29 @@ export const indexedDbJotaiSyncStorage = {
     }
     memoryCache.set(key, newValue);
     localStorage.removeItem(key);
-    void idbPut(key, newValue).catch((error) => {
-      logger.warn(`[Persist] IDB set failed for "${key}", localStorage fallback`, error);
-      try {
-        localStorage.setItem(key, JSON.stringify(newValue));
-      } catch (lsError) {
-        logger.error(`[Persist] localStorage fallback failed for "${key}"`, lsError);
-      }
-    });
+    persistIndexedDbValue(
+      key,
+      newValue,
+      () => JSON.stringify(newValue),
+      `[Persist] IDB set failed for "${key}", localStorage fallback`,
+    );
   },
   removeItem: (key: string): void => {
     if (!isIndexedDbPersistKey(key)) {
       safeJotaiSyncStorage.removeItem(key);
       return;
     }
+    const generation = beginIndexedDbWrite(key);
     memoryCache.delete(key);
     localStorage.removeItem(key);
-    void idbDelete(key).catch((error) => {
-      logger.warn(`[Persist] IDB remove failed for "${key}"`, error);
-    });
+    void Promise.resolve()
+      .then(async () => {
+        if (isCurrentIndexedDbWrite(key, generation)) {
+          await idbDelete(key);
+        }
+      })
+      .catch((error) => {
+        logger.warn(`[Persist] IDB remove failed for "${key}"`, error);
+      });
   },
 };

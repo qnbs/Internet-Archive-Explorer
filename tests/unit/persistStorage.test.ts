@@ -11,8 +11,22 @@ vi.mock('@/utils/logger', () => ({
 
 type StoreRecord = Record<string, unknown>;
 
+type MockTransactionController = {
+  error: DOMException | null;
+  oncomplete: (() => void) | null;
+  onerror: (() => void) | null;
+  onabort: (() => void) | null;
+  setRollback: (rollback: () => void) => void;
+  complete: () => void;
+  abort: () => void;
+};
+
 const createIdbMock = () => {
   const stores = new Map<string, StoreRecord>();
+  let failPuts = false;
+  let deferNextPut = false;
+  let abortNextPut = false;
+  let deferredPutFailure: (() => void) | null = null;
 
   class MockRequest {
     result: unknown;
@@ -20,34 +34,101 @@ const createIdbMock = () => {
     onsuccess: (() => void) | null = null;
     onerror: (() => void) | null = null;
 
-    constructor(result?: unknown, shouldFail = false) {
+    constructor(
+      result?: unknown,
+      shouldFail = false,
+      deferFailure = false,
+      transaction?: MockTransactionController,
+      abortAfterSuccess = false,
+    ) {
       this.result = result;
+      if (deferFailure) {
+        deferredPutFailure = () => {
+          this.error = new DOMException('IndexedDB write failed', 'QuotaExceededError');
+          this.onerror?.();
+          transaction?.abort();
+        };
+        return;
+      }
       queueMicrotask(() => {
         if (shouldFail) {
           this.error = new DOMException('IndexedDB write failed', 'QuotaExceededError');
           this.onerror?.();
+          transaction?.abort();
         } else {
           this.onsuccess?.();
+          if (abortAfterSuccess) {
+            transaction?.abort();
+          } else {
+            transaction?.complete();
+          }
         }
       });
     }
   }
 
+  class MockTransaction implements MockTransactionController {
+    error: DOMException | null = null;
+    oncomplete: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    onabort: (() => void) | null = null;
+    private rollback: (() => void) | null = null;
+
+    constructor(private readonly storeName: string) {}
+
+    objectStore(_name: string) {
+      return new MockObjectStore(this.storeName, this);
+    }
+
+    setRollback(rollback: () => void) {
+      this.rollback = rollback;
+    }
+
+    complete() {
+      this.oncomplete?.();
+    }
+
+    abort() {
+      this.error = new DOMException('IndexedDB transaction aborted', 'AbortError');
+      this.rollback?.();
+      this.onabort?.();
+    }
+  }
+
   class MockObjectStore {
-    constructor(private readonly name: string) {}
+    constructor(
+      private readonly name: string,
+      private readonly transaction: MockTransactionController,
+    ) {}
 
     get(key: string) {
-      return new MockRequest(stores.get(this.name)?.[key]);
+      return new MockRequest(stores.get(this.name)?.[key], false, false, this.transaction);
     }
 
     put(value: unknown, key: string) {
-      if (failPuts) {
-        return new MockRequest(undefined, true);
+      if (deferNextPut) {
+        deferNextPut = false;
+        return new MockRequest(undefined, true, true, this.transaction);
       }
+      if (failPuts) {
+        return new MockRequest(undefined, true, false, this.transaction);
+      }
+      const shouldAbort = abortNextPut;
+      abortNextPut = false;
       const bucket = stores.get(this.name) ?? {};
+      const previousValue = bucket[key];
+      if (shouldAbort) {
+        this.transaction.setRollback(() => {
+          if (previousValue === undefined) {
+            delete bucket[key];
+          } else {
+            bucket[key] = previousValue;
+          }
+        });
+      }
       bucket[key] = value;
       stores.set(this.name, bucket);
-      return new MockRequest(undefined);
+      return new MockRequest(undefined, false, false, this.transaction, shouldAbort);
     }
 
     delete(key: string) {
@@ -55,20 +136,12 @@ const createIdbMock = () => {
       if (bucket) {
         delete bucket[key];
       }
-      return new MockRequest(undefined);
+      return new MockRequest(undefined, false, false, this.transaction);
     }
 
     clear() {
       stores.set(this.name, {});
-      return new MockRequest(undefined);
-    }
-  }
-
-  class MockTransaction {
-    constructor(private readonly storeName: string) {}
-
-    objectStore(_name: string) {
-      return new MockObjectStore(this.storeName);
+      return new MockRequest(undefined, false, false, this.transaction);
     }
   }
 
@@ -92,12 +165,23 @@ const createIdbMock = () => {
     return request;
   });
 
-  let failPuts = false;
   return {
     open,
     stores,
     setFailPuts: (shouldFail: boolean) => {
       failPuts = shouldFail;
+    },
+    setDeferNextPut: () => {
+      deferNextPut = true;
+    },
+    setAbortNextPut: () => {
+      abortNextPut = true;
+    },
+    hasDeferredPut: () => deferredPutFailure !== null,
+    failDeferredPut: () => {
+      const fail = deferredPutFailure;
+      deferredPutFailure = null;
+      fail?.();
     },
   };
 };
@@ -161,11 +245,67 @@ describe('persistStorage', () => {
     localStorage.setItem(key, JSON.stringify(recoveredLibrary));
 
     const { hydratePersistStorage, readPersistedRaw } = await import('@/store/persistStorage');
+    const { logger } = await import('@/utils/logger');
+    vi.clearAllMocks();
     await hydratePersistStorage();
 
     expect(JSON.parse(readPersistedRaw(key) || '{}')).toEqual(recoveredLibrary);
     expect(idbMock.stores.get('kv')?.[key]).toEqual(staleLibrary);
     expect(localStorage.getItem(key)).toBe(JSON.stringify(recoveredLibrary));
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('IDB recovery failed'),
+      expect.anything(),
+    );
+  });
+
+  it('keeps the recovery fallback until the IndexedDB transaction commits', async () => {
+    const key = 'app-library-items-v2';
+    const staleLibrary = { 'item-old': { identifier: 'item-old', title: 'Old' } };
+    const recoveredLibrary = { 'item-new': { identifier: 'item-new', title: 'New' } };
+    idbMock.stores.set('kv', { [key]: staleLibrary });
+    idbMock.setAbortNextPut();
+    localStorage.setItem(key, JSON.stringify(recoveredLibrary));
+
+    const { hydratePersistStorage, readPersistedRaw } = await import('@/store/persistStorage');
+    const { logger } = await import('@/utils/logger');
+    await hydratePersistStorage();
+
+    expect(JSON.parse(readPersistedRaw(key) || '{}')).toEqual(recoveredLibrary);
+    expect(idbMock.stores.get('kv')?.[key]).toEqual(staleLibrary);
+    expect(localStorage.getItem(key)).toBe(JSON.stringify(recoveredLibrary));
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('IDB recovery failed'),
+      expect.anything(),
+    );
+  });
+
+  it('does not write a stale fallback after a newer IndexedDB write starts', async () => {
+    const key = 'app-library-items-v2';
+    const oldLibrary = { 'item-old': { identifier: 'item-old', title: 'Old' } };
+    const newLibrary = { 'item-new': { identifier: 'item-new', title: 'New' } };
+    const { hydratePersistStorage, readPersistedRaw, writePersistedRaw } = await import(
+      '@/store/persistStorage'
+    );
+    const { logger } = await import('@/utils/logger');
+    await hydratePersistStorage();
+    vi.clearAllMocks();
+    idbMock.setDeferNextPut();
+
+    writePersistedRaw(key, JSON.stringify(oldLibrary));
+    await vi.waitFor(() => expect(idbMock.hasDeferredPut()).toBe(true));
+
+    writePersistedRaw(key, JSON.stringify(newLibrary));
+    await vi.waitFor(() => expect(idbMock.stores.get('kv')?.[key]).toEqual(newLibrary));
+    idbMock.failDeferredPut();
+    await vi.waitFor(() =>
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('IDB write failed'),
+        expect.anything(),
+      ),
+    );
+
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(JSON.parse(readPersistedRaw(key) || '{}')).toEqual(newLibrary);
   });
 
   it('writePersistedRaw stores large keys in memory after hydrate', async () => {
