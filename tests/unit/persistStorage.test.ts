@@ -21,12 +21,23 @@ type MockTransactionController = {
   abort: () => void;
 };
 
+type MockRequestOptions = {
+  result?: unknown;
+  shouldFail?: boolean;
+  deferFailure?: boolean;
+  transaction?: MockTransactionController;
+  abortAfterSuccess?: boolean;
+  deferCommit?: boolean;
+};
+
 const createIdbMock = () => {
   const stores = new Map<string, StoreRecord>();
   let failPuts = false;
   let deferNextPut = false;
+  let deferNextPutCommit = false;
   let abortNextPut = false;
   let deferredPutFailure: (() => void) | null = null;
+  let deferredPutCommit: (() => void) | null = null;
 
   class MockRequest {
     result: unknown;
@@ -34,13 +45,14 @@ const createIdbMock = () => {
     onsuccess: (() => void) | null = null;
     onerror: (() => void) | null = null;
 
-    constructor(
-      result?: unknown,
+    constructor({
+      result,
       shouldFail = false,
       deferFailure = false,
-      transaction?: MockTransactionController,
+      transaction,
       abortAfterSuccess = false,
-    ) {
+      deferCommit = false,
+    }: MockRequestOptions = {}) {
       this.result = result;
       if (deferFailure) {
         deferredPutFailure = () => {
@@ -59,6 +71,8 @@ const createIdbMock = () => {
           this.onsuccess?.();
           if (abortAfterSuccess) {
             transaction?.abort();
+          } else if (deferCommit) {
+            deferredPutCommit = () => transaction?.complete();
           } else {
             transaction?.complete();
           }
@@ -102,19 +116,28 @@ const createIdbMock = () => {
     ) {}
 
     get(key: string) {
-      return new MockRequest(stores.get(this.name)?.[key], false, false, this.transaction);
+      return new MockRequest({
+        result: stores.get(this.name)?.[key],
+        transaction: this.transaction,
+      });
     }
 
     put(value: unknown, key: string) {
       if (deferNextPut) {
         deferNextPut = false;
-        return new MockRequest(undefined, true, true, this.transaction);
+        return new MockRequest({
+          shouldFail: true,
+          deferFailure: true,
+          transaction: this.transaction,
+        });
       }
       if (failPuts) {
-        return new MockRequest(undefined, true, false, this.transaction);
+        return new MockRequest({ shouldFail: true, transaction: this.transaction });
       }
       const shouldAbort = abortNextPut;
       abortNextPut = false;
+      const shouldDeferCommit = deferNextPutCommit;
+      deferNextPutCommit = false;
       const bucket = stores.get(this.name) ?? {};
       const previousValue = bucket[key];
       if (shouldAbort) {
@@ -128,7 +151,11 @@ const createIdbMock = () => {
       }
       bucket[key] = value;
       stores.set(this.name, bucket);
-      return new MockRequest(undefined, false, false, this.transaction, shouldAbort);
+      return new MockRequest({
+        transaction: this.transaction,
+        abortAfterSuccess: shouldAbort,
+        deferCommit: shouldDeferCommit,
+      });
     }
 
     delete(key: string) {
@@ -136,12 +163,12 @@ const createIdbMock = () => {
       if (bucket) {
         delete bucket[key];
       }
-      return new MockRequest(undefined, false, false, this.transaction);
+      return new MockRequest({ transaction: this.transaction });
     }
 
     clear() {
       stores.set(this.name, {});
-      return new MockRequest(undefined, false, false, this.transaction);
+      return new MockRequest({ transaction: this.transaction });
     }
   }
 
@@ -157,7 +184,7 @@ const createIdbMock = () => {
   }
 
   const open = vi.fn((_name: string, _version?: number) => {
-    const request = new MockRequest(new MockDb()) as MockRequest & {
+    const request = new MockRequest({ result: new MockDb() }) as MockRequest & {
       onupgradeneeded: (() => void) | null;
     };
     request.onupgradeneeded = null;
@@ -173,6 +200,15 @@ const createIdbMock = () => {
     },
     setDeferNextPut: () => {
       deferNextPut = true;
+    },
+    setDeferNextPutCommit: () => {
+      deferNextPutCommit = true;
+    },
+    hasDeferredPutCommit: () => deferredPutCommit !== null,
+    commitDeferredPut: () => {
+      const commit = deferredPutCommit;
+      deferredPutCommit = null;
+      commit?.();
     },
     setAbortNextPut: () => {
       abortNextPut = true;
@@ -277,6 +313,25 @@ describe('persistStorage', () => {
       expect.stringContaining('IDB recovery failed'),
       expect.anything(),
     );
+  });
+
+  it('retains an existing fallback while a replacement write is pending', async () => {
+    const key = 'app-library-items-v2';
+    const previousLibrary = { 'item-old': { identifier: 'item-old', title: 'Old' } };
+    const nextLibrary = { 'item-new': { identifier: 'item-new', title: 'New' } };
+    const previousRaw = JSON.stringify(previousLibrary);
+    const { hydratePersistStorage, writePersistedRaw } = await import('@/store/persistStorage');
+    await hydratePersistStorage();
+    localStorage.setItem(key, previousRaw);
+    idbMock.setDeferNextPutCommit();
+
+    writePersistedRaw(key, JSON.stringify(nextLibrary));
+    await vi.waitFor(() => expect(idbMock.hasDeferredPutCommit()).toBe(true));
+
+    expect(localStorage.getItem(key)).toBe(previousRaw);
+    idbMock.commitDeferredPut();
+    await vi.waitFor(() => expect(localStorage.getItem(key)).toBeNull());
+    expect(idbMock.stores.get('kv')?.[key]).toEqual(nextLibrary);
   });
 
   it('does not write a stale fallback after a newer IndexedDB write starts', async () => {

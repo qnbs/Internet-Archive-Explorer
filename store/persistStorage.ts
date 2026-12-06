@@ -119,8 +119,17 @@ const persistIndexedDbValue = (
   const generation = beginIndexedDbWrite(key);
   void Promise.resolve()
     .then(async () => {
-      if (isCurrentIndexedDbWrite(key, generation)) {
-        await idbPut(key, value);
+      if (!isCurrentIndexedDbWrite(key, generation)) {
+        return;
+      }
+      await idbPut(key, value);
+      if (!isCurrentIndexedDbWrite(key, generation)) {
+        return;
+      }
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        logger.warn(`[Persist] Could not clear localStorage fallback for key "${key}"`, error);
       }
     })
     .catch((error) => {
@@ -246,7 +255,6 @@ export function writePersistedRaw(key: string, raw: string | null): void {
   try {
     const parsed = JSON.parse(raw) as unknown;
     memoryCache.set(key, parsed);
-    localStorage.removeItem(key);
     persistIndexedDbValue(
       key,
       parsed,
@@ -291,7 +299,6 @@ export const indexedDbJotaiSyncStorage = {
       return;
     }
     memoryCache.set(key, newValue);
-    localStorage.removeItem(key);
     persistIndexedDbValue(
       key,
       newValue,
