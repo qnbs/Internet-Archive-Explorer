@@ -177,12 +177,12 @@
     {
       "id": "pwa-screenshot-narrow-explore",
       "kind": "pwa-screenshot",
-      "identity": "PWA screenshot: narrow explore view",
+      "identity": "PWA screenshot: narrow synthetic explore results",
       "source": {
         "location": "public/screenshots/narrow-explore.png",
         "version": null,
         "integrity": null,
-        "sha256": "56012b3abb3b2570c4b9419b7822d2f114ca7a2cdb010a37ee0d925aa1386555",
+        "sha256": "71b29285a80c890692a5c3c470fe283f10bd432a83b837675c390966e25c4189",
         "authoritativeSource": null
       },
       "distributionPaths": ["screenshots/narrow-explore.png"],
@@ -192,29 +192,31 @@
         "status": "unresolved",
         "spdxExpression": null,
         "copyright": null,
-        "attributionRequirements": "Unknown.",
-        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
-        "modification": "Unknown.",
-        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "attributionRequirements": "The screenshot uses synthetic preview data and generated thumbnails. Application UI components and any visible marks retain their separate license and rights requirements.",
+        "redistribution": "No live Archive catalog records or thumbnails are embedded. The screenshot is distributed with the web/PWA; composite UI and mark rights remain separately qualified.",
+        "modification": "Captured from a production-preview build using deterministic local fixtures; no live Archive content is transformed or embedded.",
+        "trademark": "Archive-related branding may appear in the application UI; this record does not claim ownership or grant trademark rights.",
         "evidence": [
-          "The source file is present at public/screenshots/narrow-explore.png and is referenced by the generated PWA manifest."
+          "The source file is present at public/screenshots/narrow-explore.png and is referenced by the generated PWA manifest.",
+          "scripts/capture-pwa-screenshots.mjs intercepts outbound HTTPS requests and serves fixed project-defined search results, metadata, and generated SVG thumbnails for synthetic identifiers.",
+          "Unmatched external requests abort capture; the screenshot is generated without live Archive catalog records or thumbnails."
         ],
         "openQuestions": [
-          "Record capture provenance and identify any Archive items or other third-party content shown.",
-          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+          "Qualify the screenshot's composite application UI resources and any visible marks without implying ownership.",
+          "Verify the identification/trademark treatment for Archive-related branding visible in the screenshot."
         ]
       },
-      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+      "decision": "Retain the deterministic synthetic-data screenshot; keep composite UI and mark rights explicitly unresolved."
     },
     {
       "id": "pwa-screenshot-narrow-detail",
       "kind": "pwa-screenshot",
-      "identity": "PWA screenshot: narrow item detail view",
+      "identity": "PWA screenshot: synthetic item detail",
       "source": {
         "location": "public/screenshots/narrow-detail.png",
         "version": null,
         "integrity": null,
-        "sha256": "240bd266bda84f1f13c5f6f51edd12d777f5b0964508e1217b58a88fe6494ac4",
+        "sha256": "1b7f0a8d17420156639cb0b8302747a8ab272d09729afa6a3612903abdc14d38",
         "authoritativeSource": null
       },
       "distributionPaths": ["screenshots/narrow-detail.png"],
@@ -224,29 +226,31 @@
         "status": "unresolved",
         "spdxExpression": null,
         "copyright": null,
-        "attributionRequirements": "Unknown.",
-        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
-        "modification": "Unknown.",
-        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "attributionRequirements": "The screenshot uses synthetic preview data and generated thumbnails. Application UI components and any visible marks retain their separate license and rights requirements.",
+        "redistribution": "No live Archive catalog records or thumbnails are embedded. The screenshot is distributed with the web/PWA; composite UI and mark rights remain separately qualified.",
+        "modification": "Captured from a production-preview build using deterministic local fixtures; no live Archive content is transformed or embedded.",
+        "trademark": "Archive-related branding may appear in the application UI; this record does not claim ownership or grant trademark rights.",
         "evidence": [
-          "The source file is present at public/screenshots/narrow-detail.png and is referenced by the generated PWA manifest."
+          "The source file is present at public/screenshots/narrow-detail.png and is referenced by the generated PWA manifest.",
+          "scripts/capture-pwa-screenshots.mjs intercepts outbound HTTPS requests and serves fixed project-defined search results, metadata, and generated SVG thumbnails for synthetic identifiers.",
+          "Unmatched external requests abort capture; the screenshot is generated without live Archive catalog records or thumbnails."
         ],
         "openQuestions": [
-          "Record capture provenance and identify any Archive items or other third-party content shown.",
-          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+          "Qualify the screenshot's composite application UI resources and any visible marks without implying ownership.",
+          "Verify the identification/trademark treatment for Archive-related branding visible in the screenshot."
         ]
       },
-      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+      "decision": "Retain the deterministic synthetic-data screenshot; keep composite UI and mark rights explicitly unresolved."
     },
     {
       "id": "pwa-screenshot-wide-library",
       "kind": "pwa-screenshot",
-      "identity": "PWA screenshot: wide library view",
+      "identity": "PWA screenshot: library with synthetic items",
       "source": {
         "location": "public/screenshots/wide-library.png",
         "version": null,
         "integrity": null,
-        "sha256": "5aec4015ee4de30d896bd1649535d9f11b712fc1db175a96535a650836e66815",
+        "sha256": "4ae56a2b4d1ce9eeb1eff285216804d08e13d21f68d9d093093b3daeeeb18172",
         "authoritativeSource": null
       },
       "distributionPaths": ["screenshots/wide-library.png"],
@@ -256,29 +260,31 @@
         "status": "unresolved",
         "spdxExpression": null,
         "copyright": null,
-        "attributionRequirements": "Unknown.",
-        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
-        "modification": "Unknown.",
-        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "attributionRequirements": "The screenshot uses synthetic preview data and generated thumbnails. Application UI components and any visible marks retain their separate license and rights requirements.",
+        "redistribution": "No live Archive catalog records or thumbnails are embedded. The screenshot is distributed with the web/PWA; composite UI and mark rights remain separately qualified.",
+        "modification": "Captured from a production-preview build using deterministic local fixtures; no live Archive content is transformed or embedded.",
+        "trademark": "Archive-related branding may appear in the application UI; this record does not claim ownership or grant trademark rights.",
         "evidence": [
-          "The source file is present at public/screenshots/wide-library.png and is referenced by the generated PWA manifest."
+          "The source file is present at public/screenshots/wide-library.png and is referenced by the generated PWA manifest.",
+          "scripts/capture-pwa-screenshots.mjs intercepts outbound HTTPS requests and seeds fixed project-defined library data and generated SVG thumbnails.",
+          "Unmatched external requests abort capture; the screenshot is generated without live Archive catalog records or thumbnails."
         ],
         "openQuestions": [
-          "Record capture provenance and identify any Archive items or other third-party content shown.",
-          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+          "Qualify the screenshot's composite application UI resources and any visible marks without implying ownership.",
+          "Verify the identification/trademark treatment for Archive-related branding visible in the screenshot."
         ]
       },
-      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+      "decision": "Retain the deterministic synthetic-data screenshot; keep composite UI and mark rights explicitly unresolved."
     },
     {
       "id": "pwa-screenshot-wide-videothek",
       "kind": "pwa-screenshot",
-      "identity": "PWA screenshot: wide Videothek view",
+      "identity": "PWA screenshot: Videothek with synthetic items",
       "source": {
         "location": "public/screenshots/wide-videothek.png",
         "version": null,
         "integrity": null,
-        "sha256": "1d826f8f44f6cbdfd33fd6c7607b32447fdef9c3fcce3b6ff78e6648166af39c",
+        "sha256": "76b9614425abd67bd0f155578523a38ef0cd26acaf73d4cbc5e09d14b8e8493a",
         "authoritativeSource": null
       },
       "distributionPaths": ["screenshots/wide-videothek.png"],
@@ -288,29 +294,31 @@
         "status": "unresolved",
         "spdxExpression": null,
         "copyright": null,
-        "attributionRequirements": "Unknown.",
-        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
-        "modification": "Unknown.",
-        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "attributionRequirements": "The screenshot uses synthetic preview data and generated thumbnails. Application UI components and any visible marks retain their separate license and rights requirements.",
+        "redistribution": "No live Archive catalog records or thumbnails are embedded. The screenshot is distributed with the web/PWA; composite UI and mark rights remain separately qualified.",
+        "modification": "Captured from a production-preview build using deterministic local fixtures; no live Archive content is transformed or embedded.",
+        "trademark": "Archive-related branding may appear in the application UI; this record does not claim ownership or grant trademark rights.",
         "evidence": [
-          "The source file is present at public/screenshots/wide-videothek.png and is referenced by the generated PWA manifest."
+          "The source file is present at public/screenshots/wide-videothek.png and is referenced by the generated PWA manifest.",
+          "scripts/capture-pwa-screenshots.mjs intercepts outbound HTTPS requests and serves fixed project-defined search results, metadata, and generated SVG thumbnails for synthetic identifiers.",
+          "Unmatched external requests abort capture; the screenshot is generated without live Archive catalog records or thumbnails."
         ],
         "openQuestions": [
-          "Record capture provenance and identify any Archive items or other third-party content shown.",
-          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+          "Qualify the screenshot's composite application UI resources and any visible marks without implying ownership.",
+          "Verify the identification/trademark treatment for Archive-related branding visible in the screenshot."
         ]
       },
-      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+      "decision": "Retain the deterministic synthetic-data screenshot; keep composite UI and mark rights explicitly unresolved."
     },
     {
       "id": "pwa-screenshot-wide-scriptorium",
       "kind": "pwa-screenshot",
-      "identity": "PWA screenshot: wide Scriptorium view",
+      "identity": "PWA screenshot: Scriptorium workspace",
       "source": {
         "location": "public/screenshots/wide-scriptorium.png",
         "version": null,
         "integrity": null,
-        "sha256": "f42e71c6be5798a5b07ef4de52860fd5a8079b67b4dd82c80842fa03540a8d1f",
+        "sha256": "73a429247f7552fdde6fc192f2d15fd0e7d9deda2c2f0837e274d49e16978a98",
         "authoritativeSource": null
       },
       "distributionPaths": ["screenshots/wide-scriptorium.png"],
@@ -320,19 +328,21 @@
         "status": "unresolved",
         "spdxExpression": null,
         "copyright": null,
-        "attributionRequirements": "Unknown.",
-        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
-        "modification": "Unknown.",
-        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "attributionRequirements": "The screenshot uses the project's local Scriptorium UI. Application UI components and any visible marks retain their separate license and rights requirements.",
+        "redistribution": "No live Archive catalog records or thumbnails are embedded. The screenshot is distributed with the web/PWA; composite UI and mark rights remain separately qualified.",
+        "modification": "Captured from a production-preview build with unmatched external requests blocked.",
+        "trademark": "Archive-related branding may appear in the application UI; this record does not claim ownership or grant trademark rights.",
         "evidence": [
-          "The source file is present at public/screenshots/wide-scriptorium.png and is referenced by the generated PWA manifest."
+          "The source file is present at public/screenshots/wide-scriptorium.png and is referenced by the generated PWA manifest.",
+          "scripts/capture-pwa-screenshots.mjs intercepts outbound HTTPS requests and fails on unmatched external endpoints.",
+          "The Scriptorium capture displays the local workspace UI and no live Archive catalog records or thumbnails."
         ],
         "openQuestions": [
-          "Record capture provenance and identify any Archive items or other third-party content shown.",
-          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+          "Qualify the screenshot's composite application UI resources and any visible marks without implying ownership.",
+          "Verify the identification/trademark treatment for Archive-related branding visible in the screenshot."
         ]
       },
-      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+      "decision": "Retain the local Scriptorium screenshot; keep composite UI and mark rights explicitly unresolved."
     }
   ]
 }
