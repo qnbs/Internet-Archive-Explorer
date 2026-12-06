@@ -20,9 +20,16 @@ const createIdbMock = () => {
     onsuccess: (() => void) | null = null;
     onerror: (() => void) | null = null;
 
-    constructor(result?: unknown) {
+    constructor(result?: unknown, shouldFail = false) {
       this.result = result;
-      queueMicrotask(() => this.onsuccess?.());
+      queueMicrotask(() => {
+        if (shouldFail) {
+          this.error = new DOMException('IndexedDB write failed', 'QuotaExceededError');
+          this.onerror?.();
+        } else {
+          this.onsuccess?.();
+        }
+      });
     }
   }
 
@@ -34,6 +41,9 @@ const createIdbMock = () => {
     }
 
     put(value: unknown, key: string) {
+      if (failPuts) {
+        return new MockRequest(undefined, true);
+      }
       const bucket = stores.get(this.name) ?? {};
       bucket[key] = value;
       stores.set(this.name, bucket);
@@ -82,7 +92,14 @@ const createIdbMock = () => {
     return request;
   });
 
-  return { open, stores };
+  let failPuts = false;
+  return {
+    open,
+    stores,
+    setFailPuts: (shouldFail: boolean) => {
+      failPuts = shouldFail;
+    },
+  };
 };
 
 describe('persistStorage', () => {
@@ -118,6 +135,37 @@ describe('persistStorage', () => {
 
     expect(localStorage.getItem('app-library-items-v2')).toBeNull();
     expect(JSON.parse(readPersistedRaw('app-library-items-v2') || '{}')).toEqual(library);
+  });
+
+  it('prefers a newer localStorage fallback over a stale IndexedDB value', async () => {
+    const key = 'app-library-items-v2';
+    const staleLibrary = { 'item-old': { identifier: 'item-old', title: 'Old' } };
+    const recoveredLibrary = { 'item-new': { identifier: 'item-new', title: 'New' } };
+    idbMock.stores.set('kv', { [key]: staleLibrary });
+    localStorage.setItem(key, JSON.stringify(recoveredLibrary));
+
+    const { hydratePersistStorage, readPersistedRaw } = await import('@/store/persistStorage');
+    await hydratePersistStorage();
+
+    expect(JSON.parse(readPersistedRaw(key) || '{}')).toEqual(recoveredLibrary);
+    expect(idbMock.stores.get('kv')?.[key]).toEqual(recoveredLibrary);
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it('keeps the localStorage fallback when IndexedDB recovery fails', async () => {
+    const key = 'app-library-items-v2';
+    const staleLibrary = { 'item-old': { identifier: 'item-old', title: 'Old' } };
+    const recoveredLibrary = { 'item-new': { identifier: 'item-new', title: 'New' } };
+    idbMock.stores.set('kv', { [key]: staleLibrary });
+    idbMock.setFailPuts(true);
+    localStorage.setItem(key, JSON.stringify(recoveredLibrary));
+
+    const { hydratePersistStorage, readPersistedRaw } = await import('@/store/persistStorage');
+    await hydratePersistStorage();
+
+    expect(JSON.parse(readPersistedRaw(key) || '{}')).toEqual(recoveredLibrary);
+    expect(idbMock.stores.get('kv')?.[key]).toEqual(staleLibrary);
+    expect(localStorage.getItem(key)).toBe(JSON.stringify(recoveredLibrary));
   });
 
   it('writePersistedRaw stores large keys in memory after hydrate', async () => {

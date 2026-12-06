@@ -104,25 +104,61 @@ export async function hydratePersistStorage(): Promise<void> {
   }
   hydratePromise = (async () => {
     for (const key of PERSIST_INDEXEDDB_KEYS) {
+      let legacyRaw: string | null = null;
       try {
-        const fromIdb = await idbGet(key);
-        if (fromIdb !== undefined) {
-          memoryCache.set(key, fromIdb);
-          localStorage.removeItem(key);
-          continue;
+        legacyRaw = localStorage.getItem(key);
+      } catch (error) {
+        logger.warn(`[Persist] localStorage read failed for key "${key}"`, error);
+      }
+
+      // A localStorage copy may be the only copy after an earlier IndexedDB write failed.
+      if (legacyRaw !== null) {
+        let legacyValue: unknown;
+        let isValidLegacy = false;
+        try {
+          legacyValue = JSON.parse(legacyRaw) as unknown;
+          isValidLegacy = true;
+        } catch (error) {
+          logger.warn(`[Persist] Could not parse localStorage fallback for key "${key}"`, error);
         }
 
-        const legacy = localStorage.getItem(key);
-        if (legacy === null) {
+        if (isValidLegacy) {
+          memoryCache.set(key, legacyValue);
+          try {
+            await idbPut(key, legacyValue);
+          } catch (error) {
+            logger.warn(
+              `[Persist] IDB recovery failed for "${key}", keeping localStorage fallback`,
+              error,
+            );
+            continue;
+          }
+          try {
+            localStorage.removeItem(key);
+          } catch (error) {
+            logger.warn(`[Persist] Could not clear localStorage fallback for key "${key}"`, error);
+          }
           continue;
         }
+      }
 
-        const parsed = JSON.parse(legacy) as unknown;
-        memoryCache.set(key, parsed);
-        await idbPut(key, parsed);
-        localStorage.removeItem(key);
+      let fromIdb: unknown;
+      try {
+        fromIdb = await idbGet(key);
       } catch (error) {
         logger.warn(`[Persist] hydrate failed for key "${key}"`, error);
+        continue;
+      }
+
+      if (fromIdb !== undefined) {
+        memoryCache.set(key, fromIdb);
+        if (legacyRaw !== null) {
+          try {
+            localStorage.removeItem(key);
+          } catch (error) {
+            logger.warn(`[Persist] Could not clear localStorage fallback for key "${key}"`, error);
+          }
+        }
       }
     }
   })();
