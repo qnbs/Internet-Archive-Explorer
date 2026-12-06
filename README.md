@@ -65,11 +65,12 @@ Copy `.env.example` to `.env.local` only if you need optional local configuratio
 
 `pnpm run check` runs Biome, TypeScript, and the unit tests. The main CI workflow also runs the security audit, locale check, coverage-enabled unit tests, production build and bundle budgets, browser/accessibility tests, and Lighthouse CI.
 
-For CI-equivalent checks:
+To run the main CI checks locally:
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium
+pnpm run audit
 pnpm run lint:ci
 pnpm run check:i18n
 pnpm exec tsc --noEmit
@@ -77,6 +78,7 @@ pnpm run test:unit:coverage
 ANALYZE=true VITE_BASE_PATH=/Internet-Archive-Explorer/ pnpm run build
 pnpm run check:bundle-size
 CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright test --project=chromium
+pnpm dlx @lhci/cli@0.14.0 autorun --config=./lighthouserc.json
 ```
 
 When `CI=true`, Playwright serves the built `dist/` output, so build it before running tests. The main browser job runs the full suite in Chromium; a separate CI job runs tagged smoke tests in Firefox, WebKit, and Pixel 7 mobile Chrome. These are targeted smoke checks, not comprehensive browser certification.
@@ -121,4 +123,5 @@ See the [deployment guide](docs/DEPLOYMENT.md) for operational details.
 - [Issues](https://github.com/qnbs/Internet-Archive-Explorer/issues)
 - [Releases](https://github.com/qnbs/Internet-Archive-Explorer/releases)
 
-No license file is present in this repository; this README does not claim license terms.
+This project's code is licensed under the [MIT License](LICENSE). Third-party dependencies and Internet
+Archive content retain their own licenses and rights.
