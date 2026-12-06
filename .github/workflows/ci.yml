@@ -88,6 +88,7 @@ jobs:
       - name: Build (with bundle analysis)
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
           ANALYZE: 'true'
         run: pnpm run build
       - name: Verify expected build artifacts
@@ -116,11 +117,21 @@ jobs:
           grep -q "${BASE_PATH}assets/" dist/index.html
           grep -q 'sw-register.js' dist/index.html
       - run: pnpm run check:bundle-size
+      - name: Record build provenance
+        run: |
+          jq -n \
+            --arg source_sha "$GITHUB_SHA" \
+            --argjson ci_run_id "$GITHUB_RUN_ID" \
+            --argjson ci_run_attempt "$GITHUB_RUN_ATTEMPT" \
+            '{source_sha: $source_sha, ci_run_id: $ci_run_id, ci_run_attempt: $ci_run_attempt}' \
+            > dist/.build-provenance.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist-build
           path: dist/
           retention-days: 7
+          include-hidden-files: true
+          overwrite: true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

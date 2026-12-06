@@ -5,10 +5,10 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
   deployments: write
@@ -20,47 +20,164 @@ concurrency:
 jobs:
   deploy:
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
-
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-        with:
-          version: 10.6.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22'
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build
+      - name: Verify successful main CI run and locate its build artifact
+        id: source
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
-        run: pnpm run build
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          ci_workflow_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml" --jq '.id')
+          run_json=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")
+          jq -e \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$SOURCE_SHA" \
+            --argjson source_run_id "$SOURCE_RUN_ID" \
+            --argjson source_run_attempt "$SOURCE_RUN_ATTEMPT" \
+            --argjson ci_workflow_id "$ci_workflow_id" \
+            '.id == $source_run_id and
+             .workflow_id == $ci_workflow_id and
+             .name == "CI" and
+             .path == ".github/workflows/ci.yml" and
+             .event == "push" and
+             .status == "completed" and
+             .conclusion == "success" and
+             .head_branch == "main" and
+             .head_sha == $source_sha and
+             .run_attempt == $source_run_attempt and
+             .head_repository.full_name == $repository' \
+            <<< "$run_json" >/dev/null
+
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
+            echo "::error::Refusing to deploy stale CI artifact for $SOURCE_SHA; current main is $current_main_sha."
+            exit 1
+          fi
+
+          artifacts_json=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}/artifacts?per_page=100")
+          artifact=$(jq -ce \
+            --arg source_sha "$SOURCE_SHA" \
+            --argjson source_run_id "$SOURCE_RUN_ID" \
+            '[.artifacts[] |
+              select(.name == "dist-build" and
+                     .expired == false and
+                     .workflow_run.id == $source_run_id and
+                     .workflow_run.head_sha == $source_sha)] |
+             if length == 1 then .[0] else error("Expected exactly one unexpired dist-build artifact for the verified CI run") end' \
+            <<< "$artifacts_json")
+          artifact_id=$(jq -er '.id | select(type == "number" and . > 0)' <<< "$artifact")
+          artifact_digest=$(jq -er '.digest | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))' <<< "$artifact")
+
+          {
+            echo "artifact_id=$artifact_id"
+            echo "artifact_digest=$artifact_digest"
+            echo "source_sha=$SOURCE_SHA"
+            echo "source_run_id=$SOURCE_RUN_ID"
+            echo "source_run_attempt=$SOURCE_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download and verify the exact CI artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.source.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ steps.source.outputs.artifact_digest }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.source_run_id }}
+          SOURCE_RUN_ATTEMPT: ${{ steps.source.outputs.source_run_attempt }}
+        run: |
+          set -euo pipefail
+
+          archive="${RUNNER_TEMP}/dist-build-${ARTIFACT_ID}.zip"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ARTIFACT_ID}/zip" > "$archive"
+          actual_digest="sha256:$(sha256sum "$archive" | cut -d ' ' -f 1)"
+          if [[ "$actual_digest" != "$ARTIFACT_DIGEST" ]]; then
+            echo "::error::CI artifact digest mismatch: expected $ARTIFACT_DIGEST, received $actual_digest."
+            exit 1
+          fi
+
+          unzip -tq "$archive"
+          if unzip -Z1 "$archive" | grep -Eq '(^/|(^|/)\.\.(/|$)|^[A-Za-z]:)'; then
+            echo "::error::CI artifact contains an unsafe archive path."
+            exit 1
+          fi
+
+          dist_dir="${RUNNER_TEMP}/dist"
+          mkdir -p "$dist_dir"
+          unzip -q "$archive" -d "$dist_dir"
+          test -f "$dist_dir/index.html"
+          test -f "$dist_dir/sw.js"
+          test -f "$dist_dir/manifest.json"
+          test -f "$dist_dir/.nojekyll"
+          jq -e \
+            --arg source_sha "$SOURCE_SHA" \
+            --argjson ci_run_id "$SOURCE_RUN_ID" \
+            --argjson ci_run_attempt "$SOURCE_RUN_ATTEMPT" \
+            '.source_sha == $source_sha and
+             .ci_run_id == $ci_run_id and
+             .ci_run_attempt == $ci_run_attempt' \
+            "$dist_dir/.build-provenance.json" >/dev/null
+
+          jq -n \
+            --arg source_sha "$SOURCE_SHA" \
+            --arg artifact_digest "$ARTIFACT_DIGEST" \
+            --argjson ci_run_id "$SOURCE_RUN_ID" \
+            --argjson ci_run_attempt "$SOURCE_RUN_ATTEMPT" \
+            --argjson ci_artifact_id "$ARTIFACT_ID" \
+            --argjson deployment_run_id "$GITHUB_RUN_ID" \
+            --argjson deployment_run_attempt "$GITHUB_RUN_ATTEMPT" \
+            '{source_sha: $source_sha,
+              ci_run_id: $ci_run_id,
+              ci_run_attempt: $ci_run_attempt,
+              ci_artifact_id: $ci_artifact_id,
+              ci_artifact_digest: $artifact_digest,
+              deployment_run_id: $deployment_run_id,
+              deployment_run_attempt: $deployment_run_attempt}' \
+            > "$dist_dir/.build-provenance.json"
+
+      - name: Verify main is still the artifact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
+            echo "::error::Refusing to deploy stale artifact for $SOURCE_SHA; current main is $current_main_sha."
+            exit 1
+          fi
+
+      - name: Archive verified build for Pages
+        run: |
+          tar \
+            --dereference --hard-dereference \
+            --directory "${RUNNER_TEMP}/dist" \
+            -cf "${RUNNER_TEMP}/artifact.tar" \
+            --exclude=.git \
+            --exclude=.github \
+            .
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: './dist'
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Deploy to GitHub Pages
         id: deployment
@@ -72,24 +189,41 @@ jobs:
           KEEP_DEPLOYMENTS: '3'
         run: |
           set -euo pipefail
-          keep=${KEEP_DEPLOYMENTS:-3}
-          echo "Fetching deployments for ${{ github.repository }}..."
-          ids=$(gh api "repos/${{ github.repository }}/deployments" --paginate -q '.[].id' | sort -rn | tail -n +$((keep + 1)))
+          if ! [[ "$KEEP_DEPLOYMENTS" =~ ^[0-9]+$ ]] || (( ${#KEEP_DEPLOYMENTS} > 3 )); then
+            echo "::error::Invalid deployment retention count." >&2
+            exit 1
+          fi
+          keep=$((10#$KEEP_DEPLOYMENTS))
 
-          count=$(echo "$ids" | grep -c '^' || true)
-          if [ -z "$ids" ] || [ "$count" -eq 0 ]; then
-            echo "No deployments to prune. Keeping $keep most recent."
+          deployments=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" \
+            --jq '.[] | select(.environment == "github-pages") | [.created_at, (.id | tostring)] | @tsv')
+          ids=$(printf '%s\n' "$deployments" | LC_ALL=C sort -r | tail -n "+$((keep + 1))" | cut -f 2)
+
+          if [[ -z "$ids" ]]; then
+            echo "No old GitHub Pages deployments to prune. Keeping the $keep most recent."
             exit 0
           fi
 
-          echo "Pruning $count deployment(s), keeping $keep most recent..."
-          for id in $ids; do
-            echo "Deactivating deployment $id..."
-            gh api --method POST "repos/${{ github.repository }}/deployments/$id/statuses" \
-              -f state=inactive >/dev/null || true
-            echo "Deleting deployment $id..."
-            gh api --method DELETE "repos/${{ github.repository }}/deployments/$id" || true
-          done
+          echo "Pruning old GitHub Pages deployments, keeping the $keep most recent..."
+          while IFS= read -r id; do
+            [[ -n "$id" ]] || continue
+            if ! [[ "$id" =~ ^[0-9]+$ ]]; then
+              echo "::error::Invalid deployment ID returned by GitHub." >&2
+              exit 1
+            fi
+            echo "Deactivating GitHub Pages deployment $id..."
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
+              -f state=inactive >/dev/null
+            echo "Deleting GitHub Pages deployment $id..."
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/deployments/$id" >/dev/null
+          done <<< "$ids"
 
-          remaining=$(gh api "repos/${{ github.repository }}/deployments" --paginate -q '. | length')
-          echo "Pruning complete. $remaining deployment(s) remaining."
+          remaining=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" \
+            --jq '.[] | select(.environment == "github-pages") | .id' | wc -l | tr -d '[:space:]')
+          if (( remaining > keep )); then
+            echo "::error::Pages retention failed: $remaining GitHub Pages deployments remain; expected at most $keep."
+            exit 1
+          fi
+          echo "Pruning complete. $remaining GitHub Pages deployment(s) remain."
