@@ -175,6 +175,7 @@ jobs:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
           retention-days: 1
+          overwrite: true
           if-no-files-found: error
 
       - name: Verify main is still the artifact source
