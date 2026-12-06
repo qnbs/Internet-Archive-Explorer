@@ -7,6 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import { myArchiveProfileAtom } from '@/store/archive';
 import type { ArchiveItemSummary, Profile } from '@/types';
+import { buildMyArchiveVerificationQuery } from '@/utils/profileUtils';
 import UploaderDetailView from './UploaderDetailView';
 import { UPLOADER_DATA } from './uploaderData';
 
@@ -38,7 +39,7 @@ const ConnectView: React.FC<{ onConnect: (profile: Profile) => void }> = ({ onCo
 
     try {
       const data = await searchArchive(
-        `creator:("${name}") OR uploader:("${name}")`,
+        buildMyArchiveVerificationQuery(name),
         1,
         ['-downloads'],
         undefined,

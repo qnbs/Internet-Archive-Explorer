@@ -3,6 +3,7 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary, Profile } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { ResultsGrid } from '../ResultsGrid';
 
 interface UploaderFavoritesProps {
@@ -33,7 +34,7 @@ export const UploaderFavorites: React.FC<UploaderFavoritesProps> = ({ profile })
 
       try {
         const username = profile.searchIdentifier.split('@')[0];
-        const query = `collection:(fav-${username})`;
+        const query = `collection:("fav-${escapeArchiveQueryLiteral(username)}")`;
         const data = await searchArchive(
           query,
           pageNum,

@@ -23,6 +23,7 @@ import {
   ArchiveServiceError,
   getItemCount,
   getItemMetadata,
+  getReviewsByUploader,
   searchArchive,
 } from '@/services/archiveService';
 import { metadataCache } from '@/services/cacheService';
@@ -151,5 +152,16 @@ describe('archiveService', () => {
     );
 
     await expect(getItemCount('anything')).resolves.toBe(2);
+  });
+
+  it('getReviewsByUploader preserves its uploader as an escaped query literal', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(JSON.stringify(validSearchPayload), { status: 200 }));
+
+    await getReviewsByUploader(String.raw`account\name"quoted`, 1);
+
+    const requestUrl = new URL(String(fetchSpy.mock.calls[0]?.[0]));
+    expect(requestUrl.searchParams.get('q')).toBe(String.raw`reviewer:("account\\name\"quoted")`);
   });
 });
