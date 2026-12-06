@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       keep:
-        description: 'Number of most recent deployments to keep'
+        description: 'Keep 1-999 most recent github-pages deployments (0 is not allowed)'
         required: true
         default: '3'
         type: string
@@ -13,8 +13,9 @@ permissions:
   deployments: write
 
 concurrency:
-  group: prune-deployments
-  cancel-in-progress: true
+  group: pages-deploy
+  queue: max
+  cancel-in-progress: false
 
 jobs:
   prune:
@@ -23,31 +24,67 @@ jobs:
       - name: Delete old deployments
         env:
           GH_TOKEN: ${{ github.token }}
+          KEEP_DEPLOYMENTS: ${{ github.event.inputs.keep }}
         run: |
           set -euo pipefail
-          keep=${{ github.event.inputs.keep }}
-          if ! [[ "$keep" =~ ^[0-9]+$ ]]; then
-            echo "Invalid keep value: $keep" >&2
+          if ! [[ "$KEEP_DEPLOYMENTS" =~ ^[0-9]{1,3}$ ]]; then
+            echo "::error::Invalid deployment retention count; enter a number from 1 through 999." >&2
+            exit 1
+          fi
+          keep=$((10#$KEEP_DEPLOYMENTS))
+          if (( keep < 1 )); then
+            echo "::error::At least one GitHub Pages deployment must be retained." >&2
             exit 1
           fi
 
-          echo "Fetching deployments for ${{ github.repository }}..."
-          ids=$(gh api "repos/${{ github.repository }}/deployments" --paginate -q '.[].id' | sort -rn | tail -n +$((keep + 1)))
+          deployments=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" \
+            --jq '.[] | select(.environment == "github-pages") | [.created_at, (.id | tostring)] | @tsv')
+          ids=$(printf '%s\n' "$deployments" \
+            | LC_ALL=C sort -t $'\t' -k1,1r -k2,2nr \
+            | tail -n "+$((keep + 1))" \
+            | cut -f 2)
 
-          count=$(echo "$ids" | grep -c '^' || true)
-          if [ -z "$ids" ] || [ "$count" -eq 0 ]; then
-            echo "No deployments to prune. Keeping $keep most recent."
+          if [[ -z "$ids" ]]; then
+            echo "No old GitHub Pages deployments to prune. Keeping the $keep most recent."
             exit 0
           fi
 
-          echo "Pruning $count deployment(s), keeping $keep most recent..."
-          for id in $ids; do
-            echo "Deactivating deployment $id..."
-            gh api --method POST "repos/${{ github.repository }}/deployments/$id/statuses" \
-              -f state=inactive >/dev/null || true
-            echo "Deleting deployment $id..."
-            gh api --method DELETE "repos/${{ github.repository }}/deployments/$id" || true
-          done
+          echo "Pruning old GitHub Pages deployments, keeping the $keep most recent..."
+          while IFS= read -r id; do
+            [[ -n "$id" ]] || continue
+            if ! [[ "$id" =~ ^[0-9]+$ ]]; then
+              echo "::error::Invalid deployment ID returned by GitHub." >&2
+              exit 1
+            fi
+            echo "Deactivating GitHub Pages deployment $id..."
+            if ! response=$(gh api --include --method POST \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" \
+              -f state=inactive 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; skipping."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
+            echo "Deleting GitHub Pages deployment $id..."
+            if ! response=$(gh api --include --method DELETE \
+              "repos/${GITHUB_REPOSITORY}/deployments/$id" 2>&1); then
+              if grep -Eq '^HTTP/[0-9.]+[[:space:]]404([[:space:]]|$)' <<< "$response"; then
+                echo "Deployment $id was already removed; continuing."
+                continue
+              fi
+              printf '%s\n' "$response" >&2
+              exit 1
+            fi
+          done <<< "$ids"
 
-          remaining=$(gh api "repos/${{ github.repository }}/deployments" --paginate -q '. | length')
-          echo "Pruning complete. $remaining deployment(s) remaining."
+          remaining=$(gh api --paginate \
+            "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" \
+            --jq '.[] | select(.environment == "github-pages") | .id' | wc -l | tr -d '[:space:]')
+          if (( remaining > keep )); then
+            echo "::error::Pages retention failed: $remaining GitHub Pages deployments remain; expected at most $keep."
+            exit 1
+          fi
+          echo "Pruning complete. $remaining GitHub Pages deployment(s) remain."

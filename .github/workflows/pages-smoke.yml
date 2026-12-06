@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: pages-smoke
@@ -31,7 +32,8 @@ jobs:
           set -euo pipefail
 
           for attempt in {1..20}; do
-            http_code=$(curl -sS --compressed -o /tmp/index.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$APP_URL")
+            http_code=$(curl -sS --compressed --connect-timeout 10 --max-time 15 \
+              -o /tmp/index.html -w '%{http_code}' -H 'Cache-Control: no-cache' "$APP_URL" || true)
 
             if [[ "$http_code" == "200" ]] && grep -qi '<html' /tmp/index.html && grep -q 'assets/index-' /tmp/index.html; then
               echo "Pages is reachable with fresh content (attempt: $attempt)"
@@ -41,7 +43,7 @@ jobs:
             if [[ "$attempt" -eq 20 ]]; then
               echo "Pages did not serve fresh content in time (last code: $http_code)"
               if grep -q 'index.tsx' /tmp/index.html 2>/dev/null; then
-                echo "::error::Live HTML references ./index.tsx — GitHub Pages is serving the repository root, not the Vite build from Actions. In the repo: Settings → Pages → Build and deployment, set Source to **GitHub Actions** (not “Deploy from a branch”). See README § Build and Deploy."
+                echo "::error::Live HTML references ./index.tsx - GitHub Pages is serving the repository root, not the Vite build from Actions. In the repo: Settings > Pages > Build and deployment, set Source to GitHub Actions (not Deploy from a branch). See README > Build and Deploy."
               elif ! grep -q 'assets/index-' /tmp/index.html 2>/dev/null; then
                 echo "First <script src=…> lines for debugging:"
                 grep -E '<script' /tmp/index.html | head -n 5 || true
@@ -52,6 +54,162 @@ jobs:
 
             sleep 15
           done
+
+      - name: Verify live deployment provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DEPLOYMENT_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
+          EXPECTED_DEPLOYMENT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+        run: |
+          set -euo pipefail
+
+          provenance_file=$(mktemp)
+          curl_error_file=$(mktemp)
+          trap 'rm -f "$provenance_file" "$curl_error_file"' EXIT
+
+          expected_sha="$EXPECTED_DEPLOYMENT_SHA"
+          if [[ -z "$expected_sha" ]]; then
+            expected_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          fi
+          if ! [[ "$expected_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Expected deployment SHA is not a full Git commit SHA."
+            exit 1
+          fi
+
+          provenance_matches=false
+          observed_source_sha=''
+          observed_deployment_run_id=''
+          for attempt in {1..20}; do
+            if curl -fsS --connect-timeout 10 --max-time 15 -H 'Cache-Control: no-cache' \
+              "${APP_URL}.build-provenance.json" > "$provenance_file" 2> "$curl_error_file"; then
+              observed_source_sha=$(jq -r '.source_sha // empty' "$provenance_file" 2>/dev/null || true)
+              observed_deployment_run_id=$(jq -r '.deployment_run_id // empty' "$provenance_file" 2>/dev/null || true)
+              if jq -e \
+                --arg expected_sha "$expected_sha" \
+                --arg expected_run_id "$EXPECTED_DEPLOYMENT_RUN_ID" \
+                '.source_sha == $expected_sha and
+                 ($expected_run_id == "" or (.deployment_run_id | tostring) == $expected_run_id)' \
+                "$provenance_file" >/dev/null 2>&1; then
+                provenance_matches=true
+                echo "Live deployment provenance matched the expected SHA (attempt: $attempt)."
+                break
+              fi
+            fi
+
+            if [[ "$attempt" -eq 20 ]]; then
+              echo "::error::Pages provenance did not match expected SHA $expected_sha and deployment run ${EXPECTED_DEPLOYMENT_RUN_ID:-any} after 20 attempts. Last observed SHA: ${observed_source_sha:-unavailable}; deployment run: ${observed_deployment_run_id:-unavailable}. $(cat "$curl_error_file")"
+              exit 1
+            fi
+
+            sleep 15
+          done
+          if [[ "$provenance_matches" != true ]]; then
+            echo "::error::Pages provenance verification ended without a matching deployment."
+            exit 1
+          fi
+
+          if ! jq -e \
+            'type == "object" and
+             (.source_sha | type == "string" and test("^[0-9a-f]{40}$")) and
+             (.ci_run_id | type == "number" and . > 0) and
+             (.ci_build_attempt | type == "number" and . > 0 and . == floor) and
+             (.ci_successful_attempt | type == "number" and . > 0 and . == floor) and
+             (.ci_artifact_id | type == "number" and . > 0) and
+             (.ci_artifact_digest | type == "string" and test("^sha256:[0-9a-f]{64}$")) and
+             (.deployment_run_id | type == "number" and . > 0) and
+             (.deployment_run_attempt | type == "number" and . > 0 and . == floor)' \
+            "$provenance_file" >/dev/null; then
+            echo "::error::Live Pages provenance is malformed or missing required build, artifact, or deployment metadata."
+            exit 1
+          fi
+
+          source_sha=$(jq -er '.source_sha | select(type == "string" and test("^[0-9a-f]{40}$"))' "$provenance_file")
+          ci_run_id=$(jq -er '.ci_run_id | select(type == "number" and . > 0)' "$provenance_file")
+          ci_build_attempt=$(jq -er '.ci_build_attempt | select(type == "number" and . > 0 and . == floor)' "$provenance_file")
+          ci_successful_attempt=$(jq -er '.ci_successful_attempt | select(type == "number" and . > 0 and . == floor)' "$provenance_file")
+          artifact_id=$(jq -er '.ci_artifact_id | select(type == "number" and . > 0)' "$provenance_file")
+          artifact_digest=$(jq -er '.ci_artifact_digest | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))' "$provenance_file")
+          deployment_run_id=$(jq -er '.deployment_run_id | select(type == "number" and . > 0)' "$provenance_file")
+          deployment_run_attempt=$(jq -er '.deployment_run_attempt | select(type == "number" and . > 0)' "$provenance_file")
+
+          if (( ci_build_attempt > ci_successful_attempt )); then
+            echo "::error::Artifact build attempt $ci_build_attempt is newer than successful CI attempt $ci_successful_attempt."
+            exit 1
+          fi
+
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$source_sha" ]]; then
+            echo "::error::Live Pages source SHA $source_sha is no longer the current main SHA $current_main_sha."
+            exit 1
+          fi
+
+          if [[ -n "$EXPECTED_DEPLOYMENT_RUN_ID" && "$deployment_run_id" != "$EXPECTED_DEPLOYMENT_RUN_ID" ]]; then
+            echo "::error::Live Pages were produced by deployment run $deployment_run_id, not expected run $EXPECTED_DEPLOYMENT_RUN_ID."
+            exit 1
+          fi
+
+          ci_workflow_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml" --jq '.id')
+          ci_run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id}")
+          if ! jq -e \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$source_sha" \
+            --argjson ci_run_id "$ci_run_id" \
+            --argjson ci_successful_attempt "$ci_successful_attempt" \
+            --argjson ci_workflow_id "$ci_workflow_id" \
+            '.id == $ci_run_id and
+             .workflow_id == $ci_workflow_id and
+             .name == "CI" and
+             .path == ".github/workflows/ci.yml" and
+             .event == "push" and
+             .status == "completed" and
+             .conclusion == "success" and
+             .head_branch == "main" and
+             .head_sha == $source_sha and
+             .run_attempt == $ci_successful_attempt and
+             .head_repository.full_name == $repository' \
+            <<< "$ci_run" >/dev/null; then
+            echo "::error::CI run metadata does not match the successful run recorded in Pages provenance."
+            exit 1
+          fi
+
+          artifacts=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${ci_run_id}/artifacts?per_page=100")
+          if ! jq -e \
+            --arg artifact_digest "$artifact_digest" \
+            --argjson artifact_id "$artifact_id" \
+            --argjson ci_run_id "$ci_run_id" \
+            --arg source_sha "$source_sha" \
+            '[.artifacts[] |
+              select(.id == $artifact_id and
+                     .name == "dist-build" and
+                     .expired == false and
+                     .digest == $artifact_digest and
+                     .workflow_run.id == $ci_run_id and
+                     .workflow_run.head_sha == $source_sha)] |
+             length == 1' \
+            <<< "$artifacts" >/dev/null; then
+            echo "::error::CI artifact metadata does not match the artifact ID, digest, run, and source SHA in Pages provenance."
+            exit 1
+          fi
+
+          deployment_run=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${deployment_run_id}")
+          if ! jq -e \
+            --arg source_sha "$source_sha" \
+            --argjson deployment_run_id "$deployment_run_id" \
+            --argjson deployment_run_attempt "$deployment_run_attempt" \
+            '.id == $deployment_run_id and
+             .path == ".github/workflows/deploy-pages.yml" and
+             .event == "workflow_run" and
+             .status == "completed" and
+             .conclusion == "success" and
+             .head_branch == "main" and
+             .head_sha == $source_sha and
+             .run_attempt == $deployment_run_attempt' \
+            <<< "$deployment_run" >/dev/null; then
+            echo "::error::Deployment run metadata does not match the successful Pages deployment recorded in provenance."
+            exit 1
+          fi
+
+          echo "Verified live Pages source $source_sha from CI run $ci_run_id, artifact $artifact_id ($artifact_digest), deployment run $deployment_run_id."
 
       - name: Validate critical endpoints
         run: |
