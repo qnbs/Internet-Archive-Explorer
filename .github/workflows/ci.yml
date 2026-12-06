@@ -122,8 +122,8 @@ jobs:
           jq -n \
             --arg source_sha "$GITHUB_SHA" \
             --argjson ci_run_id "$GITHUB_RUN_ID" \
-            --argjson ci_run_attempt "$GITHUB_RUN_ATTEMPT" \
-            '{source_sha: $source_sha, ci_run_id: $ci_run_id, ci_run_attempt: $ci_run_attempt}' \
+            --argjson ci_build_attempt "$GITHUB_RUN_ATTEMPT" \
+            '{source_sha: $source_sha, ci_run_id: $ci_run_id, ci_build_attempt: $ci_build_attempt}' \
             > dist/.build-provenance.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

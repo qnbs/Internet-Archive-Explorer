@@ -13,16 +13,15 @@ permissions:
   id-token: write
   deployments: write
 
-concurrency:
-  group: pages-deploy
-  cancel-in-progress: true
-
 jobs:
   deploy:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -41,7 +40,7 @@ jobs:
 
           ci_workflow_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml" --jq '.id')
           run_json=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")
-          jq -e \
+          if ! jq -e \
             --arg repository "$GITHUB_REPOSITORY" \
             --arg source_sha "$SOURCE_SHA" \
             --argjson source_run_id "$SOURCE_RUN_ID" \
@@ -58,7 +57,10 @@ jobs:
              .head_sha == $source_sha and
              .run_attempt == $source_run_attempt and
              .head_repository.full_name == $repository' \
-            <<< "$run_json" >/dev/null
+            <<< "$run_json" >/dev/null; then
+            echo "::error::Source run metadata does not identify a successful CI run for this exact main commit."
+            exit 1
+          fi
 
           current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
           if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
@@ -108,7 +110,7 @@ jobs:
           fi
 
           unzip -tq "$archive"
-          if unzip -Z1 "$archive" | grep -Eq '(^/|(^|/)\.\.(/|$)|^[A-Za-z]:)'; then
+          if unzip -Z1 "$archive" | grep -E '(^/|(^|/)\.\.(/|$)|^[A-Za-z]:)' >/dev/null; then
             echo "::error::CI artifact contains an unsafe archive path."
             exit 1
           fi
@@ -120,43 +122,37 @@ jobs:
           test -f "$dist_dir/sw.js"
           test -f "$dist_dir/manifest.json"
           test -f "$dist_dir/.nojekyll"
-          jq -e \
+          if ! jq -e \
             --arg source_sha "$SOURCE_SHA" \
             --argjson ci_run_id "$SOURCE_RUN_ID" \
             --argjson ci_run_attempt "$SOURCE_RUN_ATTEMPT" \
             '.source_sha == $source_sha and
              .ci_run_id == $ci_run_id and
-             .ci_run_attempt == $ci_run_attempt' \
-            "$dist_dir/.build-provenance.json" >/dev/null
+             (.ci_build_attempt | type == "number" and . > 0 and . == floor and . <= $ci_run_attempt)' \
+            "$dist_dir/.build-provenance.json" >/dev/null; then
+            echo "::error::CI artifact provenance does not match the successful run and its build attempt."
+            exit 1
+          fi
+          build_attempt=$(jq -er '.ci_build_attempt' "$dist_dir/.build-provenance.json")
 
           jq -n \
             --arg source_sha "$SOURCE_SHA" \
             --arg artifact_digest "$ARTIFACT_DIGEST" \
             --argjson ci_run_id "$SOURCE_RUN_ID" \
-            --argjson ci_run_attempt "$SOURCE_RUN_ATTEMPT" \
+            --argjson ci_build_attempt "$build_attempt" \
+            --argjson ci_successful_attempt "$SOURCE_RUN_ATTEMPT" \
             --argjson ci_artifact_id "$ARTIFACT_ID" \
             --argjson deployment_run_id "$GITHUB_RUN_ID" \
             --argjson deployment_run_attempt "$GITHUB_RUN_ATTEMPT" \
             '{source_sha: $source_sha,
               ci_run_id: $ci_run_id,
-              ci_run_attempt: $ci_run_attempt,
+              ci_build_attempt: $ci_build_attempt,
+              ci_successful_attempt: $ci_successful_attempt,
               ci_artifact_id: $ci_artifact_id,
               ci_artifact_digest: $artifact_digest,
               deployment_run_id: $deployment_run_id,
               deployment_run_attempt: $deployment_run_attempt}' \
             > "$dist_dir/.build-provenance.json"
-
-      - name: Verify main is still the artifact source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
-        run: |
-          set -euo pipefail
-          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
-          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
-            echo "::error::Refusing to deploy stale artifact for $SOURCE_SHA; current main is $current_main_sha."
-            exit 1
-          fi
 
       - name: Archive verified build for Pages
         run: |
@@ -179,26 +175,47 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Verify main is still the artifact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
+            echo "::error::Refusing to deploy stale artifact for $SOURCE_SHA; current main is $current_main_sha."
+            exit 1
+          fi
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
+  prune:
+    name: Prune old Pages deployments
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    concurrency:
+      group: pages-deployment-retention
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: write
+    steps:
       - name: Prune old deployments
         env:
           GH_TOKEN: ${{ github.token }}
-          KEEP_DEPLOYMENTS: '3'
         run: |
           set -euo pipefail
-          if ! [[ "$KEEP_DEPLOYMENTS" =~ ^[0-9]+$ ]] || (( ${#KEEP_DEPLOYMENTS} > 3 )); then
-            echo "::error::Invalid deployment retention count." >&2
-            exit 1
-          fi
-          keep=$((10#$KEEP_DEPLOYMENTS))
+          keep=3
 
           deployments=$(gh api --paginate \
             "repos/${GITHUB_REPOSITORY}/deployments?environment=github-pages&per_page=100" \
             --jq '.[] | select(.environment == "github-pages") | [.created_at, (.id | tostring)] | @tsv')
-          ids=$(printf '%s\n' "$deployments" | LC_ALL=C sort -r | tail -n "+$((keep + 1))" | cut -f 2)
+          ids=$(printf '%s\n' "$deployments" \
+            | LC_ALL=C sort -t $'\t' -k1,1r -k2,2nr \
+            | tail -n "+$((keep + 1))" \
+            | cut -f 2)
 
           if [[ -z "$ids" ]]; then
             echo "No old GitHub Pages deployments to prune. Keeping the $keep most recent."
