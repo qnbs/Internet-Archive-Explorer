@@ -13,9 +13,10 @@ An independent, client-side application for discovering, exploring, and organizi
 ## What you can do
 
 - Search Archive collections, filter and sort results, and inspect item details.
-- Browse the Videothek, Audiothek, Images Hub, Rec Room, Web Archive, Storyteller, and creator/uploader views.
+- Browse the Videothek, Audiothek, Images Hub, Rec Room, For You, Web Archive, Storyteller, and creator/uploader views.
 - Save favorites, tags, collections, and notes in a personal library; organize items with bulk actions.
 - Gather documents into Scriptorium worksets for reading, research, and note-taking.
+- Keep generated summaries, insights, and stories together in AI Archive.
 - Optionally use Gemini-powered features with your own Google API key.
 - Install the PWA and revisit the app shell and previously cached content offline.
 - Use the interface in English or German.
