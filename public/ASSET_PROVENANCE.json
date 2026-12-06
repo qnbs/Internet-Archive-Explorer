@@ -12,30 +12,32 @@
         "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==",
         "packagePath": "files/inter-latin-wght-normal.woff2",
         "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
-        "authoritativeSource": null
+        "authoritativeSource": "https://github.com/fontsource/font-files/tree/02b28c06b126c852a5b966b44aef777ca923f6f6/fonts/variable/inter",
+        "upstreamSource": "https://github.com/google/fonts",
+        "upstreamFontSource": "https://github.com/rsms/inter",
+        "fontVersion": "v20"
       },
       "distributionPaths": ["assets/inter-latin-wght-normal-*.woff2"],
       "targets": ["web", "pwa"],
-      "confidence": "medium",
+      "confidence": "high",
       "license": {
-        "status": "partially-verified",
+        "status": "verified",
         "spdxExpression": "OFL-1.1",
         "copyright": "The Inter Project Authors",
-        "attributionRequirements": "The installed package license text is included in THIRD_PARTY_NOTICES.md.",
-        "redistribution": "The installed package declares OFL-1.1 and is self-hosted in the production artifact; exact upstream file correspondence remains to be confirmed.",
-        "modification": "The Latin WOFF2 subset is distributed. Its exact upstream correspondence and modification history remain unverified.",
-        "trademark": "Reserved Font Name status has not been confirmed against the authoritative upstream font source.",
+        "attributionRequirements": "OFL-1.1 requires the copyright notice and full license to accompany redistribution; both are included in THIRD_PARTY_NOTICES.md.",
+        "redistribution": "OFL-1.1 permits embedding and bundling with software when the notice and license accompany each copy; the font may not be sold by itself.",
+        "modification": "The project emits the exact Fontsource WOFF2 bytes without modifying them. The package metadata identifies Inter v20; any modified font remains subject to OFL-1.1 conditions.",
+        "trademark": "The exact package license header declares no Reserved Font Name. This does not grant separate trademark or endorsement rights.",
         "evidence": [
-          "The resolved production package is @fontsource-variable/inter@5.3.0.",
-          "Its installed LICENSE declares SIL OFL-1.1 and names The Inter Project Authors.",
-          "The production artifact contains a self-hosted Latin WOFF2 subset."
+          "The npm registry release metadata for @fontsource-variable/inter@5.3.0 declares OFL-1.1 and records integrity sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==.",
+          "The npm provenance record associates the release with Fontsource commit 02b28c06b126c852a5b966b44aef777ca923f6f6; this Latin WOFF2 file at that commit is byte-identical to the installed package file.",
+          "Pinned Fontsource metadata identifies Inter v20, OFL-1.1, and Google Fonts as the source; the package copyright notice identifies The Inter Project Authors and https://github.com/rsms/inter.",
+          "The package LICENSE declares no Reserved Font Name after its copyright statement and is included in THIRD_PARTY_NOTICES.md.",
+          "The production asset checker verifies that source and emitted WOFF2 bytes remain identical."
         ],
-        "openQuestions": [
-          "Confirm the authoritative upstream source and exact correspondence of the distributed subset.",
-          "Confirm Reserved Font Name and subsetting/modification details against the authoritative upstream source."
-        ]
+        "openQuestions": []
       },
-      "decision": "Retain provisionally; do not substitute without a measured quality and performance comparison."
+      "decision": "Retain: the self-hosted Latin subset has verified OFL-1.1 provenance and is distributed with its notice; the existing system-font fallback remains available."
     },
     {
       "id": "inter-variable-latin-ext",
@@ -47,30 +49,32 @@
         "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==",
         "packagePath": "files/inter-latin-ext-wght-normal.woff2",
         "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
-        "authoritativeSource": null
+        "authoritativeSource": "https://github.com/fontsource/font-files/tree/02b28c06b126c852a5b966b44aef777ca923f6f6/fonts/variable/inter",
+        "upstreamSource": "https://github.com/google/fonts",
+        "upstreamFontSource": "https://github.com/rsms/inter",
+        "fontVersion": "v20"
       },
       "distributionPaths": ["assets/inter-latin-ext-wght-normal-*.woff2"],
       "targets": ["web", "pwa"],
-      "confidence": "medium",
+      "confidence": "high",
       "license": {
-        "status": "partially-verified",
+        "status": "verified",
         "spdxExpression": "OFL-1.1",
         "copyright": "The Inter Project Authors",
-        "attributionRequirements": "The installed package license text is included in THIRD_PARTY_NOTICES.md.",
-        "redistribution": "The installed package declares OFL-1.1 and is self-hosted in the production artifact; exact upstream file correspondence remains to be confirmed.",
-        "modification": "The Latin-ext WOFF2 subset is distributed. Its exact upstream correspondence and modification history remain unverified.",
-        "trademark": "Reserved Font Name status has not been confirmed against the authoritative upstream font source.",
+        "attributionRequirements": "OFL-1.1 requires the copyright notice and full license to accompany redistribution; both are included in THIRD_PARTY_NOTICES.md.",
+        "redistribution": "OFL-1.1 permits embedding and bundling with software when the notice and license accompany each copy; the font may not be sold by itself.",
+        "modification": "The project emits the exact Fontsource WOFF2 bytes without modifying them. The package metadata identifies Inter v20; any modified font remains subject to OFL-1.1 conditions.",
+        "trademark": "The exact package license header declares no Reserved Font Name. This does not grant separate trademark or endorsement rights.",
         "evidence": [
-          "The resolved production package is @fontsource-variable/inter@5.3.0.",
-          "Its installed LICENSE declares SIL OFL-1.1 and names The Inter Project Authors.",
-          "The production artifact contains a self-hosted Latin-ext WOFF2 subset."
+          "The npm registry release metadata for @fontsource-variable/inter@5.3.0 declares OFL-1.1 and records integrity sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==.",
+          "The npm provenance record associates the release with Fontsource commit 02b28c06b126c852a5b966b44aef777ca923f6f6; this Latin-ext WOFF2 file at that commit is byte-identical to the installed package file.",
+          "Pinned Fontsource metadata identifies Inter v20, OFL-1.1, and Google Fonts as the source; the package copyright notice identifies The Inter Project Authors and https://github.com/rsms/inter.",
+          "The package LICENSE declares no Reserved Font Name after its copyright statement and is included in THIRD_PARTY_NOTICES.md.",
+          "The production asset checker verifies that source and emitted WOFF2 bytes remain identical."
         ],
-        "openQuestions": [
-          "Confirm the authoritative upstream source and exact correspondence of the distributed subset.",
-          "Confirm Reserved Font Name and subsetting/modification details against the authoritative upstream source."
-        ]
+        "openQuestions": []
       },
-      "decision": "Retain provisionally; do not substitute without a measured quality and performance comparison."
+      "decision": "Retain: the self-hosted Latin-ext subset has verified OFL-1.1 provenance and is distributed with its notice; the existing system-font fallback remains available."
     },
     {
       "id": "pwa-icon-192",
