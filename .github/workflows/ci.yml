@@ -101,6 +101,8 @@ jobs:
           test -f dist/locales/en/common.json
           test -f dist/locales/de/common.json
           test -f dist/manifest.json
+          test -s dist/ASSET_PROVENANCE.json
+          cmp public/ASSET_PROVENANCE.json dist/ASSET_PROVENANCE.json
           test -f dist/icons/icon-192.png
           test -f dist/icons/icon-512.png
           for notice in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
@@ -115,6 +117,7 @@ jobs:
           PWA_SCREENSHOTS_DIR=dist/screenshots node scripts/check-pwa-screenshots.mjs
           node scripts/check-pwa-icons.mjs
           node -e "const fs=require('fs'); for (const f of ['icon-192.png','icon-512.png']) { const p='dist/icons/'+f; if (!fs.existsSync(p)) { console.error('Missing '+p); process.exit(1); } }"
+      - run: pnpm run check:asset-provenance
       - name: Verify GitHub Pages base paths in HTML
         run: |
           set -euo pipefail

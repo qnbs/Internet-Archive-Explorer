@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "scope": "Production web/PWA media files and assets referenced by the generated PWA manifest. This inventory records evidence and uncertainty; it does not grant or infer rights.",
+  "assets": [
+    {
+      "id": "inter-variable-latin",
+      "kind": "font",
+      "identity": "Inter variable font, Latin subset",
+      "source": {
+        "location": "npm:@fontsource-variable/inter",
+        "version": "5.3.0",
+        "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==",
+        "packagePath": "files/inter-latin-wght-normal.woff2",
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["assets/inter-latin-wght-normal-*.woff2"],
+      "targets": ["web", "pwa"],
+      "confidence": "medium",
+      "license": {
+        "status": "partially-verified",
+        "spdxExpression": "OFL-1.1",
+        "copyright": "The Inter Project Authors",
+        "attributionRequirements": "The installed package license text is included in THIRD_PARTY_NOTICES.md.",
+        "redistribution": "The installed package declares OFL-1.1 and is self-hosted in the production artifact; exact upstream file correspondence remains to be confirmed.",
+        "modification": "The Latin WOFF2 subset is distributed. Its exact upstream correspondence and modification history remain unverified.",
+        "trademark": "Reserved Font Name status has not been confirmed against the authoritative upstream font source.",
+        "evidence": [
+          "The resolved production package is @fontsource-variable/inter@5.3.0.",
+          "Its installed LICENSE declares SIL OFL-1.1 and names The Inter Project Authors.",
+          "The production artifact contains a self-hosted Latin WOFF2 subset."
+        ],
+        "openQuestions": [
+          "Confirm the authoritative upstream source and exact correspondence of the distributed subset.",
+          "Confirm Reserved Font Name and subsetting/modification details against the authoritative upstream source."
+        ]
+      },
+      "decision": "Retain provisionally; do not substitute without a measured quality and performance comparison."
+    },
+    {
+      "id": "inter-variable-latin-ext",
+      "kind": "font",
+      "identity": "Inter variable font, Latin-ext subset",
+      "source": {
+        "location": "npm:@fontsource-variable/inter",
+        "version": "5.3.0",
+        "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==",
+        "packagePath": "files/inter-latin-ext-wght-normal.woff2",
+        "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["assets/inter-latin-ext-wght-normal-*.woff2"],
+      "targets": ["web", "pwa"],
+      "confidence": "medium",
+      "license": {
+        "status": "partially-verified",
+        "spdxExpression": "OFL-1.1",
+        "copyright": "The Inter Project Authors",
+        "attributionRequirements": "The installed package license text is included in THIRD_PARTY_NOTICES.md.",
+        "redistribution": "The installed package declares OFL-1.1 and is self-hosted in the production artifact; exact upstream file correspondence remains to be confirmed.",
+        "modification": "The Latin-ext WOFF2 subset is distributed. Its exact upstream correspondence and modification history remain unverified.",
+        "trademark": "Reserved Font Name status has not been confirmed against the authoritative upstream font source.",
+        "evidence": [
+          "The resolved production package is @fontsource-variable/inter@5.3.0.",
+          "Its installed LICENSE declares SIL OFL-1.1 and names The Inter Project Authors.",
+          "The production artifact contains a self-hosted Latin-ext WOFF2 subset."
+        ],
+        "openQuestions": [
+          "Confirm the authoritative upstream source and exact correspondence of the distributed subset.",
+          "Confirm Reserved Font Name and subsetting/modification details against the authoritative upstream source."
+        ]
+      },
+      "decision": "Retain provisionally; do not substitute without a measured quality and performance comparison."
+    },
+    {
+      "id": "pwa-icon-192",
+      "kind": "pwa-icon",
+      "identity": "PWA 192x192 PNG icon",
+      "source": {
+        "location": "public/icons/icon-192.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "2fb7f743565cb68de9b645743f2bf7aea038009818ad5166c2e3a549151ec1a6",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["icons/icon-192.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; file presence and build inclusion do not establish redistribution rights.",
+        "modification": "Unknown.",
+        "trademark": "Unknown.",
+        "evidence": [
+          "The source file is present at public/icons/icon-192.png and the generated manifest references the distributed icon.",
+          "scripts/generate-pwa-assets.mjs can generate a fallback PNG when the source file is absent; the existing artwork's authorship and rights are not established by that behavior."
+        ],
+        "openQuestions": [
+          "Identify the artwork's author/rightsholder and applicable license.",
+          "Verify redistribution, modification, attribution, and any trademark conditions."
+        ]
+      },
+      "decision": "Retain provisionally while provenance is investigated; no rights conclusion is made."
+    },
+    {
+      "id": "pwa-icon-512",
+      "kind": "pwa-icon",
+      "identity": "PWA 512x512 PNG icon",
+      "source": {
+        "location": "public/icons/icon-512.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "642984ff349742fd3443ac096e17aa0f1d9d0c2ac4dd11a111ff714655719750",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["icons/icon-512.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; file presence and build inclusion do not establish redistribution rights.",
+        "modification": "Unknown.",
+        "trademark": "Unknown.",
+        "evidence": [
+          "The source file is present at public/icons/icon-512.png and the generated manifest references the distributed icon.",
+          "scripts/generate-pwa-assets.mjs can generate a fallback PNG when the source file is absent; the existing artwork's authorship and rights are not established by that behavior."
+        ],
+        "openQuestions": [
+          "Identify the artwork's author/rightsholder and applicable license.",
+          "Verify redistribution, modification, attribution, and any trademark conditions."
+        ]
+      },
+      "decision": "Retain provisionally while provenance is investigated; no rights conclusion is made."
+    },
+    {
+      "id": "pwa-inline-svg-icon",
+      "kind": "embedded-pwa-icon",
+      "identity": "Inline SVG PWA icon",
+      "source": {
+        "location": "public/manifest.template.json#/icons/2/src",
+        "version": null,
+        "integrity": null,
+        "sha256": "5e4367dd2e3dd828bfa5c8945f5fb8596374ed133a22e311570ac932fd32dc4c",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["manifest.json#/icons/2/src"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; the SVG is embedded as a data URI in the generated manifest.",
+        "modification": "Unknown.",
+        "trademark": "Unknown.",
+        "evidence": [
+          "public/manifest.template.json contains an image/svg+xml data URI at icons[2].src, which is copied into the generated production manifest."
+        ],
+        "openQuestions": [
+          "Establish the SVG's authorship/source and applicable license.",
+          "Verify redistribution, modification, attribution, and any trademark conditions."
+        ]
+      },
+      "decision": "Retain provisionally while provenance is investigated; no rights conclusion is made."
+    },
+    {
+      "id": "pwa-screenshot-narrow-explore",
+      "kind": "pwa-screenshot",
+      "identity": "PWA screenshot: narrow explore view",
+      "source": {
+        "location": "public/screenshots/narrow-explore.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "56012b3abb3b2570c4b9419b7822d2f114ca7a2cdb010a37ee0d925aa1386555",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["screenshots/narrow-explore.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
+        "modification": "Unknown.",
+        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "evidence": [
+          "The source file is present at public/screenshots/narrow-explore.png and is referenced by the generated PWA manifest."
+        ],
+        "openQuestions": [
+          "Record capture provenance and identify any Archive items or other third-party content shown.",
+          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+        ]
+      },
+      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+    },
+    {
+      "id": "pwa-screenshot-narrow-detail",
+      "kind": "pwa-screenshot",
+      "identity": "PWA screenshot: narrow item detail view",
+      "source": {
+        "location": "public/screenshots/narrow-detail.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "240bd266bda84f1f13c5f6f51edd12d777f5b0964508e1217b58a88fe6494ac4",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["screenshots/narrow-detail.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
+        "modification": "Unknown.",
+        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "evidence": [
+          "The source file is present at public/screenshots/narrow-detail.png and is referenced by the generated PWA manifest."
+        ],
+        "openQuestions": [
+          "Record capture provenance and identify any Archive items or other third-party content shown.",
+          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+        ]
+      },
+      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+    },
+    {
+      "id": "pwa-screenshot-wide-library",
+      "kind": "pwa-screenshot",
+      "identity": "PWA screenshot: wide library view",
+      "source": {
+        "location": "public/screenshots/wide-library.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "5aec4015ee4de30d896bd1649535d9f11b712fc1db175a96535a650836e66815",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["screenshots/wide-library.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
+        "modification": "Unknown.",
+        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "evidence": [
+          "The source file is present at public/screenshots/wide-library.png and is referenced by the generated PWA manifest."
+        ],
+        "openQuestions": [
+          "Record capture provenance and identify any Archive items or other third-party content shown.",
+          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+        ]
+      },
+      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+    },
+    {
+      "id": "pwa-screenshot-wide-videothek",
+      "kind": "pwa-screenshot",
+      "identity": "PWA screenshot: wide Videothek view",
+      "source": {
+        "location": "public/screenshots/wide-videothek.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "1d826f8f44f6cbdfd33fd6c7607b32447fdef9c3fcce3b6ff78e6648166af39c",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["screenshots/wide-videothek.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
+        "modification": "Unknown.",
+        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "evidence": [
+          "The source file is present at public/screenshots/wide-videothek.png and is referenced by the generated PWA manifest."
+        ],
+        "openQuestions": [
+          "Record capture provenance and identify any Archive items or other third-party content shown.",
+          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+        ]
+      },
+      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+    },
+    {
+      "id": "pwa-screenshot-wide-scriptorium",
+      "kind": "pwa-screenshot",
+      "identity": "PWA screenshot: wide Scriptorium view",
+      "source": {
+        "location": "public/screenshots/wide-scriptorium.png",
+        "version": null,
+        "integrity": null,
+        "sha256": "f42e71c6be5798a5b07ef4de52860fd5a8079b67b4dd82c80842fa03540a8d1f",
+        "authoritativeSource": null
+      },
+      "distributionPaths": ["screenshots/wide-scriptorium.png"],
+      "targets": ["web", "pwa"],
+      "confidence": "low",
+      "license": {
+        "status": "unresolved",
+        "spdxExpression": null,
+        "copyright": null,
+        "attributionRequirements": "Unknown.",
+        "redistribution": "Unknown; screenshot contents may include Internet Archive items or other third-party material.",
+        "modification": "Unknown.",
+        "trademark": "Any marks appearing in the capture have not been individually qualified.",
+        "evidence": [
+          "The source file is present at public/screenshots/wide-scriptorium.png and is referenced by the generated PWA manifest."
+        ],
+        "openQuestions": [
+          "Record capture provenance and identify any Archive items or other third-party content shown.",
+          "Verify rights to reproduce and distribute the screenshot and its embedded content."
+        ]
+      },
+      "decision": "Retain provisionally while source and embedded-content rights are investigated."
+    }
+  ]
+}

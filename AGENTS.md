@@ -346,6 +346,12 @@ GitHub Actions `.github/workflows/ci.yml` runs:
   its per-package license texts and explicit unresolved entries. Run
   `pnpm run check:third-party-notices` after dependency changes. Do not invent missing attribution.
   Add a `NOTICE` file only when a verified project or upstream attribution obligation requires it.
+- Keep `public/ASSET_PROVENANCE.json` aligned with material media emitted in the web/PWA build and
+  assets referenced by the PWA manifest. Record unresolved rights explicitly; file presence is not
+  proof of ownership. After building, run `pnpm run check:asset-provenance` to detect new, missing,
+  changed, or no-longer-distributed media, plus package lock-integrity and manifest-reference drift.
+  For npm-sourced assets, record the exact package file path and its SHA-256 alongside the package
+  version and lockfile integrity so emitted bytes can be checked against the installed source file.
 
 ### Dependabot
 
