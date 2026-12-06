@@ -6,12 +6,11 @@ on:
     types: [completed]
     branches: [main]
 
-permissions:
-  contents: read
-  actions: read
-  pages: write
-  id-token: write
-  deployments: write
+permissions: {}
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -19,9 +18,12 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
-    concurrency:
-      group: pages-deploy
-      cancel-in-progress: true
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+      deployments: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -191,17 +193,6 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
-  prune:
-    name: Prune old Pages deployments
-    needs: deploy
-    if: needs.deploy.result == 'success'
-    concurrency:
-      group: pages-deployment-retention
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    permissions:
-      deployments: write
-    steps:
       - name: Prune old deployments
         env:
           GH_TOKEN: ${{ github.token }}
@@ -244,3 +235,15 @@ jobs:
             exit 1
           fi
           echo "Pruning complete. $remaining GitHub Pages deployment(s) remain."
+
+      - name: Verify deployment source is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          current_main_sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current_main_sha" != "$SOURCE_SHA" ]]; then
+            echo "::error::Main advanced during deployment: Pages contains $SOURCE_SHA while current main is $current_main_sha. The queued deployment for current main must complete next."
+            exit 1
+          fi
