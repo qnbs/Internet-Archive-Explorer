@@ -3,11 +3,12 @@
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
  * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
 const CACHE_API = `ia-explorer-api-${CACHE_VERSION}`;
 const CACHE_IMAGES = `ia-explorer-images-${CACHE_VERSION}`;
 const CACHE_STATIC = `ia-explorer-static-${CACHE_VERSION}`;
+const CACHE_PREFIX = 'ia-explorer-';
 const API_HOSTNAMES = new Set(['archive.org', 'www.archive.org', 'web.archive.org']);
 const IMAGE_HOSTNAMES = new Set(['archive.org', 'www.archive.org']);
 /** Default for navigation, images, static assets */
@@ -306,7 +307,11 @@ self.addEventListener('activate', (event) => {
 
       const keys = await caches.keys();
       const keep = new Set([CACHE_SHELL, CACHE_API, CACHE_IMAGES, CACHE_STATIC]);
-      await Promise.all(keys.filter((name) => !keep.has(name)).map((name) => caches.delete(name)));
+      await Promise.all(
+        keys
+          .filter((name) => name.startsWith(CACHE_PREFIX) && !keep.has(name))
+          .map((name) => caches.delete(name)),
+      );
 
       await self.clients.claim();
     })(),
