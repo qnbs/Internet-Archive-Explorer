@@ -58,6 +58,7 @@ for (const [label, url] of PAGES) {
 
 test('a11y: Skip-Link ist sichtbar bei Fokus', async ({ page }) => {
   await page.goto('./');
+  await page.waitForSelector('#main-content', { timeout: 15_000 });
   await page.keyboard.press('Tab');
   const skipLink = page.locator('a[href="#main-content"]');
   await expect(skipLink).toBeVisible();
