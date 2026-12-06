@@ -168,7 +168,11 @@ function formatPackage(item) {
 
 function licenseFiles(packageDirectory) {
   return readdirSync(packageDirectory, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /^(licen[cs]e|copying|notice)(\.|$)/i.test(entry.name))
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        /^(licen[cs]e|copying|notice|copyright|patents)([._-]|$)/i.test(entry.name),
+    )
     .map((entry) => entry.name)
     .sort();
 }
