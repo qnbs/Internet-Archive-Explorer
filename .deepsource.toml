@@ -17,6 +17,9 @@ enabled = true
 name = "docker"
 enabled = true
 
+  [analyzers.meta]
+  dockerfile_paths = [".devcontainer/Dockerfile"]
+
 [[analyzers]]
 name = "shell"
 enabled = true
