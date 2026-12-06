@@ -120,6 +120,7 @@ See the [deployment guide](docs/DEPLOYMENT.md) for operational details.
 - [Security policy](.github/SECURITY.md)
 - [Copyright and license notice](NOTICE)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Web/PWA asset provenance inventory](public/ASSET_PROVENANCE.json)
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Release process](docs/release-process.md)
 - [Changelog](CHANGELOG.md)

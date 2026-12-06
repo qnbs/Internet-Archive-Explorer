@@ -14,6 +14,7 @@
     "capture:pwa-screenshots": "node scripts/capture-pwa-screenshots.mjs",
     "check:pwa-screenshots": "node scripts/check-pwa-screenshots.mjs",
     "check:pwa-icons": "node scripts/check-pwa-icons.mjs",
+    "check:asset-provenance": "node scripts/check-asset-provenance.mjs",
     "generate:third-party-notices": "node scripts/generate-third-party-notices.mjs",
     "check:third-party-notices": "node scripts/generate-third-party-notices.mjs --check",
     "prebuild": "pnpm run generate:manifest && pnpm run sync:locales && pnpm run generate:third-party-notices",
