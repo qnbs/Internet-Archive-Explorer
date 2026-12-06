@@ -65,7 +65,7 @@ Copy `.env.example` to `.env.local` only if you need optional local configuratio
 
 `pnpm run check` runs Biome, TypeScript, and the unit tests. The main CI workflow also runs the security audit, locale check, coverage-enabled unit tests, production build and bundle budgets, browser/accessibility tests, and Lighthouse CI.
 
-To run the main CI checks locally:
+For a subset of CI checks you can run locally:
 
 ```bash
 pnpm install --frozen-lockfile
