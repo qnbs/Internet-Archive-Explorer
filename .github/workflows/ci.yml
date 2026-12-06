@@ -23,6 +23,9 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
       - name: Generate and validate lockfile SBOM
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -317,6 +320,7 @@ jobs:
       - security
       - static-analysis
       - unit
+      - sbom-lockfile
       - build-bundle
       - e2e-a11y
       - cross-browser-smoke
@@ -339,6 +343,7 @@ jobs:
           check security "${{ needs.security.result }}"
           check static-analysis "${{ needs.static-analysis.result }}"
           check unit "${{ needs.unit.result }}"
+          check sbom-lockfile "${{ needs.sbom-lockfile.result }}"
           check build-bundle "${{ needs.build-bundle.result }}"
           check e2e-a11y "${{ needs.e2e-a11y.result }}"
           check cross-browser-smoke "${{ needs.cross-browser-smoke.result }}"

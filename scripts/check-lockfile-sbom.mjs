@@ -49,7 +49,12 @@ function validateDocumentMetadata(sbom, syftVersion) {
   );
 }
 
-function validatePackages(packages) {
+function registerSpdxId(spdxId, elementIds) {
+  assertCondition(!elementIds.has(spdxId), `Duplicate SPDX element identifier: ${spdxId}.`);
+  elementIds.add(spdxId);
+}
+
+function validatePackages(packages, elementIds) {
   const packageIds = new Set();
   let declaredNoAssertionCount = 0;
   let concludedNoAssertionCount = 0;
@@ -59,10 +64,7 @@ function validatePackages(packages) {
       typeof pkg.SPDXID === 'string' && pkg.SPDXID.startsWith('SPDXRef-'),
       'Every package must have a valid SPDX identifier.',
     );
-    assertCondition(
-      !packageIds.has(pkg.SPDXID),
-      `Duplicate package SPDX identifier: ${pkg.SPDXID}.`,
-    );
+    registerSpdxId(pkg.SPDXID, elementIds);
     packageIds.add(pkg.SPDXID);
     assertCondition(
       typeof pkg.name === 'string' && pkg.name.length > 0,
@@ -80,6 +82,14 @@ function validatePackages(packages) {
       typeof pkg.licenseConcluded === 'string' && pkg.licenseConcluded.length > 0,
       `Concluded license is missing: ${pkg.name}.`,
     );
+    assertCondition(
+      pkg.licenseDeclared === 'NOASSERTION',
+      `Declared license must remain NOASSERTION: ${pkg.name}.`,
+    );
+    assertCondition(
+      pkg.licenseConcluded === 'NOASSERTION',
+      `Concluded license must remain NOASSERTION: ${pkg.name}.`,
+    );
     declaredNoAssertionCount += Number(pkg.licenseDeclared === 'NOASSERTION');
     concludedNoAssertionCount += Number(pkg.licenseConcluded === 'NOASSERTION');
   }
@@ -87,7 +97,7 @@ function validatePackages(packages) {
   return { packageIds, declaredNoAssertionCount, concludedNoAssertionCount };
 }
 
-function validateFiles(files, expectedLockfileSha256) {
+function validateFiles(files, expectedLockfileSha256, elementIds) {
   const fileIds = new Set();
   const lockfileEntries = files.filter((file) => file?.fileName === 'pnpm-lock.yaml');
   assertCondition(
@@ -99,7 +109,7 @@ function validateFiles(files, expectedLockfileSha256) {
       isRecord(file) && typeof file.SPDXID === 'string' && file.SPDXID.startsWith('SPDXRef-'),
       'Every SPDX file must have a valid SPDX identifier.',
     );
-    assertCondition(!fileIds.has(file.SPDXID), `Duplicate file SPDX identifier: ${file.SPDXID}.`);
+    registerSpdxId(file.SPDXID, elementIds);
     fileIds.add(file.SPDXID);
   }
   const lockfileSha256 = lockfileEntries[0].checksums?.find(
@@ -113,7 +123,7 @@ function validateFiles(files, expectedLockfileSha256) {
   return fileIds;
 }
 
-function getDescribedPackageIds(relationships) {
+function getDescribedPackageIds(relationships, packageIds) {
   const describedPackageIds = new Set(
     relationships
       .filter(
@@ -124,7 +134,7 @@ function getDescribedPackageIds(relationships) {
       .map((relationship) => relationship.relatedSpdxElement),
   );
   assertCondition(
-    describedPackageIds.size === 1,
+    describedPackageIds.size === 1 && packageIds.has([...describedPackageIds][0]),
     'SBOM must describe exactly one lockfile root package.',
   );
 
@@ -183,17 +193,18 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
   const { packages, files, relationships } = sbom;
   assertCondition(Array.isArray(packages) && packages.length > 0, 'SBOM has no packages.');
   assertCondition(Array.isArray(files), 'SPDX files must be an array.');
+  assertCondition(Array.isArray(relationships), 'SPDX relationships must be an array.');
   assertCondition(
-    Array.isArray(relationships) && relationships.length > 0,
+    relationships.some((relationship) => relationship?.relationshipType === 'DEPENDENCY_OF'),
     'SBOM has no dependency relationships.',
   );
 
-  const packageMetadata = validatePackages(packages);
-  const fileIds = validateFiles(files, expectedLockfileSha256);
-  const describedPackageIds = getDescribedPackageIds(relationships);
+  const elementIds = new Set([DOCUMENT_ID]);
+  const packageMetadata = validatePackages(packages, elementIds);
+  validateFiles(files, expectedLockfileSha256, elementIds);
+  const describedPackageIds = getDescribedPackageIds(relationships, packageMetadata.packageIds);
   const npmPurls = getNpmPurls(packages, describedPackageIds);
-  const knownIds = new Set([DOCUMENT_ID, ...packageMetadata.packageIds, ...fileIds]);
-  validateRelationships(relationships, knownIds);
+  validateRelationships(relationships, elementIds);
 
   return {
     packageCount: packages.length,
