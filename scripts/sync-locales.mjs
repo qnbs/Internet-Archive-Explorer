@@ -119,9 +119,7 @@ for (const lang of targetLangs) {
 
         // Also update the already-copied public/locales file
         const pubPath = path.join(targetLocalesDir, lang, nsFile);
-        if (readFileNoFollow(targetLocalesDir, pubPath) !== undefined) {
-          writeFileNoFollow(targetLocalesDir, pubPath, serializedTarget);
-        }
+        writeFileNoFollow(targetLocalesDir, pubPath, serializedTarget);
       }
     }
   }
