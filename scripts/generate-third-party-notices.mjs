@@ -141,7 +141,12 @@ function packageRepository(packageJson, fallback) {
     const url = new URL(rawSource.replace(/^git\+/, ''));
     url.username = '';
     url.password = '';
-    if (url.protocol === 'git:' || url.protocol === 'ssh:') url.protocol = 'https:';
+    if (url.protocol === 'git:' || url.protocol === 'ssh:') {
+      return `https://${url.host}${url.pathname.replace(/\.git$/, '')}${url.search}${url.hash}`.replace(
+        /\/$/,
+        '',
+      );
+    }
     url.pathname = url.pathname.replace(/\.git$/, '');
     return url.toString().replace(/\/$/, '');
   } catch {
@@ -155,15 +160,67 @@ function markdownCell(value) {
     .replaceAll('\n', ' ');
 }
 
-function formatPackage(item) {
-  const versions = [...(item.versions || [])].sort();
-  return {
-    name: item.name,
-    version: versions.join(', '),
-    id: `${item.name}@${versions.join(',')}`,
-    declaredLicense: item.license || 'NOASSERTION',
-    directory: item.paths?.[0],
-  };
+function collectPackages(licenseGroups) {
+  const packagesById = new Map();
+
+  for (const entries of Object.values(licenseGroups)) {
+    for (const entry of entries) {
+      const expectedVersions = new Set(entry.versions || []);
+      const paths = [...new Set(entry.paths || [])];
+      const foundVersions = new Set();
+
+      if (expectedVersions.size === 0 || paths.length === 0) {
+        throw new Error(`pnpm did not provide versions and installed paths for ${entry.name}.`);
+      }
+
+      for (const directory of paths) {
+        const packageJson = JSON.parse(readFileSync(path.join(directory, 'package.json'), 'utf8'));
+        const version = packageJson.version;
+        if (packageJson.name !== entry.name || !expectedVersions.has(version)) {
+          throw new Error(
+            `Installed package identity does not match pnpm inventory for ${entry.name}.`,
+          );
+        }
+
+        foundVersions.add(version);
+        const id = `${entry.name}@${version}`;
+        const declaredLicense = entry.license || 'NOASSERTION';
+        const item = packagesById.get(id) || {
+          name: entry.name,
+          version,
+          id,
+          declaredLicense,
+          locations: [],
+        };
+        if (item.declaredLicense !== declaredLicense) {
+          throw new Error(`Conflicting declared license metadata for ${id}.`);
+        }
+
+        item.locations.push({
+          directory,
+          source: packageRepository(packageJson, packageJson.homepage),
+        });
+        packagesById.set(id, item);
+      }
+
+      if (foundVersions.size !== expectedVersions.size) {
+        throw new Error(`pnpm inventory has versions without installed paths for ${entry.name}.`);
+      }
+    }
+  }
+
+  return [...packagesById.values()]
+    .map((item) => ({
+      ...item,
+      locations: item.locations.sort((left, right) => compareText(left.directory, right.directory)),
+      sources: [...new Set(item.locations.map((location) => location.source).filter(Boolean))].sort(
+        compareText,
+      ),
+    }))
+    .sort(
+      (left, right) =>
+        compareText(left.name, right.name) || compareText(left.version, right.version),
+    );
 }
 
 function licenseFiles(packageDirectory) {
@@ -187,12 +244,7 @@ const inventoryOutput = execFileSync('pnpm', ['licenses', 'list', '--prod', '--j
   encoding: 'utf8',
 });
 const licenseGroups = JSON.parse(inventoryOutput);
-const packages = Object.entries(licenseGroups)
-  .flatMap(([, entries]) => entries)
-  .map(formatPackage)
-  .sort(
-    (left, right) => compareText(left.name, right.name) || compareText(left.version, right.version),
-  );
+const packages = collectPackages(licenseGroups);
 
 if (packages.length === 0) {
   throw new Error('pnpm returned an empty production dependency license inventory.');
@@ -203,24 +255,18 @@ const unresolved = [];
 const inventoryRows = [];
 
 for (const item of packages) {
-  if (!item.directory) {
-    throw new Error(`pnpm did not provide an installed package path for ${item.id}.`);
-  }
-
-  const packageJsonPath = path.join(item.directory, 'package.json');
-  const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
-  const source = packageRepository(packageJson, packageJson.homepage);
-  const files = licenseFiles(item.directory);
   const evidence = upstreamEvidence.get(item.name);
   const expectedUnresolved = unresolvedEvidence.get(item.id);
-  const texts = files.map((file) => ({
-    file,
-    source,
-    text: readFileSync(path.join(item.directory, file), 'utf8')
-      .replace(/\r\n/g, '\n')
-      .replace(/[ \t]+$/gm, '')
-      .trimEnd(),
-  }));
+  const texts = item.locations.flatMap(({ directory, source }) =>
+    licenseFiles(directory).map((file) => ({
+      file,
+      source,
+      text: readFileSync(path.join(directory, file), 'utf8')
+        .replace(/\r\n/g, '\n')
+        .replace(/[ \t]+$/gm, '')
+        .trimEnd(),
+    })),
+  );
 
   if (item.declaredLicense === 'NOASSERTION' && !expectedUnresolved) {
     throw new Error(
@@ -250,7 +296,11 @@ for (const item of packages) {
         `No installed license text or reviewed upstream evidence for ${item.id}; qualify it before updating notices.`,
       );
     }
-    unresolved.push({ ...item, ...expectedUnresolved, source });
+    unresolved.push({
+      ...item,
+      ...expectedUnresolved,
+      source: item.sources[0] || expectedUnresolved.source,
+    });
   } else if (expectedUnresolved) {
     throw new Error(
       `${item.id} now has installed license text; remove its stale unresolved-evidence record after review.`,
@@ -259,7 +309,7 @@ for (const item of packages) {
 
   const packageStatus = texts.length > 0 ? 'License text included' : 'Unresolved; see below';
   inventoryRows.push(
-    `| \`${markdownCell(item.name)}\` | \`${markdownCell(item.version)}\` | ${markdownCell(item.declaredLicense)} | ${markdownCell(source)} | ${packageStatus} |`,
+    `| \`${markdownCell(item.name)}\` | \`${markdownCell(item.version)}\` | ${markdownCell(item.declaredLicense)} | ${markdownCell(item.sources.join(', '))} | ${packageStatus} |`,
   );
 
   for (const entry of texts) {
@@ -365,10 +415,7 @@ if (unresolved.length > 0) {
   }
 }
 
-const generated = `${lines
-  .join('\n')
-  .replace(/\n{3,}/g, '\n\n')
-  .trimEnd()}\n`;
+const generated = `${lines.join('\n').trimEnd()}\n`;
 
 if (checkOnly) {
   const existing = readFileSync(outputPath, 'utf8');

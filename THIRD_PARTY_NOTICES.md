@@ -47,8 +47,10 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `@radix-ui/react-id` | `1.1.1` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-portal` | `1.1.9` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-presence` | `1.1.5` | MIT | https://github.com/radix-ui/primitives | License text included |
-| `@radix-ui/react-primitive` | `2.1.3, 2.1.4` | MIT | https://github.com/radix-ui/primitives | License text included |
-| `@radix-ui/react-slot` | `1.2.3, 1.2.4` | MIT | https://github.com/radix-ui/primitives | License text included |
+| `@radix-ui/react-primitive` | `2.1.3` | MIT | https://github.com/radix-ui/primitives | License text included |
+| `@radix-ui/react-primitive` | `2.1.4` | MIT | https://github.com/radix-ui/primitives | License text included |
+| `@radix-ui/react-slot` | `1.2.3` | MIT | https://github.com/radix-ui/primitives | License text included |
+| `@radix-ui/react-slot` | `1.2.4` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-use-callback-ref` | `1.1.1` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-use-controllable-state` | `1.2.2` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-use-effect-event` | `0.0.2` | MIT | https://github.com/radix-ui/primitives | License text included |
@@ -63,19 +65,19 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `@types/trusted-types` | `2.0.7` | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | License text included |
 | `agent-base` | `7.1.4` | MIT | https://github.com/TooTallNate/proxy-agents | License text included |
 | `aria-hidden` | `1.2.6` | MIT | https://github.com/theKashey/aria-hidden | License text included |
-| `balanced-match` | `4.0.4` | MIT | git://github.com/juliangruber/balanced-match | License text included |
-| `base64-js` | `1.5.1` | MIT | git://github.com/beatgammit/base64-js | License text included |
+| `balanced-match` | `4.0.4` | MIT | https://github.com/juliangruber/balanced-match | License text included |
+| `base64-js` | `1.5.1` | MIT | https://github.com/beatgammit/base64-js | License text included |
 | `bignumber.js` | `9.3.1` | MIT | https://github.com/MikeMcl/bignumber.js | License text included |
 | `brace-expansion` | `5.0.12` | MIT | https://github.com/juliangruber/brace-expansion | License text included |
 | `buffer-equal-constant-time` | `1.0.1` | BSD-3-Clause | https://github.com/goinstant/buffer-equal-constant-time | License text included |
 | `cmdk` | `1.1.1` | MIT | https://github.com/pacocoursey/cmdk | License text included |
 | `cookie` | `1.1.1` | MIT | jshttp/cookie | License text included |
 | `csstype` | `3.2.3` | MIT | https://github.com/frenic/csstype | License text included |
-| `data-uri-to-buffer` | `4.0.1` | MIT | git://github.com/TooTallNate/node-data-uri-to-buffer | License text included |
-| `debug` | `4.4.3` | MIT | git://github.com/debug-js/debug | License text included |
+| `data-uri-to-buffer` | `4.0.1` | MIT | https://github.com/TooTallNate/node-data-uri-to-buffer | License text included |
+| `debug` | `4.4.3` | MIT | https://github.com/debug-js/debug | License text included |
 | `detect-node-es` | `1.1.0` | MIT | https://github.com/thekashey/detect-node | License text included |
-| `dompurify` | `3.5.1` | (MPL-2.0 OR Apache-2.0) | git://github.com/cure53/DOMPurify | License text included |
-| `ecdsa-sig-formatter` | `1.0.11` | Apache-2.0 | ssh://github.com/Brightspace/node-ecdsa-sig-formatter | License text included |
+| `dompurify` | `3.5.1` | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify | License text included |
+| `ecdsa-sig-formatter` | `1.0.11` | Apache-2.0 | https://github.com/Brightspace/node-ecdsa-sig-formatter | License text included |
 | `extend` | `3.0.2` | MIT | https://github.com/justmoon/node-extend | License text included |
 | `fetch-blob` | `3.2.0` | MIT | https://github.com/node-fetch/fetch-blob | License text included |
 | `formdata-polyfill` | `4.0.10` | MIT | https://github.com/jimmywarting/FormData | License text included |
@@ -90,12 +92,12 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `jotai` | `2.18.0` | MIT | https://github.com/pmndrs/jotai | License text included |
 | `js-tokens` | `4.0.0` | MIT | lydell/js-tokens | License text included |
 | `json-bigint` | `1.0.0` | MIT | https://github.com/sidorares/json-bigint | License text included |
-| `jwa` | `2.0.1` | MIT | git://github.com/brianloveswords/node-jwa | License text included |
-| `jws` | `4.0.1` | MIT | git://github.com/brianloveswords/node-jws | License text included |
+| `jwa` | `2.0.1` | MIT | https://github.com/brianloveswords/node-jwa | License text included |
+| `jws` | `4.0.1` | MIT | https://github.com/brianloveswords/node-jws | License text included |
 | `long` | `5.3.2` | Apache-2.0 | https://github.com/dcodeIO/long.js | License text included |
-| `lru-cache` | `11.5.2` | BlueOak-1.0.0 | ssh://github.com/isaacs/node-lru-cache | License text included |
+| `lru-cache` | `11.5.2` | BlueOak-1.0.0 | https://github.com/isaacs/node-lru-cache | License text included |
 | `lucide-react` | `1.51.0` | ISC | https://github.com/lucide-icons/lucide | License text included |
-| `minimatch` | `11.0.10` | BlueOak-1.0.0 | ssh://github.com/isaacs/minimatch | License text included |
+| `minimatch` | `11.0.10` | BlueOak-1.0.0 | https://github.com/isaacs/minimatch | License text included |
 | `minipass` | `7.1.3` | BlueOak-1.0.0 | https://github.com/isaacs/minipass | License text included |
 | `motion-dom` | `12.35.1` | MIT | https://github.com/motiondivision/motion | License text included |
 | `motion-utils` | `12.29.2` | MIT | https://github.com/motiondivision/motion | License text included |
@@ -113,9 +115,9 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `react-router` | `7.18.7` | MIT | https://github.com/remix-run/react-router | License text included |
 | `react-router-dom` | `7.18.7` | MIT | https://github.com/remix-run/react-router | License text included |
 | `react-style-singleton` | `2.2.3` | MIT | https://github.com/theKashey/react-style-singleton | License text included |
-| `retry` | `0.13.1` | MIT | git://github.com/tim-kos/node-retry | License text included |
-| `rimraf` | `3.0.2` | ISC | git://github.com/isaacs/rimraf | License text included |
-| `safe-buffer` | `5.2.1` | MIT | git://github.com/feross/safe-buffer | License text included |
+| `retry` | `0.13.1` | MIT | https://github.com/tim-kos/node-retry | License text included |
+| `rimraf` | `3.0.2` | ISC | https://github.com/isaacs/rimraf | License text included |
+| `safe-buffer` | `5.2.1` | MIT | https://github.com/feross/safe-buffer | License text included |
 | `scheduler` | `0.28.0` | MIT | https://github.com/react/react | License text included |
 | `set-cookie-parser` | `2.7.2` | MIT | nfriedly/set-cookie-parser | License text included |
 | `tslib` | `2.8.1` | 0BSD | https://github.com/Microsoft/tslib | License text included |
@@ -127,7 +129,7 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `ws` | `8.23.1` | MIT | https://github.com/websockets/ws | License text included |
 | `zod` | `4.6.7` | MIT | https://github.com/colinhacks/zod | License text included |
 
-The inventory contains 111 resolved production package records and 57 distinct included license/notice text blocks.
+The inventory contains 113 resolved production package records and 57 distinct included license/notice text blocks.
 
 ## Included license and notice texts
 
@@ -233,6 +235,7 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 
+
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
@@ -324,7 +327,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ### `@google/genai@1.43.0`, `dompurify@3.5.1`, `gaxios@7.1.3`, `gcp-metadata@8.1.2`, `google-auth-library@10.6.1`, `google-logging-utils@1.1.3`, `long@5.3.2`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/cure53/DOMPurify>, <https://github.com/dcodeIO/long.js>, <https://github.com/googleapis/google-cloud-node-core>, <https://github.com/googleapis/js-genai>.
+Package source/homepage: <https://github.com/cure53/DOMPurify>, <https://github.com/dcodeIO/long.js>, <https://github.com/googleapis/google-cloud-node-core>, <https://github.com/googleapis/js-genai>.
 Included-text SHA-256: `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd`.
 
 ```text
@@ -535,7 +538,7 @@ Included-text SHA-256: `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b
 ### `@isaacs/nonrecursive-glob-match@1.1.0`, `lru-cache@11.5.2`, `minipass@7.1.3`, `path-scurry@3.0.3`
 
 Source file(s): `LICENSE.md`.
-Package source/homepage: <https://github.com/isaacs/minipass>, <https://github.com/isaacs/path-scurry>, <ssh://github.com/isaacs/node-lru-cache>.
+Package source/homepage: <https://github.com/isaacs/minipass>, <https://github.com/isaacs/node-lru-cache>, <https://github.com/isaacs/path-scurry>.
 Included-text SHA-256: `1a9975c75cfc205b54615d0f0daad869a240f5e348eb1a3d431fc7644dd5fd67`.
 
 ```text
@@ -631,7 +634,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### `@radix-ui/primitive@1.1.3`, `@radix-ui/react-compose-refs@1.1.2`, `@radix-ui/react-context@1.1.2`, `@radix-ui/react-dialog@1.1.15`, `@radix-ui/react-dismissable-layer@1.1.11`, `@radix-ui/react-focus-guards@1.1.3`, `@radix-ui/react-focus-scope@1.1.7`, `@radix-ui/react-id@1.1.1`, `@radix-ui/react-portal@1.1.9`, `@radix-ui/react-presence@1.1.5`, `@radix-ui/react-primitive@2.1.3,2.1.4`, `@radix-ui/react-slot@1.2.3,1.2.4`, `@radix-ui/react-use-callback-ref@1.1.1`, `@radix-ui/react-use-controllable-state@1.2.2`, `@radix-ui/react-use-effect-event@0.0.2`, `@radix-ui/react-use-escape-keydown@1.1.1`, `@radix-ui/react-use-layout-effect@1.1.1`
+### `@radix-ui/primitive@1.1.3`, `@radix-ui/react-compose-refs@1.1.2`, `@radix-ui/react-context@1.1.2`, `@radix-ui/react-dialog@1.1.15`, `@radix-ui/react-dismissable-layer@1.1.11`, `@radix-ui/react-focus-guards@1.1.3`, `@radix-ui/react-focus-scope@1.1.7`, `@radix-ui/react-id@1.1.1`, `@radix-ui/react-portal@1.1.9`, `@radix-ui/react-presence@1.1.5`, `@radix-ui/react-primitive@2.1.3`, `@radix-ui/react-primitive@2.1.4`, `@radix-ui/react-slot@1.2.3`, `@radix-ui/react-slot@1.2.4`, `@radix-ui/react-use-callback-ref@1.1.1`, `@radix-ui/react-use-controllable-state@1.2.2`, `@radix-ui/react-use-effect-event@0.0.2`, `@radix-ui/react-use-escape-keydown@1.1.1`, `@radix-ui/react-use-layout-effect@1.1.1`
 
 Source file(s): `LICENSE`, `Upstream release source`.
 Package source/homepage: <https://github.com/radix-ui/primitives>.
@@ -815,7 +818,7 @@ SOFTWARE.
 ### `balanced-match@4.0.4`
 
 Source file(s): `LICENSE.md`.
-Package source/homepage: <git://github.com/juliangruber/balanced-match>.
+Package source/homepage: <https://github.com/juliangruber/balanced-match>.
 Included-text SHA-256: `23b57495a1f9bfc39b3641e8731cec7bc0d21ae332d472530e6c427cbaea46ed`.
 
 ```text
@@ -847,7 +850,7 @@ SOFTWARE.
 ### `base64-js@1.5.1`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/beatgammit/base64-js>.
+Package source/homepage: <https://github.com/beatgammit/base64-js>.
 Included-text SHA-256: `ce471b4b8188bf221ecd29bc6585d37d2769b0657521b92459c1284307cc4936`.
 
 ```text
@@ -1085,7 +1088,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ### `debug@4.4.3`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/debug-js/debug>.
+Package source/homepage: <https://github.com/debug-js/debug>.
 Included-text SHA-256: `d9e5aa2747f30eae5b2e977871c30b8638266900c131efa16e4caa844e89402e`.
 
 ```text
@@ -1143,7 +1146,7 @@ SOFTWARE.
 ### `dompurify@3.5.1`
 
 Source file(s): `LICENSE-MPL`.
-Package source/homepage: <git://github.com/cure53/DOMPurify>.
+Package source/homepage: <https://github.com/cure53/DOMPurify>.
 Included-text SHA-256: `4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1`.
 
 ```text
@@ -1525,7 +1528,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 ### `ecdsa-sig-formatter@1.0.11`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <ssh://github.com/Brightspace/node-ecdsa-sig-formatter>.
+Package source/homepage: <https://github.com/Brightspace/node-ecdsa-sig-formatter>.
 Included-text SHA-256: `50640bbffc177e0960830abc3e08d783394b41700702d1622d49852554cef5e2`.
 
 ```text
@@ -2047,7 +2050,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ### `jwa@2.0.1`, `jws@4.0.1`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/brianloveswords/node-jwa>, <git://github.com/brianloveswords/node-jws>.
+Package source/homepage: <https://github.com/brianloveswords/node-jwa>, <https://github.com/brianloveswords/node-jws>.
 Included-text SHA-256: `f175d4a76efebb8407e1c645b89167c93fd4a2398d64e0c23315b56cf76991cb`.
 
 ```text
@@ -2125,7 +2128,7 @@ SOFTWARE.
 ### `minimatch@11.0.10`
 
 Source file(s): `LICENSE.md`.
-Package source/homepage: <ssh://github.com/isaacs/minimatch>.
+Package source/homepage: <https://github.com/isaacs/minimatch>.
 Included-text SHA-256: `aa4c6585f201d6525bf712407f54c84fd7d607f1c129a25294b0969fbfba6863`.
 
 ```text
@@ -2461,7 +2464,7 @@ SOFTWARE.
 ### `retry@0.13.1`
 
 Source file(s): `License`.
-Package source/homepage: <git://github.com/tim-kos/node-retry>.
+Package source/homepage: <https://github.com/tim-kos/node-retry>.
 Included-text SHA-256: `1418710b026fba5ae364100975702fddc0867d17b13940e3779a62cea33258d4`.
 
 ```text
@@ -2491,7 +2494,7 @@ Felix Geisendörfer (felix@debuggable.com)
 ### `rimraf@3.0.2`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/isaacs/rimraf>.
+Package source/homepage: <https://github.com/isaacs/rimraf>.
 Included-text SHA-256: `0ae52fe329ccfd23fedbd688361bd0dedaf5cae3e3516eb2ad17831f2d8b347c`.
 
 ```text
@@ -2515,7 +2518,7 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ### `safe-buffer@5.2.1`
 
 Source file(s): `LICENSE`.
-Package source/homepage: <git://github.com/feross/safe-buffer>.
+Package source/homepage: <https://github.com/feross/safe-buffer>.
 Included-text SHA-256: `dff1a84cb70365271326e19f09b24dd85364a47b4fc2beb446ccd9dec225531f`.
 
 ```text
