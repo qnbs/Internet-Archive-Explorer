@@ -3,6 +3,17 @@
     return;
   }
 
+  const currentScript = document.currentScript;
+  if (!(currentScript instanceof HTMLScriptElement) || !currentScript.src) {
+    return;
+  }
+
+  const scriptUrl = new URL(currentScript.src);
+  const appBase = scriptUrl.pathname.endsWith('/sw-register.js')
+    ? scriptUrl.pathname.replace(/sw-register\.js$/, '')
+    : '/';
+  const appScope = new URL(appBase, window.location.origin).href;
+
   const { hostname } = window.location;
   const isDevLikeHost =
     hostname === 'localhost' ||
@@ -15,23 +26,17 @@
     navigator.serviceWorker
       .getRegistrations()
       .then((registrations) =>
-        Promise.all(registrations.map((registration) => registration.unregister())),
+        Promise.all(
+          registrations
+            .filter((registration) => registration.scope === appScope)
+            .map((registration) => registration.unregister()),
+        ),
       )
       .catch(() => {
         // no-op in development-like environments
       });
     return;
   }
-
-  const currentScript = document.currentScript;
-  if (!(currentScript instanceof HTMLScriptElement) || !currentScript.src) {
-    return;
-  }
-
-  const scriptUrl = new URL(currentScript.src);
-  const appBase = scriptUrl.pathname.endsWith('/sw-register.js')
-    ? scriptUrl.pathname.replace(/sw-register\.js$/, '')
-    : '/';
 
   navigator.serviceWorker
     .register(`${appBase}sw.js`, { scope: appBase, updateViaCache: 'none' })
