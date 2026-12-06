@@ -2,9 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+// Some platforms lack O_NOFOLLOW; descriptor/path identity validation is the fallback.
+const NOFOLLOW_FLAG = typeof fs.constants.O_NOFOLLOW === 'number' ? fs.constants.O_NOFOLLOW : 0;
 
 function isMissingFileError(error) {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
+}
+
+function isFileExistsError(error) {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'EEXIST';
 }
 
 export function assertNoSymlinkPath(root, candidate, allowMissingLeaf = false) {
@@ -49,6 +55,22 @@ export function assertNoSymlinkPath(root, candidate, allowMissingLeaf = false) {
   }
 }
 
+function assertOpenedFileMatchesPath(root, filePath, descriptor) {
+  assertNoSymlinkPath(root, filePath);
+
+  const pathStats = fs.lstatSync(filePath, { bigint: true });
+  const descriptorStats = fs.fstatSync(descriptor, { bigint: true });
+  if (
+    !pathStats.isFile() ||
+    !descriptorStats.isFile() ||
+    pathStats.ino === 0n ||
+    pathStats.dev !== descriptorStats.dev ||
+    pathStats.ino !== descriptorStats.ino
+  ) {
+    throw new Error('Locale file changed while synchronization was opening it.');
+  }
+}
+
 export function assertNoSymlinkTree(directory) {
   const directoryPath = path.resolve(directory);
   const directoryStats = fs.lstatSync(directoryPath);
@@ -74,7 +96,7 @@ export function readFileNoFollow(root, filePath) {
 
   let descriptor;
   try {
-    descriptor = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    descriptor = fs.openSync(filePath, fs.constants.O_RDONLY | NOFOLLOW_FLAG);
   } catch (error) {
     if (isMissingFileError(error)) {
       return undefined;
@@ -83,6 +105,7 @@ export function readFileNoFollow(root, filePath) {
   }
 
   try {
+    assertOpenedFileMatchesPath(root, filePath, descriptor);
     return fs.readFileSync(descriptor, 'utf8');
   } finally {
     fs.closeSync(descriptor);
@@ -92,15 +115,25 @@ export function readFileNoFollow(root, filePath) {
 export function writeFileNoFollow(root, filePath, content) {
   assertNoSymlinkPath(root, filePath, true);
 
-  const descriptor = fs.openSync(
-    filePath,
-    fs.constants.O_WRONLY |
-      fs.constants.O_CREAT |
-      fs.constants.O_TRUNC |
-      (fs.constants.O_NOFOLLOW ?? 0),
-    0o666,
-  );
+  let descriptor;
   try {
+    descriptor = fs.openSync(
+      filePath,
+      fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | NOFOLLOW_FLAG,
+      0o666,
+    );
+  } catch (error) {
+    if (!isFileExistsError(error)) {
+      throw error;
+    }
+
+    assertNoSymlinkPath(root, filePath);
+    descriptor = fs.openSync(filePath, fs.constants.O_WRONLY | NOFOLLOW_FLAG);
+  }
+
+  try {
+    assertOpenedFileMatchesPath(root, filePath, descriptor);
+    fs.ftruncateSync(descriptor, 0);
     fs.writeFileSync(descriptor, content, 'utf8');
   } finally {
     fs.closeSync(descriptor);

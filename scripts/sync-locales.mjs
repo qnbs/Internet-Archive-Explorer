@@ -50,11 +50,12 @@ if (!fs.existsSync(sourceLocalesDir)) {
 
 assertNoSymlinkPath(projectRoot, sourceLocalesDir);
 assertNoSymlinkTree(sourceLocalesDir);
+assertNoSymlinkPath(projectRoot, publicDir, true);
+fs.mkdirSync(publicDir, { recursive: true });
 assertNoSymlinkPath(projectRoot, publicDir);
 assertNoSymlinkPath(projectRoot, targetLocalesDir, true);
 
 fs.rmSync(targetLocalesDir, { recursive: true, force: true });
-fs.mkdirSync(publicDir, { recursive: true });
 fs.cpSync(sourceLocalesDir, targetLocalesDir, { recursive: true });
 assertNoSymlinkTree(targetLocalesDir);
 
