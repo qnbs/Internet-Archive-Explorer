@@ -10,6 +10,34 @@ describe('locale sync deep writes', () => {
     expect(target).toEqual({ messages: { offline: { title: 'Offline' } } });
   });
 
+  it('replaces array intermediates with serializable objects', () => {
+    const target: Record<string, unknown> = { messages: ['obsolete'] };
+
+    setDeep(target, 'messages.offline.title', 'Offline');
+
+    expect(JSON.stringify(target)).toBe('{"messages":{"offline":{"title":"Offline"}}}');
+  });
+
+  it('replaces non-plain object intermediates', () => {
+    const target: Record<string, unknown> = { messages: new Date('2026-01-01T00:00:00.000Z') };
+
+    setDeep(target, 'messages.offline.title', 'Offline');
+
+    expect(target).toEqual({ messages: { offline: { title: 'Offline' } } });
+  });
+
+  it('rejects malformed paths with empty segments', () => {
+    const target: Record<string, unknown> = {};
+
+    for (const path of ['', '.messages', 'messages..title', 'messages.']) {
+      expect(() => setDeep(target, path, 'Offline')).toThrow(
+        'Locale key paths must not contain empty segments.',
+      );
+    }
+
+    expect(target).toEqual({});
+  });
+
   it('rejects prototype-sensitive path segments without mutating prototypes', () => {
     const target: Record<string, unknown> = {};
     const prototype = Object.prototype;
