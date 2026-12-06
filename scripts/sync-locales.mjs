@@ -1,13 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setDeep } from './localeSyncUtils.mjs';
+import {
+  assertNoSymlinkPath,
+  assertNoSymlinkTree,
+  readFileNoFollow,
+  setDeep,
+  writeFileNoFollow,
+} from './localeSyncUtils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const projectRoot = path.resolve(__dirname, '..');
 const sourceLocalesDir = path.join(projectRoot, 'locales');
+const publicDir = path.join(projectRoot, 'public');
 const targetLocalesDir = path.join(projectRoot, 'public', 'locales');
 
 const IS_CHECK_MODE = process.argv.includes('--check');
@@ -41,9 +48,15 @@ if (!fs.existsSync(sourceLocalesDir)) {
   process.exit(1);
 }
 
+assertNoSymlinkPath(projectRoot, sourceLocalesDir);
+assertNoSymlinkTree(sourceLocalesDir);
+assertNoSymlinkPath(projectRoot, publicDir);
+assertNoSymlinkPath(projectRoot, targetLocalesDir, true);
+
 fs.rmSync(targetLocalesDir, { recursive: true, force: true });
-fs.mkdirSync(path.dirname(targetLocalesDir), { recursive: true });
+fs.mkdirSync(publicDir, { recursive: true });
 fs.cpSync(sourceLocalesDir, targetLocalesDir, { recursive: true });
+assertNoSymlinkTree(targetLocalesDir);
 
 console.log('[sync-locales] Synced locales -> public/locales');
 
@@ -72,13 +85,18 @@ for (const lang of targetLangs) {
     const sourcePath = path.join(sourceLangDir, nsFile);
     const targetPath = path.join(sourceLocalesDir, lang, nsFile);
 
-    const sourceData = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+    const sourceText = readFileNoFollow(sourceLocalesDir, sourcePath);
+    if (sourceText === undefined) {
+      throw new Error('Source locale file disappeared during synchronization.');
+    }
+    const sourceData = JSON.parse(sourceText);
     const sourceKeys = collectKeys(sourceData);
 
     let targetData = {};
-    if (fs.existsSync(targetPath)) {
+    const targetText = readFileNoFollow(sourceLocalesDir, targetPath);
+    if (targetText !== undefined) {
       try {
-        targetData = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+        targetData = JSON.parse(targetText);
       } catch {
         console.warn(`[sync-locales] Could not parse ${lang}/${nsFile}, treating as empty.`);
       }
@@ -95,12 +113,13 @@ for (const lang of targetLangs) {
         for (const k of missing) {
           setDeep(targetData, k, MISSING_PLACEHOLDER);
         }
-        fs.writeFileSync(targetPath, JSON.stringify(targetData, null, 2) + '\n', 'utf8');
+        const serializedTarget = `${JSON.stringify(targetData, null, 2)}\n`;
+        writeFileNoFollow(sourceLocalesDir, targetPath, serializedTarget);
 
         // Also update the already-copied public/locales file
         const pubPath = path.join(targetLocalesDir, lang, nsFile);
-        if (fs.existsSync(pubPath)) {
-          fs.writeFileSync(pubPath, JSON.stringify(targetData, null, 2) + '\n', 'utf8');
+        if (readFileNoFollow(targetLocalesDir, pubPath) !== undefined) {
+          writeFileNoFollow(targetLocalesDir, pubPath, serializedTarget);
         }
       }
     }
