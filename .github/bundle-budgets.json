@@ -9,5 +9,5 @@
     "vendor": 70
   },
   "totalKB": 530,
-  "_comment": "Budgets in brotli-compressed KB. Last measured in CI-like build (VITE_BASE_PATH set, ANALYZE=true) 2026-10-03: total≈523 after React 19.3 + Vite 8.3; vendor≈64.7; Inter woff2 ~130 KB brotli."
+  "_comment": "Budgets in brotli-compressed KB. Total excludes separately distributed LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md; build artifact checks still require all three. Last measured in CI-like build (VITE_BASE_PATH set, ANALYZE=true) 2026-10-03: total≈523 after React 19.3 + Vite 8.3; vendor≈64.7; Inter woff2 ~130 KB brotli."
 }

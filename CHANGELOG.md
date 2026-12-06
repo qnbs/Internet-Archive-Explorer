@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+### Changed
 
-- MIT License and `package.json` license metadata.
+- Changed the license for project-owned source code and documentation from MIT to Apache-2.0. Earlier
+  MIT grants remain unchanged; third-party dependencies, fonts, and Internet Archive content retain
+  their own licenses and rights.
 
 ## [1.3.19] - 2026-10-03
 

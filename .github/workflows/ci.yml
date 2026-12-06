@@ -47,6 +47,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint:ci
       - run: pnpm run check:i18n
+      - run: pnpm run check:third-party-notices
       - run: pnpm exec tsc --noEmit
 
   unit:
@@ -102,6 +103,10 @@ jobs:
           test -f dist/manifest.json
           test -f dist/icons/icon-192.png
           test -f dist/icons/icon-512.png
+          for notice in LICENSE NOTICE THIRD_PARTY_NOTICES.md; do
+            test -s "dist/$notice"
+            cmp "$notice" "dist/$notice"
+          done
           grep -q 'icons/icon-192.png' dist/manifest.json
           grep -q 'screenshots/' dist/manifest.json
       - name: Verify PWA marketing screenshots (not placeholders)
