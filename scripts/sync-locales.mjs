@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setDeep } from './localeSyncUtils.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,19 +30,6 @@ function collectKeys(obj, prefix = '') {
     }
   }
   return keys;
-}
-
-/** Set a deeply nested key on obj using dot notation. */
-function setDeep(obj, dotPath, value) {
-  const parts = dotPath.split('.');
-  let cur = obj;
-  for (let i = 0; i < parts.length - 1; i++) {
-    if (typeof cur[parts[i]] !== 'object' || cur[parts[i]] === null) {
-      cur[parts[i]] = {};
-    }
-    cur = cur[parts[i]];
-  }
-  cur[parts[parts.length - 1]] = value;
 }
 
 // ---------------------------------------------------------------------------

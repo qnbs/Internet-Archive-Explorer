@@ -1,4 +1,5 @@
 import type { Facets } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 
 interface QueryOptions {
   base?: string;
@@ -38,7 +39,7 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
     }
 
     if (facets.collection) {
-      queryParts.push(`collection:(${facets.collection})`);
+      queryParts.push(`collection:("${escapeArchiveQueryLiteral(facets.collection)}")`);
     }
 
     if (facets.availability === 'borrowable') {
@@ -48,7 +49,7 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
     }
 
     if (facets.language) {
-      queryParts.push(`language:("${facets.language}")`);
+      queryParts.push(`language:("${escapeArchiveQueryLiteral(facets.language)}")`);
     }
   }
 

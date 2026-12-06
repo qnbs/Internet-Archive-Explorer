@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { logger } from '@/utils/logger';
 import { ContentCarousel } from './ContentCarousel';
 
@@ -24,12 +25,12 @@ export const RelatedItems: React.FC<RelatedItemsProps> = ({ metadata, currentIte
     const primaryCollection = metadata.metadata.collection?.[0];
 
     if (primaryCollection) {
-      query = `collection:("${primaryCollection}")`;
+      query = `collection:("${escapeArchiveQueryLiteral(primaryCollection)}")`;
     } else if (metadata.metadata.creator) {
       const creator = Array.isArray(metadata.metadata.creator)
         ? metadata.metadata.creator[0]
         : metadata.metadata.creator;
-      query = `creator:("${creator}")`;
+      query = `creator:("${escapeArchiveQueryLiteral(creator)}")`;
     }
 
     if (!query) {

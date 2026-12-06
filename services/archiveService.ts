@@ -9,6 +9,7 @@ import {
   SERVICE_I18N,
   waybackCdxJsonSchema,
 } from '@/types/archiveSchemas';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
 import { logger } from '@/utils/logger';
 import { withArchiveOrgConcurrency } from '@/utils/requestQueue';
@@ -310,7 +311,7 @@ export const getReviewsByUploader = (
   page: number,
   limit = 10,
 ): Promise<ArchiveSearchResponse> => {
-  const query = `reviewer:("${uploader}")`;
+  const query = `reviewer:("${escapeArchiveQueryLiteral(uploader)}")`;
   const fields = [
     'identifier',
     'title',

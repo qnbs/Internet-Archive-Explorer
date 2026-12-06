@@ -3,6 +3,7 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary, Profile } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { ResultsGrid } from '../ResultsGrid';
 
 interface UploaderPostsTabProps {
@@ -27,7 +28,7 @@ export const UploaderPostsTab: React.FC<UploaderPostsTabProps> = ({ profile }) =
       setError(null);
 
       try {
-        const query = `creator:("${profile.searchIdentifier}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
+        const query = `creator:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
         const data = await searchArchive(query, pageNum, ['-publicdate'], undefined, PAGE_SIZE);
         if (data?.response) {
           setTotal(data.response.numFound);

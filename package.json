@@ -44,15 +44,15 @@
     "@google/genai": "^1.19.0",
     "@tanstack/react-query": "^5.104.1",
     "cmdk": "^1.1.1",
-    "dompurify": "^3.4.16",
+    "dompurify": "^3.5.1",
     "framer-motion": "^12.35.1",
     "jotai": "^2.14.0",
     "lucide-react": "^1.51.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router-dom": "^7.18.2",
+    "react-router-dom": "^7.18.7",
     "uuid": "^14.0.2",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "pnpm": {
     "auditConfig": {
@@ -70,15 +70,15 @@
     "@types/react-dom": "^19.3.0",
     "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/coverage-v8": "4.1.12",
     "autoprefixer": "^10.6.1",
     "gh-pages": "^6.3.0",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.23",
     "tailwindcss": "^3.4.19",
     "typescript": "^6.0.2",
-    "vite": "^8.3.2",
+    "vite": "^8.3.8",
     "vite-bundle-analyzer": "^1.3.9",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

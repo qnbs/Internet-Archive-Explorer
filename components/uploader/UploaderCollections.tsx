@@ -3,6 +3,7 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary, Profile } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { ResultsGrid } from '../ResultsGrid';
 
 interface UploaderCollectionsProps {
@@ -27,7 +28,7 @@ export const UploaderCollections: React.FC<UploaderCollectionsProps> = ({ profil
       setError(null);
 
       try {
-        const query = `uploader:("${profile.searchIdentifier}") AND mediatype:collection`;
+        const query = `uploader:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:collection`;
         const data = await searchArchive(
           query,
           pageNum,
