@@ -3,12 +3,13 @@
     return;
   }
 
-  const currentScript = document.currentScript;
-  if (!(currentScript instanceof HTMLScriptElement) || !currentScript.src) {
+  const registrationScript =
+    document.currentScript ?? document.querySelector('script[src$="/sw-register.js"]');
+  if (!(registrationScript instanceof HTMLScriptElement) || !registrationScript.src) {
     return;
   }
 
-  const scriptUrl = new URL(currentScript.src);
+  const scriptUrl = new URL(registrationScript.src);
   const appBase = scriptUrl.pathname.endsWith('/sw-register.js')
     ? scriptUrl.pathname.replace(/sw-register\.js$/, '')
     : '/';

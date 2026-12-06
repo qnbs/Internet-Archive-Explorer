@@ -69,6 +69,9 @@ describe('service worker origin isolation', () => {
       constructor(readonly src: string) {}
     }
 
+    const registrationScript = new ScriptElement(
+      'http://localhost:5173/Internet-Archive-Explorer/sw-register.js',
+    );
     const appRegistration = {
       scope: 'http://localhost:5173/Internet-Archive-Explorer/',
       unregister: vi.fn(async () => true),
@@ -84,9 +87,8 @@ describe('service worker origin isolation', () => {
 
     runInNewContext(serviceWorkerRegistrationScript, {
       document: {
-        currentScript: new ScriptElement(
-          'http://localhost:5173/Internet-Archive-Explorer/sw-register.js',
-        ),
+        currentScript: null,
+        querySelector: vi.fn(() => registrationScript),
       },
       HTMLScriptElement: ScriptElement,
       navigator: { serviceWorker },
@@ -98,5 +100,36 @@ describe('service worker origin isolation', () => {
     expect(appRegistration.unregister).toHaveBeenCalledOnce();
     expect(siblingRegistration.unregister).not.toHaveBeenCalled();
     expect(serviceWorker.register).not.toHaveBeenCalled();
+  });
+
+  it('registers the production worker when loaded as an ES module', () => {
+    class ScriptElement {
+      constructor(readonly src: string) {}
+    }
+
+    const registrationScript = new ScriptElement(
+      'https://archive.example/Internet-Archive-Explorer/sw-register.js',
+    );
+    const serviceWorker = {
+      getRegistrations: vi.fn(),
+      register: vi.fn(async () => ({ addEventListener: vi.fn() })),
+    };
+
+    runInNewContext(serviceWorkerRegistrationScript, {
+      document: {
+        currentScript: null,
+        querySelector: vi.fn(() => registrationScript),
+      },
+      HTMLScriptElement: ScriptElement,
+      navigator: { serviceWorker },
+      URL,
+      window: { location: { hostname: 'archive.example', origin: 'https://archive.example' } },
+    });
+
+    expect(serviceWorker.register).toHaveBeenCalledOnce();
+    expect(serviceWorker.register).toHaveBeenCalledWith('/Internet-Archive-Explorer/sw.js', {
+      scope: '/Internet-Archive-Explorer/',
+      updateViaCache: 'none',
+    });
   });
 });
