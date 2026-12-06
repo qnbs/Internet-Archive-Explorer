@@ -19,6 +19,16 @@ const firstNonEmptyString = (value: unknown): string | undefined => {
   );
 };
 
+const buildRelatedItemsQuery = (metadata: ArchiveMetadata): string | undefined => {
+  const collection = firstNonEmptyString(metadata?.metadata?.collection);
+  if (collection) return `collection:("${escapeArchiveQueryLiteral(collection)}")`;
+
+  const creator = firstNonEmptyString(metadata?.metadata?.creator);
+  if (creator) return `creator:("${escapeArchiveQueryLiteral(creator)}")`;
+
+  return undefined;
+};
+
 export const RelatedItems: React.FC<RelatedItemsProps> = ({ metadata, currentItemIdentifier }) => {
   const [related, setRelated] = useState<ArchiveItemSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -35,28 +45,18 @@ export const RelatedItems: React.FC<RelatedItemsProps> = ({ metadata, currentIte
     setRelated([]);
 
     try {
-      const collection = firstNonEmptyString(metadata?.metadata?.collection);
-      const creator = firstNonEmptyString(metadata?.metadata?.creator);
-      const query = collection
-        ? `collection:("${escapeArchiveQueryLiteral(collection)}")`
-        : creator
-          ? `creator:("${escapeArchiveQueryLiteral(creator)}")`
-          : '';
+      const query = buildRelatedItemsQuery(metadata);
 
       if (!query) return;
 
       const data = await searchArchive(query, 1, ['-downloads']);
       if (!isCurrentRequest()) return;
 
-      if (data && data.response && Array.isArray(data.response.docs)) {
-        // Filter out the current item itself and limit to 10 results
-        const filteredResults = data.response.docs
-          .filter((doc) => doc.identifier !== currentItemIdentifier)
-          .slice(0, 10);
-        setRelated(filteredResults);
-      } else {
-        setRelated([]);
-      }
+      const docs = data?.response?.docs;
+      const filteredResults = Array.isArray(docs)
+        ? docs.filter((doc) => doc.identifier !== currentItemIdentifier).slice(0, 10)
+        : [];
+      setRelated(filteredResults);
     } catch (err) {
       if (!isCurrentRequest()) return;
       logger.error('Failed to fetch related items:', err);
