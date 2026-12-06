@@ -34,8 +34,7 @@ function isMatchingNpmPurl(referenceLocator, name, version) {
   }
 }
 
-export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) {
-  assertCondition(isRecord(sbom), 'SBOM must be a JSON object.');
+function validateDocumentMetadata(sbom, syftVersion) {
   assertCondition(sbom.spdxVersion === 'SPDX-2.3', 'SBOM must use SPDX-2.3.');
   assertCondition(sbom.dataLicense === 'CC0-1.0', 'SPDX document data license must be CC0-1.0.');
   assertCondition(
@@ -48,17 +47,9 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
       sbom.creationInfo.creators.includes(`Tool: syft-${syftVersion}`),
     `SPDX creation information must identify Syft ${syftVersion}.`,
   );
+}
 
-  const packages = sbom.packages;
-  const files = sbom.files;
-  const relationships = sbom.relationships;
-  assertCondition(Array.isArray(packages) && packages.length > 0, 'SBOM has no packages.');
-  assertCondition(Array.isArray(files), 'SPDX files must be an array.');
-  assertCondition(
-    Array.isArray(relationships) && relationships.length > 0,
-    'SBOM has no dependency relationships.',
-  );
-
+function validatePackages(packages) {
   const packageIds = new Set();
   let declaredNoAssertionCount = 0;
   let concludedNoAssertionCount = 0;
@@ -93,6 +84,10 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
     concludedNoAssertionCount += Number(pkg.licenseConcluded === 'NOASSERTION');
   }
 
+  return { packageIds, declaredNoAssertionCount, concludedNoAssertionCount };
+}
+
+function validateFiles(files, expectedLockfileSha256) {
   const fileIds = new Set();
   const lockfileEntries = files.filter((file) => file?.fileName === 'pnpm-lock.yaml');
   assertCondition(
@@ -115,6 +110,10 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
     'SBOM pnpm-lock.yaml SHA-256 does not match the checked-out lockfile.',
   );
 
+  return fileIds;
+}
+
+function getDescribedPackageIds(relationships) {
   const describedPackageIds = new Set(
     relationships
       .filter(
@@ -128,6 +127,11 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
     describedPackageIds.size === 1,
     'SBOM must describe exactly one lockfile root package.',
   );
+
+  return describedPackageIds;
+}
+
+function getNpmPurls(packages, describedPackageIds) {
   let npmPackageCount = 0;
   const npmPurls = [];
   for (const pkg of packages) {
@@ -153,7 +157,10 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
   assertCondition(npmPackageCount > 0, 'SBOM contains no npm packages.');
   assertCondition(new Set(npmPurls).size === npmPurls.length, 'SBOM contains duplicate npm PURLs.');
 
-  const knownIds = new Set([DOCUMENT_ID, ...packageIds, ...fileIds]);
+  return npmPurls;
+}
+
+function validateRelationships(relationships, knownIds) {
   for (const relationship of relationships) {
     assertCondition(
       isRecord(relationship) &&
@@ -168,17 +175,36 @@ export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) 
       'SPDX relationship refers to an unknown element.',
     );
   }
+}
+
+export function validateLockfileSbom(sbom, expectedLockfileSha256, syftVersion) {
+  assertCondition(isRecord(sbom), 'SBOM must be a JSON object.');
+  validateDocumentMetadata(sbom, syftVersion);
+  const { packages, files, relationships } = sbom;
+  assertCondition(Array.isArray(packages) && packages.length > 0, 'SBOM has no packages.');
+  assertCondition(Array.isArray(files), 'SPDX files must be an array.');
+  assertCondition(
+    Array.isArray(relationships) && relationships.length > 0,
+    'SBOM has no dependency relationships.',
+  );
+
+  const packageMetadata = validatePackages(packages);
+  const fileIds = validateFiles(files, expectedLockfileSha256);
+  const describedPackageIds = getDescribedPackageIds(relationships);
+  const npmPurls = getNpmPurls(packages, describedPackageIds);
+  const knownIds = new Set([DOCUMENT_ID, ...packageMetadata.packageIds, ...fileIds]);
+  validateRelationships(relationships, knownIds);
 
   return {
     packageCount: packages.length,
-    npmPackageCount,
+    npmPackageCount: npmPurls.length,
     npmPackageSetSha256: sha256(`${npmPurls.sort().join('\n')}\n`),
     relationshipCount: relationships.length,
     dependencyRelationshipCount: relationships.filter(
       (relationship) => relationship.relationshipType === 'DEPENDENCY_OF',
     ).length,
-    declaredNoAssertionCount,
-    concludedNoAssertionCount,
+    declaredNoAssertionCount: packageMetadata.declaredNoAssertionCount,
+    concludedNoAssertionCount: packageMetadata.concludedNoAssertionCount,
   };
 }
 
