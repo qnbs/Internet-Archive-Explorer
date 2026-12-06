@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/codeql1.yml/badge.svg?branch=main)](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/codeql1.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/qnbs/Internet-Archive-Explorer)
 
 An independent, client-side application for discovering, exploring, and organizing material from the [Internet Archive](https://archive.org). It brings search, media hubs, a personal library, and a research workspace together in an installable web app.
@@ -117,11 +118,14 @@ See the [deployment guide](docs/DEPLOYMENT.md) for operational details.
 
 - [Contributing guide](CONTRIBUTING.md)
 - [Security policy](.github/SECURITY.md)
+- [Copyright and license notice](NOTICE)
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Release process](docs/release-process.md)
 - [Changelog](CHANGELOG.md)
 - [Issues](https://github.com/qnbs/Internet-Archive-Explorer/issues)
 - [Releases](https://github.com/qnbs/Internet-Archive-Explorer/releases)
 
-This project's code is licensed under the [MIT License](LICENSE). Third-party dependencies and Internet
-Archive content retain their own licenses and rights.
+This project's own source code and documentation are licensed under the [Apache License, Version
+2.0](LICENSE). This license does not apply to third-party dependencies, fonts, Internet Archive items
+or media, or Archive content embedded in screenshots; those retain their respective licenses and
+rights. MIT grants for earlier MIT-licensed versions remain unchanged.

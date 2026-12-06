@@ -331,6 +331,19 @@ GitHub Actions `.github/workflows/ci.yml` runs:
 - HTML from external sources is sanitized with `DOMPurify` (`utils/sanitizer.ts`).
 - `pnpm audit --audit-level=moderate` runs in `postinstall` and blocks CI on moderate+ vulnerabilities.
 
+### Licensing and third-party material
+
+- The project-owned source code and documentation are licensed under Apache-2.0. MIT grants for
+  earlier MIT-licensed revisions remain unchanged; never rewrite history or describe the change as
+  retroactive.
+- Do not apply the project license to dependencies, bundled fonts, Internet Archive items/media, or
+  screenshots that contain Archive content. Each retains its own rights and license.
+- Before distributing a dependency, preserve evidence for its exact version, SPDX expression,
+  source, copyright/attribution, and license text. Missing metadata or license files are unresolved
+  evidence; never infer a permissive license or invent a notice.
+- Keep `LICENSE`, `package.json` SPDX metadata, README scope, and third-party notices consistent.
+  Add a `NOTICE` file only when a verified project or upstream attribution obligation requires it.
+
 ### Dependabot
 
 - Config: `.github/dependabot.yml` (npm + GitHub Actions; **semver-major ignored** for npm).
