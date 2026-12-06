@@ -107,148 +107,155 @@ function getManifestAssetReferences(manifest, errors) {
   return references;
 }
 
-export function validateAssetInventory(inventory, distributedFiles, manifest) {
-  const errors = [];
-  const files = new Set(distributedFiles);
-  const assets = inventory?.assets;
-  const mediaOwners = new Map();
-  const embeddedPointers = new Set();
-  const licenseStatuses = new Set(['verified', 'partially-verified', 'unresolved']);
+function validateAssetIdentity(asset, label, ids, errors) {
+  if (typeof asset?.id !== 'string' || asset.id.length === 0) {
+    errors.push(`${label} must have a stable id.`);
+  } else if (ids.has(asset.id)) {
+    errors.push(`Duplicate asset id: ${asset.id}.`);
+  } else {
+    ids.add(asset.id);
+  }
+  if (typeof asset?.identity !== 'string' || asset.identity.length === 0) {
+    errors.push(`${label} must have an identity.`);
+  }
+  if (typeof asset?.kind !== 'string' || asset.kind.length === 0) {
+    errors.push(`${label} must identify its asset kind.`);
+  }
+}
 
-  if (inventory?.schemaVersion !== 1) {
-    errors.push('Asset inventory schemaVersion must be 1.');
+function validateAssetSource(asset, label, errors) {
+  const source = asset?.source;
+  if (typeof source?.location !== 'string' || source.location.length === 0) {
+    errors.push(`${label} must record a source location, even when ownership is unresolved.`);
+    return;
   }
-  if (!Array.isArray(assets) || assets.length === 0) {
-    errors.push('Asset inventory must contain at least one asset record.');
-    return errors;
+  if (source.location.startsWith('npm:')) {
+    if (typeof source.version !== 'string' || typeof source.integrity !== 'string') {
+      errors.push(`${label} must pin the exact npm version and lockfile integrity.`);
+    }
+    if (source.sha256 !== null) {
+      errors.push(`${label} must use lockfile integrity rather than a local package file hash.`);
+    }
+    return;
   }
-  if (!manifest || typeof manifest !== 'object') {
-    errors.push('Production manifest must be a JSON object.');
-    return errors;
+  if (!/^[a-f0-9]{64}$/.test(source.sha256 ?? '')) {
+    errors.push(`${label} must pin the SHA-256 of its tracked source asset.`);
+  }
+}
+
+function validateAssetLicense(asset, label, errors) {
+  const license = asset?.license;
+  const statuses = ['verified', 'partially-verified', 'unresolved'];
+  if (!statuses.includes(license?.status)) {
+    errors.push(`${label} must use a recognized license status.`);
+  }
+  if (license?.status === 'unresolved' && license.spdxExpression !== null) {
+    errors.push(`${label} must not assert an SPDX expression while its license is unresolved.`);
+  }
+  if (
+    ['verified', 'partially-verified'].includes(license?.status) &&
+    typeof license.spdxExpression !== 'string'
+  ) {
+    errors.push(`${label} must record its declared SPDX expression.`);
+  }
+  if (!Array.isArray(license?.evidence) || license.evidence.length === 0) {
+    errors.push(`${label} must record the available license/provenance evidence.`);
+  }
+  for (const field of [
+    'copyright',
+    'attributionRequirements',
+    'redistribution',
+    'modification',
+    'trademark',
+  ]) {
+    if (!(field in (license ?? {}))) {
+      errors.push(`${label} must explicitly record ${field} requirements or uncertainty.`);
+    }
+  }
+  if (
+    license?.status !== 'verified' &&
+    (!Array.isArray(license?.openQuestions) || license.openQuestions.length === 0)
+  ) {
+    errors.push(`${label} must record unresolved provenance or license questions.`);
+  }
+}
+
+function validateAssetRecord(asset, index, ids, errors) {
+  const label = asset?.id || `assets[${index}]`;
+  validateAssetIdentity(asset, label, ids, errors);
+  validateAssetSource(asset, label, errors);
+  validateAssetLicense(asset, label, errors);
+
+  if (!['high', 'medium', 'low'].includes(asset?.confidence)) {
+    errors.push(`${label} must record a high, medium, or low evidence confidence.`);
+  }
+  if (!Array.isArray(asset?.targets) || asset.targets.length === 0) {
+    errors.push(`${label} must list its distribution targets.`);
+  }
+  if (typeof asset?.decision !== 'string' || asset.decision.length === 0) {
+    errors.push(`${label} must record a retention or replacement decision.`);
+  }
+}
+
+function registerEmbeddedPath(distributionPath, label, context) {
+  const separator = distributionPath.indexOf('#');
+  const filePath = distributionPath.slice(0, separator);
+  const pointer = distributionPath.slice(separator + 1);
+  if (filePath !== 'manifest.json' || !context.files.has(filePath)) {
+    context.errors.push(`${label} references a missing or unsupported embedded asset file.`);
+    return;
   }
 
-  const ids = new Set();
-  assets.forEach((asset, index) => {
-    const label = asset?.id || `assets[${index}]`;
-    if (typeof asset?.id !== 'string' || asset.id.length === 0) {
-      errors.push(`${label} must have a stable id.`);
-    } else if (ids.has(asset.id)) {
-      errors.push(`Duplicate asset id: ${asset.id}.`);
+  const value = getJsonPointerValue(context.manifest, pointer);
+  if (typeof value !== 'string' || !value.startsWith('data:image/svg+xml')) {
+    context.errors.push(`${label} does not resolve to an embedded SVG data URI in manifest.json.`);
+    return;
+  }
+  context.embeddedPointers.add(distributionPath);
+}
+
+function registerMediaPath(distributionPath, label, context) {
+  if (distributionPath.startsWith('/') || distributionPath.split('/').includes('..')) {
+    context.errors.push(`${label} has a distribution path outside the build root.`);
+    return;
+  }
+
+  const matches = context.distributedFiles.filter((file) =>
+    matchesPathPattern(distributionPath, file),
+  );
+  if (matches.length === 0) {
+    context.errors.push(
+      `${label} distribution path matched no production files: ${distributionPath}.`,
+    );
+    return;
+  }
+
+  for (const file of matches) {
+    if (!isMediaFile(file)) continue;
+    const owners = context.mediaOwners.get(file) ?? new Set();
+    owners.add(label);
+    context.mediaOwners.set(file, owners);
+  }
+}
+
+function registerAssetDistributionPaths(asset, label, context) {
+  if (!Array.isArray(asset?.distributionPaths) || asset.distributionPaths.length === 0) {
+    context.errors.push(`${label} must list at least one production distribution path.`);
+    return;
+  }
+
+  for (const distributionPath of asset.distributionPaths) {
+    if (typeof distributionPath !== 'string' || distributionPath.length === 0) {
+      context.errors.push(`${label} has an invalid distribution path.`);
+    } else if (distributionPath.includes('#')) {
+      registerEmbeddedPath(distributionPath, label, context);
     } else {
-      ids.add(asset.id);
+      registerMediaPath(distributionPath, label, context);
     }
+  }
+}
 
-    if (typeof asset?.identity !== 'string' || asset.identity.length === 0) {
-      errors.push(`${label} must have an identity.`);
-    }
-    if (typeof asset?.kind !== 'string' || asset.kind.length === 0) {
-      errors.push(`${label} must identify its asset kind.`);
-    }
-    if (typeof asset?.source?.location !== 'string' || asset.source.location.length === 0) {
-      errors.push(`${label} must record a source location, even when ownership is unresolved.`);
-    } else if (asset.source.location.startsWith('npm:')) {
-      if (typeof asset.source.version !== 'string' || typeof asset.source.integrity !== 'string') {
-        errors.push(`${label} must pin the exact npm version and lockfile integrity.`);
-      }
-      if (asset.source.sha256 !== null) {
-        errors.push(`${label} must use lockfile integrity rather than a local package file hash.`);
-      }
-    } else if (!/^[a-f0-9]{64}$/.test(asset.source.sha256 ?? '')) {
-      errors.push(`${label} must pin the SHA-256 of its tracked source asset.`);
-    }
-    if (!['high', 'medium', 'low'].includes(asset?.confidence)) {
-      errors.push(`${label} must record a high, medium, or low evidence confidence.`);
-    }
-    if (!Array.isArray(asset?.targets) || asset.targets.length === 0) {
-      errors.push(`${label} must list its distribution targets.`);
-    }
-    if (typeof asset?.decision !== 'string' || asset.decision.length === 0) {
-      errors.push(`${label} must record a retention or replacement decision.`);
-    }
-
-    const license = asset?.license;
-    if (!licenseStatuses.has(license?.status)) {
-      errors.push(`${label} must use a recognized license status.`);
-    }
-    if (license?.status === 'unresolved' && license.spdxExpression !== null) {
-      errors.push(`${label} must not assert an SPDX expression while its license is unresolved.`);
-    }
-    if (
-      ['verified', 'partially-verified'].includes(license?.status) &&
-      typeof license.spdxExpression !== 'string'
-    ) {
-      errors.push(`${label} must record its declared SPDX expression.`);
-    }
-    if (!Array.isArray(license?.evidence) || license.evidence.length === 0) {
-      errors.push(`${label} must record the available license/provenance evidence.`);
-    }
-    for (const field of [
-      'copyright',
-      'attributionRequirements',
-      'redistribution',
-      'modification',
-      'trademark',
-    ]) {
-      if (!(field in (license ?? {}))) {
-        errors.push(`${label} must explicitly record ${field} requirements or uncertainty.`);
-      }
-    }
-    if (
-      license?.status !== 'verified' &&
-      (!Array.isArray(license?.openQuestions) || license.openQuestions.length === 0)
-    ) {
-      errors.push(`${label} must record unresolved provenance or license questions.`);
-    }
-
-    if (!Array.isArray(asset?.distributionPaths) || asset.distributionPaths.length === 0) {
-      errors.push(`${label} must list at least one production distribution path.`);
-      return;
-    }
-
-    for (const distributionPath of asset.distributionPaths) {
-      if (typeof distributionPath !== 'string' || distributionPath.length === 0) {
-        errors.push(`${label} has an invalid distribution path.`);
-        continue;
-      }
-
-      const pointerSeparator = distributionPath.indexOf('#');
-      if (pointerSeparator !== -1) {
-        const filePath = distributionPath.slice(0, pointerSeparator);
-        const pointer = distributionPath.slice(pointerSeparator + 1);
-        if (filePath !== 'manifest.json' || !files.has(filePath)) {
-          errors.push(`${label} references a missing or unsupported embedded asset file.`);
-          continue;
-        }
-
-        const value = getJsonPointerValue(manifest, pointer);
-        if (typeof value !== 'string' || !value.startsWith('data:image/svg+xml')) {
-          errors.push(`${label} does not resolve to an embedded SVG data URI in manifest.json.`);
-          continue;
-        }
-        embeddedPointers.add(distributionPath);
-        continue;
-      }
-
-      if (distributionPath.startsWith('/') || distributionPath.split('/').includes('..')) {
-        errors.push(`${label} has a distribution path outside the build root.`);
-        continue;
-      }
-
-      const matches = distributedFiles.filter((file) => matchesPathPattern(distributionPath, file));
-      if (matches.length === 0) {
-        errors.push(`${label} distribution path matched no production files: ${distributionPath}.`);
-        continue;
-      }
-
-      for (const file of matches) {
-        if (!isMediaFile(file)) continue;
-        const owners = mediaOwners.get(file) ?? new Set();
-        owners.add(label);
-        mediaOwners.set(file, owners);
-      }
-    }
-  });
-
+function validateMediaCoverage(distributedFiles, mediaOwners, errors) {
   for (const file of distributedFiles) {
     if (!isMediaFile(file)) continue;
     const owners = mediaOwners.get(file);
@@ -258,42 +265,78 @@ export function validateAssetInventory(inventory, distributedFiles, manifest) {
       errors.push(`Production media file is assigned to multiple records: ${file}.`);
     }
   }
+}
 
-  const manifestReferences = getManifestAssetReferences(manifest, errors);
-  for (const reference of manifestReferences) {
-    if (reference.src.startsWith('data:')) {
-      if (!embeddedPointers.has(`manifest.json#${reference.pointer}`)) {
-        errors.push(`Uninventoried embedded PWA manifest asset: ${reference.pointer}.`);
-      }
-      continue;
+function validateManifestReference(reference, context) {
+  if (reference.src.startsWith('data:')) {
+    if (!context.embeddedPointers.has(`manifest.json#${reference.pointer}`)) {
+      context.errors.push(`Uninventoried embedded PWA manifest asset: ${reference.pointer}.`);
     }
-
-    let url;
-    try {
-      url = new URL(reference.src, 'https://asset-inventory.invalid/manifest.json');
-    } catch {
-      errors.push(`Invalid PWA manifest asset URL at ${reference.pointer}.`);
-      continue;
-    }
-    if (url.origin !== 'https://asset-inventory.invalid') {
-      errors.push(`External PWA manifest asset is not locally inventoried: ${reference.pointer}.`);
-      continue;
-    }
-
-    let file;
-    try {
-      file = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-    } catch {
-      errors.push(`Invalid encoded PWA manifest asset path at ${reference.pointer}.`);
-      continue;
-    }
-    if (!files.has(file)) {
-      errors.push(`PWA manifest asset is missing from the build: ${reference.pointer}.`);
-    } else if (isMediaFile(file) && !mediaOwners.has(file)) {
-      errors.push(`PWA manifest media asset is not inventoried: ${reference.pointer}.`);
-    }
+    return;
   }
 
+  let url;
+  try {
+    url = new URL(reference.src, 'https://asset-inventory.invalid/manifest.json');
+  } catch {
+    context.errors.push(`Invalid PWA manifest asset URL at ${reference.pointer}.`);
+    return;
+  }
+  if (url.origin !== 'https://asset-inventory.invalid') {
+    context.errors.push(
+      `External PWA manifest asset is not locally inventoried: ${reference.pointer}.`,
+    );
+    return;
+  }
+
+  let file;
+  try {
+    file = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+  } catch {
+    context.errors.push(`Invalid encoded PWA manifest asset path at ${reference.pointer}.`);
+    return;
+  }
+  if (!context.files.has(file)) {
+    context.errors.push(`PWA manifest asset is missing from the build: ${reference.pointer}.`);
+  } else if (isMediaFile(file) && !context.mediaOwners.has(file)) {
+    context.errors.push(`PWA manifest media asset is not inventoried: ${reference.pointer}.`);
+  }
+}
+
+function validateManifestReferences(manifest, context) {
+  const references = getManifestAssetReferences(manifest, context.errors);
+  for (const reference of references) validateManifestReference(reference, context);
+}
+
+export function validateAssetInventory(inventory, distributedFiles, manifest) {
+  const errors = [];
+  const assets = inventory?.assets;
+  if (inventory?.schemaVersion !== 1) errors.push('Asset inventory schemaVersion must be 1.');
+  if (!Array.isArray(assets) || assets.length === 0) {
+    errors.push('Asset inventory must contain at least one asset record.');
+    return errors;
+  }
+  if (!manifest || typeof manifest !== 'object') {
+    errors.push('Production manifest must be a JSON object.');
+    return errors;
+  }
+
+  const context = {
+    errors,
+    files: new Set(distributedFiles),
+    distributedFiles,
+    mediaOwners: new Map(),
+    embeddedPointers: new Set(),
+    manifest,
+  };
+  const ids = new Set();
+  assets.forEach((asset, index) => {
+    validateAssetRecord(asset, index, ids, errors);
+    registerAssetDistributionPaths(asset, asset?.id || `assets[${index}]`, context);
+  });
+
+  validateMediaCoverage(distributedFiles, context.mediaOwners, errors);
+  validateManifestReferences(manifest, context);
   return errors;
 }
 
