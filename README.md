@@ -1,312 +1,127 @@
 # Internet Archive Explorer
 
-[![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-blue?logo=typescript)](https://www.typescript.org/) [![Jotai](https://img.shields.io/badge/Jotai-2.x-blue)](https://jotai.org/) [![Vite](https://img.shields.io/badge/Vite-8.x-blue?logo=vite)](https://vitejs.dev/) [![PWA](https://img.shields.io/badge/PWA-Ready-blue?logo=pwa)](https://web.dev/progressive-web-apps/)
+[![CI](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/codeql1.yml/badge.svg?branch=main)](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/codeql1.yml)
+[![Ask DeepWiki](https://devin.ai/assets/askdeepwiki.png)](https://deepwiki.com/qnbs/Internet-Archive-Explorer)
 
-A modern, installable web app for discovering, exploring, and curating content from the [Internet Archive](https://archive.org). It combines global search, curated content hubs, a personal library, a research workspace, and optional AI-assisted discovery — all running as a client-side Progressive Web App (PWA) with English and German interfaces.
+An independent, client-side application for discovering, exploring, and organizing material from the [Internet Archive](https://archive.org). It brings search, media hubs, a personal library, and a research workspace together in an installable web app.
 
-**Live app:** https://qnbs.github.io/Internet-Archive-Explorer/
+**Live app:** [qnbs.github.io/Internet-Archive-Explorer](https://qnbs.github.io/Internet-Archive-Explorer/)
 
----
+> Internet Archive Explorer is an independent project. It is not affiliated with or endorsed by the Internet Archive.
 
-## Table of Contents
+## What you can do
 
-- [Overview](#overview)
-- [Main Features](#main-features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Local Development](#local-development)
-- [Environment Variables](#environment-variables)
-- [Build and Deploy](#build-and-deploy)
-- [CI and Smoke Checks](#ci-and-smoke-checks)
-- [PWA and Service Worker](#pwa-and-service-worker)
-- [Accessibility](#accessibility)
-- [Troubleshooting](#troubleshooting)
-- [Security](#security)
-- [Roadmap and Known Limits](#roadmap-and-known-limits)
-- [License](#license)
+- Search Archive collections, filter and sort results, and inspect item details.
+- Browse the Videothek, Audiothek, Images Hub, Rec Room, For You, Web Archive, Storyteller, and creator/uploader views.
+- Save favorites, tags, collections, and notes in a personal library; organize items with bulk actions.
+- Gather documents into Scriptorium worksets for reading, research, and note-taking.
+- Keep generated summaries, insights, and stories together in AI Archive.
+- Optionally use Gemini-powered features with your own Google API key.
+- Install the PWA and revisit the app shell and previously cached content offline.
+- Use the interface in English or German.
 
----
+## Architecture
 
-## Overview
+| Area | Implementation |
+|---|---|
+| UI and build | React 19, TypeScript 6, and Vite 8 |
+| Navigation | React Router provides the app base path; Jotai `activeViewAtom` selects the main view |
+| State and requests | Jotai for client state; TanStack Query for Archive API data |
+| Archive access | Services call public `archive.org` and `web.archive.org` endpoints, validate responses, and apply retry/concurrency controls |
+| Browser storage | Preferences and personal data stay in browser storage; IndexedDB and local-storage recovery support persistence, with no project backend or cloud sync |
+| Caching | IndexedDB caches selected Archive responses; the service worker caches the app shell, configured API responses, images, and static assets |
+| Optional AI | Gemini requests go directly from the browser to Google's API when an AI feature is used |
+| Localization | Namespace-based English and German translations |
 
-Internet Archive Explorer is a React + TypeScript single-page application built with Vite. State is managed with Jotai for client state and TanStack Query for server state. The app is deployed to GitHub Pages under the base path `/Internet-Archive-Explorer/`. Pushes to `main` trigger an automatic build and deploy via GitHub Actions.
+The app is a single-page application. API data is managed through TanStack Query rather than copied into persistent state atoms. User data is stored locally in the browser; exporting a backup is the user's responsibility.
 
-It is intentionally **backend-free**: all content comes directly from public archive.org APIs. Optional Google Gemini features use a Bring Your Own Key (BYOK) model; keys are stored only in the browser and never embedded in the shipped bundle.
+## Get started
 
----
-
-## Main Features
-
-- **Global search** with filters, sorting, and detail modals against archive.org
-- **Content hubs:** Videothek, Audiothek, Images Hub, Rec Room, Web Archive, Storyteller
-- **Personal library:** favorites, tags, collections, notes, drag-to-reorder, and bulk actions
-- **Scriptorium workspace:** document worksets with notes and optional AI helpers
-- **AI Archive:** history of AI-generated summaries, insights, and stories
-- **Optional Gemini integration:** BYOK in Settings → AI Features; optional Google OAuth
-- **Installable PWA** with offline shell, multi-cache service worker, and update notifications
-- **Bilingual UI:** English and German with namespace-based i18n
-
----
-
-## Technology Stack
-
-| Area | Choice | Configuration |
-|------|--------|---------------|
-| Runtime | Node.js 22+ | Recommended with Corepack |
-| Package Manager | pnpm 10.6.1 | `packageManager` in `package.json` |
-| Framework | React 19.1.1 | JSX transform `react-jsx` |
-| Language | TypeScript 6.0.2 | `strict`, `noUnusedLocals`, `noUnusedParameters` |
-| Build Tool | Vite 8.1.2 | Base path via `VITE_BASE_PATH` |
-| State (client) | Jotai 2.14.0 | `store/` with `safeAtomWithStorage` |
-| State (server) | TanStack Query 5.90.21 | `useQuery` / `useInfiniteQuery` |
-| Styling | Tailwind CSS 3.4.19 | Custom `ia-*`, `accent-*`, `sepia-*` tokens |
-| Animation | Framer Motion 12.35.1 | With `motion-reduce:` variants |
-| Icons | lucide-react 1.8.0 | Custom SVGs in `components/Icons.tsx` |
-| Lint / Format | Biome 2.4.13 | `biome.json`; no ESLint or Prettier |
-| Unit Tests | Vitest 4.1.0 | `vitest.config.ts`, serial, coverage thresholds |
-| E2E Tests | Playwright 1.52.0 | `playwright.config.ts`, axe-core accessibility |
-| Validation | Zod 4.4.1 | `types/archiveSchemas.ts` |
-
----
-
-## Project Structure
-
-```text
-/
-├── App.tsx                 # Root: view switch, layout, PWA logic
-├── index.tsx               # React root, QueryClient setup
-├── index.html              # HTML template, CSP, SEO, PWA links
-├── types.ts                # Central TypeScript types
-├── types/archiveSchemas.ts # Zod schemas for Archive.org / Gemini JSON
-├── package.json            # Scripts and dependencies
-├── vite.config.js          # Vite, bundle analyzer, base path, manual chunks
-├── vitest.config.ts        # Unit test config (jsdom, serial, coverage)
-├── playwright.config.ts    # E2E config (Chromium, baseURL on port 4173)
-├── biome.json              # Linter / formatter rules
-├── tailwind.config.js      # Theme tokens
-├── postcss.config.js       # Tailwind + autoprefixer
-├── lighthouserc.json       # Lighthouse CI accessibility gate
-├── vercel.json             # SPA rewrites, cache headers (optional, not actively deployed)
-│
-├── components/             # React components grouped by feature
-├── contexts/               # React contexts (Toast, HelpView, ItemDetail)
-├── hooks/                  # Reusable hooks
-├── pages/                  # 17 view components, lazy-loaded in App.tsx
-├── services/               # API and storage services
-├── store/                  # Jotai atoms (per feature)
-├── utils/                  # Helpers (fetch, sanitizer, logger, formatter)
-├── locales/                # i18n namespaces (en/, de/)
-├── public/                 # Static assets, PWA manifest, service worker
-├── scripts/                # Build / sync / check scripts
-├── tests/                  # Unit and E2E tests
-├── docs/                   # Deployment, branch protection, release process
-└── .github/workflows/      # CI, Pages deploy, Pages smoke
-```
-
----
-
-## Local Development
-
-### Requirements
-
-- Node.js 22+ with Corepack enabled (`corepack enable`)
-- pnpm 10.6.1 (Corepack will use the version pinned in `package.json`)
-
-### Install and run
+The CI baseline is Node.js 22. Use Corepack and the pnpm version pinned in `package.json` (`pnpm@10.6.1`) for local parity.
 
 ```bash
+corepack enable
 pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Default local URL: http://localhost:5173
-
-For GitHub Pages parity locally:
-
-```bash
-pnpm run dev --host 127.0.0.1 --port 5173
-# http://127.0.0.1:5173/Internet-Archive-Explorer/
-```
-
-For root-path hosting parity:
+Vite serves the app at `http://localhost:5173/Internet-Archive-Explorer/` by default. To test a root-path deployment:
 
 ```bash
 VITE_BASE_PATH=/ pnpm run dev --host 127.0.0.1 --port 5173
 ```
 
-### Editor setup
+## Optional integrations
 
-Open the repo in Cursor Pro+ or VS Code and install the **Biome** extension (`biomejs.biome`). The committed `.vscode/settings.json` disables ESLint for this workspace and sets Biome as the default formatter. See `CONTRIBUTING.md` for details.
+Copy `.env.example` to `.env.local` only if you need optional local configuration. Do not commit `.env.local`.
 
----
+- `VITE_GOOGLE_CLIENT_ID` enables the optional Google sign-in flow.
+- `VITE_RECROOM_OPEN_ON_ARCHIVE` controls whether Rec Room games open on Archive.org.
+- Gemini BYOK is configured in **Settings → AI Features → Gemini API Key**. The key is kept in browser `sessionStorage`; no key is required to use the rest of the app.
+- The `VITE_ALLOW_BUILD_TIME_GEMINI_KEY` / `VITE_API_KEY` fallback is restricted to explicitly enabled development builds. Do not use it for production builds.
 
-## Environment Variables
+## Validate changes
 
-Create `.env.local` only for optional OAuth or dev flags. Do not commit it.
+`pnpm run check` runs Biome, TypeScript, and the unit tests. The main CI workflow also runs the security audit, locale check, coverage-enabled unit tests, production build and bundle budgets, browser/accessibility tests, and Lighthouse CI.
 
-```env
-VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-VITE_RECROOM_OPEN_ON_ARCHIVE=false
-```
-
-Template: `.env.example`
-
-**Gemini AI (recommended):** Add your personal API key inside the app under **Settings → AI Features → Gemini API Key**. The key is stored only in browser `sessionStorage` and is never bundled into the build.
-
-| Variable | Purpose |
-|----------|---------|
-| `VITE_GOOGLE_CLIENT_ID` | Optional OAuth client id for Google sign-in |
-| `VITE_RECROOM_OPEN_ON_ARCHIVE` | When set to `true`, always open game pages on `archive.org/details/...` instead of the emulator modal |
-| `VITE_ALLOW_BUILD_TIME_GEMINI_KEY=true` + `VITE_API_KEY` | **Dev-only** fallback for local demos — never use in production builds |
-| `VITE_DEBUG_LOGS=true` | Verbose client logging in production builds (default: off) |
-
----
-
-## Build and Deploy
-
-### GitHub Pages (primary)
-
-Pushing to `main` triggers `.github/workflows/deploy-pages.yml`, which builds with `VITE_BASE_PATH=/<repo>/` and publishes `dist/` to GitHub Pages.
-
-**Required repository setting:** In **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions** (not “Deploy from a branch”). If Source is a branch, the live site may serve raw `index.html` with `./index.tsx` (no bundled JS), and Pages Smoke Checks will fail.
-
-Local production build:
-
-```bash
-pnpm run build
-```
-
-Legacy manual deploy to `gh-pages` branch:
-
-```bash
-pnpm run deploy   # prefer GitHub Actions
-```
-
-### Alternative hosting (custom domain / other static host)
-
-The app can be built for root-path hosting with `VITE_BASE_PATH=/ pnpm run build`. The PWA manifest (`public/manifest.json`) is generated at build time from `public/manifest.template.json` using `VITE_BASE_PATH`, so `scope`, `start_url`, shortcuts, and `share_target` remain correct when hosting under any base path.
-
-`vercel.json` is kept as a reference configuration but is no longer deployed automatically.
-
-Full guide: `docs/DEPLOYMENT.md`
-
----
-
-## CI and Smoke Checks
-
-**Cloud-first policy:** Full unit test coverage, the complete E2E suite, Lighthouse audits, and bundle analysis run in GitHub Actions (`ubuntu-latest`). This keeps local development fast on low-end machines.
-
-**Recommended local workflow:**
-
-- Daily: `pnpm run check` (lint + types + unit tests) and `pnpm run dev`
-- Before PR: `pnpm run lint:ci && pnpm exec tsc --noEmit && pnpm run test:unit`
-- Full heavy validation: push to a branch and let CI run
-
-Configured workflows:
-
-| Workflow | Trigger | What it does |
-|----------|---------|--------------|
-| `ci.yml` | push/PR to `main` | Biome, TypeScript, Vitest with coverage, production build with bundle analysis, Playwright E2E, Lighthouse CI |
-| `deploy-pages.yml` | push to `main` | Build and publish to GitHub Pages; prunes old deployments to the last 3 |
-| `pages-smoke.yml` | after deploy | Live URL smoke checks (manifest, icons, SW, locales) |
-| `prune-deployments.yml` | manual | Prunes GitHub deployments to a configurable number (default 3) |
-
-
-Run checks locally closest to CI:
+For a subset of CI checks you can run locally:
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm exec playwright install --with-deps chromium
-pnpm run lint:ci && pnpm run check:i18n && pnpm exec tsc --noEmit && pnpm run test:unit
-ANALYZE=true VITE_BASE_PATH=/Internet-Archive-Explorer/ pnpm run build && pnpm run check:bundle-size
-CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e
+pnpm run audit
+pnpm run lint:ci
+pnpm run check:i18n
+pnpm exec tsc --noEmit
+pnpm run test:unit:coverage
+ANALYZE=true VITE_BASE_PATH=/Internet-Archive-Explorer/ pnpm run build
+pnpm run check:bundle-size
+CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright test --project=chromium
+pnpm dlx @lhci/cli@0.14.0 autorun --config=./lighthouserc.json
 ```
 
-`CI=true` E2E serves `dist/` — the build step above is required first.
+When `CI=true`, Playwright serves the built `dist/` output, so build it before running tests. The main browser job runs the full suite in Chromium; a separate CI job runs tagged smoke tests in Firefox, WebKit, and Pixel 7 mobile Chrome. These are targeted smoke checks, not comprehensive browser certification.
 
----
-
-## PWA and Service Worker
-
-- The service worker is registered for production / static hosting.
-- On development hosts (`localhost`, `127.0.0.1`, `*.app.github.dev`) registration is disabled and stale registrations are cleaned up to avoid dynamic-import issues.
-- The SW uses multiple caches with LRU eviction (see `public/sw.js`).
-- IA JSON/API requests use stale-while-revalidate with a 30-second network timeout.
-- Images use cache-first plus background refresh.
-- A preview-host debug hint appears in the UI if an older app service worker registration is detected.
-
----
-
-## Accessibility
-
-**Target:** WCAG 2.2 AA
-
-Implemented fundamentals include visible focus indicators, keyboard operability, semantic labels, skip links, `aria-live` / `aria-busy` regions, reduced-motion support, and a minimum 24×24 px touch target size. E2E accessibility scans run with `@axe-core/playwright` across 15+ views.
-
----
-
-## Troubleshooting
-
-### Dynamic import fails (`Failed to fetch dynamically imported module`)
-
-1. Open browser DevTools
-2. Remove site data / cache for the app origin
-3. Unregister service workers for that origin
-4. Hard-reload the page
-
-This is especially relevant on preview hosts after branch/app updates.
-
-### Missing translations
-
-If you see i18n keys instead of text:
-
-- Verify locales are present in `dist/locales/...`
-- Verify `/Internet-Archive-Explorer/locales/...` endpoints respond with `200`
-
-### Slow or failed Internet Archive loads (live site)
-
-- The service worker may still be on an old cache line: hard-refresh, or clear site data and reload so `sw.js` updates. The current API timeout for `archive.org` JSON is **30s**. After cache-behavior changes, `CACHE_VERSION` in `public/sw.js` is bumped so existing clients refresh the app shell.
-- **Rate limits (429):** the app retries with optional `Retry-After`; if errors persist, wait and retry or reduce parallel scrolling.
-- **ORB-blocked thumbnails:** some `archive.org/services/get-item-image.php` responses are blocked by the browser; the app falls back to `__ia_thumb.jpg`.
-
-### CI failures
-
-Reproduce locally (light checks):
+To reproduce the cross-browser smoke job locally:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm run check        # lint + types + unit tests
-pnpm run build
+pnpm exec playwright install --with-deps chromium firefox webkit
+CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright test --grep @smoke --project=firefox-smoke --project=webkit-smoke --project=mobile-chrome-smoke
 ```
 
-Full E2E + Lighthouse: push to CI, or run `CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e` after a build.
+## PWA, accessibility, and offline use
 
----
+The service worker provides a network-first navigation path with an offline shell, stale-while-revalidate handling for configured Archive API and static requests, and cache-first images with background refresh. Cached responses and locally saved data may remain available offline, but fresh Archive browsing and every route are not guaranteed to work without a network connection.
 
-## Security
+The project targets WCAG 2.2 AA. CI includes automated axe scans and Lighthouse accessibility checks, plus keyboard, focus, and reduced-motion coverage. Automated checks are useful signals, not a guarantee of full accessibility conformance.
 
-- No OAuth client secret in the frontend
-- OAuth uses Authorization Code + PKCE; tokens live in `sessionStorage`
-- **Gemini BYOK:** API keys are entered in Settings and stored only in browser `sessionStorage`. They are **not** embedded in the shipped bundle. Treat keys as revocable and quota-limited; use Google AI Studio project restrictions.
-- Optional verbose client logging in production: set `VITE_DEBUG_LOGS=true` (see `.env.example`)
-- CSP is configured as a `<meta http-equiv="Content-Security-Policy">` tag in `index.html` for static hosting constraints
-- All HTML from external sources is sanitized with DOMPurify (`utils/sanitizer.ts`)
+## Privacy and security
 
-For security issues, see `.github/SECURITY.md`.
+- The application has no project backend, user account, or cloud library sync. Personal library data and preferences are stored in the browser and can be lost if site data is cleared; use the app's export feature for a backup.
+- Archive searches and item requests go to Archive.org services. If you choose a Gemini feature, the relevant prompt or item content is sent to Google's Gemini API for processing.
+- Gemini keys and Google OAuth tokens are held in `sessionStorage`, not encrypted storage. This limits persistence but does not protect them from malicious code running in the same page origin.
+- The app uses a Content Security Policy meta tag, DOMPurify for external HTML, and runtime validation for API responses. These controls reduce risk but do not make untrusted content or browser storage inherently safe.
 
----
+For responsible vulnerability reporting, follow [`.github/SECURITY.md`](.github/SECURITY.md).
 
-## Roadmap and Known Limits
+## GitHub Pages deployment
 
-- **AI:** BYOK via `services/geminiApiKeyStorage.ts` + `geminiService.ts`. Browser-only keys remain a trade-off vs. a backend proxy.
-- **Offline:** PWA + caches cover the shell and configured assets; deep offline for every Archive route is not guaranteed.
-- **Sharing / community:** No dedicated social layer; sharing uses Web Share / URLs where implemented.
-- **Low-end devices:** Reduced motion is supported; Vitest runs serially by default to stay gentle on weak dev machines.
+The production app is hosted at [qnbs.github.io/Internet-Archive-Explorer](https://qnbs.github.io/Internet-Archive-Explorer/). Repository Pages must use **Settings → Pages → Build and deployment → GitHub Actions**.
 
-See `docs/release-process.md` for versioning and release notes.
+After main CI succeeds, the deployment workflow verifies and publishes that CI run's build artifact for the exact current `main` SHA. It checks the artifact digest and provenance and refuses stale artifacts. A separate live smoke workflow verifies the deployed site and its provenance against the CI and deployment runs. Automatic and manual retention are scoped to the `github-pages` deployment environment and keep three deployments by default.
 
----
+See the [deployment guide](docs/DEPLOYMENT.md) for operational details.
 
-## License
+## Contributing and project information
 
-MIT
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](.github/SECURITY.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Release process](docs/release-process.md)
+- [Changelog](CHANGELOG.md)
+- [Issues](https://github.com/qnbs/Internet-Archive-Explorer/issues)
+- [Releases](https://github.com/qnbs/Internet-Archive-Explorer/releases)
+
+This project's code is licensed under the [MIT License](LICENSE). Third-party dependencies and Internet
+Archive content retain their own licenses and rights.
