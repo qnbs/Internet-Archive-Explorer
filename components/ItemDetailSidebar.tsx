@@ -112,7 +112,7 @@ export const ItemDetailSidebar: React.FC<ItemDetailSidebarProps> = ({
         {playableMedia && (
           <div
             onClick={handlePlayPause}
-            className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${!isPlaying ? 'opacity-0 group-hover:opacity-100' : isPlaying && playableMedia.type === 'video' ? 'opacity-0' : 'opacity-100'}`}
+            className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${!isPlaying ? 'opacity-0 group-hover:opacity-100' : playableMedia.type === 'video' ? 'opacity-0' : 'opacity-100'}`}
             role="button"
             aria-label={isPlaying ? t('common:pause') : t('common:play')}
           >
