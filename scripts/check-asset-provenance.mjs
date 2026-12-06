@@ -134,18 +134,25 @@ function validateAssetIdentity(asset, label, ids, errors) {
   }
 }
 
+function isAbsoluteHttpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function validateAssetSource(asset, label, errors) {
   const source = asset?.source;
   if (typeof source?.location !== 'string' || source.location.length === 0) {
     errors.push(`${label} must record a source location, even when ownership is unresolved.`);
     return;
   }
-  if (
-    asset?.license?.status === 'verified' &&
-    (typeof source.authoritativeSource !== 'string' ||
-      source.authoritativeSource.trim().length === 0)
-  ) {
-    errors.push(`${label} must provide an authoritative source when its license is verified.`);
+  if (asset?.license?.status === 'verified' && !isAbsoluteHttpsUrl(source.authoritativeSource)) {
+    errors.push(
+      `${label} must provide an absolute HTTPS authoritative source when its license is verified.`,
+    );
   }
   if (source.location.startsWith('npm:')) {
     if (

@@ -50,7 +50,7 @@ describe('asset provenance inventory validation', () => {
     expect(errors).toEqual([]);
   });
 
-  it('requires an authoritative source before verifying asset rights', () => {
+  it('requires an authoritative HTTPS source before verifying asset rights', () => {
     const verifiedAsset = {
       ...asset,
       license: {
@@ -73,7 +73,40 @@ describe('asset provenance inventory validation', () => {
             ...verifiedAsset,
             source: {
               ...verifiedAsset.source,
-              authoritativeSource: 'https://example.test/verified-asset',
+              authoritativeSource:
+                'https://github.com/fontsource/font-files/tree/02b28c06b126c852a5b966b44aef777ca923f6f6/fonts/variable/inter',
+            },
+          },
+        ],
+      },
+      ['manifest.json', 'screenshots/screenshot.png'],
+      manifest,
+    );
+    const insecureErrors = validateAssetInventory(
+      {
+        schemaVersion: 1,
+        assets: [
+          {
+            ...verifiedAsset,
+            source: {
+              ...verifiedAsset.source,
+              authoritativeSource: 'http://github.com/fontsource/font-files',
+            },
+          },
+        ],
+      },
+      ['manifest.json', 'screenshots/screenshot.png'],
+      manifest,
+    );
+    const relativeErrors = validateAssetInventory(
+      {
+        schemaVersion: 1,
+        assets: [
+          {
+            ...verifiedAsset,
+            source: {
+              ...verifiedAsset.source,
+              authoritativeSource: 'fontsource/font-files',
             },
           },
         ],
@@ -83,9 +116,15 @@ describe('asset provenance inventory validation', () => {
     );
 
     expect(errors).toContain(
-      'pwa-screenshot must provide an authoritative source when its license is verified.',
+      'pwa-screenshot must provide an absolute HTTPS authoritative source when its license is verified.',
     );
     expect(sourcedErrors).toEqual([]);
+    expect(insecureErrors).toContain(
+      'pwa-screenshot must provide an absolute HTTPS authoritative source when its license is verified.',
+    );
+    expect(relativeErrors).toContain(
+      'pwa-screenshot must provide an absolute HTTPS authoritative source when its license is verified.',
+    );
   });
 
   it('rejects new production media that has no inventory record', () => {
