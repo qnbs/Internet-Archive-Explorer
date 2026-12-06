@@ -119,6 +119,7 @@ See the [deployment guide](docs/DEPLOYMENT.md) for operational details.
 - [Contributing guide](CONTRIBUTING.md)
 - [Security policy](.github/SECURITY.md)
 - [Copyright and license notice](NOTICE)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Release process](docs/release-process.md)
 - [Changelog](CHANGELOG.md)

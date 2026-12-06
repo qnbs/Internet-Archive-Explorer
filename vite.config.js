@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -6,6 +7,24 @@ import { analyzer } from 'vite-bundle-analyzer';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+function licenseDocuments() {
+  const documents = ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'];
+
+  return {
+    name: 'license-documents',
+    apply: 'build',
+    generateBundle() {
+      for (const fileName of documents) {
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: readFileSync(path.resolve(__dirname, fileName), 'utf8'),
+        });
+      }
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const isAnalyzeMode = process.env.ANALYZE === 'true' || mode === 'analyze';
@@ -27,6 +46,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      licenseDocuments(),
       analyzer({
         enabled: isAnalyzeMode,
         analyzerMode: 'json',

@@ -342,6 +342,9 @@ GitHub Actions `.github/workflows/ci.yml` runs:
   source, copyright/attribution, and license text. Missing metadata or license files are unresolved
   evidence; never infer a permissive license or invent a notice.
 - Keep `LICENSE`, `package.json` SPDX metadata, README scope, and third-party notices consistent.
+  `THIRD_PARTY_NOTICES.md` is generated from the resolved production dependency graph; preserve
+  its per-package license texts and explicit unresolved entries. Run
+  `pnpm run check:third-party-notices` after dependency changes. Do not invent missing attribution.
   Add a `NOTICE` file only when a verified project or upstream attribution obligation requires it.
 
 ### Dependabot

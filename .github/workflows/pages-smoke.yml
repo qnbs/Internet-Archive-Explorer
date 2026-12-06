@@ -222,6 +222,9 @@ jobs:
           curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}icons/icon-512.png"
           curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}locales/en/common.json"
           curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}locales/de/common.json"
+          curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}LICENSE"
+          curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}NOTICE"
+          curl -fsSIL -H 'Cache-Control: no-cache' "${APP_URL}THIRD_PARTY_NOTICES.md"
 
       - name: Validate referenced assets from live HTML
         run: |
