@@ -16,7 +16,8 @@ jobs:
       github.event.workflow_run.head_branch == 'main'
     concurrency:
       group: pages-deploy
-      cancel-in-progress: true
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: read
       actions: read

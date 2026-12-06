@@ -14,6 +14,7 @@ permissions:
 
 concurrency:
   group: pages-deploy
+  queue: max
   cancel-in-progress: false
 
 jobs:
