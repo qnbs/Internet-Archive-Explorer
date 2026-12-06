@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getItemCount } from '@/services/archiveService';
 import type { Profile, UploaderTab } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { logger } from '@/utils/logger';
 
 const getPostsQuery = (profile: Profile) =>
-  `creator:("${profile.searchIdentifier}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
+  `creator:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
 const getWebArchiveQuery = (profile: Profile) =>
-  `uploader:("${profile.searchIdentifier}") AND mediatype:(web)`;
-const getReviewsQuery = (profile: Profile) => `reviewer:("${profile.searchIdentifier}")`;
+  `uploader:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(web)`;
+const getReviewsQuery = (profile: Profile) =>
+  `reviewer:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}")`;
 
 export const useUploaderTabCounts = (profile: Profile) => {
   const [visibleTabs, setVisibleTabs] = useState<UploaderTab[]>(['uploads', 'collections']);

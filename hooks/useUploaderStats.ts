@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getItemCount } from '@/services/archiveService';
 import type { Profile, UploaderStats } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { getProfileApiQuery } from '@/utils/profileUtils';
 import { promiseAllWithConcurrency } from '@/utils/requestQueue';
 
@@ -15,8 +16,8 @@ export const useUploaderStats = (profile: Profile) => {
     queryFn: async () => {
       const baseQuery = getProfileApiQuery(profile);
       const username = profile.searchIdentifier.split('@')[0];
-      const escapedSearchId = profile.searchIdentifier.replace(/"/g, '\\"');
-      const escapedUsername = username.replace(/"/g, '\\"');
+      const escapedSearchId = escapeArchiveQueryLiteral(profile.searchIdentifier);
+      const escapedUsername = escapeArchiveQueryLiteral(username);
 
       const mediaTypes: (keyof Pick<
         UploaderStats,
@@ -27,7 +28,7 @@ export const useUploaderStats = (profile: Profile) => {
         () => getItemCount(baseQuery),
         ...mediaTypes.map((type) => () => getItemCount(`${baseQuery} AND mediatype:${type}`)),
         () => getItemCount(`uploader:("${escapedSearchId}") AND mediatype:collection`),
-        () => getItemCount(`collection:(fav-${escapedUsername})`),
+        () => getItemCount(`collection:("fav-${escapedUsername}")`),
         () => getItemCount(`reviewer:("${escapedSearchId}")`),
       ];
 

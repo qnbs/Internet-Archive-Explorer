@@ -1,4 +1,10 @@
 import type { Profile } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
+
+export const buildMyArchiveVerificationQuery = (name: string): string => {
+  const escapedName = escapeArchiveQueryLiteral(name);
+  return `creator:("${escapedName}") OR uploader:("${escapedName}")`;
+};
 
 /**
  * Constructs the correct API query string for a given profile.
@@ -10,8 +16,8 @@ import type { Profile } from '@/types';
  * @returns A string formatted for the Internet Archive API 'q' parameter.
  */
 export const getProfileApiQuery = (profile: Profile): string => {
-  const searchId = profile.searchIdentifier.replace(/"/g, '\\"');
-  const displayName = profile.name.replace(/"/g, '\\"');
+  const searchId = escapeArchiveQueryLiteral(profile.searchIdentifier);
+  const displayName = escapeArchiveQueryLiteral(profile.name);
 
   // Handle curated profiles with a specific override search field (e.g., 'scanner')
   if (profile.curatedData?.searchField) {
