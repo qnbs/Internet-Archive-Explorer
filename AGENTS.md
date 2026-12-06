@@ -350,6 +350,8 @@ GitHub Actions `.github/workflows/ci.yml` runs:
   assets referenced by the PWA manifest. Record unresolved rights explicitly; file presence is not
   proof of ownership. After building, run `pnpm run check:asset-provenance` to detect new, missing,
   changed, or no-longer-distributed media, plus package lock-integrity and manifest-reference drift.
+  For npm-sourced assets, record the exact package file path and its SHA-256 alongside the package
+  version and lockfile integrity so emitted bytes can be checked against the installed source file.
 
 ### Dependabot
 

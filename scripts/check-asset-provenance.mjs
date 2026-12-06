@@ -7,6 +7,7 @@ const MEDIA_EXTENSIONS = new Set([
   '.aac',
   '.avif',
   '.bin',
+  '.bmp',
   '.eot',
   '.flac',
   '.gif',
@@ -64,7 +65,7 @@ function getManifestAssetReferences(manifest, errors) {
   const references = [];
 
   for (const collectionName of ['icons', 'screenshots']) {
-    const collection = manifest[collectionName] ?? [];
+    const collection = manifest[collectionName] === undefined ? [] : manifest[collectionName];
     if (!Array.isArray(collection)) {
       errors.push(`manifest.json ${collectionName} must be an array.`);
       continue;
@@ -75,16 +76,20 @@ function getManifestAssetReferences(manifest, errors) {
         errors.push(`manifest.json ${collectionName}[${index}].src must be a string.`);
         return;
       }
+      if (asset.src.trim().length === 0) {
+        errors.push(`manifest.json ${collectionName}[${index}].src must not be empty.`);
+        return;
+      }
       references.push({ pointer: `/${collectionName}/${index}/src`, src: asset.src });
     });
   }
 
-  const shortcuts = manifest.shortcuts ?? [];
+  const shortcuts = manifest.shortcuts === undefined ? [] : manifest.shortcuts;
   if (!Array.isArray(shortcuts)) {
     errors.push('manifest.json shortcuts must be an array.');
   } else {
     shortcuts.forEach((shortcut, shortcutIndex) => {
-      const icons = shortcut?.icons ?? [];
+      const icons = shortcut?.icons === undefined ? [] : shortcut.icons;
       if (!Array.isArray(icons)) {
         errors.push(`manifest.json shortcuts[${shortcutIndex}].icons must be an array.`);
         return;
@@ -93,6 +98,12 @@ function getManifestAssetReferences(manifest, errors) {
         if (typeof icon?.src !== 'string') {
           errors.push(
             `manifest.json shortcuts[${shortcutIndex}].icons[${iconIndex}].src must be a string.`,
+          );
+          return;
+        }
+        if (icon.src.trim().length === 0) {
+          errors.push(
+            `manifest.json shortcuts[${shortcutIndex}].icons[${iconIndex}].src must not be empty.`,
           );
           return;
         }
@@ -130,11 +141,18 @@ function validateAssetSource(asset, label, errors) {
     return;
   }
   if (source.location.startsWith('npm:')) {
-    if (typeof source.version !== 'string' || typeof source.integrity !== 'string') {
-      errors.push(`${label} must pin the exact npm version and lockfile integrity.`);
+    if (
+      typeof source.version !== 'string' ||
+      typeof source.integrity !== 'string' ||
+      typeof source.packagePath !== 'string' ||
+      source.packagePath.length === 0 ||
+      source.packagePath.startsWith('/') ||
+      source.packagePath.split(/[\\/]/).includes('..')
+    ) {
+      errors.push(`${label} must pin its exact npm version, package file, and lockfile integrity.`);
     }
-    if (source.sha256 !== null) {
-      errors.push(`${label} must use lockfile integrity rather than a local package file hash.`);
+    if (!/^[a-f0-9]{64}$/.test(source.sha256 ?? '')) {
+      errors.push(`${label} must pin the SHA-256 of its npm package file.`);
     }
     return;
   }
@@ -231,10 +249,9 @@ function registerMediaPath(distributionPath, label, context) {
   }
 
   for (const file of matches) {
-    if (!isMediaFile(file)) continue;
-    const owners = context.mediaOwners.get(file) ?? new Set();
+    const owners = context.distributionOwners.get(file) ?? new Set();
     owners.add(label);
-    context.mediaOwners.set(file, owners);
+    context.distributionOwners.set(file, owners);
   }
 }
 
@@ -255,10 +272,10 @@ function registerAssetDistributionPaths(asset, label, context) {
   }
 }
 
-function validateMediaCoverage(distributedFiles, mediaOwners, errors) {
+function validateMediaCoverage(distributedFiles, distributionOwners, errors) {
   for (const file of distributedFiles) {
     if (!isMediaFile(file)) continue;
-    const owners = mediaOwners.get(file);
+    const owners = distributionOwners.get(file);
     if (!owners) {
       errors.push(`Uninventoried production media file: ${file}.`);
     } else if (owners.size > 1) {
@@ -298,8 +315,8 @@ function validateManifestReference(reference, context) {
   }
   if (!context.files.has(file)) {
     context.errors.push(`PWA manifest asset is missing from the build: ${reference.pointer}.`);
-  } else if (isMediaFile(file) && !context.mediaOwners.has(file)) {
-    context.errors.push(`PWA manifest media asset is not inventoried: ${reference.pointer}.`);
+  } else if (!context.distributionOwners.has(file)) {
+    context.errors.push(`PWA manifest asset is not inventoried: ${reference.pointer}.`);
   }
 }
 
@@ -325,7 +342,7 @@ export function validateAssetInventory(inventory, distributedFiles, manifest) {
     errors,
     files: new Set(distributedFiles),
     distributedFiles,
-    mediaOwners: new Map(),
+    distributionOwners: new Map(),
     embeddedPointers: new Set(),
     manifest,
   };
@@ -335,7 +352,7 @@ export function validateAssetInventory(inventory, distributedFiles, manifest) {
     registerAssetDistributionPaths(asset, asset?.id || `assets[${index}]`, context);
   });
 
-  validateMediaCoverage(distributedFiles, context.mediaOwners, errors);
+  validateMediaCoverage(distributedFiles, context.distributionOwners, errors);
   validateManifestReferences(manifest, context);
   return errors;
 }
@@ -365,7 +382,8 @@ export function validatePackageLockReferences(inventory, lockfileText) {
     const record = lines
       .slice(recordStart + 1, nextRecord === -1 ? undefined : nextRecord)
       .join('\n');
-    if (!record.includes(`integrity: ${source.integrity}`)) {
+    const integrity = record.match(/\bintegrity:\s*([^,\s}]+)/)?.[1];
+    if (integrity !== source.integrity) {
       errors.push(`${asset.id} package integrity does not match pnpm-lock.yaml.`);
     }
   }
@@ -405,13 +423,30 @@ function hashSha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
 
-function readSourceValue(root, location) {
+function readSourceValue(root, location, packagePath) {
   const [filePath, pointer] = location.split('#');
-  if (filePath.startsWith('/') || filePath.split('/').includes('..')) {
-    throw new Error('source path is outside the repository root');
+  let sourcePath;
+  if (filePath.startsWith('npm:')) {
+    const packageName = filePath.slice('npm:'.length);
+    if (
+      packageName.length === 0 ||
+      packageName.startsWith('/') ||
+      packageName.split(/[\\/]/).includes('..') ||
+      typeof packagePath !== 'string' ||
+      packagePath.length === 0 ||
+      packagePath.startsWith('/') ||
+      packagePath.split(/[\\/]/).includes('..')
+    ) {
+      throw new Error('npm package source path is invalid');
+    }
+    sourcePath = join(root, 'node_modules', packageName, packagePath);
+  } else {
+    if (filePath.startsWith('/') || filePath.split('/').includes('..')) {
+      throw new Error('source path is outside the repository root');
+    }
+    sourcePath = join(root, filePath);
   }
 
-  const sourcePath = join(root, filePath);
   if (!existsSync(sourcePath)) throw new Error(`source file is missing: ${filePath}`);
 
   const content = readFileSync(sourcePath);
@@ -431,7 +466,9 @@ function getFingerprintResults(inventory, root, distPath, distributedFiles, mani
     if (typeof asset?.source?.sha256 !== 'string') continue;
 
     try {
-      const sourceSha256 = hashSha256(readSourceValue(root, asset.source.location));
+      const sourceSha256 = hashSha256(
+        readSourceValue(root, asset.source.location, asset.source.packagePath),
+      );
       const distributionSha256 = [];
 
       for (const distributionPath of asset.distributionPaths) {
