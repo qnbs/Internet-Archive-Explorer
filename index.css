@@ -205,8 +205,10 @@
     color: CanvasText;
   }
 
-  /* The label strip marks the current area only by its background. */
-  [aria-current="page"] {
+  /* Areas, shelves, open rows and tabs are marked only by their background. */
+  [aria-current="page"],
+  [aria-current="true"],
+  [role="tab"][aria-selected="true"] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
   }

@@ -1,46 +1,42 @@
 {
   "empty": {
-    "title": "Ihr KI-Archiv ist leer",
-    "description": "Wenn Sie KI-Funktionen wie Zusammenfassungen oder Entitätenextraktion verwenden, werden Ihre Ergebnisse automatisch hier zur späteren Verwendung gespeichert."
+    "title": "Noch kein KI-Text",
+    "description": "Jede Zusammenfassung, Geschichte oder Antwort der KI steht später hier, zum Wiederlesen.",
+    "action": "Eine Geschichte schreiben lassen"
   },
   "filters": {
-    "title": "Archiv filtern",
-    "all": "Alle Einträge",
-    "type": "Nach Typ",
-    "language": "Nach Sprache",
-    "sort": "Sortieren nach"
+    "all": "Alle Texte",
+    "language": "Sprache",
+    "sort": "Reihenfolge"
   },
   "sort": {
     "newest": "Neueste zuerst",
     "oldest": "Älteste zuerst",
-    "type": "Nach Typ"
+    "type": "Nach Art"
   },
   "types": {
     "summary": "Zusammenfassung",
-    "entities": "Entitäten",
-    "imageAnalysis": "Bildanalyse",
-    "dailyInsight": "Täglicher Einblick",
+    "entities": "Namen und Orte",
+    "imageAnalysis": "Bildbeschreibung",
+    "dailyInsight": "Idee des Tages",
     "story": "Geschichte",
-    "answer": "F&A",
-    "magicOrganize": "Organisationsvorschlag",
-    "moviesInsight": "Videothek-Einblick",
-    "audioInsight": "Audiothek-Einblick",
-    "imagesInsight": "Bilder-Hub-Einblick",
-    "recRoomInsight": "Rec-Room-Einblick",
-    "libraryInsight": "Bibliothek"
-  },
-  "list": {
-    "title": "Generierungen"
+    "answer": "Frage und Antwort",
+    "magicOrganize": "Vorschlag zum Ordnen",
+    "moviesInsight": "Doppelprogramm",
+    "audioInsight": "Radiosendung",
+    "imagesInsight": "Ausstellung",
+    "recRoomInsight": "Spieletipp",
+    "libraryInsight": "Verbindungen"
   },
   "details": {
-    "select": "Wählen Sie einen Eintrag aus der Liste, um Details anzuzeigen.",
-    "deleteTitle": "Diesen Eintrag löschen?",
-    "deleteMessage": "Sind Sie sicher, dass Sie diesen KI-generierten Eintrag endgültig aus Ihrem Archiv löschen möchten?",
-    "source": "Quelle",
-    "sources": "Quellen",
-    "regenerate": "Neu generieren",
-    "regenerateConfirm": "Dies stellt eine neue Anfrage an die KI mit den ursprünglichen Quelldaten. Der aktuelle Eintrag wird überschrieben. Möchten Sie fortfahren?"
+    "select": "Wähle links einen Text",
+    "delete": "Text löschen",
+    "deleteTitle": "Diesen Text löschen?",
+    "deleteMessage": "Er verschwindet mit seinen Tags und Notizen. Das lässt sich nicht rückgängig machen.",
+    "source": "Dazu gehört",
+    "sources": "Dazu gehören"
   },
-  "searchPlaceholder": "Archiv durchsuchen...",
-  "insightGenerated": "Tageseinblick generiert und im KI-Archiv gespeichert!"
+  "searchPlaceholder": "In den KI-Texten suchen",
+  "insightGenerated": "Tageseinblick generiert und im KI-Archiv gespeichert!",
+  "showAll": "Alle Texte zeigen"
 }

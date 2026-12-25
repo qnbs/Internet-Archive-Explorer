@@ -28,13 +28,17 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
   const { t } = useLanguage();
   const sortKey = sorts.join(',');
 
-  const { data, isLoading, isError, error, refetch } = useQuery<ArchivalItemsPayload, Error>({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery<
+    ArchivalItemsPayload,
+    Error
+  >({
     queryKey: ['archivalItems', query, limit, sortKey],
     queryFn: async () => {
       const cacheKey = buildSearchCacheKey('archivalItems', query, 1, sorts, limit);
 
       const cachedEntry = await getCachedSearchEntry(cacheKey);
-      if (cachedEntry) {
+      // An empty answer from earlier is no help, and would hide that a new search fails.
+      if (cachedEntry?.data.response?.docs?.length) {
         jotaiStore.set(lastCacheAgeAtom, cachedEntry.cachedAt);
         const offline = typeof navigator !== 'undefined' && !navigator.onLine;
         if (!offline) {
@@ -80,6 +84,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
     offlineCachedAt: data?.offlineCachedAt ?? null,
     numFound: data?.numFound ?? null,
     isLoading,
+    isFetching,
     error: isError ? (error?.message ?? 'Error') : null,
     refetch,
   };

@@ -8,6 +8,17 @@ import type {
 } from '@/types';
 import { safeAtomWithStorage } from './safeStorage';
 
+/** Everything of an entry that can be read, so that the search finds it. */
+const textOfEntry = ({ content, source, sources, prompt, tags, userNotes }: AIArchiveEntry) =>
+  [
+    ...(typeof content === 'string' ? [content] : Object.values(content).flat()),
+    source?.title,
+    ...(sources ?? []).map(({ title }) => title),
+    prompt,
+    ...tags,
+    userNotes,
+  ].join('\n');
+
 // --- Base State Atom ---
 
 export const STORAGE_KEY = 'ai-archive-v1';
@@ -99,8 +110,6 @@ export const aiArchiveCountsAtom = atom((get) => {
   };
 });
 
-export const allAIArchiveTagsAtom = atom((get) => get(aiArchiveCountsAtom).allTags);
-
 /**
  * The primary derived atom for the AI Archive view. It composes state from multiple
  * atoms (search, filter, sort) to produce the final, displayed list of entries.
@@ -108,19 +117,14 @@ export const allAIArchiveTagsAtom = atom((get) => get(aiArchiveCountsAtom).allTa
  */
 export const filteredAndSortedEntriesAtom = atom((get) => {
   let entries = [...get(aiArchiveAtom)];
-  const query = get(aiArchiveSearchQueryAtom);
+  const query = get(aiArchiveSearchQueryAtom).trim();
   const filter = get(aiArchiveFilterAtom);
   const sort = get(aiArchiveSortAtom);
 
-  // 1. Filter by search query (debouncing is handled in the UI component)
+  // 1. Filter by search query
   if (query) {
     const lowerQuery = query.toLowerCase();
-    entries = entries.filter(
-      (e) =>
-        e.source?.title?.toLowerCase().includes(lowerQuery) ||
-        (typeof e.content === 'string' && e.content.toLowerCase().includes(lowerQuery)) ||
-        e.prompt?.toLowerCase().includes(lowerQuery),
-    );
+    entries = entries.filter((entry) => textOfEntry(entry).toLowerCase().includes(lowerQuery));
   }
 
   // 2. Filter by active filter type

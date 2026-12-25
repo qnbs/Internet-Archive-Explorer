@@ -1,13 +1,11 @@
 import { useAtomValue } from 'jotai';
-import { ChevronDown } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import { LibraryCollectionView } from '@/components/library/LibraryCollectionView';
 import { LibraryDashboard } from '@/components/library/LibraryDashboard';
 import { LibraryNav } from '@/components/library/LibraryNav';
 import { UploaderFavoritesTab } from '@/components/library/UploaderFavoritesTab';
-import { SECONDARY_ACTION } from '@/components/ui/formStyles';
-import { Modal } from '@/components/ui/Modal';
+import { ShelfPicker } from '@/components/shelf/ShelfNav';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
@@ -16,38 +14,6 @@ import { userCollectionsAtom } from '@/store/favorites';
 import type { LibraryFilter } from '@/types';
 
 const OVERVIEW: LibraryFilter = { type: 'dashboard' };
-
-/** A phone has no room for the list of shelves, so it opens as a dialog. */
-const ShelfPicker: React.FC<React.ComponentProps<typeof LibraryNav>> = ({ filter, onChange }) => {
-  const { t } = useLanguage();
-  const name = useLibraryFilterName(filter);
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-haspopup="dialog"
-        className={`w-full ${SECONDARY_ACTION} justify-between`}
-      >
-        <span className="min-w-0 truncate">{t('favorites:library.shelfNamed', { name })}</span>
-        <ChevronDown className="h-5 w-5 shrink-0" aria-hidden />
-      </button>
-      {isOpen && (
-        <Modal title={t('favorites:library.shelves')} onClose={() => setIsOpen(false)} size="sm">
-          <LibraryNav
-            filter={filter}
-            onLeave={() => setIsOpen(false)}
-            onChange={(next) => {
-              onChange(next);
-              setIsOpen(false);
-            }}
-          />
-        </Modal>
-      )}
-    </>
-  );
-};
 
 interface FindsProps {
   chosen: LibraryFilter;
@@ -61,6 +27,7 @@ const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
   const isGone =
     chosen.type === 'collection' && !collections.some((collection) => collection.id === chosen.id);
   const filter = isGone ? OVERVIEW : chosen;
+  const name = useLibraryFilterName(filter);
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
@@ -68,7 +35,18 @@ const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
         {isWide ? (
           <LibraryNav filter={filter} onChange={setFilter} />
         ) : (
-          <ShelfPicker filter={filter} onChange={setFilter} />
+          <ShelfPicker name={name}>
+            {(close) => (
+              <LibraryNav
+                filter={filter}
+                onLeave={close}
+                onChange={(next) => {
+                  setFilter(next);
+                  close();
+                }}
+              />
+            )}
+          </ShelfPicker>
         )}
       </div>
       <div className="min-w-0 flex-1">

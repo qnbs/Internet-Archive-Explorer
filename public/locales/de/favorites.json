@@ -15,7 +15,7 @@
     "notesSaved": "Gespeichert",
     "addTagPlaceholder": "Tag schreiben und Enter drücken",
     "notes": "Meine Notizen",
-    "notesPlaceholder": "Deine Notizen zu diesem Fund"
+    "notesPlaceholder": "Was dir dazu einfällt"
   },
   "modals": {
     "newCollectionTitle": "Neue Sammlung erstellen",
@@ -32,7 +32,8 @@
     "magicOrganize": "Mit KI ordnen",
     "deleteTitle_one": "{{count}} Fund löschen?",
     "deleteTitle_other": "{{count}} Funde löschen?",
-    "deleteMessage": "Die Funde verschwinden aus deiner Bibliothek, mit ihren Tags und Notizen. Das lässt sich nicht rückgängig machen.",
+    "deleteMessage_one": "Der Fund verschwindet aus deiner Bibliothek, mit seinen Tags und Notizen. Das lässt sich nicht rückgängig machen.",
+    "deleteMessage_other": "Die Funde verschwinden aus deiner Bibliothek, mit ihren Tags und Notizen. Das lässt sich nicht rückgängig machen.",
     "selectCollection": "Sammlung auswählen",
     "addedToCollection_one": "{{count}} Eintrag zu '{{collectionName}}' hinzugefügt.",
     "addedToCollection_other": "{{count}} Einträge zu '{{collectionName}}' hinzugefügt.",

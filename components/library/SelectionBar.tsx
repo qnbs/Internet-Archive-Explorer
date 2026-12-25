@@ -28,7 +28,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ selectedIds, filter,
       type: 'confirmation',
       options: {
         title: t('favorites:bulkActions.deleteTitle', { count }),
-        message: t('favorites:bulkActions.deleteMessage'),
+        message: t('favorites:bulkActions.deleteMessage', { count }),
         confirmLabel: t('common:delete'),
         onConfirm: () => {
           removeItems(selectedIds);

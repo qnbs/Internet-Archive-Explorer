@@ -1,46 +1,42 @@
 {
   "empty": {
-    "title": "Your AI Archive is Empty",
-    "description": "As you use AI features like summarization or entity extraction, your results will be automatically saved here for future reference."
+    "title": "No AI text yet",
+    "description": "Every summary, story or answer of the AI stands here later, to read again.",
+    "action": "Have a story written"
   },
   "filters": {
-    "title": "Filter Archive",
-    "all": "All Entries",
-    "type": "By Type",
-    "language": "By Language",
-    "sort": "Sort By"
+    "all": "All texts",
+    "language": "Language",
+    "sort": "Order"
   },
   "sort": {
-    "newest": "Newest First",
-    "oldest": "Oldest First",
-    "type": "By Type"
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "type": "By kind"
   },
   "types": {
     "summary": "Summary",
-    "entities": "Entities",
-    "imageAnalysis": "Image Analysis",
-    "dailyInsight": "Daily Insight",
+    "entities": "Names and places",
+    "imageAnalysis": "Picture description",
+    "dailyInsight": "Idea of the day",
     "story": "Story",
-    "answer": "Q&A",
-    "magicOrganize": "Organization Suggestion",
-    "moviesInsight": "Videothek Insight",
-    "audioInsight": "Audiothek Insight",
-    "imagesInsight": "Images Hub Insight",
-    "recRoomInsight": "Rec Room Insight",
-    "libraryInsight": "Library"
-  },
-  "list": {
-    "title": "Generations"
+    "answer": "Question and answer",
+    "magicOrganize": "Sorting suggestion",
+    "moviesInsight": "Double feature",
+    "audioInsight": "Radio show",
+    "imagesInsight": "Exhibition",
+    "recRoomInsight": "Game tip",
+    "libraryInsight": "Connections"
   },
   "details": {
-    "select": "Select an entry from the list to view its details.",
-    "deleteTitle": "Delete this Entry?",
-    "deleteMessage": "Are you sure you want to permanently delete this AI-generated entry from your archive?",
-    "source": "Source",
-    "sources": "Sources",
-    "regenerate": "Regenerate",
-    "regenerateConfirm": "This will make a new request to the AI using the original source data. The current entry will be overwritten. Do you want to continue?"
+    "select": "Choose a text on the left",
+    "delete": "Delete text",
+    "deleteTitle": "Delete this text?",
+    "deleteMessage": "It disappears with its tags and notes. This cannot be undone.",
+    "source": "Belongs to",
+    "sources": "Belongs to"
   },
-  "searchPlaceholder": "Search archive...",
-  "insightGenerated": "Daily insight generated and saved to AI Archive!"
+  "searchPlaceholder": "Search the AI texts",
+  "insightGenerated": "Daily insight generated and saved to AI Archive!",
+  "showAll": "Show all texts"
 }
