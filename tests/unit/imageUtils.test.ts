@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { urlToBase64 } from '@/utils/imageUtils';
 
 function createImageResponse(
-  bytes: Uint8Array = new Uint8Array([137, 80, 78, 71]),
+  bytes: number[] = [137, 80, 78, 71],
   contentType = 'image/png',
 ): Response {
-  const blob = new Blob([bytes], { type: contentType });
+  const blob = new Blob([new Uint8Array(bytes)], { type: contentType });
   return new Response(blob, {
     status: 200,
     headers: { 'Content-Type': contentType },
@@ -20,7 +20,7 @@ describe('urlToBase64 (server-less GitHub Pages image analysis)', () => {
   it('never calls the non-existent /proxy endpoint and uses archive.org CORS image service for /download/ URLs', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(createImageResponse(new Uint8Array([1, 2, 3]), 'image/jpeg'));
+      .mockResolvedValue(createImageResponse([1, 2, 3], 'image/jpeg'));
 
     const result = await urlToBase64('https://archive.org/download/nasa_apollo_11/photo%201.jpg');
 
@@ -37,7 +37,7 @@ describe('urlToBase64 (server-less GitHub Pages image analysis)', () => {
   it('fetches direct CORS image URLs without /proxy', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(createImageResponse(new Uint8Array([4, 5, 6]), 'image/png'));
+      .mockResolvedValue(createImageResponse([4, 5, 6], 'image/png'));
 
     const directUrl = 'https://archive.org/services/get-item-image.php?identifier=met_painting';
     const result = await urlToBase64(directUrl);

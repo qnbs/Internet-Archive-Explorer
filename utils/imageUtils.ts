@@ -67,21 +67,18 @@ function buildDirectImageCandidates(imageUrl: string, fallbackIdentifier?: strin
   return candidates;
 }
 
-const blobToBase64 = (blob: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new ImageCorsFetchError());
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const base64String = result.split(',')[1];
-      if (base64String) {
-        resolve(base64String);
-      } else {
-        reject(new ImageCorsFetchError());
-      }
-    };
-    reader.readAsDataURL(blob);
-  });
+const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.byteLength === 0) {
+    throw new ImageCorsFetchError();
+  }
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + chunkSize)));
+  }
+  return btoa(parts.join(''));
+};
 
 /**
  * Finds the best-quality, web-compatible image URL from a list of files for an Internet Archive item.
@@ -166,14 +163,13 @@ export const urlToBase64 = async (
         continue;
       }
 
-      const headerType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
-      const blob = await response.blob();
-      const mimeType = (blob.type || headerType).split(';')[0]?.trim().toLowerCase() ?? '';
+      const mimeType =
+        response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? '';
       if (!mimeType.startsWith('image/')) {
         continue;
       }
 
-      const base64 = await blobToBase64(blob);
+      const base64 = arrayBufferToBase64(await response.arrayBuffer());
       return { base64, mimeType };
     } catch {
       // Try next CORS-compatible candidate; if none succeed, report honestly below.
