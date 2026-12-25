@@ -30,6 +30,7 @@ export enum AIGenerationType {
   AudioInsight = 'audioInsight',
   ImagesInsight = 'imagesInsight',
   RecRoomInsight = 'recRoomInsight',
+  LibraryInsight = 'libraryInsight',
 }
 
 export interface AIArchiveEntry {

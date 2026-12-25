@@ -26,7 +26,8 @@
     "moviesInsight": "Videothek Insight",
     "audioInsight": "Audiothek Insight",
     "imagesInsight": "Images Hub Insight",
-    "recRoomInsight": "Rec Room Insight"
+    "recRoomInsight": "Rec Room Insight",
+    "libraryInsight": "Library"
   },
   "list": {
     "title": "Generations"

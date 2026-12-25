@@ -1,6 +1,7 @@
 import { useAtomValue } from 'jotai';
 import React, { useMemo, useState } from 'react';
-import { SearchIcon, UsersIcon } from '@/components/Icons';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { FIELD, PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
@@ -42,28 +43,32 @@ export const UploaderFavoritesTab: React.FC = () => {
 
   if (favoriteUploaderProfiles.length === 0) {
     return (
-      <div className="text-center py-20 bg-gray-800/60 rounded-lg">
-        <UsersIcon className="w-16 h-16 mx-auto text-gray-600 mb-4" />
-        <h2 className="text-2xl font-bold text-white">{t('favorites:noFavUploaders')}</h2>
-        <p className="text-gray-400 mt-2">{t('favorites:noFavUploadersDesc')}</p>
-      </div>
+      <EmptyState title={t('favorites:noFavUploaders')} text={t('favorites:noFavUploadersDesc')}>
+        <button
+          type="button"
+          onClick={() => navigation.navigateTo('uploaderHub')}
+          className={PRIMARY_ACTION}
+        >
+          {t('favorites:library.findPeople')}
+        </button>
+      </EmptyState>
     );
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="relative">
-        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={t('favorites:searchUploadersPlaceholder', {
-            count: favoriteUploaderProfiles.length,
-          })}
-          className="w-full bg-gray-800/60 border-2 border-gray-700/50 focus-within:border-cyan-500 rounded-lg py-2 pl-10 pr-4 text-white placeholder-gray-400 focus:outline-none transition-colors"
-        />
-      </div>
+    <div className="space-y-6">
+      <input
+        type="search"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder={t('favorites:searchUploadersPlaceholder', {
+          count: favoriteUploaderProfiles.length,
+        })}
+        aria-label={t('favorites:searchUploadersPlaceholder', {
+          count: favoriteUploaderProfiles.length,
+        })}
+        className={FIELD}
+      />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {filteredProfiles.map(
           (profile, index) =>

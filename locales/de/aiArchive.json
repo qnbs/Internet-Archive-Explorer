@@ -26,7 +26,8 @@
     "moviesInsight": "Videothek-Einblick",
     "audioInsight": "Audiothek-Einblick",
     "imagesInsight": "Bilder-Hub-Einblick",
-    "recRoomInsight": "Rec-Room-Einblick"
+    "recRoomInsight": "Rec-Room-Einblick",
+    "libraryInsight": "Bibliothek"
   },
   "list": {
     "title": "Generierungen"

@@ -13,9 +13,9 @@ interface EmptyStateProps {
 export const EmptyState: React.FC<EmptyStateProps> = ({ title, text, children, isError }) => (
   <div
     role={isError ? 'alert' : undefined}
-    className="mx-auto flex max-w-md flex-col items-center px-4 py-10 text-center md:py-16"
+    className="mx-auto flex max-w-md flex-col items-center px-4 py-10 text-center md:py-16 [@media(max-height:500px)]:py-2"
   >
-    <BrandLogo className="h-24 w-24" />
+    <BrandLogo className="h-24 w-24 [@media(max-height:500px)]:h-16" />
     <h2 className="mt-4 text-xl font-bold text-ink">{title}</h2>
     {text && <p className="mt-2 text-soft">{text}</p>}
     {children && <div className="mt-5">{children}</div>}

@@ -21,15 +21,16 @@ const openByUrl = (query: string) => async (page: Page) => {
 
 const openLibraryList = async (page: Page) => {
   await page.goto('./?view=library');
-  await page.locator('#main-content .md\\:hidden button').first().click();
+  await page.getByRole('button', { name: /^Regal:/ }).click();
   await page
-    .getByRole('button', { name: /Alle Einträge/ })
+    .getByRole('button', { name: /Alle Funde/ })
     .first()
     .click();
 };
 
 const openBulkAction = (title: RegExp) => async (page: Page) => {
   await openLibraryList(page);
+  await page.getByRole('button', { name: 'Auswählen', exact: true }).click();
   await page.getByRole('button', { name: 'Alle auswählen' }).click();
   await page.getByTitle(title).click();
 };
@@ -58,7 +59,7 @@ const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
   'magic organize': openBulkAction(/Magisch|KI|Organis/),
   'new collection': async (page) => {
     await page.goto('./?view=library');
-    await page.locator('#main-content .md\\:hidden button').first().click();
+    await page.getByRole('button', { name: /^Regal:/ }).click();
     await page
       .getByRole('button', { name: /newCollection|Neue Sammlung/ })
       .first()

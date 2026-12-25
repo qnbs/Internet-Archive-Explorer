@@ -37,6 +37,7 @@ const ICONS: Record<AIGenerationType, React.ReactNode> = {
   [AIGenerationType.AudioInsight]: <AudioIcon className="w-5 h-5" />,
   [AIGenerationType.ImagesInsight]: <ImageIcon className="w-5 h-5" />,
   [AIGenerationType.RecRoomInsight]: <JoystickIcon className="w-5 h-5" />,
+  [AIGenerationType.LibraryInsight]: <StarIcon className="w-5 h-5" />,
 };
 
 const getContentSnippet = (entry: AIArchiveEntry): string => {

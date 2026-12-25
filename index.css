@@ -248,3 +248,29 @@
     text-decoration: underline;
   }
 }
+
+/* The notes editor. Its lists and its placeholder need more than utility classes. */
+.prose-editor ul,
+.prose-editor ol {
+  list-style-position: inside;
+  padding-left: 1rem;
+}
+
+.prose-editor ul {
+  list-style-type: disc;
+}
+
+.prose-editor ol {
+  list-style-type: decimal;
+}
+
+.prose-editor:empty::before {
+  display: block;
+  color: rgb(var(--soft));
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.underline-links a {
+  text-decoration: underline;
+}

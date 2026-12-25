@@ -125,6 +125,14 @@ export const generateRadioShowConcept = (titles: string[], language: Language) =
     'a concept for a radio show block or segment that incorporates some of these audio titles',
   );
 
+export const findLibraryConnections = (titles: string[], language: Language) =>
+  generateInsightFromTitles(
+    titles,
+    language,
+    'archives and libraries',
+    'two or three titles from this personal library that belong together although it is not obvious, and explain the connection',
+  );
+
 export const analyzeImage = (
   base64Data: string,
   mimeType: string,

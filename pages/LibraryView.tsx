@@ -1,108 +1,115 @@
 import { useAtomValue } from 'jotai';
-import React, { useMemo, useState } from 'react';
-import { FilterIcon } from '@/components/Icons';
+import { ChevronDown } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { LibraryCollectionView } from '@/components/library/LibraryCollectionView';
 import { LibraryDashboard } from '@/components/library/LibraryDashboard';
-import { LibrarySidebar } from '@/components/library/LibrarySidebar';
+import { LibraryNav } from '@/components/library/LibraryNav';
 import { UploaderFavoritesTab } from '@/components/library/UploaderFavoritesTab';
+import { SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { Modal } from '@/components/ui/Modal';
+import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { useLanguage } from '@/hooks/useLanguage';
-import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
-import type { LibraryFilter, LibraryItem } from '@/types';
+import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
+import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
+import { userCollectionsAtom } from '@/store/favorites';
+import type { LibraryFilter } from '@/types';
+
+const OVERVIEW: LibraryFilter = { type: 'dashboard' };
+
+/** A phone has no room for the list of shelves, so it opens as a dialog. */
+const ShelfPicker: React.FC<React.ComponentProps<typeof LibraryNav>> = ({ filter, onChange }) => {
+  const { t } = useLanguage();
+  const name = useLibraryFilterName(filter);
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-haspopup="dialog"
+        className={`w-full ${SECONDARY_ACTION} justify-between`}
+      >
+        <span className="min-w-0 truncate">{t('favorites:library.shelfNamed', { name })}</span>
+        <ChevronDown className="h-5 w-5 shrink-0" aria-hidden />
+      </button>
+      {isOpen && (
+        <Modal title={t('favorites:library.shelves')} onClose={() => setIsOpen(false)} size="sm">
+          <LibraryNav
+            filter={filter}
+            onLeave={() => setIsOpen(false)}
+            onChange={(next) => {
+              onChange(next);
+              setIsOpen(false);
+            }}
+          />
+        </Modal>
+      )}
+    </>
+  );
+};
+
+interface FindsProps {
+  chosen: LibraryFilter;
+  setFilter: (filter: LibraryFilter) => void;
+}
+
+const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
+  const isWide = useMediaQuery(WIDE_LAYOUT);
+  const collections = useAtomValue(userCollectionsAtom);
+  // A collection can be deleted while it is open.
+  const isGone =
+    chosen.type === 'collection' && !collections.some((collection) => collection.id === chosen.id);
+  const filter = isGone ? OVERVIEW : chosen;
+
+  return (
+    <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+      <div className="shrink-0 lg:w-60">
+        {isWide ? (
+          <LibraryNav filter={filter} onChange={setFilter} />
+        ) : (
+          <ShelfPicker filter={filter} onChange={setFilter} />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        {filter.type === 'dashboard' ? (
+          <LibraryDashboard onOpen={setFilter} />
+        ) : (
+          <LibraryCollectionView key={JSON.stringify(filter)} filter={filter} />
+        )}
+      </div>
+    </div>
+  );
+};
 
 const LibraryView: React.FC = () => {
   const { t } = useLanguage();
-  const allItems = useAtomValue(libraryItemsAtom);
-  const collections = useAtomValue(userCollectionsAtom);
-
-  const [activeTab, setActiveTab] = useState<'items' | 'uploaders'>('items');
-  const [filter, setFilter] = useState<LibraryFilter>({ type: 'dashboard' });
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const allItemsArray: LibraryItem[] = useMemo(() => Object.values(allItems), [allItems]);
-
-  const filteredItems = useMemo(() => {
-    const items = [...allItemsArray].sort((a, b) => b.addedAt - a.addedAt);
-    if (activeTab !== 'items') return [];
-
-    switch (filter.type) {
-      case 'collection': {
-        const collection = collections.find((c) => c.id === filter.id);
-        const itemIds = new Set(collection?.itemIdentifiers || []);
-        return items.filter((item) => itemIds.has(item.identifier));
-      }
-      case 'tag':
-        return items.filter((item) => item.tags.includes(filter.tag));
-      case 'untagged':
-        return items.filter((item) => item.tags.length === 0);
-      case 'mediaType':
-        return items.filter((item) => item.mediatype === filter.mediaType);
-      case 'all':
-        return items;
-      case 'dashboard':
-      default:
-        return []; // Dashboard doesn't show a list
-    }
-  }, [allItemsArray, filter, collections, activeTab]);
-
-  const handleSetFilter = (newFilter: LibraryFilter) => {
-    setFilter(newFilter);
-    setIsSidebarOpen(false); // Close sidebar on selection in mobile
-  };
-
-  const renderContent = () => {
-    if (activeTab === 'uploaders') {
-      return <UploaderFavoritesTab />;
-    }
-
-    if (filter.type === 'dashboard') {
-      return <LibraryDashboard setFilter={handleSetFilter} />;
-    }
-
-    return <LibraryCollectionView items={filteredItems} filter={filter} />;
-  };
-
+  const [tab, setTab] = useState<'finds' | 'people'>('finds');
+  // Kept here, so that the shelf is still open after a look at the people.
+  const [filter, setFilter] = useState<LibraryFilter>(OVERVIEW);
   return (
-    <div className="flex flex-col md:flex-row gap-6 h-full animate-page-fade-in">
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-30 md:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-        >
-          <div className="bg-gray-900 w-72 h-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <LibrarySidebar
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              filter={filter}
-              setFilter={handleSetFilter}
-              onClose={() => setIsSidebarOpen(false)}
-            />
-          </div>
-        </div>
-      )}
-      <div className="hidden md:block">
-        <LibrarySidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          filter={filter}
-          setFilter={handleSetFilter}
-        />
+    <>
+      <h1 className="sr-only">{t('sideMenu:library')}</h1>
+      <Tabs
+        idBase="library"
+        label={t('sideMenu:library')}
+        tabs={[
+          { id: 'finds', label: t('favorites:library.finds') },
+          { id: 'people', label: t('favorites:library.people') },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
+      <div className="pt-6">
+        <TabPanel idBase="library" id={tab}>
+          {tab === 'finds' ? (
+            <Finds chosen={filter} setFilter={setFilter} />
+          ) : (
+            <UploaderFavoritesTab />
+          )}
+        </TabPanel>
       </div>
-      <div className="flex-1 min-w-0">
-        <div className="flex justify-between items-center mb-4 md:hidden">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {t('sideMenu:library')}
-          </h1>
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(true)}
-            className="touch-target-min inline-flex items-center justify-center p-2 -mr-2 text-gray-300 bg-gray-800/60 rounded-lg hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ia-focus-visible-enhanced"
-          >
-            <FilterIcon className="w-5 h-5" />
-          </button>
-        </div>
-        {renderContent()}
-      </div>
-    </div>
+    </>
   );
 };
 
