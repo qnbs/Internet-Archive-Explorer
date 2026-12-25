@@ -106,7 +106,8 @@
     "retry": "Neu laden"
   },
   "geminiKeyPrompt": {
-    "openSettings": "KI-Einstellungen öffnen"
+    "text": "Das hier nutzt KI und braucht deinen eigenen Schlüssel. Alles andere geht auch ohne.",
+    "openSettings": "KI einrichten"
   },
   "cacheAge": {
     "cached": "Zwischengespeichert",
@@ -121,5 +122,9 @@
   "scrollOn": "Weiterblättern",
   "clearSearch": "Suche leeren",
   "allFinds": "Alle Fundstücke",
-  "loadFailed": "Die Fundstücke ließen sich nicht laden"
+  "loadFailed": "Die Fundstücke ließen sich nicht laden",
+  "shelf": {
+    "showAll": "Alle zeigen",
+    "showAllCount": "Alle {{formattedCount}} zeigen"
+  }
 }

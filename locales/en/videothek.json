@@ -1,21 +1,18 @@
 {
-  "heroFeatured": "Featured Film",
-  "watchNow": "Watch Now",
+  "daily": "Film of the day",
+  "open": "Go to the film",
   "collections": {
-    "prelinger": "Prelinger Archives",
-    "film_noir": "Film Noir",
-    "sci_fi": "Science Fiction",
-    "comedy": "Comedy Classics",
-    "silent_films": "Silent Films",
-    "animation": "Animation & Cartoons",
-    "documentaries": "Documentaries",
-    "ted_talks": "TED Talks",
-    "tv_commercials": "Vintage TV Commercials",
-    "newly_added": "Newly Added"
+    "newly_added": "New in the archive",
+    "film_noir": "Film noir",
+    "sci_fi": "Science fiction and horror",
+    "comedy": "Comedies",
+    "silent_films": "Silent films",
+    "animation": "Animation and cartoons",
+    "prelinger": "Prelinger Archives"
   },
   "aiInsight": {
-    "title": "Curator's Insight",
-    "description": "Discover a creative connection between films in the collection. Let our AI curator suggest a themed double feature for tonight.",
-    "button": "Suggest a Double Feature"
+    "title": "Double feature with AI",
+    "description": "Two films from these shelves that go well together.",
+    "button": "Suggest two films"
   }
 }

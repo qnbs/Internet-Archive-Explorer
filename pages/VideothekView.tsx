@@ -1,60 +1,52 @@
-import React from 'react';
+import { useSetAtom } from 'jotai';
+import type React from 'react';
 import { AIInsightPanel } from '@/components/AIInsightPanel';
-import { ArchivalCarousel } from '@/components/ArchivalCarousel';
+import { AiCorner } from '@/components/hub/AiCorner';
+import { DailyFind } from '@/components/hub/DailyFind';
+import { Shelf } from '@/components/shelf/Shelf';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
 import { generateFilmDoubleFeatureConcept } from '@/services/aiService';
+import { selectItemAtom } from '@/store/app';
 import { AIGenerationType, MediaType } from '@/types';
-
-const getCollections = (t: (key: string) => string) => [
-  {
-    key: 'newly_added',
-    title: t('videothek:collections.newly_added'),
-    query: `mediatype:(${MediaType.Movies})`,
-  },
-  { key: 'prelinger', title: t('videothek:collections.prelinger'), query: 'collection:prelinger' },
-  { key: 'film_noir', title: t('videothek:collections.film_noir'), query: 'collection:film_noir' },
-  {
-    key: 'sci_fi',
-    title: t('videothek:collections.sci_fi'),
-    query: 'subject:"science fiction" AND mediatype:(movies)',
-  },
-  {
-    key: 'animation',
-    title: t('videothek:collections.animation'),
-    query: 'collection:animationandcartoons',
-  },
-  {
-    key: 'silent_films',
-    title: t('videothek:collections.silent_films'),
-    query: 'subject:"silent film" AND mediatype:(movies)',
-  },
-];
+import { FILM_NOIR, FILM_SHELVES } from '@/utils/shelves';
 
 const VideothekView: React.FC = () => {
   const { t } = useLanguage();
-  const collections = getCollections(t);
-  const { items: newlyAddedItems } = useArchivalItems(collections[0].query);
-
+  const openItem = useSetAtom(selectItemAtom);
+  const { items } = useArchivalItems(FILM_NOIR.query);
   return (
-    <div
-      className="space-y-12 animate-page-fade-in"
-      role="region"
-      aria-label={t('sideMenu:videothek')}
-    >
-      <AIInsightPanel
-        title={t('videothek:aiInsight.title')}
-        description={t('videothek:aiInsight.description')}
-        buttonLabel={t('videothek:aiInsight.button')}
-        items={newlyAddedItems}
-        generationFn={generateFilmDoubleFeatureConcept}
-        generationType={AIGenerationType.MoviesInsight}
-      />
-
-      {collections.map((collection) => (
-        <ArchivalCarousel key={collection.key} title={collection.title} query={collection.query} />
-      ))}
-    </div>
+    <>
+      <h1 className="sr-only">{t('sideMenu:videothek')}</h1>
+      <div className="space-y-8 pt-2">
+        <DailyFind
+          source={FILM_NOIR}
+          reason={t('videothek:daily')}
+          actionLabel={t('videothek:open')}
+          onAction={openItem}
+          shape="wide"
+        />
+        {FILM_SHELVES.map((source) => (
+          <Shelf
+            key={source.key}
+            title={t(`videothek:collections.${source.key}`)}
+            source={source}
+            mediaType={MediaType.Movies}
+          />
+        ))}
+        <AiCorner
+          title={t('videothek:aiInsight.title')}
+          text={t('videothek:aiInsight.description')}
+        >
+          <AIInsightPanel
+            buttonLabel={t('videothek:aiInsight.button')}
+            items={items}
+            generationFn={generateFilmDoubleFeatureConcept}
+            generationType={AIGenerationType.MoviesInsight}
+          />
+        </AiCorner>
+      </div>
+    </>
   );
 };
 

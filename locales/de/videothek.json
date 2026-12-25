@@ -1,21 +1,18 @@
 {
-  "heroFeatured": "Vorgestellter Film",
-  "watchNow": "Jetzt ansehen",
+  "daily": "Film des Tages",
+  "open": "Zum Film",
   "collections": {
-    "prelinger": "Prelinger-Archive",
-    "film_noir": "Film Noir",
-    "sci_fi": "Science-Fiction",
-    "comedy": "Komödienklassiker",
+    "newly_added": "Neu im Archiv",
+    "film_noir": "Film noir",
+    "sci_fi": "Science-Fiction und Horror",
+    "comedy": "Komödien",
     "silent_films": "Stummfilme",
-    "animation": "Animation & Cartoons",
-    "documentaries": "Dokumentationen",
-    "ted_talks": "TED Talks",
-    "tv_commercials": "Vintage-Werbespots",
-    "newly_added": "Neu hinzugefügt"
+    "animation": "Zeichentrick und Animation",
+    "prelinger": "Prelinger-Archiv"
   },
   "aiInsight": {
-    "title": "Einblick des Kurators",
-    "description": "Entdecken Sie eine kreative Verbindung zwischen Filmen in der Sammlung. Lassen Sie unseren KI-Kurator ein thematisches Double Feature für heute Abend vorschlagen.",
-    "button": "Double Feature vorschlagen"
+    "title": "Doppelprogramm mit KI",
+    "description": "Zwei Filme aus diesen Regalen, die gut zusammenpassen.",
+    "button": "Zwei Filme vorschlagen"
   }
 }
