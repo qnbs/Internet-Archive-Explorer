@@ -78,6 +78,17 @@
   },
   "ai": {
     "title": "AI Features",
+    "geminiModel": "Gemini Model",
+    "geminiModelDesc": "Choose which active Google Gemini model is used for summaries, entity extraction, stories, and image analysis.",
+    "geminiModels": {
+      "flash": "Gemini 3.8 Flash (Recommended)",
+      "flashLite": "Gemini 3.5 Flash-Lite (Fast)",
+      "pro": "Gemini 3.1 Pro Preview (Reasoning)",
+      "custom": "Custom model ID..."
+    },
+    "customModelPlaceholder": "e.g. gemini-3.8-flash",
+    "customModelSave": "Apply",
+    "customModelInvalid": "Enter a valid Gemini model ID (letters, digits, dots, underscores, or hyphens).",
     "enableAiFeatures": "Enable AI Features",
     "enableAiFeaturesDesc": "Globally enable or disable all features powered by the Gemini AI, such as summarization and entity analysis.",
     "autoArchiveAI": "Auto-save AI Generations",

@@ -8,6 +8,29 @@ export const STORAGE_KEYS = {
   theme: 'app-theme',
 };
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+
+export const GEMINI_MODEL_PRESETS = [
+  { id: 'gemini-3.8-flash', labelKey: 'settings:ai.geminiModels.flash' },
+  { id: 'gemini-3.5-flash-lite', labelKey: 'settings:ai.geminiModels.flashLite' },
+  { id: 'gemini-3.1-pro-preview', labelKey: 'settings:ai.geminiModels.pro' },
+] as const;
+
+/** Google publishes model IDs in lower case only, so user input is normalized before use. */
+export const normalizeGeminiModelId = (value: string): string => value.trim().toLowerCase();
+
+export const isValidGeminiModelId = (value: string): boolean =>
+  /^[a-z0-9][a-z0-9._-]{1,80}$/.test(value);
+
+/**
+ * The model that is really used for a stored setting. Imported backups may hold any
+ * JSON value here, so settings and requests must both resolve it through this function.
+ */
+export const resolveGeminiModel = (stored: unknown): string => {
+  const modelId = typeof stored === 'string' ? normalizeGeminiModelId(stored) : '';
+  return isValidGeminiModelId(modelId) ? modelId : DEFAULT_GEMINI_MODEL;
+};
+
 // --- Settings ---
 export const defaultSettings: AppSettings = {
   // Search & Discovery
@@ -32,6 +55,7 @@ export const defaultSettings: AppSettings = {
   // AI Features
   enableAiFeatures: true,
   autoArchiveAI: true,
+  geminiModel: DEFAULT_GEMINI_MODEL,
   defaultAiTab: 'description',
   autoRunEntityExtraction: false,
   summaryTone: 'detailed',
@@ -85,6 +109,7 @@ export const autoplayMediaAtom = selectAtom(settingsAtom, (s) => s.autoplayMedia
 
 export const enableAiFeaturesAtom = selectAtom(settingsAtom, (s) => s.enableAiFeatures);
 export const autoArchiveAIAtom = selectAtom(settingsAtom, (s) => s.autoArchiveAI);
+export const geminiModelAtom = selectAtom(settingsAtom, (s) => resolveGeminiModel(s.geminiModel));
 export const defaultAiTabAtom = selectAtom(settingsAtom, (s) => s.defaultAiTab);
 export const autoRunEntityExtractionAtom = selectAtom(
   settingsAtom,

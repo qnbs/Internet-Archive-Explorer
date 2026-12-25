@@ -3,7 +3,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import { resolveGeminiApiKey } from '@/services/geminiApiKeyStorage';
-import { GeminiServiceError } from '@/services/geminiService';
+import { GeminiServiceError, getSelectedGeminiModel } from '@/services/geminiService';
 import type { ArchiveItemSummary } from '@/types';
 import { logger } from '@/utils/logger';
 
@@ -63,7 +63,7 @@ export function useGameFinder() {
         const prompt = `User request: "${query}".\n\nAvailable games (identifier: title):\n${gameListString}`;
 
         const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: getSelectedGeminiModel(),
           contents: prompt,
           config: {
             systemInstruction,

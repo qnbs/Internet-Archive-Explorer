@@ -25,6 +25,7 @@ export interface AppSettings {
 
   enableAiFeatures: boolean;
   autoArchiveAI: boolean;
+  geminiModel: string;
   defaultAiTab: 'description' | 'ai';
   autoRunEntityExtraction: boolean;
   summaryTone: 'simple' | 'detailed' | 'academic';

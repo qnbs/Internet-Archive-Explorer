@@ -13,6 +13,7 @@ import {
   UploadIcon,
 } from '@/components/Icons';
 import { CacheManager } from '@/components/settings/CacheManager';
+import { GeminiModelSelector } from '@/components/settings/GeminiModelSelector';
 import { PWAInstallManager } from '@/components/settings/PWAInstallManager';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
 import { useToast } from '@/contexts/ToastContext';
@@ -512,6 +513,15 @@ const AISettingsPanel: React.FC = () => {
         </p>
         <ApiKeyInput />
       </div>
+
+      <SettingRow
+        settingKey="geminiModel"
+        label={t('settings:ai.geminiModel')}
+        description={t('settings:ai.geminiModelDesc')}
+        renderControl={(value, onChange, ariaProps) => (
+          <GeminiModelSelector value={value} onChange={onChange} ariaProps={ariaProps} />
+        )}
+      />
 
       <SettingRow
         settingKey="enableAiFeatures"
