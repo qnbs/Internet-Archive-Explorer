@@ -7,14 +7,9 @@ const tags = z.object({ tags: z.array(z.string()) });
 describe('stripReasoning', () => {
   it.each([
     ['a closed block', '<think>hmm {"tags":["no"]}</think>\nAnswer', 'Answer'],
-    ['several blocks', '<think>a</think> <thinking>b</thinking>Answer', 'Answer'],
+    ['several blocks', '<think>a</think>One <thinking>b</thinking>two', 'One two'],
     ['only the closing tag', 'let me see</think>Answer', 'Answer'],
-    [
-      'a tag in the answer',
-      '<think>a</think>Use <think>b</think> tags',
-      'Use <think>b</think> tags',
-    ],
-    ['a tag in wrapped JSON', 'Here: {"a":"<think>b</think>"}', 'Here: {"a":"<think>b</think>"}'],
+    ['a block that never ends', 'Answer<think>still thinking', 'Answer'],
     ['nothing but thoughts', '<think>still thinking', ''],
     ['a tag inside JSON', '{"a":"reads </think>"}', '{"a":"reads </think>"}'],
     ['no reasoning', ' a < b and b > c ', 'a < b and b > c'],

@@ -138,7 +138,7 @@ Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biom
 - **Icons**: `lucide-react` for all UI icons; custom SVGs only in `components/Icons.tsx`
 - **XSS**: all HTML content → `DOMPurify` via `utils/sanitizer.ts`
 - **Animations**: Framer Motion 12; always pair with `motion-reduce:` Tailwind variant
-- **Tailwind**: use `ia-*` color tokens from `tailwind.config.js`, not raw hex/RGB values
+- **Design**: follow **DESIGN.md**. Colors come from `styles/tokens.css` through Tailwind (`bg-page`, `text-ink`, `border-edge`, `bg-wall`, `bg-label`, `bg-stripe`), never as raw hex. No glass, neon or decorative gradients
 - **Accessibility target**: **WCAG 2.2 AA** — semantic HTML, aria labels, focus management, `aria-busy` on loading regions, live regions for dynamic content. E2E a11y checks via `@axe-core/playwright`.
 - **Security**: CSP is a `<meta http-equiv>` tag in `index.html` (not a server header) — changes there affect what the browser permits
 - **Environment**: secrets in `.env.local` (git-ignored); see `.env.example` for key names
@@ -176,7 +176,7 @@ Hard rules govern which layer owns what (see State Management above). When a tas
 
 ### Match existing patterns exactly
 
-Use `ia-*` Tailwind tokens (not raw hex), `safeAtomWithStorage` for persisted atoms (not raw `atomWithStorage`), the `services/ → hooks/ → components/` call chain, and `useLanguage()` for all user-facing strings.
+Use the color tokens of DESIGN.md (not raw hex), `safeAtomWithStorage` for persisted atoms (not raw `atomWithStorage`), the `services/ → hooks/ → components/` call chain, and `useLanguage()` for all user-facing strings.
 
 ### Verification-first for bugs
 

@@ -59,7 +59,7 @@ export const AudioCarousel: React.FC<AudioCarouselProps> = ({ title, query, limi
         <button
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft || !!error}
-          className="absolute top-1/2 -left-4 z-20 -translate-y-1/2 p-2 bg-gray-800/80 backdrop-blur-sm rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
+          className="absolute top-1/2 -left-4 z-20 -translate-y-1/2 p-2 bg-gray-800 rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
           aria-label="Scroll left"
           type="button"
         >
@@ -98,7 +98,7 @@ export const AudioCarousel: React.FC<AudioCarouselProps> = ({ title, query, limi
         <button
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight || !!error}
-          className="absolute top-1/2 -right-4 z-20 -translate-y-1/2 p-2 bg-gray-800/80 backdrop-blur-sm rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
+          className="absolute top-1/2 -right-4 z-20 -translate-y-1/2 p-2 bg-gray-800 rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-0"
           aria-label="Scroll right"
           type="button"
         >

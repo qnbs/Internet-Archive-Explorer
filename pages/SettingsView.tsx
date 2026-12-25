@@ -20,6 +20,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { exportAllData, importData } from '@/services/dataService';
 import type { AccentColor, AppSettings, ConfirmationOptions, Language, View } from '@/types';
+import { ACCENT_COLORS } from '@/utils/accentColors';
 import { logger } from '@/utils/logger';
 import {
   clearAIArchiveAtom,
@@ -230,26 +231,25 @@ const ColorPicker = ({
   />
 );
 
+const ACCENT_NAMES: readonly AccentColor[] = ['petrol', 'cyan', 'emerald', 'rose', 'violet'];
+
 const AccentColorSelector: React.FC<{
   value: AccentColor;
   onChange: (v: AccentColor) => void;
   ariaProps: object;
 }> = ({ value, onChange, ariaProps }) => {
-  const colors: { name: AccentColor; class: string }[] = [
-    { name: 'cyan', class: 'bg-cyan-500' },
-    { name: 'emerald', class: 'bg-emerald-500' },
-    { name: 'rose', class: 'bg-rose-500' },
-    { name: 'violet', class: 'bg-violet-500' },
-  ];
+  const { t } = useLanguage();
   return (
-    <div className="flex gap-2" {...ariaProps}>
-      {colors.map((color) => (
+    <div className="flex flex-wrap gap-2" {...ariaProps}>
+      {ACCENT_NAMES.map((name) => (
         <button
-          key={color.name}
-          onClick={() => onChange(color.name)}
-          className={`w-8 h-8 rounded-full ${color.class} transition-transform hover:scale-110 ${value === color.name ? 'ring-2 ring-offset-2 ring-offset-gray-800 ring-white' : ''}`}
-          aria-label={color.name}
-          aria-pressed={value === color.name}
+          key={name}
+          type="button"
+          onClick={() => onChange(name)}
+          className={`h-11 w-11 rounded-md ${value === name ? 'ring-[3px] ring-ink ring-offset-2 ring-offset-raised' : ''}`}
+          style={{ backgroundColor: ACCENT_COLORS[name][5] }}
+          aria-label={t(`settings:ui.accents.${name}`)}
+          aria-pressed={value === name}
         />
       ))}
     </div>

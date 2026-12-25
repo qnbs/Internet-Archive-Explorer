@@ -157,7 +157,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-center items-start p-2 sm:p-4 md:pt-24"
+        className="fixed inset-0 bg-black/70 z-50 flex justify-center items-start p-2 sm:p-4 md:pt-24"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

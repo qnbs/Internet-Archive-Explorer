@@ -1,9 +1,9 @@
 /**
- * Internet Archive Explorer — Service Worker
+ * Archive Explorer — Service Worker
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
  * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
-const CACHE_VERSION = 'v15';
+const CACHE_VERSION = 'v16';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
 const CACHE_API = `ia-explorer-api-${CACHE_VERSION}`;
 const CACHE_IMAGES = `ia-explorer-images-${CACHE_VERSION}`;
@@ -23,7 +23,7 @@ const BASE_PATH = new URL(self.registration.scope).pathname;
 
 const APP_SHELL_URLS = [BASE_PATH, `${BASE_PATH}index.html`];
 
-/** App shell only — Inter is bundled via Vite (@fontsource-variable/inter; no third-party SW precache; see AUDIT M7). */
+/** App shell only. The fonts are part of the Vite build. */
 const urlsToPrecache = [...APP_SHELL_URLS];
 
 /** @type {Map<string, number>} url → last access epoch ms */
@@ -121,7 +121,7 @@ const OFFLINE_FALLBACK_PAGE = `<!DOCTYPE html>
 <html lang="en" style="height:100%;font-family:system-ui,sans-serif;background:#111827;color:#e5e7eb">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Offline — Internet Archive Explorer</title>
+<title>Offline — Archive Explorer</title>
 <style>
 body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;box-sizing:border-box}
 h1{color:#fff;font-size:1.25rem}

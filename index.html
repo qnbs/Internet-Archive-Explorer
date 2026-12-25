@@ -7,14 +7,14 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://archive.org; form-action 'self' https://accounts.google.com; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://archive.org https://web.archive.org https://generativelanguage.googleapis.com https://oauth2.googleapis.com https://accounts.google.com ws: wss:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' https: blob:"
     />
-    <title>Internet Archive Explorer</title>
+    <title>Archive Explorer</title>
 
     <!-- SEO & Social Media -->
     <meta
       name="description"
       content="A modern web app to browse, view, and discover content from the Internet Archive, enhanced with AI-powered summaries."
     />
-    <meta property="og:title" content="Internet Archive Explorer" />
+    <meta property="og:title" content="Archive Explorer" />
     <meta
       property="og:description"
       content="Discover content from the Internet Archive with an advanced, AI-powered interface."
@@ -25,7 +25,7 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A cassette with two curious eyes next to the name Internet Archive Explorer" />
+    <meta property="og:image:alt" content="A cassette with two curious eyes next to the name Archive Explorer" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://qnbs.github.io/Internet-Archive-Explorer/" />
@@ -35,7 +35,7 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Internet Archive Explorer",
+        "name": "Archive Explorer",
         "url": "https://qnbs.github.io/Internet-Archive-Explorer/",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Web Browser",
@@ -72,11 +72,11 @@
         },
         "author": {
           "@type": "Organization",
-          "name": "Internet Archive Explorer contributors"
+          "name": "Archive Explorer contributors"
         }
       }
     </script>
-    <meta name="application-name" content="Internet Archive Explorer" />
+    <meta name="application-name" content="Archive Explorer" />
     <meta name="mobile-web-app-capable" content="yes" />
 
     <!-- PWA & Mobile -->
@@ -91,7 +91,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Archive Explorer" />
 
-    <!-- App Styles (built by Vite + Tailwind PostCSS; Inter via @fontsource-variable/inter) -->
+    <!-- App Styles (built by Vite + Tailwind PostCSS; fonts in assets/fonts) -->
     <style>
       /* Loading screen before React starts */
       #app-loader {
@@ -100,7 +100,7 @@
         justify-content: center;
         position: fixed;
         inset: 0;
-        background-color: #111827;
+        background-color: #0a4144;
         z-index: 100;
       }
       #app-loader svg {
@@ -156,7 +156,7 @@
       }
     </style>
   </head>
-  <body class="bg-gray-100 dark:bg-gray-900">
+  <body>
     <div id="root">
       <div id="app-loader"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="10" width="60" height="44" rx="6" fill="#3DB5AC"/><path d="M7 17.500a2.500 2.500 0 0 1 2.500-2.500h45a2.500 2.500 0 0 1 2.500 2.500V41H7z" fill="#FFF1CF"/><path d="M7 36.500h50V41H7z" fill="#F0713C"/><rect x="11.500" y="18" width="27" height="1.300" rx=".650" fill="#0B2E31" fill-opacity=".4"/><rect x="11" y="21.500" width="42" height="17" rx="8.500" fill="#0B2E31"/><circle cx="21" cy="30" r="7" fill="#FFFBEF"/><circle class="reel" style="transform-origin: 21px 30px" cx="23.2" cy="28.3" r="3.4" fill="#0B2E31"/><circle cx="43" cy="30" r="7" fill="#FFFBEF"/><circle class="reel" style="transform-origin: 43px 30px" cx="45.2" cy="28.3" r="3.4" fill="#0B2E31"/><path d="M13 54l2.500-8h33l2.500 8z" fill="#238880"/><circle cx="21" cy="50.2" r="1.5" fill="#3DB5AC"/><circle cx="28" cy="50.2" r="1.9" fill="#3DB5AC"/><circle cx="36" cy="50.2" r="1.9" fill="#3DB5AC"/><circle cx="43" cy="50.2" r="1.5" fill="#3DB5AC"/></svg></div>
     </div>

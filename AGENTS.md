@@ -62,7 +62,7 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 ├── vitest.config.ts        # Unit test config (jsdom, serial, coverage)
 ├── playwright.config.ts    # E2E config (Chromium, baseURL on port 4173)
 ├── biome.json              # Linter / formatter rules
-├── tailwind.config.js      # Theme tokens (ia-*, accent-*, sepia-*)
+├── tailwind.config.js      # Theme tokens, values in styles/tokens.css
 ├── postcss.config.js       # Tailwind + autoprefixer
 ├── lighthouserc.json       # Lighthouse CI (Accessibility ≥ 0.95)
 ├── vercel.json             # SPA rewrites, cache headers (reference, not auto-deployed)
@@ -252,7 +252,7 @@ CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e
 ### UI/UX
 
 - User-facing strings always via `useLanguage()` with namespace keys (`t('namespace:key.subkey')`).
-- Colors via Tailwind tokens `ia-*`, `accent-*`, or `sepia-*`; no raw hex values.
+- Colors via the Tailwind tokens of `DESIGN.md`; no raw hex values.
 - All icons from `lucide-react`; custom SVGs only in `components/Icons.tsx`.
 - Animations always with `motion-reduce:` variant or `@media (prefers-reduced-motion: reduce)`.
 - Target size for controls: 24×24 px (E2E check).

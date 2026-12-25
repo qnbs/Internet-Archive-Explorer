@@ -395,6 +395,23 @@ for (const [hash, block] of [...licenseBlocks.entries()].sort((a, b) => {
   );
 }
 
+const bundledFonts = [
+  ['Atkinson Hyperlegible Next', 'assets/fonts/LICENSE-atkinson-hyperlegible-next.txt'],
+  ['Anybody', 'assets/fonts/LICENSE-anybody.txt'],
+];
+
+lines.push(
+  '## Bundled fonts',
+  '',
+  'The files in `assets/fonts` are modified versions, made by `scripts/build-fonts.py` and named',
+  'Archive Text and Archive Title. They remain under the SIL Open Font License 1.1.',
+  '',
+);
+for (const [name, file] of bundledFonts) {
+  const text = readFileSync(path.join(root, file), 'utf8').trim();
+  lines.push(`### ${name}`, '', `Source file: \`${file}\`.`, '', '```text', text, '```', '');
+}
+
 if (unresolved.length > 0) {
   lines.push(
     '## Unresolved evidence',

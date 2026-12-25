@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick, onOpenCommandPalett
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent-500 dark:focus-visible:ring-offset-gray-800';
 
   return (
-    <header className="fixed top-0 left-0 md:left-64 right-0 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-md dark:shadow-black/30 border-b border-gray-200 dark:border-gray-700/50 z-20 flex items-center px-4 gap-2 sm:gap-4 h-16">
+    <header className="fixed top-0 left-0 md:left-64 right-0 bg-raised shadow-md dark:shadow-black/30 border-b border-gray-200 dark:border-gray-700/50 z-20 flex items-center px-4 gap-2 sm:gap-4 h-16">
       {/* Mobile menu button */}
       <button
         onClick={onMenuClick}

@@ -24,10 +24,7 @@ export const CacheAgeIndicator: React.FC<CacheAgeIndicatorProps> = ({ cacheTimeM
   const age = formatCacheAge(effectiveTime, language);
 
   return (
-    <span
-      className="text-xs text-ia-700 dark:text-ia-400"
-      aria-label={`${t('common:cacheAge.cached')} ${age}`}
-    >
+    <span className="text-xs text-soft" aria-label={`${t('common:cacheAge.cached')} ${age}`}>
       {t('common:cacheAge.cached')} {age}
     </span>
   );

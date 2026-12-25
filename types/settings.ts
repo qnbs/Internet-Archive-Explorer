@@ -4,7 +4,7 @@ import type { UploaderTab } from './uploader';
 export type Theme = 'light' | 'dark' | 'sepia' | 'system';
 export type Language = 'en' | 'de';
 
-export type AccentColor = 'cyan' | 'emerald' | 'rose' | 'violet';
+export type AccentColor = 'petrol' | 'cyan' | 'emerald' | 'rose' | 'violet';
 
 export interface AppSettings {
   resultsPerPage: number;
