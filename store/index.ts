@@ -100,6 +100,7 @@ export {
   facetsAtom,
   profileSearchQueryAtom,
   searchHistoryAtom,
+  searchNavigationPendingAtom,
   searchQueryAtom,
   uploaderHubSearchQueryAtom,
 } from './search';

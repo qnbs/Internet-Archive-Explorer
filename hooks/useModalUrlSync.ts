@@ -5,6 +5,7 @@ import { getItemMetadata } from '@/services/archiveService';
 import { type ModalState, modalAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
 import { toArchiveItemSummary } from '@/utils/archiveItemUtils';
+import { acknowledgeSearchParams, patchSearchParams } from '@/utils/urlParamsSync';
 
 const MODAL_PARAM = 'modal';
 const ID_PARAM = 'id';
@@ -22,6 +23,10 @@ function isSyncableModalType(
   | 'commandPalette'
   | 'pwaInstall' {
   return ITEM_MODAL_TYPES.has(type) || SIMPLE_MODAL_TYPES.has(type);
+}
+
+function getModalParamsKey(searchParams: URLSearchParams): string {
+  return `${searchParams.get(MODAL_PARAM) ?? ''}\0${searchParams.get(ID_PARAM) ?? ''}`;
 }
 
 function getItemFromModal(state: ModalState): ArchiveItemSummary | undefined {
@@ -46,18 +51,15 @@ function isSameModalState(a: ModalState, b: ModalState): boolean {
   return aId === bId;
 }
 
-function buildParamsFromModal(
+function getTargetModalParams(
   searchParams: URLSearchParams,
   modal: ModalState,
-): URLSearchParams | null {
+): { modal: string | null; id: string | null } | null {
   const { type } = modal;
 
   if (type === 'none') {
-    if (!searchParams.get(MODAL_PARAM)) return null;
-    const next = new URLSearchParams(searchParams);
-    next.delete(MODAL_PARAM);
-    next.delete(ID_PARAM);
-    return next;
+    if (!searchParams.has(MODAL_PARAM) && !searchParams.has(ID_PARAM)) return null;
+    return { modal: null, id: null };
   }
 
   if (!isSyncableModalType(type)) return null;
@@ -69,14 +71,7 @@ function buildParamsFromModal(
 
   if (currentModal === type && currentId === nextId) return null;
 
-  const next = new URLSearchParams(searchParams);
-  next.set(MODAL_PARAM, type);
-  if (nextId) {
-    next.set(ID_PARAM, nextId);
-  } else {
-    next.delete(ID_PARAM);
-  }
-  return next;
+  return { modal: type, id: nextId };
 }
 
 function buildModalFromUrl(searchParams: URLSearchParams): ModalState | null {
@@ -94,19 +89,19 @@ function buildModalFromUrl(searchParams: URLSearchParams): ModalState | null {
 }
 
 /**
- * Keeps the currently open modal in sync with the URL query string.
+ * Keeps the currently open modal in sync with `?modal=` and `?id=` query parameters.
  *
  * Supported modal types:
  * - Item modals: `?modal=itemDetail&id=<identifier>` (also imageDetail, emulator, bookReader)
  * - Simple modals: `?modal=commandPalette` or `?modal=pwaInstall`
  *
- * Closing a modal removes the query parameters. Reloading a URL with modal
- * parameters restores the modal by fetching the item metadata.
+ * Closing a modal removes only the modal query parameters without clobbering
+ * concurrent view or search updates.
  */
 export function useModalUrlSync(): void {
   const modal = useAtomValue(modalAtom);
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastParamsRef = useRef(searchParams.toString());
+  const lastModalKeyRef = useRef(getModalParamsKey(searchParams));
   const searchParamsRef = useRef(searchParams);
   searchParamsRef.current = searchParams;
   const fetchingIdRef = useRef<string | null>(null);
@@ -115,7 +110,21 @@ export function useModalUrlSync(): void {
   const hasRestoredFromUrl = useRef(false);
 
   useEffect(() => {
-    const currentParams = searchParams.toString();
+    acknowledgeSearchParams(searchParams.toString());
+    const currentModalKey = getModalParamsKey(searchParams);
+
+    const clearModalParams = (paramsToPatch: URLSearchParams) => {
+      lastModalKeyRef.current = '\0';
+      patchSearchParams(
+        paramsToPatch,
+        setSearchParams,
+        (params) => {
+          params.delete(MODAL_PARAM);
+          params.delete(ID_PARAM);
+        },
+        { replace: true },
+      );
+    };
 
     const restoreItemModal = (restored: ModalState, id: string) => {
       if (fetchingIdRef.current === id) return;
@@ -149,10 +158,7 @@ export function useModalUrlSync(): void {
           }
           if (generation !== restoreGenerationRef.current) return;
           fetchingIdRef.current = null;
-          const next = new URLSearchParams(searchParams);
-          next.delete(MODAL_PARAM);
-          next.delete(ID_PARAM);
-          setSearchParams(next, { replace: true });
+          clearModalParams(searchParamsRef.current);
         });
     };
 
@@ -160,27 +166,37 @@ export function useModalUrlSync(): void {
       const restored = buildModalFromUrl(searchParams);
       if (!restored) {
         getDefaultStore().set(modalAtom, { type: 'none' });
+        if (searchParams.has(MODAL_PARAM) || searchParams.has(ID_PARAM)) {
+          clearModalParams(searchParams);
+        } else {
+          lastModalKeyRef.current = currentModalKey;
+        }
       } else if (SIMPLE_MODAL_TYPES.has(restored.type)) {
         getDefaultStore().set(modalAtom, restored);
+        lastModalKeyRef.current = currentModalKey;
       } else {
         const id = searchParams.get(ID_PARAM);
         if (id) {
           restoreItemModal(restored, id);
         }
+        lastModalKeyRef.current = currentModalKey;
       }
-      lastParamsRef.current = currentParams;
       hasRestoredFromUrl.current = true;
       return;
     }
 
-    if (lastParamsRef.current !== currentParams) {
-      lastParamsRef.current = currentParams;
+    if (lastModalKeyRef.current !== currentModalKey) {
+      lastModalKeyRef.current = currentModalKey;
       const restored = buildModalFromUrl(searchParams);
 
       if (!restored) {
         metadataAbortRef.current?.abort();
+        fetchingIdRef.current = null;
         if (modal.type !== 'none') {
           getDefaultStore().set(modalAtom, { type: 'none' });
+        }
+        if (searchParams.has(MODAL_PARAM) || searchParams.has(ID_PARAM)) {
+          clearModalParams(searchParams);
         }
         return;
       }
@@ -201,9 +217,26 @@ export function useModalUrlSync(): void {
 
     if (fetchingIdRef.current) return;
 
-    const next = buildParamsFromModal(searchParams, modal);
-    if (next) {
-      setSearchParams(next, { replace: true });
+    const target = getTargetModalParams(searchParams, modal);
+    if (target) {
+      lastModalKeyRef.current = `${target.modal ?? ''}\0${target.id ?? ''}`;
+      patchSearchParams(
+        searchParams,
+        setSearchParams,
+        (params) => {
+          if (target.modal) {
+            params.set(MODAL_PARAM, target.modal);
+          } else {
+            params.delete(MODAL_PARAM);
+          }
+          if (target.id) {
+            params.set(ID_PARAM, target.id);
+          } else {
+            params.delete(ID_PARAM);
+          }
+        },
+        { replace: true },
+      );
     }
   }, [modal, searchParams, setSearchParams]);
 

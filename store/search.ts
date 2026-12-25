@@ -11,6 +11,7 @@ export const searchQueryAtom = atom('');
 export const profileSearchQueryAtom = atom('');
 /** Filters contributors on Uploader Hub (header bar + sidebar stay in sync). */
 export const uploaderHubSearchQueryAtom = atom('');
+export const searchNavigationPendingAtom = atom(false);
 
 // --- Facets for Explorer Search ---
 export const defaultFacets: Facets = {
