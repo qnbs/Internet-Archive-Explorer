@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ModalManager } from '@/components/ModalManager';
@@ -76,6 +76,8 @@ it('takes a find out of a collection, but not out of the library', () => {
   press('favorites:library.select');
   fireEvent.click(screen.getByRole('checkbox', { name: /Emma/ }));
   press('favorites:library.takeOut');
+  // The shelf is empty now, and the focus is at the text that says so.
+  expect(document.activeElement?.textContent).toContain('favorites:library.emptyShelfTitle');
   expect(store.get(userCollectionsAtom)[0].itemIdentifiers).toEqual([]);
   expect(Object.keys(store.get(libraryItemsAtom))).toHaveLength(2);
 });
@@ -126,3 +128,31 @@ it.each([MediaType.Web, MediaType.Collection])(
     expect(screen.getByRole('button', { name: /^site/ })).toBeTruthy();
   },
 );
+
+it('closes the shelves before it asks for the name of a new collection', () => {
+  screenSize.isWide = false;
+  show();
+  press(/^favorites:library.shelfNamed/);
+  fireEvent.click(screen.getByRole('button', { name: 'favorites:library.newCollection' }));
+  expect(screen.queryByRole('dialog', { name: 'favorites:library.shelves' })).toBeNull();
+  expect(store.get(modalAtom)).toEqual({ type: 'newCollection' });
+});
+
+it('keeps the shelf open while looking at the people', () => {
+  show();
+  press(/^Trip/);
+  fireEvent.click(screen.getByRole('tab', { name: 'favorites:library.people' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'favorites:library.finds' }));
+  expect(screen.getByRole('button', { name: 'favorites:library.rename' })).toBeTruthy();
+});
+
+it('gives the focus back to the button after removing some finds', async () => {
+  show();
+  press(/^favorites:library.all/);
+  press('favorites:library.select');
+  fireEvent.click(screen.getByRole('checkbox', { name: /Emma/ }));
+  press('common:delete');
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'common:delete' }));
+  await waitFor(() => expect(document.activeElement?.textContent).toBe('favorites:library.select'));
+});

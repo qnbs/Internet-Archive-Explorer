@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import type React from 'react';
+import React from 'react';
 import { Cover } from '@/components/shelf/Cover';
 import { creditOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -7,7 +7,7 @@ import type { LibraryItem } from '@/types';
 
 interface LibraryItemCardProps {
   item: LibraryItem;
-  onClick: () => void;
+  onClick: (identifier: string) => void;
   /** The find whose details are open. */
   isOpen: boolean;
   isSelecting: boolean;
@@ -41,28 +41,25 @@ const Description: React.FC<{ item: LibraryItem }> = ({ item }) => {
 };
 
 /** One find as a row. While selecting, the row works like a checkbox. */
-export const LibraryItemCard: React.FC<LibraryItemCardProps> = ({
-  item,
-  onClick,
-  isOpen,
-  isSelecting,
-  isSelected,
-}) => {
-  const isMarked = isSelecting ? isSelected : isOpen;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      role={isSelecting ? 'checkbox' : undefined}
-      aria-checked={isSelecting ? isSelected : undefined}
-      aria-current={!isSelecting && isOpen ? true : undefined}
-      className={`flex w-full items-center gap-3 rounded-md border-2 p-2 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board ${
-        isMarked ? 'border-board bg-raised' : 'border-transparent hover:bg-raised'
-      }`}
-    >
-      {isSelecting && <CheckBox isChecked={isSelected} />}
-      <Cover item={item} isSmall className="h-16 w-12 shrink-0 rounded" />
-      <Description item={item} />
-    </button>
-  );
-};
+export const LibraryItemCard: React.FC<LibraryItemCardProps> = React.memo(
+  ({ item, onClick, isOpen, isSelecting, isSelected }) => {
+    const isMarked = isSelecting ? isSelected : isOpen;
+    return (
+      <button
+        type="button"
+        onClick={() => onClick(item.identifier)}
+        role={isSelecting ? 'checkbox' : undefined}
+        aria-checked={isSelecting ? isSelected : undefined}
+        aria-current={!isSelecting && isOpen ? true : undefined}
+        className={`flex w-full items-center gap-3 rounded-md border-2 p-2 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board ${
+          isMarked ? 'border-board bg-raised' : 'border-transparent hover:bg-raised'
+        }`}
+      >
+        {isSelecting && <CheckBox isChecked={isSelected} />}
+        <Cover item={item} isSmall className="h-16 w-12 shrink-0 rounded" />
+        <Description item={item} />
+      </button>
+    );
+  },
+);
+LibraryItemCard.displayName = 'LibraryItemCard';

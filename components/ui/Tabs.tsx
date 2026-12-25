@@ -17,6 +17,32 @@ interface TabsProps<Id extends string> {
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
+interface TabButtonProps extends Tab<string> {
+  idBase: string;
+  isActive: boolean;
+  onClick: () => void;
+}
+
+const TabButton: React.FC<TabButtonProps> = ({ idBase, id, label, isActive, onClick }) => (
+  <button
+    type="button"
+    role="tab"
+    id={`${idBase}-tab-${id}`}
+    // Only the panel of the active tab exists.
+    aria-controls={isActive ? `${idBase}-panel-${id}` : undefined}
+    aria-selected={isActive}
+    tabIndex={isActive ? 0 : -1}
+    onClick={onClick}
+    className={`min-h-11 shrink-0 whitespace-nowrap rounded-t-[3px] px-4 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board ${
+      isActive
+        ? 'bg-label text-label-ink shadow-[inset_0_-4px_0_rgb(var(--stripe))]'
+        : 'text-ink hover:bg-raised'
+    }`}
+  >
+    {label}
+  </button>
+);
+
 /** Tabs on a shelf edge; the active one is a label strip. Arrow keys move between them. */
 export function Tabs<Id extends string>({ idBase, label, tabs, active, onChange }: TabsProps<Id>) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -46,24 +72,14 @@ export function Tabs<Id extends string>({ idBase, label, tabs, active, onChange 
       onKeyDown={handleKeyDown}
       className="relative flex overflow-x-auto border-b-[3px] border-board [scrollbar-width:none]"
     >
-      {tabs.map(({ id, label: name }) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          id={`${idBase}-tab-${id}`}
-          aria-controls={`${idBase}-panel-${id}`}
-          aria-selected={id === active}
-          tabIndex={id === active ? 0 : -1}
-          onClick={() => onChange(id)}
-          className={`min-h-11 shrink-0 whitespace-nowrap rounded-t-[3px] px-4 font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board ${
-            id === active
-              ? 'bg-label text-label-ink shadow-[inset_0_-4px_0_rgb(var(--stripe))]'
-              : 'text-ink hover:bg-raised'
-          }`}
-        >
-          {name}
-        </button>
+      {tabs.map((tab) => (
+        <TabButton
+          key={tab.id}
+          idBase={idBase}
+          {...tab}
+          isActive={tab.id === active}
+          onClick={() => onChange(tab.id)}
+        />
       ))}
     </div>
   );

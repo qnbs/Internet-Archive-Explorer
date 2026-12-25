@@ -37,6 +37,7 @@ const ShelfPicker: React.FC<React.ComponentProps<typeof LibraryNav>> = ({ filter
         <Modal title={t('favorites:library.shelves')} onClose={() => setIsOpen(false)} size="sm">
           <LibraryNav
             filter={filter}
+            onLeave={() => setIsOpen(false)}
             onChange={(next) => {
               onChange(next);
               setIsOpen(false);
@@ -48,8 +49,12 @@ const ShelfPicker: React.FC<React.ComponentProps<typeof LibraryNav>> = ({ filter
   );
 };
 
-const Finds: React.FC = () => {
-  const [chosen, setFilter] = useState<LibraryFilter>(OVERVIEW);
+interface FindsProps {
+  chosen: LibraryFilter;
+  setFilter: (filter: LibraryFilter) => void;
+}
+
+const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
   const isWide = useMediaQuery(WIDE_LAYOUT);
   const collections = useAtomValue(userCollectionsAtom);
   // A collection can be deleted while it is open.
@@ -80,6 +85,8 @@ const Finds: React.FC = () => {
 const LibraryView: React.FC = () => {
   const { t } = useLanguage();
   const [tab, setTab] = useState<'finds' | 'people'>('finds');
+  // Kept here, so that the shelf is still open after a look at the people.
+  const [filter, setFilter] = useState<LibraryFilter>(OVERVIEW);
   return (
     <>
       <h1 className="sr-only">{t('sideMenu:library')}</h1>
@@ -95,7 +102,11 @@ const LibraryView: React.FC = () => {
       />
       <div className="pt-6">
         <TabPanel idBase="library" id={tab}>
-          {tab === 'finds' ? <Finds /> : <UploaderFavoritesTab />}
+          {tab === 'finds' ? (
+            <Finds chosen={filter} setFilter={setFilter} />
+          ) : (
+            <UploaderFavoritesTab />
+          )}
         </TabPanel>
       </div>
     </>

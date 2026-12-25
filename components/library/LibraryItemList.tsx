@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
@@ -33,10 +33,21 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
     .map(({ identifier }) => identifier)
     .filter((identifier) => picked?.has(identifier));
 
-  const toggle = (identifier: string) => {
-    const next = new Set(selectedIds);
-    if (!next.delete(identifier)) next.add(identifier);
-    setPicked(next);
+  const toggle = useCallback(
+    (identifier: string) =>
+      setPicked((current) => {
+        const next = new Set(current);
+        if (!next.delete(identifier)) next.add(identifier);
+        return next;
+      }),
+    [],
+  );
+
+  // The bar with the pressed button goes away, so the focus moves to the button above it.
+  const selectButtonRef = useRef<HTMLButtonElement>(null);
+  const stopSelecting = () => {
+    setPicked(null);
+    selectButtonRef.current?.focus();
   };
 
   return (
@@ -57,6 +68,7 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
       </div>
       <div className="flex flex-wrap gap-2">
         <button
+          ref={selectButtonRef}
           type="button"
           onClick={() => setPicked(isSelecting ? null : new Set())}
           className={SECONDARY_ACTION}
@@ -74,14 +86,14 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
         )}
       </div>
       {isSelecting && (
-        <SelectionBar selectedIds={selectedIds} filter={filter} onDone={() => setPicked(null)} />
+        <SelectionBar selectedIds={selectedIds} filter={filter} onDone={stopSelecting} />
       )}
       <ul className="space-y-1">
         {found.map((item) => (
           <li key={item.identifier}>
             <LibraryItemCard
               item={item}
-              onClick={() => (isSelecting ? toggle(item.identifier) : onOpen(item.identifier))}
+              onClick={isSelecting ? toggle : onOpen}
               isOpen={openId === item.identifier}
               isSelecting={isSelecting}
               isSelected={!!picked?.has(item.identifier)}

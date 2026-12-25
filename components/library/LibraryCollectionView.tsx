@@ -9,6 +9,7 @@ import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
 import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
 import type { LibraryFilter, LibraryItem } from '@/types';
+import { takeLostFocus } from '@/utils/focus';
 import { filterLibrary } from '@/utils/library';
 import { CollectionTools } from './CollectionTools';
 import { EmptyLibrary } from './LibraryDashboard';
@@ -56,10 +57,13 @@ export const LibraryCollectionView: React.FC<{ filter: LibraryFilter }> = ({ fil
       {items.length > 0 ? (
         <ListAndDetails items={items} filter={filter} />
       ) : (
-        <EmptyState
-          title={t('favorites:library.emptyShelfTitle')}
-          text={collection ? t('favorites:library.emptyShelfText') : undefined}
-        />
+        // The last find may just have been taken out with a button that is gone now.
+        <div ref={takeLostFocus} tabIndex={-1} className="outline-none">
+          <EmptyState
+            title={t('favorites:library.emptyShelfTitle')}
+            text={collection ? t('favorites:library.emptyShelfText') : undefined}
+          />
+        </div>
       )}
     </div>
   );

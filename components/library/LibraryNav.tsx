@@ -70,10 +70,12 @@ const Group: React.FC<{
 interface LibraryNavProps {
   filter: LibraryFilter;
   onChange: (filter: LibraryFilter) => void;
+  /** Called before another dialog opens. */
+  onLeave?: () => void;
 }
 
 /** All shelves of the library: overview, kinds, own collections and tags. */
-export const LibraryNav: React.FC<LibraryNavProps> = ({ filter, onChange }) => {
+export const LibraryNav: React.FC<LibraryNavProps> = ({ filter, onChange, onLeave }) => {
   const { t } = useLanguage();
   const setModal = useSetAtom(modalAtom);
   const items = Object.values(useAtomValue(libraryItemsAtom));
@@ -120,7 +122,10 @@ export const LibraryNav: React.FC<LibraryNavProps> = ({ filter, onChange }) => {
         action={
           <button
             type="button"
-            onClick={() => setModal({ type: 'newCollection' })}
+            onClick={() => {
+              onLeave?.();
+              setModal({ type: 'newCollection' });
+            }}
             aria-label={t('favorites:library.newCollection')}
             title={t('favorites:library.newCollection')}
             className="flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
