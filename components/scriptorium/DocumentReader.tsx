@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeftIcon } from '@/components/Icons';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWorksets } from '@/hooks/useWorksets';
@@ -52,7 +53,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
   const [notes, setNotes] = useState(document.notes || '');
   const debouncedNotes = useDebounce(notes, 1000);
 
-  useEffect(() => {
+  const loadText = useCallback(() => {
     setIsLoading(true);
     setError(null);
     getItemPlainText(document.identifier)
@@ -60,6 +61,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
       .catch(setError)
       .finally(() => setIsLoading(false));
   }, [document.identifier]);
+  useEffect(loadText, [loadText]);
 
   useEffect(() => {
     setNotes(document.notes || '');
@@ -89,11 +91,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
         </div>
       );
     if (error) {
-      return (
-        <p role="alert" className="p-4 text-center">
-          {formatArchiveError(error, t)}
-        </p>
-      );
+      return <LoadFailed message={formatArchiveError(error, t)} onRetry={loadText} />;
     }
     if (textContent) {
       return (

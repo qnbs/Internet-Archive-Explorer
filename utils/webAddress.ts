@@ -1,4 +1,4 @@
-const ORIGIN = /^https?:\/\/[^/?#]*/i;
+const ORIGIN = /^https?:\/\/[^/?#\\]*/i;
 
 /**
  * Turns what a person typed into a full address: "example.com" becomes "https://example.com".
@@ -9,7 +9,7 @@ export const toWebAddress = (text: string): string | null => {
   const typed = text.trim();
   const address = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
   if (/\s/.test(typed)) return null;
-  const typedHost = /^https?:\/\/([^/:?#]*)/i.exec(address)?.[1];
+  const typedHost = /^https?:\/\/([^/:?#\\]*)/i.exec(address)?.[1];
   try {
     const { hostname, username, password } = new URL(address);
     // "mailto:someone@example.com" would otherwise count as a login for example.com.

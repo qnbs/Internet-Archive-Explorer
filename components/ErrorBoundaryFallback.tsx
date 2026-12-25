@@ -24,6 +24,7 @@ export const ErrorBoundaryFallback: React.FC<ErrorBoundaryFallbackProps> = ({
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-page text-ink">
       <EmptyState
         isError
+        isPage
         title={t('common:errorBoundary.title')}
         text={t('common:errorBoundary.description')}
       >

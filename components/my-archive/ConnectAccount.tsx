@@ -17,7 +17,7 @@ const profileOf = (name: string, account: string): Profile => {
     first?.toLowerCase() === second.toLowerCase();
   const curatedData =
     UPLOADER_DATA.find(({ searchUploader }) => isSame(searchUploader, account)) ??
-    (account === name
+    (isSame(account, name)
       ? UPLOADER_DATA.find(
           (known) => isSame(known.username, name) || isSame(known.screenname, name),
         )
@@ -60,7 +60,7 @@ const NameForm: React.FC<NameFormProps> = ({ initialName, isSearching, onSearch 
           type="submit"
           disabled={!name.trim()}
           aria-disabled={isSearching}
-          className={`${PRIMARY_ACTION} shrink-0`}
+          className={`${PRIMARY_ACTION} shrink-0 aria-disabled:opacity-50`}
         >
           {t(isSearching ? 'myArchive:connect.searching' : 'myArchive:connect.button')}
         </button>
@@ -86,7 +86,11 @@ const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => 
   return (
     <div className="space-y-6">
       <header>
-        <h1 ref={takeLostFocus} tabIndex={-1} className="text-2xl font-bold outline-none">
+        <h1
+          ref={takeLostFocus}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
+        >
           {t('myArchive:connect.confirmTitle')}
         </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.confirmDescription')}</p>
@@ -167,7 +171,7 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
         <h1
           ref={name ? takeLostFocus : undefined}
           tabIndex={-1}
-          className="text-2xl font-bold outline-none"
+          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
         >
           {t('myArchive:connect.title')}
         </h1>
@@ -178,7 +182,7 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
       </header>
       <NameForm initialName={name} isSearching={isLoading} onSearch={search} />
       <div aria-live="polite">
-        {!isAsking && numFound === 0 && (
+        {!isAsking && !error && numFound === 0 && (
           <EmptyState
             isCompact
             title={t('myArchive:connect.errorTitle')}

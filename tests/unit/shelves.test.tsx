@@ -155,7 +155,7 @@ describe('areas made of shelves', () => {
     show(<VideothekView />);
     // The film of the day stands above the shelves and says so as well.
     const places = FILM_SHELVES.length + 1;
-    expect(await screen.findAllByText('No connection')).toHaveLength(places);
+    expect(await screen.findAllByText('common:error')).toHaveLength(places);
     expect(screen.getAllByRole('button', { name: 'common:retry' })).toHaveLength(places);
   });
 

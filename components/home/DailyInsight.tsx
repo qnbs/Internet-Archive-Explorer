@@ -25,7 +25,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   const archivedText = findArchivedDailyInsight(language, useAtomValue(aiArchiveAtom));
   const addEntry = useSetAtom(addAIArchiveEntryAtom);
   const [fresh, setFresh] = useState<{ language: string; text: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [isWorking, setIsWorking] = useState(false);
 
   const text = fresh?.language === language ? fresh.text : archivedText;
@@ -58,7 +58,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
       }
     } catch (aiError) {
       logger.error('Daily insight failed:', aiError);
-      setError(formatAiError(aiError, t));
+      setError(aiError);
     } finally {
       setIsWorking(false);
     }
@@ -72,7 +72,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
           <AILoadingIndicator type="story" />
         ) : (
           <p className="text-soft" role={error ? 'alert' : undefined}>
-            {error ?? t('explorer:generateInsightPrompt')}
+            {error ? formatAiError(error, t) : t('explorer:generateInsightPrompt')}
           </p>
         )}
         {/* The button stays while waiting, so that the focus stays too. */}
