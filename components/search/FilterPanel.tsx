@@ -1,6 +1,6 @@
 import { useAtom, useSetAtom } from 'jotai';
 import type React from 'react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { KIND_ICONS } from '@/components/shelf/KindLabel';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
@@ -31,10 +31,23 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const showResults = useSetAtom(showResultsAtom);
   const languageId = useId();
   const yearHintId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
   const change = (changes: Partial<Facets>) => setFacets((old) => ({ ...old, ...changes }));
+
+  /** An incomplete year would be lost without a word, so it has to be completed first. */
+  const showFinds = () => {
+    const invalid = panelRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (invalid) {
+      invalid.focus();
+      return;
+    }
+    showResults();
+    onClose();
+  };
 
   return (
     <div
+      ref={panelRef}
       role="group"
       aria-label={t('header:filters')}
       className="absolute right-0 top-full z-30 mt-2 max-h-[min(36rem,calc(100dvh-9rem))] w-[min(26rem,calc(100vw-2rem))] space-y-5 overflow-y-auto rounded-[10px] border-2 border-edge bg-raised p-4 text-ink shadow-dialog"
@@ -127,14 +140,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       />
 
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className={`flex-1 ${PRIMARY_ACTION}`}
-          onClick={() => {
-            showResults();
-            onClose();
-          }}
-        >
+        <button type="button" className={`flex-1 ${PRIMARY_ACTION}`} onClick={showFinds}>
           {t('searchPopover:showResults')}
         </button>
         <button type="button" className={SECONDARY_ACTION} onClick={() => clearFilters()}>

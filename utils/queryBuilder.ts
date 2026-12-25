@@ -7,6 +7,14 @@ interface QueryOptions {
   facets?: Partial<Facets>;
 }
 
+/** The year of the work, not of the upload. The order in which the years were typed is free. */
+const yearRange = ({ yearStart, yearEnd }: Partial<Facets>): string | null => {
+  if (!yearStart && !yearEnd) return null;
+  const isReversed = !!yearStart && !!yearEnd && yearStart > yearEnd;
+  const [first, last] = isReversed ? [yearEnd, yearStart] : [yearStart, yearEnd];
+  return `year:[${first || '*'} TO ${last || '*'}]`;
+};
+
 /**
  * Builds a valid Lucene query string for the Internet Archive API.
  * @param options An object containing the query parts.
@@ -30,15 +38,8 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
       queryParts.push(`mediatype:(${mediaTypes})`);
     }
 
-    // The year of the work. `publicdate` would be the day of the upload.
-    const { yearStart, yearEnd } = facets;
-    if (yearStart && yearEnd) {
-      // The order in which the two years were typed does not matter.
-      const [first, last] = [yearStart, yearEnd].sort((a, b) => a - b);
-      queryParts.push(`year:[${first} TO ${last}]`);
-    } else if (yearStart || yearEnd) {
-      queryParts.push(`year:[${yearStart || '*'} TO ${yearEnd || '*'}]`);
-    }
+    const years = yearRange(facets);
+    if (years) queryParts.push(years);
 
     if (facets.collection) {
       queryParts.push(`collection:("${escapeArchiveQueryLiteral(facets.collection)}")`);

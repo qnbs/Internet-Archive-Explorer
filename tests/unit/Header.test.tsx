@@ -16,7 +16,13 @@ const withStore = (store = createStore()) => ({
 });
 
 describe('search filters', () => {
-  it('close on Escape and give the focus back to their button', () => {
+  it.each([
+    ['Escape', () => fireEvent.keyDown(document, { key: 'Escape' })],
+    [
+      'the button that shows the finds',
+      () => fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' })),
+    ],
+  ])('close with %s and give the focus back to their button', (_name, close) => {
     render(
       <Header onMenuClick={vi.fn()} onHomeClick={vi.fn()} onOpenCommandPalette={vi.fn()} />,
       withStore(),
@@ -24,19 +30,7 @@ describe('search filters', () => {
     const button = screen.getByRole('button', { name: 'header:filters' });
     fireEvent.click(button);
     screen.getAllByRole('radio')[0].focus();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('radio')).toBeNull();
-    expect(document.activeElement).toBe(button);
-  });
-
-  it('give the focus back when the finds are shown', () => {
-    render(
-      <Header onMenuClick={vi.fn()} onHomeClick={vi.fn()} onOpenCommandPalette={vi.fn()} />,
-      withStore(),
-    );
-    const button = screen.getByRole('button', { name: 'header:filters' });
-    fireEvent.click(button);
-    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
+    close();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(document.activeElement).toBe(button);
   });

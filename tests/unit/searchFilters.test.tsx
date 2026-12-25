@@ -56,13 +56,18 @@ describe('FilterPanel', () => {
   });
 
   it('keeps and marks an incomplete year', () => {
-    show(<FilterPanel onClose={vi.fn()} />);
+    const onClose = vi.fn();
+    show(<FilterPanel onClose={onClose} />);
     const from = screen.getByLabelText('searchPopover:from') as HTMLInputElement;
     fireEvent.change(from, { target: { value: '19' } });
     fireEvent.blur(from);
     expect(store.get(facetsAtom).yearStart).toBeUndefined();
     expect(from.value).toBe('19');
     expect(from.getAttribute('aria-invalid')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(from);
   });
 
   it('clears the filters but keeps the order', () => {
