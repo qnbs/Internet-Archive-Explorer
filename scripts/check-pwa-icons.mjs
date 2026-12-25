@@ -16,6 +16,7 @@ const SIZES = {
   'icons/icon-maskable-512.png': [512, 512],
   'icons/social-preview.png': [1200, 630],
 };
+const SVG_FILES = ['icons/icon.svg', 'icons/favicon.svg'];
 const MANIFEST_ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
 
 const problems = [];
@@ -34,9 +35,17 @@ for (const [file, [width, height]] of Object.entries(SIZES)) {
   }
 }
 
-const manifest = readFileSync(join(publicDir, 'manifest.template.json'), 'utf8');
+for (const file of SVG_FILES) {
+  const path = join(publicDir, file);
+  if (!existsSync(path) || !readFileSync(path, 'utf8').startsWith('<svg')) {
+    problems.push(`${file} is missing or not an SVG`);
+  }
+}
+
+const manifest = JSON.parse(readFileSync(join(publicDir, 'manifest.template.json'), 'utf8'));
+const listedIcons = manifest.icons.map((icon) => icon.src);
 for (const icon of MANIFEST_ICONS) {
-  if (!manifest.includes(`./icons/${icon}`)) problems.push(`The manifest does not list ${icon}`);
+  if (!listedIcons.includes(`./icons/${icon}`)) problems.push(`The manifest does not list ${icon}`);
 }
 
 if (problems.length > 0) {

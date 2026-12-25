@@ -8,6 +8,7 @@ type ActivationEvent = {
 };
 
 const serviceWorkerScript = readFileSync(path.resolve(process.cwd(), 'public/sw.js'), 'utf8');
+const currentVersion = /CACHE_VERSION = '(v\d+)'/.exec(serviceWorkerScript)?.[1];
 const serviceWorkerRegistrationScript = readFileSync(
   path.resolve(process.cwd(), 'public/sw-register.js'),
   'utf8',
@@ -21,10 +22,10 @@ describe('service worker origin isolation', () => {
       'ia-explorer-api-v13',
       'ia-explorer-images-v13',
       'ia-explorer-static-v13',
-      'ia-explorer-shell-v14',
-      'ia-explorer-api-v14',
-      'ia-explorer-images-v14',
-      'ia-explorer-static-v14',
+      `ia-explorer-shell-${currentVersion}`,
+      `ia-explorer-api-${currentVersion}`,
+      `ia-explorer-images-${currentVersion}`,
+      `ia-explorer-static-${currentVersion}`,
       'sibling-app-cache',
       'unrelated-cache',
     ];
