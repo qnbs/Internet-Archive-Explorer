@@ -27,7 +27,7 @@ export const ShelfEntry: React.FC<ShelfEntryProps> = ({
     <button
       type="button"
       onClick={onClick}
-      aria-current={isActive ? 'page' : undefined}
+      aria-current={isActive || undefined}
       className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board ${
         isActive
           ? 'bg-label text-label-ink shadow-[inset_0_-4px_0_rgb(var(--stripe))]'

@@ -1,9 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
 import AIArchiveView from '@/pages/AIArchiveView';
-import { aiArchiveAtom } from '@/store/aiArchive';
+import { aiArchiveAtom, deleteAIArchiveEntryAtom } from '@/store/aiArchive';
 import { activeViewAtom } from '@/store/app';
 import { type AIArchiveEntry, AIGenerationType } from '@/types';
 
@@ -107,4 +107,14 @@ it('does not open a text again that was filtered away', () => {
   fireEvent.change(search, { target: { value: 'whale' } });
   fireEvent.change(search, { target: { value: '' } });
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('keeps the keyboard in the detail area after deleting a text', () => {
+  screenSize.isWide = true;
+  show();
+  fireEvent.click(screen.getByRole('button', { name: /Text A/ }));
+  screen.getByRole('button', { name: 'aiArchive:details.delete' }).focus();
+  const [entry] = store.get(aiArchiveAtom).filter(({ content }) => content === 'Text A');
+  act(() => store.set(deleteAIArchiveEntryAtom, entry.id));
+  expect(document.activeElement?.textContent).toBe('aiArchive:details.select');
 });

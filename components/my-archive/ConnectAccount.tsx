@@ -146,7 +146,8 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
 
   const search = (next: string) => {
     setIsAsking(false);
-    setName(next);
+    if (next === name) refetch();
+    else setName(next);
   };
 
   if (!isAsking && items.length > 0) {

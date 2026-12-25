@@ -1,6 +1,7 @@
 import { useSetAtom } from 'jotai';
 import { Trash2 } from 'lucide-react';
 import type React from 'react';
+import { useEffect, useRef } from 'react';
 import { NotesEditor, TagsEditor } from '@/components/library/EntryEditors';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
@@ -12,6 +13,7 @@ import {
 } from '@/store/aiArchive';
 import { modalAtom } from '@/store/app';
 import type { AIArchiveEntry } from '@/types';
+import { takeLostFocus } from '@/utils/focus';
 import { readContent } from './entries';
 import { SourceItemCard } from './SourceItemCard';
 
@@ -111,7 +113,22 @@ export const AIArchiveDetailPane: React.FC<{ selectedEntry: AIArchiveEntry | nul
   selectedEntry,
 }) => {
   const { t } = useLanguage();
-  if (!selectedEntry) return <EmptyState title={t('aiArchive:details.select')} />;
+  const emptyRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+
+  // After deleting a text, its button is gone. Not on the first visit, where nothing was pressed.
+  useEffect(() => {
+    if (wasOpen.current && !selectedEntry) takeLostFocus(emptyRef.current);
+    wasOpen.current = selectedEntry !== null;
+  }, [selectedEntry]);
+
+  if (!selectedEntry) {
+    return (
+      <div ref={emptyRef} tabIndex={-1} className="outline-none">
+        <EmptyState title={t('aiArchive:details.select')} />
+      </div>
+    );
+  }
   return (
     <div className="sticky top-24 max-h-[calc(100dvh-7rem)] self-start overflow-y-auto rounded-lg border-2 border-line p-5">
       <AIArchiveDetailContent selectedEntry={selectedEntry} />

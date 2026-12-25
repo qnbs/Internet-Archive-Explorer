@@ -44,8 +44,11 @@ export const readContent = ({ content, type }: AIArchiveEntry): EntryContent => 
   return { text: 'description' in content ? content.description : '', lists };
 };
 
+const PREVIEW_LENGTH = 200;
+
 /** The beginning of an entry for the list. */
 export const previewOf = (entry: AIArchiveEntry): string => {
   const { text, lists } = readContent(entry);
-  return text || lists.flatMap(({ words }) => words).join(', ');
+  const preview = text || lists.flatMap(({ words }) => words).join(', ');
+  return preview.length > PREVIEW_LENGTH ? `${preview.slice(0, PREVIEW_LENGTH)}…` : preview;
 };

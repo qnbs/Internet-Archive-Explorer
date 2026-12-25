@@ -102,3 +102,12 @@ it('moves the focus to the question when the uploads arrive', async () => {
   const heading = await screen.findByRole('heading', { name: 'myArchive:connect.confirmTitle' });
   expect(document.activeElement).toBe(heading);
 });
+
+it('searches again when the same name is sent once more', async () => {
+  vi.mocked(searchArchive).mockResolvedValueOnce(answer([]));
+  searchFor('Ada');
+  await screen.findByText('myArchive:connect.errorTitle');
+  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
+  fireEvent.click(screen.getByRole('button', { name: 'myArchive:connect.button' }));
+  expect(await screen.findByText('myArchive:connect.confirmTitle')).toBeTruthy();
+});

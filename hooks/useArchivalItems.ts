@@ -37,7 +37,8 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
       const cacheKey = buildSearchCacheKey('archivalItems', query, 1, sorts, limit);
 
       const cachedEntry = await getCachedSearchEntry(cacheKey);
-      if (cachedEntry) {
+      // An empty answer from earlier is no help, and would hide that a new search fails.
+      if (cachedEntry?.data.response?.docs?.length) {
         jotaiStore.set(lastCacheAgeAtom, cachedEntry.cachedAt);
         const offline = typeof navigator !== 'undefined' && !navigator.onLine;
         if (!offline) {
