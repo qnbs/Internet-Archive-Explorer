@@ -11,6 +11,7 @@ describe('stripReasoning', () => {
     ['only the closing tag', 'let me see</think>Answer', 'Answer'],
     ['a block that never ends', 'Answer<think>still thinking', 'Answer'],
     ['nothing but thoughts', '<think>still thinking', ''],
+    ['a tag inside JSON', '{"a":"reads </think>"}', '{"a":"reads </think>"}'],
     ['no reasoning', ' a < b and b > c ', 'a < b and b > c'],
   ])('handles %s', (_name, text, expected) => {
     expect(stripReasoning(text)).toBe(expected);
