@@ -43,6 +43,7 @@ describe('WebArchiveView', () => {
     'https://example.com/page?x=1',
     'http://www.example.co.uk',
     'https://bücher.example',
+    'example.com:8080/path',
   ])('accepts the address %s', async (address) => {
     render(<WebArchiveView />);
     lookUp(address);
@@ -50,22 +51,30 @@ describe('WebArchiveView', () => {
     expect(search).toHaveBeenCalledWith(address);
   });
 
-  it.each(['example', 'two words.com', 'javascript:alert(1)', 'https://', '1.5'])(
-    'explains that "%s" is no address',
-    (address) => {
-      render(<WebArchiveView />);
-      lookUp(address);
-      expect(screen.getByText('webArchive:errorInvalidUrl')).toBeTruthy();
-      expect(search).not.toHaveBeenCalled();
-    },
-  );
-
-  it('looks an address up again from the history', async () => {
+  it.each([
+    'example',
+    'two words.com',
+    'javascript:alert(1)',
+    'https://',
+    '1.5',
+    'mailto:a@example.com',
+    'ftp://example.com',
+  ])('explains that "%s" is no address', (address) => {
     render(<WebArchiveView />);
-    lookUp('example.com');
-    fireEvent.click(await screen.findByRole('button', { name: 'https://example.com' }));
+    lookUp(address);
+    expect(screen.getByText('webArchive:errorInvalidUrl')).toBeTruthy();
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['example.com', 'https://example.com'],
+    ['HTTPS://example.com', 'HTTPS://example.com'],
+  ])('looks %s up again from the history', async (typed, stored) => {
+    render(<WebArchiveView />);
+    lookUp(typed);
+    fireEvent.click(await screen.findByRole('button', { name: stored }));
     await screen.findByRole('link', { name: /1997/ });
-    expect(search).toHaveBeenLastCalledWith('https://example.com');
+    expect(search).toHaveBeenLastCalledWith(stored);
   });
 
   it('opens an address that was shared with the app', async () => {

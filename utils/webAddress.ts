@@ -1,14 +1,18 @@
-/** Whether the text names a page on the web, with or without "https://" in front. */
-export const isWebAddress = (text: string): boolean => {
-  const address = text.trim();
-  if (/\s/.test(address)) return false;
+/**
+ * Turns what a person typed into a full address: "example.com" becomes "https://example.com".
+ * Returns null if the text does not name a page on the web.
+ */
+export const toWebAddress = (text: string): string | null => {
+  const typed = text.trim();
+  const address = /^https?:\/\//i.test(typed) ? typed : `https://${typed}`;
+  if (/\s/.test(typed)) return null;
   try {
-    const { protocol, hostname } = new URL(
-      /^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`,
-    );
-    return /^https?:$/.test(protocol) && /[^.]\.[^.\d][^.]+$/.test(hostname);
+    const { hostname, username } = new URL(address);
+    // "mailto:someone@example.com" would otherwise count as a login for example.com.
+    const isPage = !username && /[^.]\.[^.\d][^.]+$/.test(hostname);
+    return isPage ? address : null;
   } catch {
-    return false;
+    return null;
   }
 };
 

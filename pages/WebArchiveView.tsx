@@ -6,7 +6,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { searchWaybackMachine } from '@/services/archiveService';
 import { safeAtomWithStorage } from '@/store/safeStorage';
 import type { WaybackResponse } from '@/types';
-import { isWebAddress, parseSnapshotTime } from '@/utils/webAddress';
+import { parseSnapshotTime, toWebAddress } from '@/utils/webAddress';
 
 const waybackHistoryAtom = safeAtomWithStorage<string[]>('wayback-history', []);
 
@@ -26,7 +26,8 @@ const WebArchiveView: React.FC = () => {
         setError(null);
         return;
       }
-      if (!isWebAddress(trimmedUrl)) {
+      const fullUrl = toWebAddress(trimmedUrl);
+      if (!fullUrl) {
         setError(t('webArchive:errorInvalidUrl'));
         setResults([]);
         return;
@@ -41,7 +42,6 @@ const WebArchiveView: React.FC = () => {
           setError(t('webArchive:noSnapshots'));
         }
         // Add to history
-        const fullUrl = trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`;
         setHistory((prev) => [fullUrl, ...prev.filter((h) => h !== fullUrl)].slice(0, 10));
       } catch {
         setError(t('webArchive:errorFetch'));
