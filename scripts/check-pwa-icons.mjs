@@ -1,39 +1,57 @@
 /**
- * Ensures committed PWA icons are branded captures, not flat gradient placeholders.
+ * Ensures the committed app icons exist, have the declared size and are listed in the manifest.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const iconsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public/icons');
+const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-/** Placeholder PNGs from generate-pwa-assets are ~2.4 KiB / ~7.5 KiB. */
-const MIN_BYTES = {
-  'icon-192.png': 8_000,
-  'icon-512.png': 25_000,
+const SIZES = {
+  'icons/favicon-32.png': [32, 32],
+  'icons/apple-touch-icon.png': [180, 180],
+  'icons/icon-192.png': [192, 192],
+  'icons/icon-512.png': [512, 512],
+  'icons/icon-maskable-512.png': [512, 512],
+  'icons/social-preview.png': [1200, 630],
 };
+const SVG_FILES = ['icons/icon.svg', 'icons/favicon.svg'];
+const MANIFEST_ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
 
-let failed = false;
+const problems = [];
 
-for (const [file, minBytes] of Object.entries(MIN_BYTES)) {
-  const path = join(iconsDir, file);
+for (const [file, [width, height]] of Object.entries(SIZES)) {
+  const path = join(publicDir, file);
   if (!existsSync(path)) {
-    console.error(`[check-pwa-icons] Missing ${file}`);
-    failed = true;
+    problems.push(`Missing ${file}`);
     continue;
   }
-  const size = readFileSync(path).length;
-  if (size < minBytes) {
-    console.error(
-      `[check-pwa-icons] ${file} is ${size} bytes (min ${minBytes}). Run pnpm run capture:pwa-screenshots.`,
-    );
-    failed = true;
+  // Width and height sit at a fixed place in the PNG header.
+  const png = readFileSync(path);
+  const actual = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+  if (actual !== `${width}x${height}`) {
+    problems.push(`${file} is ${actual}, expected ${width}x${height}`);
   }
 }
 
-if (failed) {
+for (const file of SVG_FILES) {
+  const path = join(publicDir, file);
+  if (!existsSync(path) || !readFileSync(path, 'utf8').startsWith('<svg')) {
+    problems.push(`${file} is missing or not an SVG`);
+  }
+}
+
+const manifest = JSON.parse(readFileSync(join(publicDir, 'manifest.template.json'), 'utf8'));
+const listedIcons = manifest.icons.map((icon) => icon.src);
+for (const icon of MANIFEST_ICONS) {
+  if (!listedIcons.includes(`./icons/${icon}`)) problems.push(`The manifest does not list ${icon}`);
+}
+
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`[check-pwa-icons] ${problem}`);
+  console.error('[check-pwa-icons] Run pnpm run generate:brand-assets.');
   process.exit(1);
 }
 
-console.log('[check-pwa-icons] PWA icons meet size thresholds.');
+console.log('[check-pwa-icons] App icons are complete.');

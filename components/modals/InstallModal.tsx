@@ -1,13 +1,8 @@
 import { useAtom } from 'jotai';
 import type React from 'react';
 import { useMemo } from 'react';
-import {
-  ArchiveLogoIcon,
-  CheckIcon,
-  DownloadIcon,
-  PlusSquareIcon,
-  ShareIOSIcon,
-} from '@/components/Icons';
+import { BrandLogo } from '@/components/BrandLogo';
+import { CheckIcon, DownloadIcon, PlusSquareIcon, ShareIOSIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { deferredPromptAtom } from '@/store/pwa';
 import { Modal } from '../ui/Modal';
@@ -89,9 +84,7 @@ export const InstallModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   return (
     <Modal title={t('pwaModal:title')} onClose={onClose} size="sm">
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 dark:bg-gray-700">
-          <ArchiveLogoIcon className="h-10 w-10 text-accent-700 dark:text-accent-400" />
-        </div>
+        <BrandLogo className="mx-auto mb-4 h-24 w-24" />
         <p className="text-gray-700 dark:text-gray-300">{t('pwaModal:description')}</p>
         <ul className="mt-6 space-y-2 text-left text-sm">
           <li className="flex items-start gap-3">

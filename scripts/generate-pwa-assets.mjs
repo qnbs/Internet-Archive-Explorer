@@ -1,5 +1,6 @@
 /**
- * Generates local PNG icons and placeholder screenshots for the PWA manifest.
+ * Generates the PWA manifest and placeholder screenshots.
+ * The icons come from scripts/generate-brand-assets.mjs.
  * Run: node scripts/generate-pwa-assets.mjs
  */
 
@@ -61,25 +62,10 @@ function png(w, h) {
   ]);
 }
 
-const iconsDir = join(root, 'public/icons');
 const shotsDir = join(root, 'public/screenshots');
-mkdirSync(iconsDir, { recursive: true });
 mkdirSync(shotsDir, { recursive: true });
 
 const forcePlaceholders = process.env.FORCE_PWA_PLACEHOLDERS === '1';
-
-const iconSpecs = [
-  ['icon-192.png', 192, 192],
-  ['icon-512.png', 512, 512],
-];
-
-for (const [file, w, h] of iconSpecs) {
-  const dest = join(iconsDir, file);
-  if (!forcePlaceholders && existsSync(dest)) {
-    continue;
-  }
-  writeFileSync(dest, png(w, h));
-}
 
 const screenshotSpecs = [
   ['narrow-explore.png', 540, 960],
@@ -116,5 +102,5 @@ const manifest = template.replaceAll('__BASE_PATH__', basePath);
 
 writeFileSync(manifestOutputPath, manifest);
 
-console.log('[generate-pwa-assets] Wrote icons and screenshots under public/');
+console.log('[generate-pwa-assets] Wrote screenshots under public/');
 console.log(`[generate-pwa-assets] Wrote manifest.json with base path "${basePath}"`);

@@ -21,10 +21,11 @@
     />
     <meta
       property="og:image"
-      content="https://qnbs.github.io/Internet-Archive-Explorer/icons/icon-512.png"
+      content="https://qnbs.github.io/Internet-Archive-Explorer/icons/social-preview.png"
     />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cassette with two curious eyes next to the name Internet Archive Explorer" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://qnbs.github.io/Internet-Archive-Explorer/" />
@@ -79,26 +80,20 @@
     <meta name="mobile-web-app-capable" content="yes" />
 
     <!-- PWA & Mobile -->
-    <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192" />
-    <link rel="icon" href="./icons/icon-512.png" type="image/png" sizes="512x512" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJncmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjJkM2VlO3N0b3Atb3BhY2l0eToxIiAvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzA4OTFiMjtzdG9wLW9wYWNpdHk6MSIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjMDgzMzQ0Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQsIDIyLjUpIHNjYWxlKDIuNSkiIHN0cm9rZT0idXJsKCNncmFkKSIgc3Ryb2tlLXdpZHRoPSIxLjUiIGZpbGw9Im5vbmUiPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMgMjFoMThNNSAxOFY5LjI2MWExIDEgMCAwMS41NTMtLjg5NGw3LTMuNWExIDEgMCAwMS44OTQgMGw3IDMuNUExIDEgMCAwMTIwIDkuMjYxVjE4TTcgMjFWOW01IDEyVjltNSAxMlY5IiAvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMgN2w5LTQgOSA0IiAvPjwvZz48L3N2Zz4="
-      type="image/svg+xml"
-      sizes="any"
-    />
-    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="icon" href="./icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#06b6d4" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#22d3ee" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#083344" />
+    <meta name="theme-color" content="#0e5a5e" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e5a5e" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a4144" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Archive Explorer" />
 
     <!-- App Styles (built by Vite + Tailwind PostCSS; Inter via @fontsource-variable/inter) -->
     <style>
-      /* Pre-React Loading Spinner */
+      /* Loading screen before React starts */
       #app-loader {
         display: flex;
         align-items: center;
@@ -108,22 +103,23 @@
         background-color: #111827;
         z-index: 100;
       }
-      .spinner {
-        width: 48px;
-        height: 48px;
-        border: 4px solid #0e7490;
-        border-bottom-color: transparent;
-        border-radius: 50%;
-        display: inline-block;
-        box-sizing: border-box;
-        animation: rotation 1s linear infinite;
+      #app-loader svg {
+        width: 112px;
+        height: 112px;
       }
-      @keyframes rotation {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
+      /* The reels turn, so the eyes look around while the app loads. */
+      #app-loader .reel {
+        animation: reel 1.6s linear infinite;
+        transform-box: view-box;
+      }
+      @keyframes reel {
+        to {
           transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-loader .reel {
+          animation: none;
         }
       }
 
@@ -162,7 +158,7 @@
   </head>
   <body class="bg-gray-100 dark:bg-gray-900">
     <div id="root">
-      <div id="app-loader"><div class="spinner"></div></div>
+      <div id="app-loader"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="10" width="60" height="44" rx="6" fill="#3DB5AC"/><path d="M7 17.500a2.500 2.500 0 0 1 2.500-2.500h45a2.500 2.500 0 0 1 2.500 2.500V41H7z" fill="#FFF1CF"/><path d="M7 36.500h50V41H7z" fill="#F0713C"/><rect x="11.500" y="18" width="27" height="1.300" rx=".650" fill="#0B2E31" fill-opacity=".4"/><rect x="11" y="21.500" width="42" height="17" rx="8.500" fill="#0B2E31"/><circle cx="21" cy="30" r="7" fill="#FFFBEF"/><circle class="reel" style="transform-origin: 21px 30px" cx="23.2" cy="28.3" r="3.4" fill="#0B2E31"/><circle cx="43" cy="30" r="7" fill="#FFFBEF"/><circle class="reel" style="transform-origin: 43px 30px" cx="45.2" cy="28.3" r="3.4" fill="#0B2E31"/><path d="M13 54l2.500-8h33l2.500 8z" fill="#238880"/><circle cx="21" cy="50.2" r="1.5" fill="#3DB5AC"/><circle cx="28" cy="50.2" r="1.9" fill="#3DB5AC"/><circle cx="36" cy="50.2" r="1.9" fill="#3DB5AC"/><circle cx="43" cy="50.2" r="1.5" fill="#3DB5AC"/></svg></div>
     </div>
     <script type="module" src="./index.tsx"></script>
     <script type="module" src="/sw-register.js"></script>

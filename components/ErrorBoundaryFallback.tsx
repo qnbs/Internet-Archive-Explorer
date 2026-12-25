@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { ArchiveLogoIcon, RefreshIcon, TrashIcon } from './Icons';
+import { BrandLogo } from './BrandLogo';
+import { RefreshIcon, TrashIcon } from './Icons';
 
 interface ErrorBoundaryFallbackProps {
   error: Error | null;
@@ -30,8 +31,8 @@ export const ErrorBoundaryFallback: React.FC<ErrorBoundaryFallbackProps> = ({
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 flex flex-col items-center max-w-lg w-full">
-        <div className="w-24 h-24 bg-gray-800 rounded-3xl flex items-center justify-center mb-8 shadow-2xl shadow-cyan-500/20 border border-gray-700">
-          <ArchiveLogoIcon className="w-14 h-14 text-cyan-400" />
+        <div className="w-24 h-24 bg-gray-800 rounded-3xl flex items-center justify-center mb-8 border border-gray-700">
+          <BrandLogo className="h-16 w-16" />
         </div>
 
         <h1 className="text-3xl font-bold text-white mb-3 tracking-tight">

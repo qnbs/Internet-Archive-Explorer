@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "pnpm audit --audit-level=moderate || true",
     "sync:locales": "node scripts/sync-locales.mjs",
+    "generate:brand-assets": "node scripts/generate-brand-assets.mjs",
     "generate:pwa-assets": "node scripts/generate-pwa-assets.mjs",
     "generate:manifest": "node scripts/generate-pwa-assets.mjs",
     "capture:pwa-screenshots": "node scripts/capture-pwa-screenshots.mjs",

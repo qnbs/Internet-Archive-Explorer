@@ -35,6 +35,17 @@ export default {
           900: 'var(--color-accent-900)',
           950: 'var(--color-accent-950)',
         },
+        // Logo colors, see scripts/generate-brand-assets.mjs
+        brand: {
+          tile: '#0a4144',
+          body: '#0e5a5e',
+          bright: '#3db5ac',
+          deep: '#238880',
+          label: '#fff1cf',
+          stripe: '#f0713c',
+          ink: '#0b2e31',
+          eye: '#fffbef',
+        },
         // Sepia theme tokens
         sepia: {
           50: '#fdf8f0',

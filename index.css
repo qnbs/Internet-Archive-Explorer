@@ -346,26 +346,6 @@
   }
 }
 
-/* Spinner for pre-React loading */
-.spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid #0e7490;
-  border-bottom-color: transparent;
-  border-radius: 50%;
-  display: inline-block;
-  box-sizing: border-box;
-  animation: rotation 1s linear infinite;
-}
-@keyframes rotation {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
 /* Print: readable, low-ink layout (SPA: main content; chrome is mostly handled by user agent) */
 @media print {
   *,
