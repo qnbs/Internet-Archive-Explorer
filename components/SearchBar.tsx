@@ -51,9 +51,6 @@ export const SearchBar: React.FC = () => {
         break;
       default:
         setGlobalSearch(newValue);
-        if (activeView !== 'explore') {
-          setSearchNavigationPending(true);
-        }
         break;
     }
   };
@@ -70,9 +67,6 @@ export const SearchBar: React.FC = () => {
         break;
       default:
         setGlobalSearch('');
-        if (activeView !== 'explore') {
-          setSearchNavigationPending(true);
-        }
         break;
     }
   };
