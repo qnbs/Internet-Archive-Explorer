@@ -114,21 +114,39 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`,
     },
   ],
-]);
-
-const unresolvedEvidence = new Map([
   [
-    'react-remove-scroll-bar@2.3.8',
+    'react-remove-scroll-bar',
     {
+      version: '2.3.8',
+      file: 'LICENSE in the upstream repository, added there after this release',
       source: 'https://github.com/theKashey/react-remove-scroll-bar',
-      issue: '#72',
-      reason:
-        'The package metadata declares MIT, but the installed package has no license text or copyright notice. ' +
-        'The available upstream release metadata does not establish an authoritative copyright attribution; ' +
-        'the declared license alone is not sufficient evidence to reproduce its required notice.',
+      text: `MIT License
+
+Copyright (c) 2025 Anton Korzunov <thekashey@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`,
     },
   ],
 ]);
+
+/** Packages whose license text is still unknown: id, then source, issue and reason. */
+const unresolvedEvidence = new Map([]);
 
 function packageRepository(packageJson, fallback) {
   const repository = packageJson?.repository;
@@ -394,6 +412,19 @@ for (const [hash, block] of [...licenseBlocks.entries()].sort((a, b) => {
     '',
   );
 }
+
+lines.push(
+  '## Copied icons',
+  '',
+  'Many outline icons in `components/Icons.tsx` and a few other components are copied from',
+  'Heroicons 1.0 or changed versions of them. Source: <https://github.com/tailwindlabs/heroicons>.',
+  'The icons in `components/icons` were drawn for this project.',
+  '',
+  '```text',
+  readFileSync(path.join(root, 'assets/LICENSE-heroicons.txt'), 'utf8').trim(),
+  '```',
+  '',
+);
 
 const bundledFonts = [
   ['Atkinson Hyperlegible Next', 'assets/fonts/LICENSE-atkinson-hyperlegible-next.txt'],

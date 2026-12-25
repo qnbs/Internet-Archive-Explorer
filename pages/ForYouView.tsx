@@ -88,7 +88,7 @@ const LibraryRecommendations: React.FC = () => {
     return (
       <motion.div
         variants={sectionVariants}
-        className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center gap-3 mb-6 dark:border-gray-700/50"
+        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
       >
         <StarIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noLibraryItems')}</p>
@@ -143,7 +143,7 @@ const ContinueExploring: React.FC = () => {
     return (
       <motion.div
         variants={sectionVariants}
-        className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center gap-3 mb-6 dark:border-gray-700/50"
+        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
       >
         <CompassIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noSearchHistory')}</p>

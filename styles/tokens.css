@@ -25,9 +25,8 @@
   --accent-800: 11 78 82;
   --accent-900: 10 65 68;
   --accent-950: 7 46 48;
-}
 
-:root {
+  /* Light theme. */
   color-scheme: light;
   --page: 237 238 230;
   --raised: 251 251 246;
