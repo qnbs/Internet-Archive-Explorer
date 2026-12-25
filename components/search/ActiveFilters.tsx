@@ -56,6 +56,13 @@ const listFilters = (
   return [...kinds, ...others.filter((filter): filter is ActiveFilter => !!filter)];
 };
 
+/** Moves the focus to a neighbour before a chip disappears, or to the page after the last one. */
+const passFocusOn = (chip: Element | null) => {
+  const neighbour = chip?.nextElementSibling ?? chip?.previousElementSibling;
+  const next = neighbour?.querySelector('button') ?? document.getElementById('main-content');
+  next?.focus({ preventScroll: neighbour === undefined || neighbour === null });
+};
+
 /** What narrows the search right now, each with a way to take it away. */
 export const ActiveFilters: React.FC = () => {
   const { t, language } = useLanguage();
@@ -71,7 +78,10 @@ export const ActiveFilters: React.FC = () => {
         <li key={id}>
           <button
             type="button"
-            onClick={() => setFacets((old) => ({ ...old, ...without }))}
+            onClick={(event) => {
+              passFocusOn(event.currentTarget.closest('li'));
+              setFacets((old) => ({ ...old, ...without }));
+            }}
             aria-label={t('searchPopover:remove', { name: label })}
             className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border-2 border-board bg-label px-3 font-semibold text-label-ink hover:brightness-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board"
           >

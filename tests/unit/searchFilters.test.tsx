@@ -68,6 +68,10 @@ describe('FilterPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
     expect(onClose).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(from);
+
+    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('clears the filters but keeps the order', () => {
@@ -91,10 +95,19 @@ describe('FilterPanel', () => {
 describe('search results', () => {
   it('takes single filters away', () => {
     store.set(facetsAtom, { ...defaultFacets, yearStart: 1900, yearEnd: 1910, language: 'German' });
-    show(<ActiveFilters />);
+    show(
+      <main id="main-content" tabIndex={-1}>
+        <ActiveFilters />
+      </main>,
+    );
     fireEvent.click(screen.getByRole('button', { name: '1900–1910' }));
     expect(store.get(facetsAtom)).toMatchObject({ yearStart: undefined, language: 'German' });
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Deutsch']);
+
+    const last = screen.getByRole('button', { name: 'Deutsch' });
+    expect(document.activeElement).toBe(last);
+    fireEvent.click(last);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
   it('changes the order', () => {

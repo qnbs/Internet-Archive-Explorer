@@ -1,6 +1,6 @@
 import { useAtom, useSetAtom } from 'jotai';
 import type React from 'react';
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { KIND_ICONS } from '@/components/shelf/KindLabel';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
@@ -33,6 +33,13 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const yearHintId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const change = (changes: Partial<Facets>) => setFacets((old) => ({ ...old, ...changes }));
+
+  /** Counts up so that the text fields start anew, also when their text was never passed on. */
+  const [resets, setResets] = useState(0);
+  const clear = () => {
+    clearFilters();
+    setResets((count) => count + 1);
+  };
 
   /** An incomplete year would be lost without a word, so it has to be completed first. */
   const showFinds = () => {
@@ -74,6 +81,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <legend className="sr-only">{t('searchPopover:yearRange')}</legend>
         <div className="flex gap-3">
           <CommitField
+            key={`from-${resets}`}
             label={t('searchPopover:from')}
             value={facets.yearStart?.toString() ?? ''}
             onCommit={(year) => change({ yearStart: Number(year) || undefined })}
@@ -82,6 +90,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             hintId={yearHintId}
           />
           <CommitField
+            key={`to-${resets}`}
             label={t('searchPopover:to')}
             value={facets.yearEnd?.toString() ?? ''}
             onCommit={(year) => change({ yearEnd: Number(year) || undefined })}
@@ -133,6 +142,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       </fieldset>
 
       <CommitField
+        key={`collection-${resets}`}
         label={t('searchPopover:collection')}
         value={facets.collection ?? ''}
         onCommit={(collection) => change({ collection: collection || undefined })}
@@ -143,7 +153,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <button type="button" className={`flex-1 ${PRIMARY_ACTION}`} onClick={showFinds}>
           {t('searchPopover:showResults')}
         </button>
-        <button type="button" className={SECONDARY_ACTION} onClick={() => clearFilters()}>
+        <button type="button" className={SECONDARY_ACTION} onClick={clear}>
           {t('searchPopover:clear')}
         </button>
       </div>
