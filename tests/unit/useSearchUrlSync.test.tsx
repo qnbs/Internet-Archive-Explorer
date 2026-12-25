@@ -1,9 +1,17 @@
 import { act, render, screen } from '@testing-library/react';
-import { getDefaultStore, useAtom } from 'jotai';
+import { getDefaultStore, useAtom, useAtomValue } from 'jotai';
 import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
-import { defaultFacets, facetsAtom, searchQueryAtom } from '@/store/search';
+import { useUrlSync } from '@/hooks/useUrlSync';
+import { activeViewAtom } from '@/store/app';
+import {
+  defaultFacets,
+  facetsAtom,
+  searchNavigationPendingAtom,
+  searchQueryAtom,
+} from '@/store/search';
 import { MediaType } from '@/types';
 
 function TestComponent() {
@@ -60,10 +68,53 @@ function renderWithRouter(initialEntries?: string[]) {
   );
 }
 
+function SearchResultsHarness() {
+  useSearchUrlSync();
+  const searchQuery = useAtomValue(searchQueryAtom);
+  const [searchParams] = useSearchParams();
+
+  return (
+    <div>
+      <div data-testid="active-query">{searchQuery}</div>
+      <div data-testid="active-params">{searchParams.toString()}</div>
+    </div>
+  );
+}
+
+function ImagesHubHarness() {
+  const searchAndGo = useSearchAndGo();
+
+  return (
+    <button
+      type="button"
+      data-testid="open-museum-collection"
+      onClick={() => searchAndGo('collection:met', { mediaType: new Set([MediaType.Image]) })}
+    >
+      Open museum collection
+    </button>
+  );
+}
+
+function NavigationHarness() {
+  useUrlSync();
+  const activeView = useAtomValue(activeViewAtom);
+
+  return activeView === 'image' ? <ImagesHubHarness /> : <SearchResultsHarness />;
+}
+
+function renderNavigationHarness(initialEntries: string[]) {
+  return render(
+    <MemoryRouter initialEntries={initialEntries}>
+      <NavigationHarness />
+    </MemoryRouter>,
+  );
+}
+
 describe('useSearchUrlSync', () => {
   beforeEach(() => {
     getDefaultStore().set(searchQueryAtom, '');
     getDefaultStore().set(facetsAtom, defaultFacets);
+    getDefaultStore().set(searchNavigationPendingAtom, false);
   });
 
   it('restores the search query from ?q=', () => {
@@ -140,5 +191,61 @@ describe('useSearchUrlSync', () => {
     };
     expect(facets.mediaType).toEqual([]);
     expect(facets.availability).toBe('all');
+  });
+
+  it('keeps a hub shortcut query when navigating into Explorer from a different view', async () => {
+    getDefaultStore().set(activeViewAtom, 'image');
+    getDefaultStore().set(searchQueryAtom, 'previous search');
+    getDefaultStore().set(facetsAtom, {
+      ...defaultFacets,
+      mediaType: new Set([MediaType.Audio]),
+    });
+
+    renderNavigationHarness(['/?view=image&q=previous+search&mediaType=audio']);
+
+    act(() => {
+      screen.getByTestId('open-museum-collection').click();
+    });
+
+    await screen.findByTestId('active-query');
+    expect(screen.getByTestId('active-query').textContent).toBe('collection:met');
+
+    const params = new URLSearchParams(screen.getByTestId('active-params').textContent ?? '');
+    expect(params.get('q')).toBe('collection:met');
+    expect(params.get('mediaType')).toBe(MediaType.Image);
+    expect(params.get('view')).toBeNull();
+  });
+
+  it('writes hub shortcut query and facets to the URL when there was no prior search', async () => {
+    getDefaultStore().set(activeViewAtom, 'image');
+
+    renderNavigationHarness(['/?view=image']);
+
+    act(() => {
+      screen.getByTestId('open-museum-collection').click();
+    });
+
+    await screen.findByTestId('active-query');
+    expect(screen.getByTestId('active-query').textContent).toBe('collection:met');
+
+    const params = new URLSearchParams(screen.getByTestId('active-params').textContent ?? '');
+    expect(params.get('q')).toBe('collection:met');
+    expect(params.get('mediaType')).toBe(MediaType.Image);
+    expect(params.get('view')).toBeNull();
+  });
+
+  it('writes search query to the URL when Explorer mounts with pre-set atoms and an empty URL', () => {
+    getDefaultStore().set(searchQueryAtom, 'collection:met');
+    getDefaultStore().set(facetsAtom, {
+      ...defaultFacets,
+      mediaType: new Set([MediaType.Image]),
+    });
+
+    renderWithRouter(['/']);
+
+    expect(screen.getByTestId('query').textContent).toBe('collection:met');
+    const params = new URLSearchParams(screen.getByTestId('params').textContent ?? '');
+    expect(params.get('q')).toBe('collection:met');
+    expect(params.get('mediaType')).toBe(MediaType.Image);
   });
 });

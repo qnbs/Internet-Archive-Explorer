@@ -5,6 +5,7 @@ import { activeViewAtom } from '@/store/app';
 import {
   addSearchHistoryAtom,
   profileSearchQueryAtom,
+  searchNavigationPendingAtom,
   searchQueryAtom,
   uploaderHubSearchQueryAtom,
 } from '@/store/search';
@@ -17,6 +18,7 @@ export const SearchBar: React.FC = () => {
   const [globalSearch, setGlobalSearch] = useAtom(searchQueryAtom);
   const [profileSearch, setProfileSearch] = useAtom(profileSearchQueryAtom);
   const [hubSearch, setHubSearch] = useAtom(uploaderHubSearchQueryAtom);
+  const setSearchNavigationPending = useSetAtom(searchNavigationPendingAtom);
   const addSearchHistory = useSetAtom(addSearchHistoryAtom);
 
   const [inputValue, setInputValue] = useState('');
@@ -49,6 +51,9 @@ export const SearchBar: React.FC = () => {
         break;
       default:
         setGlobalSearch(newValue);
+        if (activeView !== 'explore') {
+          setSearchNavigationPending(true);
+        }
         break;
     }
   };
@@ -65,6 +70,9 @@ export const SearchBar: React.FC = () => {
         break;
       default:
         setGlobalSearch('');
+        if (activeView !== 'explore') {
+          setSearchNavigationPending(true);
+        }
         break;
     }
   };
@@ -78,6 +86,7 @@ export const SearchBar: React.FC = () => {
       activeView !== 'myArchive' &&
       activeView !== 'uploaderHub'
     ) {
+      setSearchNavigationPending(true);
       setActiveView('explore');
     }
   };

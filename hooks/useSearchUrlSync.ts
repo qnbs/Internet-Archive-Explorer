@@ -1,8 +1,9 @@
 import { useAtom } from 'jotai';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { facetsAtom, searchQueryAtom } from '@/store/search';
+import { facetsAtom, searchNavigationPendingAtom, searchQueryAtom } from '@/store/search';
 import type { Availability, Facets, MediaType } from '@/types';
+import { acknowledgeSearchParams, patchSearchParams } from '@/utils/urlParamsSync';
 
 const QUERY_PARAM = 'q';
 const MEDIA_TYPE_PARAM = 'mediaType';
@@ -11,6 +12,16 @@ const LANGUAGE_PARAM = 'language';
 const YEAR_START_PARAM = 'yearStart';
 const YEAR_END_PARAM = 'yearEnd';
 const COLLECTION_PARAM = 'collection';
+
+const SEARCH_PARAM_KEYS = [
+  QUERY_PARAM,
+  MEDIA_TYPE_PARAM,
+  AVAILABILITY_PARAM,
+  LANGUAGE_PARAM,
+  YEAR_START_PARAM,
+  YEAR_END_PARAM,
+  COLLECTION_PARAM,
+] as const;
 
 const VALID_MEDIA_TYPES = new Set<string>([
   'audio',
@@ -77,56 +88,69 @@ function isSameFacets(a: Facets, b: Facets): boolean {
   );
 }
 
-function buildParamsFromState(
-  searchParams: URLSearchParams,
+function getSearchParamsSlice(searchParams: URLSearchParams): string {
+  const slice = new URLSearchParams();
+  for (const key of SEARCH_PARAM_KEYS) {
+    const value = searchParams.get(key);
+    if (value !== null) {
+      slice.set(key, value);
+    }
+  }
+  return slice.toString();
+}
+
+function applySearchStateToParams(
+  params: URLSearchParams,
   searchQuery: string,
   facets: Facets,
-): URLSearchParams {
-  const next = new URLSearchParams(searchParams);
-
+): void {
   if (searchQuery.trim()) {
-    next.set(QUERY_PARAM, searchQuery.trim());
+    params.set(QUERY_PARAM, searchQuery.trim());
   } else {
-    next.delete(QUERY_PARAM);
+    params.delete(QUERY_PARAM);
   }
 
   if (facets.mediaType.size > 0) {
-    next.set(MEDIA_TYPE_PARAM, Array.from(facets.mediaType).join(','));
+    params.set(MEDIA_TYPE_PARAM, Array.from(facets.mediaType).join(','));
   } else {
-    next.delete(MEDIA_TYPE_PARAM);
+    params.delete(MEDIA_TYPE_PARAM);
   }
 
   if (facets.availability !== 'all') {
-    next.set(AVAILABILITY_PARAM, facets.availability);
+    params.set(AVAILABILITY_PARAM, facets.availability);
   } else {
-    next.delete(AVAILABILITY_PARAM);
+    params.delete(AVAILABILITY_PARAM);
   }
 
   if (facets.language) {
-    next.set(LANGUAGE_PARAM, facets.language);
+    params.set(LANGUAGE_PARAM, facets.language);
   } else {
-    next.delete(LANGUAGE_PARAM);
+    params.delete(LANGUAGE_PARAM);
   }
 
   if (facets.yearStart !== undefined) {
-    next.set(YEAR_START_PARAM, String(facets.yearStart));
+    params.set(YEAR_START_PARAM, String(facets.yearStart));
   } else {
-    next.delete(YEAR_START_PARAM);
+    params.delete(YEAR_START_PARAM);
   }
 
   if (facets.yearEnd !== undefined) {
-    next.set(YEAR_END_PARAM, String(facets.yearEnd));
+    params.set(YEAR_END_PARAM, String(facets.yearEnd));
   } else {
-    next.delete(YEAR_END_PARAM);
+    params.delete(YEAR_END_PARAM);
   }
 
   if (facets.collection) {
-    next.set(COLLECTION_PARAM, facets.collection);
+    params.set(COLLECTION_PARAM, facets.collection);
   } else {
-    next.delete(COLLECTION_PARAM);
+    params.delete(COLLECTION_PARAM);
   }
+}
 
-  return next;
+function getStateSearchSlice(searchQuery: string, facets: Facets): string {
+  const next = new URLSearchParams();
+  applySearchStateToParams(next, searchQuery, facets);
+  return getSearchParamsSlice(next);
 }
 
 /**
@@ -140,22 +164,92 @@ function buildParamsFromState(
  * - `?yearStart=<year>&yearEnd=<year>`
  * - `?collection=<collection>`
  *
- * Empty/default values are removed from the URL. This hook should be used
- * inside the view that owns the search results (Explorer).
+ * Empty/default values are removed from the URL. Only search-owned query parameters
+ * are read and mutated so view/modal URL-sync hooks are never clobbered.
  */
 export function useSearchUrlSync(): void {
   const [searchQuery, setSearchQuery] = useAtom(searchQueryAtom);
   const [facets, setFacets] = useAtom(facetsAtom);
+  const [searchNavigationPending, setSearchNavigationPending] = useAtom(
+    searchNavigationPendingAtom,
+  );
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastSynced = useRef<{ query: string; facets: Facets; params: string }>({
+  const lastSynced = useRef<{
+    query: string;
+    facets: Facets;
+    searchSlice: string;
+    initialized: boolean;
+  }>({
     query: searchQuery,
     facets,
-    params: '',
+    searchSlice: '',
+    initialized: false,
   });
 
   useEffect(() => {
-    const currentParams = searchParams.toString();
-    const paramsMatch = lastSynced.current.params === currentParams;
+    acknowledgeSearchParams(searchParams.toString());
+    const currentSearchSlice = getSearchParamsSlice(searchParams);
+
+    if (searchNavigationPending) {
+      const expectedSlice = getStateSearchSlice(searchQuery, facets);
+      patchSearchParams(
+        searchParams,
+        setSearchParams,
+        (params) => {
+          applySearchStateToParams(params, searchQuery, facets);
+        },
+        { replace: true },
+      );
+      setSearchNavigationPending(false);
+      lastSynced.current = {
+        query: searchQuery,
+        facets,
+        searchSlice: expectedSlice,
+        initialized: true,
+      };
+      return;
+    }
+
+    if (!lastSynced.current.initialized) {
+      if (currentSearchSlice !== '') {
+        const queryFromUrl = searchParams.get(QUERY_PARAM) ?? '';
+        const facetsFromUrl = facetsFromSearchParams(searchParams);
+        if (queryFromUrl !== searchQuery) {
+          setSearchQuery(queryFromUrl);
+        }
+        if (!isSameFacets(facetsFromUrl, facets)) {
+          setFacets(facetsFromUrl);
+        }
+        lastSynced.current = {
+          query: queryFromUrl,
+          facets: facetsFromUrl,
+          searchSlice: currentSearchSlice,
+          initialized: true,
+        };
+        return;
+      }
+
+      const expectedSlice = getStateSearchSlice(searchQuery, facets);
+      if (expectedSlice !== '') {
+        patchSearchParams(
+          searchParams,
+          setSearchParams,
+          (params) => {
+            applySearchStateToParams(params, searchQuery, facets);
+          },
+          { replace: true },
+        );
+      }
+      lastSynced.current = {
+        query: searchQuery,
+        facets,
+        searchSlice: expectedSlice,
+        initialized: true,
+      };
+      return;
+    }
+
+    const paramsMatch = lastSynced.current.searchSlice === currentSearchSlice;
     const queryMatch = lastSynced.current.query === searchQuery;
     const facetsMatch = isSameFacets(lastSynced.current.facets, facets);
 
@@ -164,7 +258,7 @@ export function useSearchUrlSync(): void {
     }
 
     if (!paramsMatch) {
-      // URL changed (initial load, back/forward, external navigation):
+      // URL search slice changed (back/forward, external navigation):
       // update atoms to match the URL.
       const queryFromUrl = searchParams.get(QUERY_PARAM) ?? '';
       const facetsFromUrl = facetsFromSearchParams(searchParams);
@@ -174,16 +268,39 @@ export function useSearchUrlSync(): void {
       if (!isSameFacets(facetsFromUrl, facets)) {
         setFacets(facetsFromUrl);
       }
-      lastSynced.current = { query: queryFromUrl, facets: facetsFromUrl, params: currentParams };
+      lastSynced.current = {
+        query: queryFromUrl,
+        facets: facetsFromUrl,
+        searchSlice: currentSearchSlice,
+        initialized: true,
+      };
       return;
     }
 
-    // Atoms changed: update the URL to match.
-    const next = buildParamsFromState(searchParams, searchQuery, facets);
-    const nextParams = next.toString();
-    if (currentParams !== nextParams) {
-      setSearchParams(next, { replace: true });
-    }
-    lastSynced.current = { query: searchQuery, facets, params: nextParams };
-  }, [searchParams, searchQuery, facets, setSearchQuery, setFacets, setSearchParams]);
+    // Atoms changed: update only the search parameters in the URL.
+    const expectedSlice = getStateSearchSlice(searchQuery, facets);
+    patchSearchParams(
+      searchParams,
+      setSearchParams,
+      (params) => {
+        applySearchStateToParams(params, searchQuery, facets);
+      },
+      { replace: true },
+    );
+    lastSynced.current = {
+      query: searchQuery,
+      facets,
+      searchSlice: expectedSlice,
+      initialized: true,
+    };
+  }, [
+    searchParams,
+    searchQuery,
+    facets,
+    searchNavigationPending,
+    setSearchNavigationPending,
+    setSearchQuery,
+    setFacets,
+    setSearchParams,
+  ]);
 }

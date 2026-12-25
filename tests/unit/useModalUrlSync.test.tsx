@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { getDefaultStore, useAtomValue } from 'jotai';
+import { getDefaultStore, useAtomValue, useSetAtom } from 'jotai';
 import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useModalUrlSync } from '@/hooks/useModalUrlSync';
-import { type ModalState, modalAtom } from '@/store/app';
+import { useNavigation } from '@/hooks/useNavigation';
+import { useUrlSync } from '@/hooks/useUrlSync';
+import { activeViewAtom, type ModalState, modalAtom, selectedProfileAtom } from '@/store/app';
 import { type ArchiveMetadata, MediaType } from '@/types';
 
 vi.mock('@/services/archiveService', () => ({
@@ -127,5 +129,135 @@ describe('useModalUrlSync', () => {
       JSON.stringify({ type: 'none' } as ModalState),
     );
     expect(screen.getByTestId('params').textContent).toBe('');
+  });
+
+  it('keeps uploaderDetail active and clears modal params when selecting an uploader from item details', async () => {
+    vi.mocked(getItemMetadata).mockResolvedValue(mockMetadata);
+    getDefaultStore().set(activeViewAtom, 'explore');
+    getDefaultStore().set(selectedProfileAtom, null);
+
+    function UploaderNavigationHarness() {
+      useUrlSync();
+      useModalUrlSync();
+      const activeView = useAtomValue(activeViewAtom);
+      const selectedProfile = useAtomValue(selectedProfileAtom);
+      const modal = useAtomValue(modalAtom);
+      const setModal = useSetAtom(modalAtom);
+      const [searchParams] = useSearchParams();
+      const navigation = useNavigation();
+
+      return (
+        <div>
+          <div data-testid="view">{activeView}</div>
+          <div data-testid="profile">{selectedProfile?.searchIdentifier ?? ''}</div>
+          <div data-testid="modal-type">{modal.type}</div>
+          <div data-testid="params">{searchParams.toString()}</div>
+          <button
+            type="button"
+            data-testid="select-uploader"
+            onClick={() => {
+              setModal({ type: 'none' });
+              navigation.navigateToUploader('curator@archive.org');
+            }}
+          >
+            Select uploader
+          </button>
+          <button
+            type="button"
+            data-testid="select-creator"
+            onClick={() => {
+              setModal({ type: 'none' });
+              navigation.navigateToCreator('NASA');
+            }}
+          >
+            Select creator
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/?modal=itemDetail&id=foo-id']}>
+        <UploaderNavigationHarness />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal-type').textContent).toBe('itemDetail');
+    });
+
+    act(() => {
+      screen.getByTestId('select-uploader').click();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal-type').textContent).toBe('none');
+      expect(screen.getByTestId('view').textContent).toBe('uploaderDetail');
+      expect(screen.getByTestId('profile').textContent).toBe('curator@archive.org');
+      const params = new URLSearchParams(screen.getByTestId('params').textContent ?? '');
+      expect(params.get('view')).toBe('uploaderDetail');
+      expect(params.get('modal')).toBeNull();
+      expect(params.get('id')).toBeNull();
+    });
+  });
+
+  it('keeps uploaderDetail active when selecting a creator from an item modal opened on another view', async () => {
+    vi.mocked(getItemMetadata).mockResolvedValue(mockMetadata);
+    getDefaultStore().set(activeViewAtom, 'movies');
+    getDefaultStore().set(selectedProfileAtom, null);
+
+    function CreatorNavigationHarness() {
+      useUrlSync();
+      useModalUrlSync();
+      const activeView = useAtomValue(activeViewAtom);
+      const selectedProfile = useAtomValue(selectedProfileAtom);
+      const modal = useAtomValue(modalAtom);
+      const setModal = useSetAtom(modalAtom);
+      const [searchParams] = useSearchParams();
+      const navigation = useNavigation();
+
+      return (
+        <div>
+          <div data-testid="view">{activeView}</div>
+          <div data-testid="profile">{selectedProfile?.searchIdentifier ?? ''}</div>
+          <div data-testid="modal-type">{modal.type}</div>
+          <div data-testid="params">{searchParams.toString()}</div>
+          <button
+            type="button"
+            data-testid="select-creator"
+            onClick={() => {
+              setModal({ type: 'none' });
+              navigation.navigateToCreator('NASA');
+            }}
+          >
+            Select creator
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <MemoryRouter initialEntries={['/?view=movies&modal=itemDetail&id=foo-id']}>
+        <CreatorNavigationHarness />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal-type').textContent).toBe('itemDetail');
+    });
+
+    act(() => {
+      screen.getByTestId('select-creator').click();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal-type').textContent).toBe('none');
+      expect(screen.getByTestId('view').textContent).toBe('uploaderDetail');
+      expect(screen.getByTestId('profile').textContent).toBe('NASA');
+      const params = new URLSearchParams(screen.getByTestId('params').textContent ?? '');
+      expect(params.get('view')).toBe('uploaderDetail');
+      expect(params.get('modal')).toBeNull();
+      expect(params.get('id')).toBeNull();
+    });
   });
 });

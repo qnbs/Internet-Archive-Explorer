@@ -3,55 +3,80 @@ import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { activeViewAtom, isValidView } from '@/store/app';
 import type { View } from '@/types';
+import { acknowledgeSearchParams, patchSearchParams } from '@/utils/urlParamsSync';
 
 const VIEW_PARAM = 'view';
 const DEFAULT_VIEW: View = 'explore';
 
 /**
- * Keeps the URL query string in sync with the active view using React Router.
+ * Keeps the URL `?view=` query parameter in sync with the active view using React Router.
  *
  * - On initial load the view is read from `?view=` by `getInitialActiveView()`.
- * - When the user navigates inside the app, the query parameter is updated via
- *   `setSearchParams` so the current view becomes shareable and survives reloads.
- * - Browser back/forward buttons update the active view atom because React Router
- *   does not automatically sync external atoms.
+ * - When the user navigates inside the app, only `?view=` is updated via
+ *   `patchSearchParams` so other URL-sync hooks are never clobbered.
+ * - Browser back/forward buttons update the active view atom only when `?view=` itself changes.
  */
 export function useUrlSync(): void {
   const activeView = useAtomValue(activeViewAtom);
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastSynced = useRef<{ view: View; params: string }>({
+  const lastSynced = useRef<{ view: View; urlView: string | null; initialized: boolean }>({
     view: activeView,
-    params: '',
+    urlView: null,
+    initialized: false,
   });
 
   useEffect(() => {
-    const viewFromUrl = searchParams.get(VIEW_PARAM) ?? DEFAULT_VIEW;
-    const currentParams = searchParams.toString();
+    acknowledgeSearchParams(searchParams.toString());
 
-    const paramsMatch = lastSynced.current.params === currentParams;
+    const currentUrlView = searchParams.get(VIEW_PARAM);
+    const viewFromUrl = currentUrlView ?? DEFAULT_VIEW;
+
+    if (!lastSynced.current.initialized) {
+      if (currentUrlView !== null && isValidView(viewFromUrl)) {
+        if (viewFromUrl !== activeView) {
+          getDefaultStore().set(activeViewAtom, viewFromUrl);
+        }
+        lastSynced.current = { view: viewFromUrl, urlView: currentUrlView, initialized: true };
+        return;
+      }
+
+      lastSynced.current = { view: activeView, urlView: currentUrlView, initialized: true };
+      return;
+    }
+
+    const urlViewMatch = lastSynced.current.urlView === currentUrlView;
     const viewMatch = lastSynced.current.view === activeView;
 
-    if (paramsMatch && viewMatch) {
+    if (urlViewMatch && viewMatch) {
       return;
     }
 
-    if (!paramsMatch && isValidView(viewFromUrl)) {
-      // URL changed (initial load, back/forward, external navigation):
-      // update the atom to match the URL.
-      getDefaultStore().set(activeViewAtom, viewFromUrl);
-      lastSynced.current = { view: viewFromUrl, params: currentParams };
+    if (!urlViewMatch) {
+      // URL `?view=` changed (back/forward, external navigation):
+      // update the atom to match the URL when valid.
+      if (isValidView(viewFromUrl)) {
+        getDefaultStore().set(activeViewAtom, viewFromUrl);
+        lastSynced.current = { view: viewFromUrl, urlView: currentUrlView, initialized: true };
+      } else {
+        lastSynced.current = { view: activeView, urlView: currentUrlView, initialized: true };
+      }
       return;
     }
 
-    // Atom changed: update the URL to match the atom.
-    const next = new URLSearchParams(searchParams);
-    if (activeView === DEFAULT_VIEW) {
-      next.delete(VIEW_PARAM);
-    } else {
-      next.set(VIEW_PARAM, activeView);
-    }
-    const nextParams = next.toString();
-    setSearchParams(next, { replace: true });
-    lastSynced.current = { view: activeView, params: nextParams };
+    // Atom changed: update only `?view=` in the URL.
+    const expectedUrlView = activeView === DEFAULT_VIEW ? null : activeView;
+    lastSynced.current = { view: activeView, urlView: expectedUrlView, initialized: true };
+    patchSearchParams(
+      searchParams,
+      setSearchParams,
+      (params) => {
+        if (activeView === DEFAULT_VIEW) {
+          params.delete(VIEW_PARAM);
+        } else {
+          params.set(VIEW_PARAM, activeView);
+        }
+      },
+      { replace: true },
+    );
   }, [activeView, searchParams, setSearchParams]);
 }
