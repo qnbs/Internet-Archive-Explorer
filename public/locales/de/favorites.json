@@ -82,7 +82,9 @@
       "audio": "Audio",
       "texts": "Bücher",
       "image": "Bilder",
-      "software": "Spiele und Programme"
+      "software": "Spiele und Programme",
+      "web": "Websites",
+      "collection": "Sonstiges"
     },
     "ai": {
       "title": "Bibliothek mit KI ordnen",

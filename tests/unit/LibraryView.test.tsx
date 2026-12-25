@@ -66,6 +66,8 @@ it('renames a collection without a mouse pointer over it', () => {
   fireEvent.change(field, { target: { value: 'Journey' } });
   press('common:save');
   expect(store.get(userCollectionsAtom)[0].name).toBe('Journey');
+  // The field is gone, so the focus goes back to where it came from.
+  expect(document.activeElement?.textContent).toBe('favorites:library.rename');
 });
 
 it('takes a find out of a collection, but not out of the library', () => {
@@ -105,3 +107,22 @@ it('hands finds without tags to the sorting by AI', () => {
   press('favorites:library.ai.sortUntagged');
   expect(store.get(modalAtom)).toEqual({ type: 'magicOrganize', itemIds: ['Dracula'] });
 });
+
+it('reaches collections on a phone while no find is saved', () => {
+  screenSize.isWide = false;
+  store.set(libraryItemsAtom, {});
+  show();
+  press(/^favorites:library.shelfNamed/);
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Trip/ }));
+  expect(screen.getByRole('button', { name: 'favorites:library.rename' })).toBeTruthy();
+});
+
+it.each([MediaType.Web, MediaType.Collection])(
+  'has a shelf for saved finds of the kind %s',
+  (mediatype) => {
+    store.set(libraryItemsAtom, { site: { ...saved('site'), mediatype } });
+    show();
+    press(new RegExp(`^favorites:library.kinds.${mediatype}`));
+    expect(screen.getByRole('button', { name: /^site/ })).toBeTruthy();
+  },
+);

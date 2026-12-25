@@ -122,7 +122,7 @@ const generationTypeFilters: { type: AIGenerationType; labelKey: string; icon: R
     {
       type: AIGenerationType.LibraryInsight,
       labelKey: 'aiArchive:types.libraryInsight',
-      icon: <JoystickIcon className="w-4 h-4" />,
+      icon: <StarIcon className="w-4 h-4" />,
     },
   ];
 

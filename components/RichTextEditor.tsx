@@ -65,7 +65,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   return (
     <div
-      className={`flex h-full flex-col rounded-md border-2 border-edge bg-field focus-within:border-board ${className || ''}`}
+      className={`flex h-full flex-col rounded-md border-2 border-edge bg-field focus-within:border-board focus-within:ring-2 focus-within:ring-board ${className || ''}`}
     >
       <div className="flex-shrink-0 flex items-center border-b-2 border-line">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>

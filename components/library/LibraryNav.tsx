@@ -16,6 +16,9 @@ const KINDS: readonly { mediaType: MediaType; icon: IconName }[] = [
   { mediaType: MediaType.Texts, icon: 'books' },
   { mediaType: MediaType.Image, icon: 'image' },
   { mediaType: MediaType.Software, icon: 'game' },
+  { mediaType: MediaType.Web, icon: 'web' },
+  // Collections of the archive, data and everything else without an own kind.
+  { mediaType: MediaType.Collection, icon: 'box' },
 ];
 
 const isSame = (first: LibraryFilter, second: LibraryFilter) =>

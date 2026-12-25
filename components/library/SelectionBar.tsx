@@ -70,7 +70,7 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ selectedIds, filter,
 
   return (
     <div
-      role="toolbar"
+      role="group"
       aria-label={t('favorites:library.selection')}
       className="flex flex-wrap items-center justify-between gap-x-2 rounded-md bg-label pl-3 text-label-ink"
     >

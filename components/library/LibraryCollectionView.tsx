@@ -45,7 +45,8 @@ export const LibraryCollectionView: React.FC<{ filter: LibraryFilter }> = ({ fil
   const collection = filter.type === 'collection' && collections.find(({ id }) => id === filter.id);
   const items = filterLibrary(allItems, filter, collections);
 
-  if (allItems.length === 0) return <EmptyLibrary />;
+  // An own collection can still be renamed or deleted then.
+  if (allItems.length === 0 && !collection) return <EmptyLibrary />;
   return (
     <div className="space-y-5">
       <div className="flex border-b-[3px] border-board">

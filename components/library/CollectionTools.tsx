@@ -54,10 +54,14 @@ export const CollectionTools: React.FC<{ collection: UserCollection }> = ({ coll
   const setModal = useSetAtom(modalAtom);
   const deleteCollection = useSetAtom(deleteCollectionAtom);
   const [isRenaming, setIsRenaming] = useState(false);
+  /** The focus returns to the button that opened the field. */
+  const [hasRenamed, setHasRenamed] = useState(false);
 
-  if (isRenaming) {
-    return <RenameForm collection={collection} onDone={() => setIsRenaming(false)} />;
-  }
+  const closeForm = () => {
+    setIsRenaming(false);
+    setHasRenamed(true);
+  };
+  if (isRenaming) return <RenameForm collection={collection} onDone={closeForm} />;
   const handleDelete = () =>
     setModal({
       type: 'confirmation',
@@ -70,7 +74,12 @@ export const CollectionTools: React.FC<{ collection: UserCollection }> = ({ coll
     });
   return (
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={() => setIsRenaming(true)} className={SECONDARY_ACTION}>
+      <button
+        type="button"
+        autoFocus={hasRenamed}
+        onClick={() => setIsRenaming(true)}
+        className={SECONDARY_ACTION}
+      >
         <Pencil className="h-5 w-5" aria-hidden />
         {t('favorites:library.rename')}
       </button>

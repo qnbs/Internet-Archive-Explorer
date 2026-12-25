@@ -12,7 +12,7 @@ import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
-import { libraryItemIdentifiersAtom, userCollectionsAtom } from '@/store/favorites';
+import { userCollectionsAtom } from '@/store/favorites';
 import type { LibraryFilter } from '@/types';
 
 const OVERVIEW: LibraryFilter = { type: 'dashboard' };
@@ -52,7 +52,6 @@ const Finds: React.FC = () => {
   const [chosen, setFilter] = useState<LibraryFilter>(OVERVIEW);
   const isWide = useMediaQuery(WIDE_LAYOUT);
   const collections = useAtomValue(userCollectionsAtom);
-  const isEmpty = useAtomValue(libraryItemIdentifiersAtom).size === 0;
   // A collection can be deleted while it is open.
   const isGone =
     chosen.type === 'collection' && !collections.some((collection) => collection.id === chosen.id);
@@ -61,8 +60,11 @@ const Finds: React.FC = () => {
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
       <div className="shrink-0 lg:w-60">
-        {isWide && <LibraryNav filter={filter} onChange={setFilter} />}
-        {!isWide && !isEmpty && <ShelfPicker filter={filter} onChange={setFilter} />}
+        {isWide ? (
+          <LibraryNav filter={filter} onChange={setFilter} />
+        ) : (
+          <ShelfPicker filter={filter} onChange={setFilter} />
+        )}
       </div>
       <div className="min-w-0 flex-1">
         {filter.type === 'dashboard' ? (

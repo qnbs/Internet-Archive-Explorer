@@ -82,7 +82,9 @@
       "audio": "Audio",
       "texts": "Books",
       "image": "Images",
-      "software": "Games and programs"
+      "software": "Games and programs",
+      "web": "Websites",
+      "collection": "Other"
     },
     "ai": {
       "title": "Sort the library with AI",
