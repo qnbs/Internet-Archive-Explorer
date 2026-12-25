@@ -28,6 +28,18 @@ describe('search filters', () => {
     expect(screen.queryByRole('radio')).toBeNull();
     expect(document.activeElement).toBe(button);
   });
+
+  it('give the focus back when the finds are shown', () => {
+    render(
+      <Header onMenuClick={vi.fn()} onHomeClick={vi.fn()} onOpenCommandPalette={vi.fn()} />,
+      withStore(),
+    );
+    const button = screen.getByRole('button', { name: 'header:filters' });
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
 });
 
 describe('search field', () => {

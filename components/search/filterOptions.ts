@@ -14,29 +14,29 @@ export const AVAILABILITY_OPTIONS: readonly Availability[] = ['all', 'free', 'bo
 export const SORT_OPTIONS: readonly SearchSort[] = ['relevance', 'popular', 'newest', 'oldest'];
 
 /** The archive names languages in English; the code is for showing them in the user's language. */
-const LANGUAGE_CODES: Readonly<Record<string, string>> = {
-  Arabic: 'ar',
-  Chinese: 'zh',
-  Dutch: 'nl',
-  English: 'en',
-  French: 'fr',
-  German: 'de',
-  Italian: 'it',
-  Japanese: 'ja',
-  Portuguese: 'pt',
-  Russian: 'ru',
-  Spanish: 'es',
-};
+const LANGUAGE_CODES: ReadonlyMap<string, string> = new Map([
+  ['Arabic', 'ar'],
+  ['Chinese', 'zh'],
+  ['Dutch', 'nl'],
+  ['English', 'en'],
+  ['French', 'fr'],
+  ['German', 'de'],
+  ['Italian', 'it'],
+  ['Japanese', 'ja'],
+  ['Portuguese', 'pt'],
+  ['Russian', 'ru'],
+  ['Spanish', 'es'],
+]);
 
 const nameOfLanguage = (name: string, appLanguage: string): string => {
-  const code = LANGUAGE_CODES[name];
+  const code = LANGUAGE_CODES.get(name);
   const names = new Intl.DisplayNames([appLanguage], { type: 'language' });
   return (code && names.of(code)) || name;
 };
 
 /** `value` is the archive's name, `label` the name in the language of the app. */
 export const languageOptions = (appLanguage: string) =>
-  Object.keys(LANGUAGE_CODES)
+  [...LANGUAGE_CODES.keys()]
     .map((value) => ({ value, label: nameOfLanguage(value, appLanguage) }))
     .sort((a, b) => a.label.localeCompare(b.label, appLanguage));
 

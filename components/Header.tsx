@@ -1,6 +1,6 @@
 import { useAtomValue } from 'jotai';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PALETTE_SHORTCUT } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeFilterCountAtom } from '@/store/search';
@@ -56,15 +56,17 @@ const FilterButton: React.FC = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const activeCount = useAtomValue(activeFilterCountAtom);
 
+  const closeAndFocusButton = useCallback(() => {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  }, []);
   useEffect(() => {
     if (!isOpen) return;
     const closeOutside = (event: MouseEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setIsOpen(false);
-      buttonRef.current?.focus();
+      if (event.key === 'Escape') closeAndFocusButton();
     };
     document.addEventListener('mousedown', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
@@ -72,7 +74,7 @@ const FilterButton: React.FC = () => {
       document.removeEventListener('mousedown', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [isOpen]);
+  }, [isOpen, closeAndFocusButton]);
 
   return (
     <div ref={wrapperRef} className="relative">
@@ -96,7 +98,7 @@ const FilterButton: React.FC = () => {
           {activeCount}
         </span>
       )}
-      {isOpen && <FilterPanel onClose={() => setIsOpen(false)} />}
+      {isOpen && <FilterPanel onClose={closeAndFocusButton} />}
     </div>
   );
 };
