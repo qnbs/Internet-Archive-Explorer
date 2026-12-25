@@ -5,7 +5,6 @@
  * Also works as a "theme pill" that shows current theme with animated icon swap.
  */
 
-import { AnimatePresence, motion } from 'framer-motion';
 import { useAtom } from 'jotai';
 import React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -67,18 +66,6 @@ const THEME_META: Record<Theme, { icon: React.ReactNode }> = {
   system: { icon: <SystemIcon /> },
 };
 
-// ── Icon transition ───────────────────────────────────────────────────────────
-const iconVariants = {
-  enter: { opacity: 0, rotate: -30, scale: 0.6 },
-  center: {
-    opacity: 1,
-    rotate: 0,
-    scale: 1,
-    transition: { duration: 0.22, ease: 'easeOut' as const },
-  },
-  exit: { opacity: 0, rotate: 30, scale: 0.6, transition: { duration: 0.15 } },
-};
-
 // ── Component ─────────────────────────────────────────────────────────────────
 interface ThemeToggleProps {
   /** Show text label next to icon */
@@ -99,7 +86,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
   const themeName = t(`header:themes.${theme}`);
 
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={advance}
       className={[
         'relative inline-flex items-center gap-1.5',
@@ -112,35 +100,14 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
       aria-label={t('header:theme', { theme: themeName })}
       title={t('header:theme', { theme: themeName })}
     >
-      {/* Animated icon */}
-      <span className="relative w-4 h-4 overflow-hidden flex items-center justify-center">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={theme}
-            className="absolute inset-0 flex items-center justify-center"
-            variants={iconVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-          >
-            {meta.icon}
-          </motion.span>
-        </AnimatePresence>
+      {/* The key starts the animation again for each theme. */}
+      <span key={theme} className="flex h-4 w-4 items-center justify-center animate-pop-in">
+        {meta.icon}
       </span>
 
       {showLabel && (
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={theme + '-label'}
-            className="text-sm font-semibold leading-none text-left"
-            initial={{ opacity: 0, x: -4 }}
-            animate={{ opacity: 1, x: 0, transition: { duration: 0.2 } }}
-            exit={{ opacity: 0, x: 4, transition: { duration: 0.12 } }}
-          >
-            {themeName}
-          </motion.span>
-        </AnimatePresence>
+        <span className="text-left text-sm font-semibold leading-none">{themeName}</span>
       )}
-    </motion.button>
+    </button>
   );
 };

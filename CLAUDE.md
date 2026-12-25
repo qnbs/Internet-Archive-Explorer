@@ -137,7 +137,7 @@ Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biom
 
 - **Icons**: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else; `components/Icons.tsx` is legacy, do not add to it
 - **XSS**: all HTML content → `DOMPurify` via `utils/sanitizer.ts`
-- **Animations**: Framer Motion 12; always pair with `motion-reduce:` Tailwind variant
+- **Animations**: CSS only (`animate-*` classes in `index.css`, Tailwind transitions); always pair with `motion-reduce:`
 - **Design**: follow **DESIGN.md**. Colors come from `styles/tokens.css` through Tailwind (`bg-page`, `text-ink`, `border-edge`, `bg-wall`, `bg-label`, `bg-stripe`), never as raw hex. No glass, neon or decorative gradients
 - **Accessibility target**: **WCAG 2.2 AA** — semantic HTML, aria labels, focus management, `aria-busy` on loading regions, live regions for dynamic content. E2E a11y checks via `@axe-core/playwright`.
 - **Security**: CSP is a `<meta http-equiv>` tag in `index.html` (not a server header) — changes there affect what the browser permits
@@ -154,7 +154,7 @@ Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biom
 These are already in `package.json`. Don't suggest installing duplicates:
 
 - **State**: `jotai`, `@tanstack/react-query`
-- **UI/Animation**: `framer-motion`, `lucide-react`, `cmdk`, `@dnd-kit/*`
+- **UI**: `lucide-react`, `cmdk`, `@dnd-kit/*`
 - **Routing**: `react-router-dom`
 - **Security**: `dompurify`, `uuid`
 - **Testing**: `@playwright/test`, `@axe-core/playwright`

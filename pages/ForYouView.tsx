@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { motion, useReducedMotion } from 'framer-motion';
 import { useAtomValue, useSetAtom } from 'jotai';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
@@ -15,24 +14,6 @@ import { searchHistoryAtom } from '@/store/search';
 import type { ArchiveItemSummary, View } from '@/types';
 import { loadForYouTrending, persistForYouTrending } from '@/utils/offlineHubCache';
 
-// ─── Animation variants ───────────────────────────────────────────
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.12, delayChildren: 0.05 },
-  },
-};
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, ease: 'easeOut' as const },
-  },
-};
-
 // ─── Hero greeting ────────────────────────────────────────────────
 const ForYouHero: React.FC = () => {
   const { t } = useLanguage();
@@ -40,16 +21,13 @@ const ForYouHero: React.FC = () => {
   const greeting = hour < 12 ? '☀️' : hour < 17 ? '🌤️' : '🌙';
 
   return (
-    <motion.div
-      variants={sectionVariants}
-      className="relative overflow-hidden rounded-[10px] bg-wall text-on-wall p-6 mb-6"
-    >
+    <div className="relative overflow-hidden rounded-[10px] bg-wall text-on-wall p-6 mb-6">
       <p className="text-3xl mb-1" aria-hidden="true">
         {greeting}
       </p>
       <h1 className="text-2xl font-bold tracking-tight">{t('forYou:title')}</h1>
       <p className="mt-1 text-on-wall-soft text-sm">{t('forYou:subtitle')}</p>
-    </motion.div>
+    </div>
   );
 };
 
@@ -86,10 +64,7 @@ const LibraryRecommendations: React.FC = () => {
 
   if (isEmpty) {
     return (
-      <motion.div
-        variants={sectionVariants}
-        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
-      >
+      <div className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6">
         <StarIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noLibraryItems')}</p>
         <button
@@ -98,7 +73,7 @@ const LibraryRecommendations: React.FC = () => {
         >
           {t('forYou:goToLibrary')}
         </button>
-      </motion.div>
+      </div>
     );
   }
 
@@ -107,7 +82,7 @@ const LibraryRecommendations: React.FC = () => {
     : '';
 
   return (
-    <motion.div variants={sectionVariants} className="mb-6">
+    <div className="mb-6">
       <ContentCarousel
         title={`${t('forYou:basedOnLibrary')} · ${mediaTypeLabel}`}
         items={data ?? []}
@@ -115,7 +90,7 @@ const LibraryRecommendations: React.FC = () => {
         error={error ? t('common:error') : null}
         onRetry={refetch}
       />
-    </motion.div>
+    </div>
   );
 };
 
@@ -139,10 +114,7 @@ const ContinueExploring: React.FC = () => {
 
   if (!recentQuery) {
     return (
-      <motion.div
-        variants={sectionVariants}
-        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
-      >
+      <div className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6">
         <CompassIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noSearchHistory')}</p>
         <button
@@ -151,12 +123,12 @@ const ContinueExploring: React.FC = () => {
         >
           {t('forYou:exploreNow')}
         </button>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.div variants={sectionVariants} className="mb-6">
+    <div className="mb-6">
       <ContentCarousel
         title={`${t('forYou:continueExploring')} · "${recentQuery}"`}
         items={data ?? []}
@@ -164,7 +136,7 @@ const ContinueExploring: React.FC = () => {
         error={error ? t('common:error') : null}
         onRetry={refetch}
       />
-    </motion.div>
+    </div>
   );
 };
 
@@ -206,7 +178,7 @@ const TrendingSection: React.FC = () => {
   }, [online, data]);
 
   return (
-    <motion.div variants={sectionVariants} className="mb-6">
+    <div className="mb-6">
       <ContentCarousel
         title={t('forYou:trendingToday')}
         items={data ?? []}
@@ -215,7 +187,7 @@ const TrendingSection: React.FC = () => {
         onRetry={refetch}
         headerAddon={<CacheAgeIndicator cacheTimeMs={hubTrendingSavedAt ?? undefined} />}
       />
-    </motion.div>
+    </div>
   );
 };
 
@@ -223,7 +195,7 @@ const TrendingSection: React.FC = () => {
 const OnThisDaySection: React.FC = () => {
   const { t } = useLanguage();
   return (
-    <motion.div variants={sectionVariants} className="mb-6">
+    <div className="mb-6">
       <div className="flex items-center gap-2 mb-2 px-1">
         <SparklesIcon className="w-4 h-4 text-link" />
         <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
@@ -231,26 +203,20 @@ const OnThisDaySection: React.FC = () => {
         </span>
       </div>
       <OnThisDay />
-    </motion.div>
+    </div>
   );
 };
 
 // ─── Main export ──────────────────────────────────────────────────
 const ForYouView: React.FC = () => {
-  const reducedMotion = useReducedMotion();
   return (
-    <motion.div
-      variants={containerVariants}
-      initial={reducedMotion ? false : 'hidden'}
-      animate="visible"
-      className="max-w-5xl mx-auto px-4 py-6"
-    >
+    <div className="max-w-5xl mx-auto px-4 py-6 animate-page-fade-in">
       <ForYouHero />
       <LibraryRecommendations />
       <ContinueExploring />
       <TrendingSection />
       <OnThisDaySection />
-    </motion.div>
+    </div>
   );
 };
 
