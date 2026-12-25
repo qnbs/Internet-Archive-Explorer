@@ -33,12 +33,15 @@ export const fixtureMetadata = (identifier: string) => ({
     licenseurl: 'https://creativecommons.org/publicdomain/mark/1.0/',
     description: LONG_DESCRIPTION,
   },
-  files: Array.from({ length: 60 }, (_, i) => ({
-    name: `scan-${String(i + 1).padStart(3, '0')}-${LONG_WORD}.jpg`,
-    source: 'original',
-    format: 'JPEG',
-    size: String(200_000 + i),
-  })),
+  files: [
+    ...Array.from({ length: 60 }, (_, i) => ({
+      name: `scan-${String(i + 1).padStart(3, '0')}-${LONG_WORD}.jpg`,
+      source: 'original',
+      format: 'JPEG',
+      size: String(200_000 + i),
+    })),
+    { name: `${identifier}_djvu.txt`, source: 'derivative', format: 'DjVuTXT', size: '9000' },
+  ],
 });
 
 const IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#356"/><circle cx="600" cy="400" r="300" fill="#fc6"/></svg>`;
@@ -62,7 +65,7 @@ const fulfillArchive = (route: Route) => {
   if (pathname.startsWith('/embed/')) {
     return route.fulfill({ contentType: 'text/html', body: '<p>Embed fixture</p>' });
   }
-  if (pathname.startsWith('/stream/')) {
+  if (pathname.startsWith('/cors/')) {
     return route.fulfill({
       contentType: 'text/plain',
       headers: { 'access-control-allow-origin': '*' },

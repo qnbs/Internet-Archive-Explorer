@@ -75,7 +75,8 @@
   },
   "serviceErrors": {
     "archiveValidation": "Das Internet Archive hat Daten in einem unerwarteten Format geliefert.",
-    "archiveInvalidJson": "Die Antwort des Internet Archive konnte nicht gelesen werden."
+    "archiveInvalidJson": "Die Antwort des Internet Archive konnte nicht gelesen werden.",
+    "archiveNoText": "Zu diesem Fund gibt es keinen lesbaren Text."
   },
   "aiErrors": {
     "invalidKey": "Der KI-Dienst hat deinen Schlüssel nicht angenommen. Prüfe ihn in den Einstellungen.",
