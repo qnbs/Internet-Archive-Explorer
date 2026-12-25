@@ -72,8 +72,10 @@ export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzin
             : t('scriptorium:reader.entityAnalysis')}
         </h3>
         <button
+          type="button"
           onClick={onClose}
-          className="p-1 rounded-full text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700"
+          aria-label={t('common:close')}
+          className="p-2.5 rounded-full text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700"
         >
           <CloseIcon />
         </button>

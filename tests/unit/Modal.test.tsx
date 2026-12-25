@@ -15,18 +15,18 @@ describe('Modal', () => {
   it('is a labelled dialog that closes on Escape, the close button and the backdrop', () => {
     const onClose = vi.fn();
     render(
-      <Modal title="Titel" onClose={onClose}>
-        Inhalt
+      <Modal title="Title" onClose={onClose}>
+        Content
       </Modal>,
     );
-    const dialog = screen.getByRole('dialog', { name: 'Titel' });
+    const dialog = screen.getByRole('dialog', { name: 'Title' });
 
     pressEscape();
     fireEvent.click(screen.getByRole('button', { name: 'common:close' }));
     fireEvent.click(dialog.parentElement as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(3);
 
-    fireEvent.click(screen.getByText('Inhalt'));
+    fireEvent.click(screen.getByText('Content'));
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
@@ -35,10 +35,10 @@ describe('Modal', () => {
     const closeUpper = vi.fn();
     render(
       <>
-        <Modal title="Unten" onClose={closeLower}>
+        <Modal title="Lower" onClose={closeLower}>
           a
         </Modal>
-        <Modal title="Oben" onClose={closeUpper}>
+        <Modal title="Upper" onClose={closeUpper}>
           b
         </Modal>
       </>,
@@ -48,16 +48,43 @@ describe('Modal', () => {
     expect(closeLower).not.toHaveBeenCalled();
   });
 
+  it('returns focus to the lower dialog when the upper one closes', async () => {
+    const Harness = () => {
+      const [isUpperOpen, setIsUpperOpen] = useState(false);
+      return (
+        <Modal title="Lower" onClose={vi.fn()}>
+          <button type="button" onClick={() => setIsUpperOpen(true)}>
+            open upper
+          </button>
+          {isUpperOpen && (
+            <Modal title="Upper" onClose={() => setIsUpperOpen(false)}>
+              <input data-autofocus aria-label="upper field" />
+            </Modal>
+          )}
+        </Modal>
+      );
+    };
+    render(<Harness />);
+    const opener = screen.getByRole('button', { name: 'open upper' });
+    opener.focus();
+    fireEvent.click(opener);
+    const field = await screen.findByRole('textbox', { name: 'upper field' });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+
+    pressEscape();
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
   it('does not pass clicks on to the component that opened it', () => {
     const onParentClick = vi.fn();
     render(
       <div onClick={onParentClick}>
-        <Modal title="Titel" onClose={vi.fn()}>
-          Inhalt
+        <Modal title="Title" onClose={vi.fn()}>
+          Content
         </Modal>
       </div>,
     );
-    fireEvent.click(screen.getByText('Inhalt'));
+    fireEvent.click(screen.getByText('Content'));
     expect(onParentClick).not.toHaveBeenCalled();
   });
 
@@ -71,7 +98,7 @@ describe('Modal', () => {
             open
           </button>
           {isOpen && (
-            <Modal title="Titel" onClose={() => setIsOpen(false)}>
+            <Modal title="Title" onClose={() => setIsOpen(false)}>
               <input aria-label="first" />
               <input
                 aria-label="field"

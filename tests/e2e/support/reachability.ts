@@ -36,7 +36,7 @@ export const findUnreachable = (root: Locator): Promise<string[]> =>
       const left = Math.max(rect.left, 0);
       const right = Math.min(rect.right, window.innerWidth);
       const needed = Math.min(rect.height, 24);
-      if (bottom - top < needed - 1 || right - left < 8) return false;
+      if (bottom - top < needed - 1 || right - left < Math.min(rect.width, 8) - 1) return false;
       const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
       return !!hit && (el.contains(hit) || hit.contains(el));
     };

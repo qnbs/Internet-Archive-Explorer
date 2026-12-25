@@ -61,7 +61,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   return (
     <div
-      className={`h-full flex flex-col bg-gray-900/50 rounded-lg border border-gray-700 ${className || ''}`}
+      className={`h-full flex flex-col bg-white dark:bg-gray-900/50 rounded-lg border border-gray-300 dark:border-gray-700 ${className || ''}`}
     >
       <div className="flex-shrink-0 flex items-center space-x-1 p-1 border-b border-gray-200 dark:border-gray-700">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>
@@ -79,7 +79,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         >
           <UnderlineIcon />
         </ToolbarButton>
-        <div className="w-px h-6 bg-gray-100 dark:bg-gray-700 mx-1"></div>
+        <div className="w-px h-6 bg-gray-300 dark:bg-gray-700 mx-1"></div>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertUnorderedList')}
           title={t('common:richText.unorderedList')}

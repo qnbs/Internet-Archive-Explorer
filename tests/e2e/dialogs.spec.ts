@@ -67,7 +67,7 @@ const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
   'add document': async (page) => {
     await openScriptorium(page);
     await page.getByRole('button', { name: /Dokument hinzufügen|addDocument/ }).click();
-    await topDialog(page).getByRole('textbox').fill('Titel');
+    await topDialog(page).getByRole('textbox').fill('title');
     await expect(topDialog(page).getByText(LONG_TITLE).first()).toBeVisible();
   },
   'ask the document': async (page) => {
@@ -88,7 +88,7 @@ const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
   'AI archive detail': async (page) => {
     await page.goto('./?view=aiArchive');
     await page
-      .getByRole('button', { name: /Zusammenfassung/ })
+      .getByRole('button', { name: /Summary/ })
       .first()
       .click();
   },
@@ -122,6 +122,18 @@ for (const [name, open] of Object.entries(DIALOGS)) {
     }
   });
 }
+
+test('the command palette keeps the keyboard focus inside', async ({ page }) => {
+  await DIALOGS['command palette'](page);
+  const palette = topDialog(page);
+  await expectSettled(palette);
+  for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect
+      .poll(() => palette.evaluate((el) => el.contains(document.activeElement)), { message: key })
+      .toBe(true);
+  }
+});
 
 test('image detail shows a usable image viewer on every screen', async ({ page }) => {
   await DIALOGS['image detail'](page);

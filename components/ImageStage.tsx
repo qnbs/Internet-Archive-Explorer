@@ -38,7 +38,7 @@ const ViewerToolbar: React.FC<{
   ];
 
   return (
-    <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit items-center rounded-xl border border-white/20 bg-black/70 p-1 shadow-lg backdrop-blur-sm">
+    <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-xl border border-white/20 bg-black/70 p-1 shadow-lg backdrop-blur-sm">
       {controls.map(({ label, action, Icon }) => (
         <button
           type="button"

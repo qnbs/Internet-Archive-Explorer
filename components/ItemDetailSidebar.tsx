@@ -23,7 +23,7 @@ const MetadataRow: React.FC<{ label: string; children: React.ReactNode; isButton
         {label}:
       </span>
       {isButton ? (
-        <div className="text-right">{children}</div>
+        <div className="min-w-0 text-right [overflow-wrap:anywhere]">{children}</div>
       ) : (
         <span
           className="text-gray-800 dark:text-gray-200 text-right truncate"
@@ -167,7 +167,7 @@ export const ItemDetailSidebar: React.FC<ItemDetailSidebarProps> = ({
             className="inline-flex items-center text-cyan-600 dark:text-cyan-400 hover:underline"
             title={t('common:viewOnArchive')}
           >
-            <span className="truncate">{t('common:viewOnArchive')}</span>
+            <span>{t('common:viewOnArchive')}</span>
             <ExternalLinkIcon className="w-4 h-4 ml-1 flex-shrink-0" />
           </a>
         </MetadataRow>

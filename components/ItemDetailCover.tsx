@@ -45,6 +45,19 @@ const NowPlaying: React.FC<{ title: string }> = ({ title }) => (
   </div>
 );
 
+const CoverImage: React.FC<{ identifier: string; title: string; isHidden: boolean }> = ({
+  identifier,
+  title,
+  isHidden,
+}) => (
+  <img
+    src={getArchiveThumbnailUrl(identifier)}
+    alt={`Cover for ${title}`}
+    className={`pointer-events-none relative h-full w-full object-cover ${FADE} ${isHidden ? 'opacity-0' : 'opacity-100'}`}
+    onError={(e) => showFallbackImage(e.currentTarget, identifier)}
+  />
+);
+
 /** Cover image that plays the item where a playable file exists. */
 export const ItemDetailCover: React.FC = () => {
   const { item, playableMedia, mediaRef, isPlaying, handlePlayPause, mediaEventListeners } =
@@ -59,17 +72,12 @@ export const ItemDetailCover: React.FC = () => {
         <video
           ref={mediaRef as React.RefObject<HTMLVideoElement>}
           src={playableMedia.url}
-          className={`absolute inset-0 h-full w-full bg-black object-contain ${FADE} ${showsVideo ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 h-full w-full bg-black object-contain ${FADE} ${showsVideo ? 'opacity-100' : 'invisible opacity-0'}`}
           {...mediaEventListeners}
           controls
         />
       )}
-      <img
-        src={getArchiveThumbnailUrl(item.identifier)}
-        alt={`Cover for ${item.title}`}
-        className={`pointer-events-none relative h-full w-full object-cover ${FADE} ${showsVideo ? 'opacity-0' : 'opacity-100'}`}
-        onError={(e) => showFallbackImage(e.currentTarget, item.identifier)}
-      />
+      <CoverImage identifier={item.identifier} title={item.title} isHidden={showsVideo} />
       {playableMedia && !showsVideo && (
         <PlayOverlay isPlaying={isPlaying} onToggle={handlePlayPause} />
       )}
