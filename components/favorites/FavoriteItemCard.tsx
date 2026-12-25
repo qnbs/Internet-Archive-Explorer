@@ -1,8 +1,8 @@
 import React from 'react';
 import { InfoIcon } from '@/components/Icons';
+import { Cover } from '@/components/shelf/Cover';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { LibraryItem } from '@/types';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
 
 interface LibraryItemCardProps {
   item: LibraryItem;
@@ -20,7 +20,6 @@ export const FavoriteItemCard: React.FC<LibraryItemCardProps> = React.memo(
       ? item.creator.join(', ')
       : item.creator || t('itemCard:unknownCreator');
     const isRestricted = item['access-restricted-item'] === 'true';
-    const thumbnailUrl = item.thumbnail || getArchiveThumbnailUrl(item.identifier);
 
     return (
       <article
@@ -49,23 +48,7 @@ export const FavoriteItemCard: React.FC<LibraryItemCardProps> = React.memo(
             )}
           </div>
         )}
-        <img
-          src={thumbnailUrl}
-          alt={item.title ? `Cover: ${item.title}` : 'Cover image'}
-          className="w-12 h-16 object-cover rounded-sm flex-shrink-0 bg-gray-700"
-          loading="lazy"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            const fallbackUrl = `https://archive.org/services/get-item-image.php?identifier=${item.identifier}`;
-            const placeholderUrl = 'https://picsum.photos/300/400?grayscale';
-            if (target.src.includes('get-item-image.php')) {
-              target.onerror = null;
-              target.src = placeholderUrl;
-            } else {
-              target.src = fallbackUrl;
-            }
-          }}
-        />
+        <Cover item={item} isSmall className="h-16 w-12 shrink-0 rounded-sm" />
         <div className="flex-grow min-w-0">
           <div className="flex items-center gap-2">
             <h3

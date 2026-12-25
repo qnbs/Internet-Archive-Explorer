@@ -1,5 +1,5 @@
 import { useAtom, useSetAtom } from 'jotai';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeViewAtom } from '@/store/app';
 import {
@@ -9,7 +9,8 @@ import {
   searchQueryAtom,
   uploaderHubSearchQueryAtom,
 } from '@/store/search';
-import { CloseIcon, SearchIcon } from './Icons';
+import { CloseIcon } from './Icons';
+import { Icon } from './icons/Icon';
 
 export const SearchBar: React.FC = () => {
   const [activeView, setActiveView] = useAtom(activeViewAtom);
@@ -22,6 +23,7 @@ export const SearchBar: React.FC = () => {
   const addSearchHistory = useSetAtom(addSearchHistoryAtom);
 
   const [inputValue, setInputValue] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     switch (activeView) {
@@ -56,6 +58,8 @@ export const SearchBar: React.FC = () => {
   };
 
   const handleClearSearch = () => {
+    // The clear button is about to disappear and would take the focus with it.
+    inputRef.current?.focus();
     setInputValue('');
     switch (activeView) {
       case 'uploaderDetail':
@@ -101,28 +105,31 @@ export const SearchBar: React.FC = () => {
   return (
     <form
       onSubmit={handleSearchSubmit}
-      className="w-full relative flex items-center bg-gray-100/50 dark:bg-gray-700/50 rounded-lg border border-transparent focus-within:border-accent-500 h-10 px-3 transition-colors"
+      role="search"
+      className="flex h-12 w-full items-center gap-3 rounded-lg border-2 border-board bg-field pl-3.5 pr-1 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-1 focus-within:outline-board md:h-11"
     >
       <label htmlFor="header-search" className="sr-only">
         {getPlaceholder()}
       </label>
-      <SearchIcon className="w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none flex-shrink-0" />
+      <Icon name="search" className="pointer-events-none h-5 w-5 text-soft" />
 
       <input
+        ref={inputRef}
         id="header-search"
-        type="text"
+        type="search"
+        enterKeyHint="search"
         value={inputValue}
         onChange={handleInputChange}
         placeholder={getPlaceholder()}
-        className="flex-grow min-w-0 bg-transparent text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none ml-2"
+        className="h-full min-w-0 flex-1 bg-transparent text-ink placeholder-soft focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
 
       {inputValue && (
         <button
           type="button"
           onClick={handleClearSearch}
-          className="touch-target-min inline-flex items-center justify-center -mr-1 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ia-focus-visible-enhanced"
-          aria-label={t('common:close')}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-board"
+          aria-label={t('common:clearSearch')}
         >
           <CloseIcon className="w-4 h-4 shrink-0" aria-hidden />
         </button>

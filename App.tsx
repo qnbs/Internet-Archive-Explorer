@@ -1,19 +1,21 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
 import { AppearanceManager } from './components/AppearanceManager';
 import AudioPlayer from './components/audiothek/AudioPlayer';
-import { BottomNav } from './components/BottomNav';
 import { DownloadManager } from './components/DownloadManager';
 import { Header } from './components/Header';
 import HubErrorBoundary from './components/HubErrorBoundary';
 import InstallBanner from './components/InstallBanner';
 import { ModalManager } from './components/ModalManager';
+import { BottomBar } from './components/navigation/BottomBar';
+import { PhoneMenu } from './components/navigation/PhoneMenu';
+// Layout Components
+import { SideNav } from './components/navigation/SideNav';
 import { OfflineHubBanner } from './components/pwa/OfflineHubBanner';
 import { PwaWorkerBridge } from './components/pwa/PwaWorkerBridge';
-// Layout Components
-import { SideMenu } from './components/SideMenu';
 import { Spinner } from './components/Spinner';
 import { ToastContainer } from './components/Toast';
 import UpdateNotification from './components/UpdateNotification';
@@ -101,7 +103,7 @@ const AppContent: React.FC = () => {
   const [playlist] = useAtom(playlistAtom);
 
   const { navigateTo, goBackFromProfile } = useNavigation();
-  const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
+  const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
 
   // Dynamically adjust main content padding to account for the persistent audio player
   const mainContentPadding = playlist.length > 0 ? 'pb-44 md:pb-20' : 'pb-24 md:pb-6';
@@ -216,6 +218,7 @@ const AppContent: React.FC = () => {
   };
 
   const openCommandPalette = useCallback(() => setModal({ type: 'commandPalette' }), [setModal]);
+  useCommandPaletteShortcut(openCommandPalette);
 
   const showConfirmation = useCallback(
     (options: ConfirmationOptions) => {
@@ -271,7 +274,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="md:pl-64">
+    <div className="md:pl-60">
       {/* Skip-link for keyboard / screen-reader users (WCAG 2.2 AA) */}
       <a
         href="#main-content"
@@ -280,18 +283,21 @@ const AppContent: React.FC = () => {
         {t('common:skipToMain')}
       </a>
       <AppearanceManager />
-      <SideMenu
-        isOpen={isSideMenuOpen}
-        onClose={() => setIsSideMenuOpen(false)}
-        activeView={activeView}
-        setActiveView={navigateTo}
-      />
+      <SideNav activeView={activeView} onNavigate={navigateTo} />
+      {isPhoneMenuOpen && (
+        <PhoneMenu
+          activeView={activeView}
+          onNavigate={navigateTo}
+          onClose={() => setIsPhoneMenuOpen(false)}
+        />
+      )}
+
       <Header
-        onMenuClick={() => setIsSideMenuOpen(true)}
+        onMenuClick={() => setIsPhoneMenuOpen(true)}
+        onHomeClick={() => navigateTo('explore')}
         onOpenCommandPalette={openCommandPalette}
       />
-
-      <main id="main-content" className={`p-4 pt-20 sm:px-6 ${mainContentPadding}`}>
+      <main id="main-content" className={`p-4 pt-3 sm:px-6 ${mainContentPadding}`}>
         <PwaWorkerBridge />
         <OfflineHubBanner />
         <HubErrorBoundary key={activeView}>
@@ -305,7 +311,7 @@ const AppContent: React.FC = () => {
         {playlist.length > 0 && <AudioPlayer />}
       </Suspense>
       <DownloadManager />
-      <BottomNav activeView={activeView} setActiveView={navigateTo} />
+      <BottomBar activeView={activeView} onNavigate={navigateTo} />
       <ModalManager />
     </div>
   );

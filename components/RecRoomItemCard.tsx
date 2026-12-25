@@ -1,9 +1,9 @@
 import { useSetAtom } from 'jotai';
 import React from 'react';
+import { Cover } from '@/components/shelf/Cover';
 import { useLanguage } from '@/hooks/useLanguage';
 import { modalAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
 import { InfoIcon, JoystickIcon, StarIcon } from './Icons';
 
 interface RecRoomItemCardProps {
@@ -25,8 +25,6 @@ export const RecRoomItemCard: React.FC<RecRoomItemCardProps> = React.memo(({ ite
     if (Array.isArray(creator)) return creator.join(', ');
     return creator;
   };
-
-  const thumbnailUrl = getArchiveThumbnailUrl(item.identifier);
   const creatorName = getCreator(item.creator);
   const publicYear = new Date(item.publicdate).getFullYear();
   const isRestricted = item['access-restricted-item'] === 'true';
@@ -56,7 +54,7 @@ export const RecRoomItemCard: React.FC<RecRoomItemCardProps> = React.memo(({ ite
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleSelect()}
       aria-label={t('recRoom:card.startItem', { title: item.title })}
     >
-      <div className="relative aspect-w-4 aspect-h-3">
+      <div className="relative aspect-[4/3]">
         {isRestricted && (
           <div
             className="absolute top-2 left-2 z-10 p-1.5 bg-black/60 rounded-full"
@@ -65,24 +63,7 @@ export const RecRoomItemCard: React.FC<RecRoomItemCardProps> = React.memo(({ ite
             <InfoIcon className="w-4 h-4 text-yellow-400" />
           </div>
         )}
-        <img
-          src={thumbnailUrl}
-          alt={`Thumbnail for ${item.title}`}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          loading="lazy"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            const fallbackUrl = `https://archive.org/services/get-item-image.php?identifier=${item.identifier}`;
-            const placeholderUrl = 'https://picsum.photos/400/300?grayscale';
-
-            if (target.src.includes('get-item-image.php')) {
-              target.onerror = null;
-              target.src = placeholderUrl;
-            } else {
-              target.src = fallbackUrl;
-            }
-          }}
-        />
+        <Cover item={item} className="h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent flex flex-col justify-end p-4">
           <div>
             <h3

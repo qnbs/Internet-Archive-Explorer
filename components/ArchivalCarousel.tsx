@@ -21,7 +21,6 @@ export const ArchivalCarousel: React.FC<ArchivalCarouselProps> = ({ title, query
       onRetry={() => {
         void refetch();
       }}
-      cardAspectRatio="portrait"
       headerAddon={
         offlineCachedAt ? <CacheAgeIndicator cacheTimeMs={offlineCachedAt} /> : undefined
       }

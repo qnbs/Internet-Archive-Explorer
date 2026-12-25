@@ -1,6 +1,5 @@
 import { useAtomValue } from 'jotai';
 import React, { useMemo } from 'react';
-import { StarIcon } from '@/components/Icons';
 import { libraryItemsAtom } from '@/store/favorites';
 import type { LibraryItem } from '@/types';
 import { ContentCarousel } from '../ContentCarousel';
@@ -18,13 +17,6 @@ export const RecentlyAdded: React.FC = () => {
   }
 
   return (
-    <ContentCarousel
-      title="Recently Added"
-      items={recentItems}
-      isLoading={false}
-      error={null}
-      cardAspectRatio="portrait"
-      titleIcon={<StarIcon />}
-    />
+    <ContentCarousel title="Recently Added" items={recentItems} isLoading={false} error={null} />
   );
 };

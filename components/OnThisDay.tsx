@@ -62,7 +62,6 @@ export const OnThisDay: React.FC = () => {
       isLoading={isLoading}
       error={error}
       onRetry={fetchOnThisDay}
-      cardAspectRatio="portrait"
       viewMoreAction={handleViewMore}
       viewMoreLabel={t('common:viewMore')}
     />

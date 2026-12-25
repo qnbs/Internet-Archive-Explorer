@@ -1,7 +1,7 @@
 {
-  "searchPlaceholder": "Search the archive...",
-  "trending": "Trending Now",
-  "onThisDay": "On This Day: {{date}}",
+  "searchPlaceholder": "Films, music, books, games",
+  "trending": "Popular this week",
+  "onThisDay": "Added on {{date}}",
   "quickSearch": "Quick Searches",
   "searches": {
     "classicFilms": "Classic Films",
@@ -19,9 +19,11 @@
   "aria": {
     "sortBy": "Sort by"
   },
-  "dailyInsight": "Daily Historical Insight",
+  "dailyInsight": "What do these finds have in common?",
   "generatingInsight": "Generating insight...",
   "noInsight": "No historical insight available for today's trends.",
-  "generateInsightButton": "Generate Insight",
-  "generateInsightPrompt": "Curious how today's trending items connect? Click to generate a unique historical insight."
+  "generateInsightButton": "Find the thread",
+  "generateInsightPrompt": "Let your AI look for a thread through this week’s popular finds.",
+  "welcome": "What are you curious about?",
+  "welcomeText": "Millions of finds from the Internet Archive, ready to watch, hear, read and play."
 }

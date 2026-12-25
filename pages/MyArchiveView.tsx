@@ -144,7 +144,6 @@ const ConnectView: React.FC<{ onConnect: (profile: Profile) => void }> = ({ onCo
           items={verificationData?.items || []}
           isLoading={false}
           error={null}
-          cardAspectRatio="portrait"
         />
       </div>
 

@@ -43,7 +43,6 @@ export const CollectionCarousel: React.FC<CollectionCarouselProps> = ({ collecti
       isLoading={isLoading}
       error={error}
       onRetry={fetchItems}
-      cardAspectRatio="portrait"
     />
   );
 };

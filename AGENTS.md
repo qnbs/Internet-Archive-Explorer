@@ -39,7 +39,7 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 | Server State | TanStack Query 5.90.21 | `index.tsx`, `hooks/useInfiniteArchive.ts` |
 | Styling | Tailwind CSS 3.4.19 | `tailwind.config.js`, `postcss.config.js` |
 | Animation | Framer Motion 12.35.1 | |
-| Icons | lucide-react 1.8.0 | Custom SVGs in `components/Icons.tsx` |
+| Icons | own family, lucide-react 1.8.0 | See `components/icons/` and DESIGN.md |
 | Linter / Formatter | Biome 2.4.13 | `biome.json` — **only** Biome, no ESLint/Prettier |
 | Unit Tests | Vitest 4.1.0 | `vitest.config.ts`, `@vitest/coverage-v8` |
 | E2E Tests | Playwright 1.52.0 | `playwright.config.ts`, `@axe-core/playwright` |
@@ -253,7 +253,7 @@ CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e
 
 - User-facing strings always via `useLanguage()` with namespace keys (`t('namespace:key.subkey')`).
 - Colors via the Tailwind tokens of `DESIGN.md`; no raw hex values.
-- All icons from `lucide-react`; custom SVGs only in `components/Icons.tsx`.
+- Icons: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else. `components/Icons.tsx` is legacy, do not add to it.
 - Animations always with `motion-reduce:` variant or `@media (prefers-reduced-motion: reduce)`.
 - Target size for controls: 24×24 px (E2E check).
 - HTML content always passes through `utils/sanitizer.ts` (`DOMPurify`).
@@ -274,7 +274,7 @@ When adding a new feature, touch all of the following:
 4. `hooks/useNewFeature.ts`
 5. `locales/en/newFeature.json` + `locales/de/newFeature.json`
 6. Register namespace in `store/i18n.ts`
-7. Navigation in `components/SideMenu.tsx` and `components/BottomNav.tsx`
+7. Navigation in `components/navigation/areas.ts` (all menus read from it)
 8. View case in `App.tsx`
 9. E2E test stub in `tests/e2e/`
 

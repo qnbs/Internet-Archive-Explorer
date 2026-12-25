@@ -71,7 +71,9 @@ test('Optionaler OAuth-Login ist sichtbar', async ({ page }) => {
 test('@smoke Grundnavigation über Views funktioniert', async ({ page }) => {
   await page.goto('./?view=explore', { waitUntil: 'load', timeout: 60_000 });
   await waitForAppShell(page);
-  await expect(page.getByText(/Trending Now|Gerade beliebt/i)).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/Popular this week|Beliebt diese Woche/i)).toBeVisible({
+    timeout: 60_000,
+  });
 
   await page.goto('./?view=scriptorium', { waitUntil: 'load', timeout: 60_000 });
   await waitForAppShell(page);

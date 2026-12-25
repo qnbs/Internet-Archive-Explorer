@@ -121,7 +121,7 @@ Every new feature requires all of:
 4. `hooks/useNewFeature.ts`
 5. `locales/en/newFeature.json` + `locales/de/newFeature.json` (both required)
 6. Register namespace in `store/i18n.ts` → `NAMESPACES`
-7. Navigation in `components/SideMenu.tsx` / `components/BottomNav.tsx`
+7. Navigation in `components/navigation/areas.ts` (all menus read from it)
 8. View case in `App.tsx`
 9. Test stub in `tests/e2e/`
 
@@ -135,7 +135,7 @@ Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biom
 
 ## Key Conventions
 
-- **Icons**: `lucide-react` for all UI icons; custom SVGs only in `components/Icons.tsx`
+- **Icons**: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else; `components/Icons.tsx` is legacy, do not add to it
 - **XSS**: all HTML content → `DOMPurify` via `utils/sanitizer.ts`
 - **Animations**: Framer Motion 12; always pair with `motion-reduce:` Tailwind variant
 - **Design**: follow **DESIGN.md**. Colors come from `styles/tokens.css` through Tailwind (`bg-page`, `text-ink`, `border-edge`, `bg-wall`, `bg-label`, `bg-stripe`), never as raw hex. No glass, neon or decorative gradients

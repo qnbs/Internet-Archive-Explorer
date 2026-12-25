@@ -149,13 +149,19 @@ test('image detail shows a usable image viewer on every screen', async ({ page }
   }
 });
 
-test('side menu: every entry is reachable on a landscape phone', async ({ page }) => {
+test('menu: every area is reachable on every screen, also after turning the phone', async ({
+  page,
+}) => {
   await page.goto('./');
-  await page.getByRole('button', { name: /Menü/ }).first().click();
-  const menu = page.locator('aside').first();
-  await expect(menu).toBeInViewport();
+  const openMenu = page.getByRole('button', { name: 'Menü öffnen' });
+  const phoneMenu = page.getByRole('dialog', { name: 'Alle Bereiche' });
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);
+    const hasSideNav = viewport.width >= 768;
+    if (hasSideNav) await expect(phoneMenu).toHaveCount(0);
+    else if (!(await phoneMenu.isVisible())) await openMenu.click();
+    const menu = hasSideNav ? page.getByRole('navigation', { name: 'Alle Bereiche' }) : phoneMenu;
+    await expect(menu).toBeInViewport();
     await expect
       .poll(() => findUnreachable(menu), { message: `unreachable on ${viewport.name}` })
       .toEqual([]);

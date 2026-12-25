@@ -1,19 +1,10 @@
 import type React from 'react';
+import { Cover } from '@/components/shelf/Cover';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
 
 const FADE = 'transition-opacity duration-300 motion-reduce:transition-none';
-
-const showFallbackImage = (target: HTMLImageElement, identifier: string) => {
-  if (target.src.includes('get-item-image.php')) {
-    target.onerror = null;
-    target.src = 'https://picsum.photos/300/400?grayscale';
-    return;
-  }
-  target.src = `https://archive.org/services/get-item-image.php?identifier=${identifier}`;
-};
 
 const PlayOverlay: React.FC<{ isPlaying: boolean; onToggle: () => void }> = ({
   isPlaying,
@@ -45,23 +36,19 @@ const NowPlaying: React.FC<{ title: string }> = ({ title }) => (
   </div>
 );
 
-const CoverImage: React.FC<{ identifier: string; title: string; isHidden: boolean }> = ({
-  identifier,
-  title,
-  isHidden,
-}) => (
-  <img
-    src={getArchiveThumbnailUrl(identifier)}
-    alt={`Cover for ${title}`}
-    className={`pointer-events-none relative h-full w-full object-cover ${FADE} ${isHidden ? 'opacity-0' : 'opacity-100'}`}
-    onError={(e) => showFallbackImage(e.currentTarget, identifier)}
-  />
-);
+const CoverControls: React.FC = () => {
+  const { item, isPlaying, handlePlayPause } = useItemDetailContext();
+  return (
+    <>
+      <PlayOverlay isPlaying={isPlaying} onToggle={handlePlayPause} />
+      {isPlaying && <NowPlaying title={item.title} />}
+    </>
+  );
+};
 
 /** Cover image that plays the item where a playable file exists. */
 export const ItemDetailCover: React.FC = () => {
-  const { item, playableMedia, mediaRef, isPlaying, handlePlayPause, mediaEventListeners } =
-    useItemDetailContext();
+  const { item, playableMedia, mediaRef, isPlaying, mediaEventListeners } = useItemDetailContext();
   const isVideo = playableMedia?.type === 'video';
   // A running video covers the image and brings its own controls.
   const showsVideo = isVideo && isPlaying;
@@ -77,11 +64,11 @@ export const ItemDetailCover: React.FC = () => {
           controls
         />
       )}
-      <CoverImage identifier={item.identifier} title={item.title} isHidden={showsVideo} />
-      {playableMedia && !showsVideo && (
-        <PlayOverlay isPlaying={isPlaying} onToggle={handlePlayPause} />
-      )}
-      {!isVideo && isPlaying && <NowPlaying title={item.title} />}
+      <Cover
+        item={item}
+        className={`pointer-events-none h-full w-full ${FADE} ${showsVideo ? 'opacity-0' : 'opacity-100'}`}
+      />
+      {playableMedia && !showsVideo && <CoverControls />}
     </div>
   );
 };

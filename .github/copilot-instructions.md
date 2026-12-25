@@ -125,14 +125,14 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 4. Add hook in `hooks/useNewFeature.ts`
 5. Add i18n keys to `locales/en/newFeature.json` and `locales/de/newFeature.json`
 6. Register namespace in `store/i18n.ts` → `NAMESPACES` array
-7. Add navigation entry in `components/SideMenu.tsx` and/or `components/BottomNav.tsx`
+7. Add navigation entry in `components/navigation/areas.ts` (all menus read from it)
 8. Add view case in `App.tsx` view router
 9. Add test stub in `tests/e2e/`
 
 ### Icons
 
-- Use **lucide-react** for all UI icons
-- Custom SVG icons: wrap in `components/Icons.tsx` as React components
+- Icons: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else
+- `components/Icons.tsx` is legacy, do not add to it
 - Size with Tailwind classes: `w-4 h-4`, `w-5 h-5`, `w-6 h-6`
 
 ### Testing

@@ -56,7 +56,6 @@ const NAMESPACES = [
   'common',
   'header',
   'sideMenu',
-  'bottomNav',
   'explorer',
   'searchPopover',
   'itemCard',
@@ -96,41 +95,40 @@ const withBaseUrl = (path: string): string => `${baseUrl}${path}`;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const languageTranslationsAtom = atom(async (get) => {
-  const lang = get(languageAtom);
-  if (translationsCache.has(lang)) {
-    return translationsCache.get(lang)!;
+const fetchTexts = async (namespace: string, language: Language): Promise<TranslationMap> => {
+  const address = withBaseUrl(`locales/${language}/${namespace}.json`);
+  const response = await fetchWithTimeout(address, {}, 10000);
+  if (!response.ok) throw new Error(`Texts '${namespace}' failed with status ${response.status}.`);
+  const texts = (await response.json()) as unknown;
+  if (!isRecord(texts)) throw new Error(`Texts '${namespace}' are not a JSON object.`);
+  return texts;
+};
+
+const fetchTextsOrEnglish = async (
+  namespace: string,
+  language: Language,
+): Promise<[string, TranslationMap]> => {
+  try {
+    return [namespace, await fetchTexts(namespace, language)];
+  } catch (error) {
+    if (language === 'en') throw error;
+    logger.warn(`Could not load '${namespace}' for '${language}', falling back to 'en'.`);
+    return [namespace, await fetchTexts(namespace, 'en')];
   }
+};
 
-  const fetchNamespace = async (
-    ns: string,
-    language: Language,
-  ): Promise<[string, TranslationMap]> => {
-    try {
-      const res = await fetchWithTimeout(withBaseUrl(`locales/${language}/${ns}.json`), {}, 10000);
-      if (!res.ok) throw new Error(`Namespace fetch failed with status ${res.status}`);
-      const data = (await res.json()) as unknown;
-      if (!isRecord(data)) throw new Error(`Namespace '${ns}' is not a JSON object.`);
-      return [ns, data];
-    } catch (error) {
-      logger.warn(`Could not load '${ns}' for '${language}', falling back to 'en'.`);
-      if (language !== 'en') {
-        const fallbackRes = await fetchWithTimeout(withBaseUrl(`locales/en/${ns}.json`), {}, 10000);
-        if (!fallbackRes.ok) throw new Error(`Fallback namespace '${ns}' for 'en' failed.`);
-        const fallbackData = (await fallbackRes.json()) as unknown;
-        if (!isRecord(fallbackData))
-          throw new Error(`Fallback namespace '${ns}' is not a JSON object.`);
-        return [ns, fallbackData];
-      }
-      throw error;
-    }
-  };
-
-  const results = await Promise.all(NAMESPACES.map((ns) => fetchNamespace(ns, lang)));
+/** Loads all texts of a language. Afterwards the app can show them without a pause. */
+export const loadTranslations = async (lang: Language) => {
+  const results = await Promise.all(NAMESPACES.map((ns) => fetchTextsOrEnglish(ns, lang)));
   const combined = Object.fromEntries(results);
 
   translationsCache.set(lang, combined);
   return combined;
+};
+
+const languageTranslationsAtom = atom((get) => {
+  const lang = get(languageAtom);
+  return translationsCache.get(lang) ?? loadTranslations(lang);
 });
 
 export const loadableTranslationsAtom = loadable(languageTranslationsAtom);

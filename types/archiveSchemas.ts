@@ -34,6 +34,7 @@ export const archiveItemSummarySchema = z
     thumbnail: z.string().optional(),
     creator: optionalStringOrStringArray,
     publicdate: z.string().optional(),
+    year: z.coerce.string().optional(),
     mediatype: mediaTypeSchema.optional(),
     uploader: z.string().optional(),
     'access-restricted-item': z.enum(['true', 'false']).optional(),

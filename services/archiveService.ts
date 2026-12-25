@@ -166,6 +166,7 @@ export const searchArchive = async (
     'title',
     'creator',
     'publicdate',
+    'year',
     'mediatype',
     'uploader',
     'access-restricted-item',

@@ -116,5 +116,8 @@
     "offline": "Offline",
     "message": "Du bist offline. Einige Inhalte sind möglicherweise nicht verfügbar.",
     "backOnline": "Du bist wieder online."
-  }
+  },
+  "scrollBack": "Zurückblättern",
+  "scrollOn": "Weiterblättern",
+  "clearSearch": "Suche leeren"
 }
