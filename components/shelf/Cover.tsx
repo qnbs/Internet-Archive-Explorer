@@ -40,8 +40,10 @@ export const Cover: React.FC<{
   item: CoverItem;
   /** For list rows: the drawn sleeve shows only its object, because a title would not fit. */
   isSmall?: boolean;
+  /** Shows the whole picture with a frame instead of filling the space. */
+  isWhole?: boolean;
   className?: string;
-}> = ({ item, isSmall = false, className = '' }) => {
+}> = ({ item, isSmall = false, isWhole = false, className = '' }) => {
   const [missingFor, setMissingFor] = useState<string | null>(null);
   return (
     <span aria-hidden="true" className={`relative block overflow-hidden bg-brand-ink ${className}`}>
@@ -52,7 +54,7 @@ export const Cover: React.FC<{
           src={getArchiveThumbnailUrl(item.identifier)}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover"
+          className={`h-full w-full ${isWhole ? 'object-contain' : 'object-cover'}`}
           onError={() => setMissingFor(item.identifier)}
         />
       )}

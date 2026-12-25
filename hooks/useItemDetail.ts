@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
 import { autoplayMediaAtom, defaultDetailTabAllAtom, enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary } from '@/types';
@@ -23,10 +23,6 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   );
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [playableMedia, setPlayableMedia] = useState<{
-    url: string;
-    type: 'audio' | 'video';
-  } | null>(null);
   const mediaRef = useRef<HTMLMediaElement>(null);
 
   // Metadata query
@@ -51,13 +47,11 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     enabled: activeTab === 'ai' && item.mediatype === 'texts',
   });
 
-  // Derive playable media URL when metadata arrives
-  useEffect(() => {
-    if (metadata && (item.mediatype === 'audio' || item.mediatype === 'movies') && metadata.files) {
-      const type = item.mediatype === 'movies' ? 'video' : 'audio';
-      const url = findPlayableFile(metadata.files, item.identifier, type);
-      if (url) setPlayableMedia({ url, type });
-    }
+  const playableMedia = useMemo(() => {
+    if (!metadata || (item.mediatype !== 'audio' && item.mediatype !== 'movies')) return null;
+    const type = item.mediatype === 'movies' ? ('video' as const) : ('audio' as const);
+    const url = findPlayableFile(metadata.files ?? [], item.identifier, type);
+    return url ? { url, type } : null;
   }, [metadata, item.mediatype, item.identifier]);
 
   const handlePlayPause = useCallback(() => {
@@ -76,14 +70,17 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     onEnded: () => setIsPlaying(false),
   };
 
+  // Starts each file once. Otherwise a pause would start it again.
+  const autoplayedUrl = useRef<string | null>(null);
   useEffect(() => {
-    if (mediaRef.current && autoplayMedia && playableMedia?.url && !isPlaying) {
-      const timer = setTimeout(() => {
-        handlePlayPause();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [playableMedia?.url, autoplayMedia, isPlaying, handlePlayPause]);
+    const url = playableMedia?.url;
+    if (!autoplayMedia || !url || autoplayedUrl.current === url) return;
+    const timer = setTimeout(() => {
+      autoplayedUrl.current = url;
+      mediaRef.current?.play().catch((e) => logger.error('Autoplay failed:', e));
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [playableMedia?.url, autoplayMedia]);
 
   const error =
     metaError instanceof Error ? metaError.message : metaError ? 'An unknown error occurred' : null;

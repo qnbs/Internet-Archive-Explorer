@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ItemDetailModal } from '@/components/ItemDetailModal';
 import { libraryItemsAtom } from '@/store/favorites';
+import { defaultSettings, settingsAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { MediaType } from '@/types';
 
@@ -103,7 +104,7 @@ describe('ItemDetailModal', () => {
     renderModal();
 
     const favoriteBtn = await screen.findByRole('button', {
-      name: 'itemCard:addFavorite',
+      name: 'modals:details.save',
     });
     await user.click(favoriteBtn);
 
@@ -129,5 +130,62 @@ describe('ItemDetailModal', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1), { timeout: 500 });
+  });
+
+  describe('playing', () => {
+    const play = vi.fn(() => Promise.resolve());
+    const pause = vi.fn();
+
+    beforeEach(() => {
+      vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(play);
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(pause);
+    });
+
+    const player = () => document.querySelector('audio') as HTMLAudioElement;
+
+    it('has exactly one play button, which pauses as well', async () => {
+      const user = userEvent.setup();
+      renderModal();
+      const button = await screen.findByRole('button', { name: 'modals:details.playAudio' });
+      await waitFor(() => expect(button).toHaveProperty('disabled', false));
+      await user.click(button);
+      expect(play).toHaveBeenCalledOnce();
+
+      fireEvent.play(player());
+      await user.click(screen.getByRole('button', { name: 'common:pause' }));
+      expect(pause).toHaveBeenCalledOnce();
+    });
+
+    it('does not start again by itself after a pause', async () => {
+      getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+      renderModal();
+      await waitFor(() => expect(play).toHaveBeenCalledOnce());
+      fireEvent.play(player());
+      fireEvent.pause(player());
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      expect(play).toHaveBeenCalledOnce();
+      getDefaultStore().set(settingsAtom, defaultSettings);
+    });
+  });
+
+  it('moves between the sections with the arrow keys', async () => {
+    const user = userEvent.setup();
+    renderModal();
+    const about = await screen.findByRole('tab', { name: 'modals:details.about' });
+    about.focus();
+    await user.keyboard('{ArrowRight}');
+    const files = screen.getByRole('tab', { name: 'common:files' });
+    expect(document.activeElement).toBe(files);
+    expect(files.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tabpanel').id).toBe(files.getAttribute('aria-controls'));
+  });
+
+  it('copies a link to the find where the system has no share menu', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    renderModal();
+    await user.click(await screen.findByRole('button', { name: 'modals:details.share' }));
+    expect(writeText.mock.calls[0][0]).toMatch(/\?modal=itemDetail&id=audio-sample$/);
+    expect(addToast).toHaveBeenCalledWith('modals:details.linkCopied', 'success');
   });
 });

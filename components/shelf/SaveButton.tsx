@@ -1,13 +1,7 @@
-import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { Icon } from '@/components/icons/Icon';
-import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import {
-  addLibraryItemAtom,
-  libraryItemIdentifiersAtom,
-  removeLibraryItemAtom,
-} from '@/store/favorites';
+import { useSavedItem } from '@/hooks/useSavedItem';
 import type { ArchiveItemSummary } from '@/types';
 
 /** Puts a find into the library or takes it out again. */
@@ -16,25 +10,12 @@ export const SaveButton: React.FC<{ item: ArchiveItemSummary; className?: string
   className = '',
 }) => {
   const { t } = useLanguage();
-  const { addToast } = useToast();
-  const isSaved = useAtomValue(libraryItemIdentifiersAtom).has(item.identifier);
-  const add = useSetAtom(addLibraryItemAtom);
-  const remove = useSetAtom(removeLibraryItemAtom);
-
-  const toggle = () => {
-    if (isSaved) {
-      remove(item.identifier);
-      addToast(t('favorites:removed'), 'info');
-    } else {
-      add(item);
-      addToast(t('favorites:added'), 'success');
-    }
-  };
+  const { isSaved, toggleSaved } = useSavedItem(item);
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={toggleSaved}
       aria-pressed={isSaved}
       aria-label={t('itemCard:save', { title: item.title })}
       title={t(isSaved ? 'itemCard:removeFavorite' : 'itemCard:addFavorite')}

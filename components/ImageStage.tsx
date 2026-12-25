@@ -1,17 +1,9 @@
+import { Download, Maximize, RefreshCw, RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import type { ImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
 import { logger } from '@/utils/logger';
-import {
-  DownloadIcon,
-  ExpandIcon,
-  RefreshIcon,
-  RotateClockwiseIcon,
-  RotateCounterClockwiseIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from './Icons';
 
 const ViewerToolbar: React.FC<{
   viewer: ImageViewer;
@@ -20,25 +12,25 @@ const ViewerToolbar: React.FC<{
 }> = ({ viewer, onDownload, onFullscreen }) => {
   const { t } = useLanguage();
   const controls = [
-    { label: t('common:imageViewer.zoomIn'), action: viewer.zoomIn, Icon: ZoomInIcon },
-    { label: t('common:imageViewer.zoomOut'), action: viewer.zoomOut, Icon: ZoomOutIcon },
+    { label: t('common:imageViewer.zoomIn'), action: viewer.zoomIn, Icon: ZoomIn },
+    { label: t('common:imageViewer.zoomOut'), action: viewer.zoomOut, Icon: ZoomOut },
     {
       label: t('common:imageViewer.rotateRight'),
       action: viewer.rotateCW,
-      Icon: RotateClockwiseIcon,
+      Icon: RotateCw,
     },
     {
       label: t('common:imageViewer.rotateLeft'),
       action: viewer.rotateCCW,
-      Icon: RotateCounterClockwiseIcon,
+      Icon: RotateCcw,
     },
-    { label: t('common:imageViewer.resetView'), action: viewer.reset, Icon: RefreshIcon },
-    { label: t('common:imageViewer.fullscreen'), action: onFullscreen, Icon: ExpandIcon },
-    { label: t('common:imageViewer.download'), action: onDownload, Icon: DownloadIcon },
+    { label: t('common:imageViewer.resetView'), action: viewer.reset, Icon: RefreshCw },
+    { label: t('common:imageViewer.fullscreen'), action: onFullscreen, Icon: Maximize },
+    { label: t('common:imageViewer.download'), action: onDownload, Icon: Download },
   ];
 
   return (
-    <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-xl border border-white/20 bg-black/70 p-1 shadow-lg">
+    <div className="absolute inset-x-0 bottom-2 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center rounded-lg bg-brand-ink/90 p-1">
       {controls.map(({ label, action, Icon }) => (
         <button
           type="button"
@@ -46,9 +38,9 @@ const ViewerToolbar: React.FC<{
           onClick={action}
           title={label}
           aria-label={label}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+          className="inline-flex h-11 w-11 items-center justify-center rounded text-on-wall hover:bg-white/15 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-on-wall"
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-5 w-5" aria-hidden />
         </button>
       ))}
     </div>
@@ -81,7 +73,7 @@ export const ImageStage: React.FC<ImageStageProps> = ({
   return (
     <div
       ref={viewer.stageRef}
-      className={`relative cursor-grab select-none overflow-hidden bg-gray-900 active:cursor-grabbing ${className}`}
+      className={`relative cursor-grab select-none overflow-hidden bg-brand-ink active:cursor-grabbing ${className}`}
       style={{ touchAction }}
       {...viewer.pointerHandlers}
     >
@@ -89,7 +81,7 @@ export const ImageStage: React.FC<ImageStageProps> = ({
         {viewer.announcement}
       </div>
       {failedUrl === imageUrl ? (
-        <div className="flex h-full w-full items-center justify-center p-4 text-center text-red-300">
+        <div className="flex h-full w-full items-center justify-center p-4 text-center text-on-wall">
           {t('common:imageViewer.loadingError')}
         </div>
       ) : (

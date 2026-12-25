@@ -29,7 +29,7 @@ const LANGUAGE_CODES: ReadonlyMap<string, string> = new Map([
 ]);
 
 const nameOfLanguage = (name: string, appLanguage: string): string => {
-  const code = LANGUAGE_CODES.get(name);
+  const code = LANGUAGE_CODES.get(name) ?? /^[a-z]{2,3}$/.exec(name)?.[0];
   const names = new Intl.DisplayNames([appLanguage], { type: 'language' });
   return (code && names.of(code)) || name;
 };

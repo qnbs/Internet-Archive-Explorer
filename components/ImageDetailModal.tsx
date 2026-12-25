@@ -10,11 +10,6 @@ import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { archiveAIGeneration, findArchivedItemAnalysis } from '@/services/aiPersistenceService';
 import { analyzeImage, askAboutImage } from '@/services/aiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
-import {
-  addLibraryItemAtom,
-  libraryItemIdentifiersAtom,
-  removeLibraryItemAtom,
-} from '@/store/favorites';
 import { autoArchiveAIAtom, enableAiFeaturesAtom } from '@/store/settings';
 import {
   AIGenerationType,
@@ -26,10 +21,13 @@ import { formatAiError } from '@/utils/aiErrorMessage';
 import { findBestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
-import { ChevronDownIcon, ChevronUpIcon, SparklesIcon, StarIcon } from './Icons';
+import { ItemFacts } from './detail/ItemFacts';
+import { ChevronDownIcon, ChevronUpIcon, SparklesIcon } from './Icons';
 import { ImageStage } from './ImageStage';
-import { ItemDetailSidebar } from './ItemDetailSidebar';
 import { Spinner } from './Spinner';
+import { creditLine } from './shelf/finds';
+import { SaveButton } from './shelf/SaveButton';
+import { EmptyState } from './ui/EmptyState';
 import { FIELD } from './ui/formStyles';
 import { Modal } from './ui/Modal';
 
@@ -42,7 +40,7 @@ const TagButton: React.FC<{ tag: string; onCloseModal: () => void }> = ({ tag, o
   return (
     <button
       onClick={handleTagClick}
-      className="bg-gray-200 text-gray-800 hover:bg-accent-700 hover:text-white dark:bg-gray-700 dark:text-gray-200 text-xs font-medium px-2 py-1 rounded-full transition-colors"
+      className="min-h-8 rounded bg-raised px-2.5 text-sm font-semibold text-ink hover:bg-board hover:text-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
     >
       {tag}
     </button>
@@ -95,9 +93,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
       ) : (
         initialAnalysis && (
           <div className="space-y-3 text-sm animate-fade-in">
-            <p className="italic text-gray-700 dark:text-gray-300">
-              "{initialAnalysis.description}"
-            </p>
+            <p className="text-ink">"{initialAnalysis.description}"</p>
             {initialAnalysis.tags.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {initialAnalysis.tags.map((tag) => (
@@ -111,8 +107,8 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
       <div className="space-y-3">
         {conversation.map((turn, i) => (
           <div key={i} className="space-y-1 text-sm animate-fade-in">
-            <p className="font-semibold text-gray-600 dark:text-gray-400">Q: {turn.q}</p>
-            <p>A: {turn.a}</p>
+            <p className="font-semibold text-soft">{turn.q}</p>
+            <p>{turn.a}</p>
           </div>
         ))}
       </div>
@@ -129,7 +125,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
           type="submit"
           disabled={isAnswering || !question.trim()}
           aria-label={t('aiTools:ask')}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent-700 text-white disabled:bg-gray-500"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge text-ink disabled:opacity-50"
         >
           {isAnswering ? <Spinner size="sm" /> : <SparklesIcon className="w-4 h-4" />}
         </button>
@@ -157,9 +153,6 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
 
   const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const libraryItemIdentifiers = useAtomValue(libraryItemIdentifiersAtom);
-  const addLibraryItem = useSetAtom(addLibraryItemAtom);
-  const removeLibraryItem = useSetAtom(removeLibraryItemAtom);
   const aiArchive = useAtomValue(aiArchiveAtom);
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
 
@@ -174,8 +167,6 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
   const [hasCheckedCache, setHasCheckedCache] = useState(false);
-
-  const isFavorite = libraryItemIdentifiers.has(item.identifier);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -216,16 +207,6 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
     }
     setHasCheckedCache(true);
   }, [metadata, item.identifier, aiArchive, enableAiFeatures, hasCheckedCache]);
-
-  const handleFavoriteClick = () => {
-    if (isFavorite) {
-      removeLibraryItem(item.identifier);
-      addToast(t('favorites:removed'), 'info');
-    } else {
-      addLibraryItem(item);
-      addToast(t('favorites:added'), 'success');
-    }
-  };
 
   const handleAnalyze = async () => {
     if (isAnalyzing || analysisResult) return;
@@ -290,16 +271,8 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
       onClose={onClose}
       size="xl"
       bodyClassName="md:flex md:overflow-hidden"
-      leading={
-        <button
-          type="button"
-          onClick={handleFavoriteClick}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:text-yellow-500 dark:text-gray-300"
-          aria-label={isFavorite ? t('itemCard:removeFavorite') : t('itemCard:addFavorite')}
-        >
-          <StarIcon filled={isFavorite} className="h-6 w-6" />
-        </button>
-      }
+      subtitle={creditLine(item, metadata)}
+      actions={<SaveButton item={item} className="shrink-0 !items-center" />}
     >
       <ImageStage
         imageUrl={imageUrl}
@@ -313,19 +286,12 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
             <Spinner size="lg" />
           </div>
         )}
-        {error && <div className="p-4 text-center text-red-600 dark:text-red-400">{error}</div>}
+        {error && <EmptyState isError title={t('modals:details.loadFailed')} text={error} />}
         {metadata && (
           <>
-            <ItemDetailSidebar
-              showCover={false}
-              onEmulate={() => {
-                /* no emulator path for images */
-              }}
-              onCreatorSelect={onCreatorSelect}
-              onUploaderSelect={onUploaderSelect}
-            />
+            <ItemFacts onCreatorSelect={onCreatorSelect} onUploaderSelect={onUploaderSelect} />
             {enableAiFeatures && (
-              <div className="rounded-lg border border-gray-200 dark:border-gray-700">
+              <div className="rounded border border-line">
                 <button
                   type="button"
                   aria-expanded={isAiPanelOpen}
@@ -333,15 +299,15 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
                     if (!isAiPanelOpen) void handleAnalyze();
                     setIsAiPanelOpen((open) => !open);
                   }}
-                  className="flex w-full items-center justify-between p-3 text-left"
+                  className="flex min-h-12 w-full items-center justify-between px-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board text-left"
                 >
-                  <span className="flex items-center gap-2 font-semibold text-accent-700 dark:text-accent-400">
+                  <span className="flex items-center gap-2 font-semibold">
                     <SparklesIcon className="h-5 w-5" /> {t('common:aiAnalysis')}
                   </span>
                   {isAiPanelOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
                 </button>
                 {isAiPanelOpen && (
-                  <div className="border-t border-gray-200 p-3 dark:border-gray-700">
+                  <div className="border-t border-line p-3">
                     <AnalysisPanel
                       initialAnalysis={analysisResult}
                       isInitiallyAnalyzing={isAnalyzing}

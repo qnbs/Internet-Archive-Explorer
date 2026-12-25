@@ -55,6 +55,10 @@ export interface ArchiveMetadata {
     mediatype: MediaType;
     description?: string | string[];
     licenseurl?: string;
+    /** Year and date of the work. */
+    year?: string;
+    date?: string;
+    language?: string | string[];
     collection?: string[];
     'access-restricted-item'?: 'true' | 'false';
   };
