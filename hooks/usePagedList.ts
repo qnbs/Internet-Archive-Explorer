@@ -1,6 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
+import { useLanguage } from '@/hooks/useLanguage';
 import type { ArchiveSearchResponse } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 
 interface PagedListOptions {
   queryKey: readonly unknown[];
@@ -23,6 +25,7 @@ const readPages = (pages: ArchiveSearchResponse[] = []) => {
  * a click asks for the missing page again. The result fits into `ResultsGrid`.
  */
 export const usePagedList = ({ queryKey, pageSize, loadPage, isEnabled }: PagedListOptions) => {
+  const { t } = useLanguage();
   const { data, error, isLoading, isFetchingNextPage, isFetchNextPageError, ...request } =
     useInfiniteQuery({
       queryKey,
@@ -47,7 +50,7 @@ export const usePagedList = ({ queryKey, pageSize, loadPage, isEnabled }: PagedL
     hasAnswer: !!data,
     isLoading,
     isLoadingMore: isFetchingNextPage,
-    error: error?.message ?? null,
+    error: error ? formatArchiveError(error, t) : null,
     hasMore,
     lastElementRef,
     onRetry: () => void (isFetchNextPageError ? request.fetchNextPage() : request.refetch()),

@@ -95,7 +95,7 @@ describe('ItemDetailModal', () => {
     vi.mocked(getItemMetadata).mockRejectedValue(new Error('network down'));
     renderModal();
 
-    expect(await screen.findByText('network down')).toBeTruthy();
+    expect(await screen.findByText('common:error')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'common:retry' })).toBeTruthy();
   });
 

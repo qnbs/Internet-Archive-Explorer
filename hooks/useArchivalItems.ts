@@ -9,6 +9,7 @@ import {
 } from '@/services/searchCache';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import type { ArchiveItemSummary } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 
 const jotaiStore = getDefaultStore();
 
@@ -64,7 +65,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
       }
 
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        throw new Error(t('common:offline.message'));
+        throw new Error('Offline and nothing stored.');
       }
 
       const result = await searchArchive(query, 1, sorts, undefined, limit);
@@ -85,7 +86,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
     numFound: data?.numFound ?? null,
     isLoading,
     isFetching,
-    error: isError ? (error?.message ?? 'Error') : null,
+    error: isError ? formatArchiveError(error, t) : null,
     refetch,
   };
 };

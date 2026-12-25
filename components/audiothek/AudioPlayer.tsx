@@ -132,7 +132,7 @@ export const AudioPlayer: React.FC = () => {
             value={currentTime}
             onChange={handleProgressChange}
             className="w-full h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer range-sm"
-            style={{ '--thumb-color': 'var(--color-accent-500)' } as React.CSSProperties}
+            style={{ '--thumb-color': 'rgb(var(--accent-500))' } as React.CSSProperties}
           />
           <span className="text-xs text-gray-400 w-10">{formatTime(duration)}</span>
         </div>

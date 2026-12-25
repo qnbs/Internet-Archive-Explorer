@@ -17,7 +17,7 @@ const profileOf = (name: string, account: string): Profile => {
     first?.toLowerCase() === second.toLowerCase();
   const curatedData =
     UPLOADER_DATA.find(({ searchUploader }) => isSame(searchUploader, account)) ??
-    (isSame(account, name)
+    (account === name
       ? UPLOADER_DATA.find(
           (known) => isSame(known.username, name) || isSame(known.screenname, name),
         )
@@ -60,7 +60,7 @@ const NameForm: React.FC<NameFormProps> = ({ initialName, isSearching, onSearch 
           type="submit"
           disabled={!name.trim()}
           aria-disabled={isSearching}
-          className={`${PRIMARY_ACTION} shrink-0 aria-disabled:opacity-50`}
+          className={`${PRIMARY_ACTION} shrink-0`}
         >
           {t(isSearching ? 'myArchive:connect.searching' : 'myArchive:connect.button')}
         </button>
@@ -163,7 +163,14 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-2 md:py-8">
       <header>
-        <h1 className="text-2xl font-bold">{t('myArchive:connect.title')}</h1>
+        {/* Nobody presses anything before the first visit, so only the way back moves the focus. */}
+        <h1
+          ref={name ? takeLostFocus : undefined}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none"
+        >
+          {t('myArchive:connect.title')}
+        </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.description')}</p>
         <p id="my-archive-privacy" className="mt-2 text-soft">
           {t('myArchive:connect.privacy')}
@@ -171,7 +178,7 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
       </header>
       <NameForm initialName={name} isSearching={isLoading} onSearch={search} />
       <div aria-live="polite">
-        {!isAsking && !error && numFound === 0 && (
+        {!isAsking && numFound === 0 && (
           <EmptyState
             isCompact
             title={t('myArchive:connect.errorTitle')}

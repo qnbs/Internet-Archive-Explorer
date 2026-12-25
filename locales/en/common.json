@@ -12,7 +12,7 @@
   "viewFullCollection": "View Full Collection",
   "topContributors": "Top Contributors",
   "featuredItems": "Featured Items",
-  "error": "An error occurred while fetching data.",
+  "error": "That did not work. Try again.",
   "apiRateLimit": "The Internet Archive is currently busy. Please try again in a moment.",
   "apiNetworkError": "Could not reach the Internet Archive. Please check your connection.",
   "apiServerError": "The Internet Archive returned an error. Retrying…",
@@ -76,6 +76,11 @@
   "serviceErrors": {
     "archiveValidation": "The Internet Archive returned data in an unexpected format.",
     "archiveInvalidJson": "The Internet Archive response could not be read.",
+    "archiveNetwork": "The Internet Archive is out of reach. Check your connection.",
+    "archiveBusy": "The Internet Archive is very busy right now. Try again in a minute.",
+    "archiveMissing": "This is no longer in the Internet Archive.",
+    "archiveLocked": "The Internet Archive does not release this.",
+    "archiveUnavailable": "The Internet Archive has a problem right now. Try again later.",
     "archiveNoText": "There is no readable text for this find."
   },
   "aiErrors": {
@@ -94,12 +99,12 @@
     "unknown": "The AI request failed. Try again."
   },
   "errorBoundary": {
-    "title": "System Encountered an Error",
-    "description": "Something went wrong in this view. Try again, reload, or reset local data if the issue persists.",
-    "retry": "Try Again",
-    "reset": "Reset Data & Reload",
-    "resetConfirm": "This resets local settings, library data, and caches, then reloads the app. Continue?",
-    "details": "Error Details"
+    "title": "Something got tangled up",
+    "description": "Loading the app again usually helps. If the error stays, reset the data on this device.",
+    "retry": "Load again",
+    "reset": "Reset data",
+    "resetConfirm": "This deletes your settings, your library and all caches on this device. Continue?",
+    "details": "Technical details"
   },
   "hubError": {
     "title": "This area did not load",

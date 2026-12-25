@@ -13,10 +13,10 @@ interface ItemFactsProps {
 }
 
 const LINK =
-  'inline-flex min-h-6 items-center text-right font-semibold underline decoration-stripe decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-label-ink';
+  'inline-flex min-h-11 items-center text-right font-semibold underline decoration-stripe decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-label-ink';
 
 const Fact: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
-  <div className="flex items-baseline justify-between gap-4 border-b border-label-ink/20 py-2 last:border-0">
+  <div className="flex min-h-11 items-center justify-between gap-4 border-b border-label-ink/20 last:border-0">
     <dt className="shrink-0">{name}</dt>
     <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{children}</dd>
   </div>
@@ -46,7 +46,7 @@ const CreatorFact: React.FC<{ creators: string[]; onSelect: (creator: string) =>
           key={name}
           type="button"
           onClick={() => onSelect(name)}
-          title={t('modals:details.searchByCreator', { creator: name })}
+          aria-label={t('modals:details.searchByCreator', { creator: name })}
           className={`${LINK} ml-3`}
         >
           {name}
@@ -105,7 +105,7 @@ export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploade
             <button
               type="button"
               onClick={() => onUploaderSelect(uploader)}
-              title={t('modals:details.viewUploaderProfile', {
+              aria-label={t('modals:details.viewUploaderProfile', {
                 uploader: formatIdentifierForDisplay(uploader),
               })}
               className={LINK}

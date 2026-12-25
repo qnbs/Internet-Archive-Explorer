@@ -20,8 +20,6 @@ const SORTS: readonly [AIArchiveSortOption, string][] = [
   ['type_asc', 'aiArchive:sort.type'],
 ];
 
-const SEARCH_ID = 'ai-archive-search';
-
 const NothingFound: React.FC = () => {
   const { t } = useLanguage();
   const setText = useSetAtom(aiArchiveSearchQueryAtom);
@@ -29,8 +27,6 @@ const NothingFound: React.FC = () => {
   const showAll = () => {
     setText('');
     setFilter({ type: 'all' });
-    // This button is about to disappear.
-    document.getElementById(SEARCH_ID)?.focus();
   };
   return (
     <EmptyState title={t('common:noResultsFound')}>
@@ -56,7 +52,6 @@ export const AIArchiveList: React.FC = () => {
           className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-soft"
         />
         <input
-          id={SEARCH_ID}
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}

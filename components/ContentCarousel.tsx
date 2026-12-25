@@ -4,7 +4,8 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useScrollRow } from '@/hooks/useScrollRow';
 import type { ArchiveItemSummary } from '@/types';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
-import { COVER_HEIGHT, FindCard } from './shelf/FindCard';
+import { COVER_HEIGHT, FindCard, WIDTHS } from './shelf/FindCard';
+import type { FindKind } from './shelf/finds';
 import { LabelHeading } from './shelf/LabelHeading';
 import { SECONDARY_ACTION } from './ui/formStyles';
 
@@ -29,17 +30,17 @@ const FOCUS =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
 const ARROW = `hidden h-11 w-9 items-center justify-center rounded-md text-link hover:bg-raised disabled:opacity-30 md:inline-flex ${FOCUS}`;
 
+const LOADING_KINDS: readonly FindKind[] = ['film', 'audio', 'book', 'film', 'image', 'film'];
+
 /** Holds the place of the finds, so that nothing jumps when they arrive. */
 const LoadingRow: React.FC = () => (
   <div className="flex overflow-hidden" aria-hidden="true">
-    {['w-[208px]', 'w-[148px]', 'w-[122px]', 'w-[208px]', 'w-[148px]', 'w-[208px]'].map(
-      (width, index) => (
-        <div key={index} className="shrink-0">
-          <div className={`mx-2 rounded-t bg-line ${COVER_HEIGHT} ${width}`} />
-          <div className="h-[92px] border-t-[3px] border-board" />
-        </div>
-      ),
-    )}
+    {LOADING_KINDS.map((kind, index) => (
+      <div key={index} className="shrink-0">
+        <div className={`mx-2 rounded-t bg-line ${COVER_HEIGHT} ${WIDTHS[kind]}`} />
+        <div className="h-[92px] border-t-[3px] border-board" />
+      </div>
+    ))}
   </div>
 );
 

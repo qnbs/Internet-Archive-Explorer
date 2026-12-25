@@ -94,7 +94,7 @@ function isSameFacets(a: Facets, b: Facets): boolean {
     a.yearStart === b.yearStart &&
     a.yearEnd === b.yearEnd &&
     a.collection === b.collection &&
-    a.sort === b.sort
+    (a.sort ?? 'relevance') === (b.sort ?? 'relevance')
   );
 }
 
@@ -122,7 +122,8 @@ function applySearchStateToParams(
     [YEAR_START_PARAM]: facets.yearStart?.toString(),
     [YEAR_END_PARAM]: facets.yearEnd?.toString(),
     [COLLECTION_PARAM]: facets.collection,
-    [SORT_PARAM]: facets.sort,
+    // The best match is the default and needs no place in the address.
+    [SORT_PARAM]: facets.sort === 'relevance' ? undefined : facets.sort,
   };
   for (const key of SEARCH_PARAM_KEYS) {
     const value = values[key];

@@ -45,7 +45,8 @@
     "publicDomain": "Gemeinfrei",
     "allFiles": "Alle {{count}} Dateien zeigen",
     "loadFailed": "Das Fundstück ließ sich nicht laden",
-    "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen."
+    "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen.",
+    "fewerFiles": "Weniger Dateien zeigen"
   },
   "theaterModeOn": "Große Ansicht",
   "theaterModeOff": "Normale Ansicht"

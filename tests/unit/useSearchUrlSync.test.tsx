@@ -122,6 +122,12 @@ describe('useSearchUrlSync', () => {
     expect(screen.getByTestId('query').textContent).toBe('library');
   });
 
+  it('leaves the default order out of the address', () => {
+    renderWithRouter(['/?q=library&sort=oldest']);
+    act(() => getDefaultStore().set(facetsAtom, { ...defaultFacets, sort: 'relevance' }));
+    expect(screen.getByTestId('params').textContent).toBe('q=library');
+  });
+
   it('restores all facet params from the URL', () => {
     renderWithRouter([
       '/?mediaType=texts,audio&availability=free&language=English&yearStart=1900&yearEnd=2000&collection=foo&sort=oldest',

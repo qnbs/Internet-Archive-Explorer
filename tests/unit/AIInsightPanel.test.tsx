@@ -62,3 +62,15 @@ it('offers a new text on the next day', async () => {
   view.rerender(panel());
   expect(screen.getByRole('button', { name: 'Suggest' })).toBeTruthy();
 });
+
+it('forgets the error message when the language changes', async () => {
+  generationFn.mockRejectedValueOnce(new Error('no'));
+  const view = render(panel());
+  fireEvent.click(screen.getByRole('button', { name: 'Suggest' }));
+  expect(await screen.findByRole('alert')).toBeTruthy();
+
+  user.language = 'de';
+  view.rerender(panel());
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Suggest' })).toBeTruthy();
+});

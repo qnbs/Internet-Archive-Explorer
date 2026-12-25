@@ -14,8 +14,8 @@ const gameAt = async (query: string, position: number) => {
 const randomPosition = (count: number) => 1 + Math.floor(Math.random() * count);
 
 /**
- * Asks for the game at a random place instead of for a random order: the address is then a new
- * one each time, and no cache can answer with the last game.
+ * Asks for the game at a random place instead of for a random order. The address then changes
+ * with the place, so a cache cannot answer with the last game all the time.
  */
 const pickGame = async (filters: GameFilters): Promise<ArchiveItemSummary | null> => {
   const query = buildGameQuery(filters);

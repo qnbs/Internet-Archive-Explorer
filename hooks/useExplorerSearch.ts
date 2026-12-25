@@ -12,6 +12,7 @@ import {
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
 import type { ArchiveItemSummary, ArchiveSearchResponse } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
@@ -114,7 +115,7 @@ export const useExplorerSearch = () => {
     rootMargin: '400px',
   });
 
-  const errorMessage = error instanceof Error ? error.message : error ? t('common:error') : null;
+  const errorMessage = error ? formatArchiveError(error, t) : null;
 
   return {
     results,

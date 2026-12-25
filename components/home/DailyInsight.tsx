@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { useState } from 'react';
 import { AILoadingIndicator } from '@/components/AILoadingIndicator';
+import { InsightText } from '@/components/InsightText';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -34,6 +35,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   if (!isAiEnabled || !(text || canAsk)) return null;
 
   const ask = async () => {
+    if (isWorking) return;
     setIsWorking(true);
     setError(null);
     try {
@@ -63,14 +65,23 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   };
 
   const renderContent = () => {
-    if (text) return <p className="max-w-[66ch] leading-relaxed">{text}</p>;
-    if (isWorking) return <AILoadingIndicator type="story" />;
+    if (text) return <InsightText text={text} isFresh={fresh !== null} />;
     return (
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-soft" role={error ? 'alert' : undefined}>
-          {error ?? t('explorer:generateInsightPrompt')}
-        </p>
-        <button type="button" onClick={ask} className={`shrink-0 ${SECONDARY_ACTION}`}>
+        {isWorking ? (
+          <AILoadingIndicator type="story" />
+        ) : (
+          <p className="text-soft" role={error ? 'alert' : undefined}>
+            {error ?? t('explorer:generateInsightPrompt')}
+          </p>
+        )}
+        {/* The button stays while waiting, so that the focus stays too. */}
+        <button
+          type="button"
+          onClick={ask}
+          aria-disabled={isWorking || undefined}
+          className={`shrink-0 ${SECONDARY_ACTION} aria-disabled:opacity-50`}
+        >
           {error ? t('common:retry') : t('explorer:generateInsightButton')}
         </button>
       </div>

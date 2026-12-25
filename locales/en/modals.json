@@ -45,7 +45,8 @@
     "publicDomain": "Public domain",
     "allFiles": "Show all {{count}} files",
     "loadFailed": "This find could not be loaded",
-    "notPlayable": "This program does not run in the browser. You can download it under Files."
+    "notPlayable": "This program does not run in the browser. You can download it under Files.",
+    "fewerFiles": "Show fewer files"
   },
   "theaterModeOn": "Large view",
   "theaterModeOff": "Normal view"

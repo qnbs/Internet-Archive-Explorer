@@ -118,11 +118,3 @@ it('keeps the keyboard in the detail area after deleting a text', () => {
   act(() => store.set(deleteAIArchiveEntryAtom, entry.id));
   expect(document.activeElement?.textContent).toBe('aiArchive:details.select');
 });
-
-it('moves the focus to the search field after "show all"', () => {
-  show();
-  const search = screen.getByRole('searchbox');
-  fireEvent.change(search, { target: { value: 'nothing like this' } });
-  fireEvent.click(screen.getByRole('button', { name: 'aiArchive:showAll' }));
-  expect(document.activeElement).toBe(search);
-});

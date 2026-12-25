@@ -74,4 +74,21 @@ describe('DailyInsight', () => {
     expect(await screen.findByText('All of them travel.')).toBeTruthy();
     expect(generateDailyHistoricalEvent).toHaveBeenCalledWith(['A Trip to the Moon'], 'en');
   });
+
+  it('keeps the focus while waiting, and then moves it to the answer', async () => {
+    let finish = (_text: string) => undefined as void;
+    vi.mocked(generateDailyHistoricalEvent).mockReturnValue(
+      new Promise<string>((resolve) => (finish = resolve)),
+    );
+    renderInsight();
+    ask()?.focus();
+    fireEvent.click(ask() as HTMLElement);
+    fireEvent.click(ask() as HTMLElement);
+    expect(document.activeElement).toBe(ask());
+    expect(generateDailyHistoricalEvent).toHaveBeenCalledTimes(1);
+
+    finish('All of them travel.');
+    const answer = await screen.findByText('All of them travel.');
+    expect(document.activeElement).toBe(answer);
+  });
 });

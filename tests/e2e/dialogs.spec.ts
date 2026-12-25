@@ -115,11 +115,11 @@ for (const [name, open] of Object.entries(DIALOGS)) {
 
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
-      // Panes that sit next to the list on wide screens are not dialogs there. The dialog can
-      // disappear a moment after the resize, so this is asked again with every try.
-      const findInDialog = async () =>
-        (await dialog.isVisible()) ? findUnreachable(dialog, 1_000).catch(String) : [];
-      await expect.poll(findInDialog, { message: `unreachable on ${viewport.name}` }).toEqual([]);
+      // Panes that sit next to the list on wide screens are not dialogs there.
+      if (!(await dialog.isVisible())) continue;
+      await expect
+        .poll(() => findUnreachable(dialog), { message: `unreachable on ${viewport.name}` })
+        .toEqual([]);
     }
   });
 }

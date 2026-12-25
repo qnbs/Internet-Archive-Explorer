@@ -45,3 +45,15 @@ it('asks the model chosen in the settings for game suggestions', async () => {
   await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
   expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/gemini-9-custom-test:');
 });
+
+it('does not blame the AI when the archive is out of reach', async () => {
+  vi.mocked(searchArchive).mockRejectedValue(new Error('offline'));
+  const { result } = renderHook(() => useGameFinder());
+  await act(async () => {
+    result.current.setQuery('platformer');
+  });
+  await act(async () => {
+    await result.current.findGames();
+  });
+  expect(result.current.error).toBe('recRoom:gameFinder.loadError');
+});

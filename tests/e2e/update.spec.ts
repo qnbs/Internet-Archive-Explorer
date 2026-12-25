@@ -52,7 +52,8 @@ test('a file that stays missing leads to a message, and trying again works', asy
 
 test('the button of the update notice loads the new version', async ({ page }) => {
   await page.evaluate(() => {
-    Object.assign(window, { waitingServiceWorker: { postMessage: () => undefined } });
+    // The new service worker activates itself while it is installed, so it needs no message.
+    Object.assign(window, { waitingServiceWorker: {} });
     window.dispatchEvent(new CustomEvent('swUpdateReady'));
   });
   const reloaded = page.waitForEvent('load');

@@ -12,7 +12,7 @@
   "viewFullCollection": "Ganze Sammlung ansehen",
   "topContributors": "Top-Mitwirkende",
   "featuredItems": "Vorgestellte Einträge",
-  "error": "Beim Abrufen der Daten ist ein Fehler aufgetreten.",
+  "error": "Das hat nicht geklappt. Versuche es noch einmal.",
   "apiRateLimit": "Das Internet Archive ist gerade ausgelastet. Bitte versuche es gleich nochmal.",
   "apiNetworkError": "Das Internet Archive ist nicht erreichbar. Bitte überprüfe deine Verbindung.",
   "apiServerError": "Das Internet Archive hat einen Fehler gemeldet. Wird wiederholt…",
@@ -76,6 +76,11 @@
   "serviceErrors": {
     "archiveValidation": "Das Internet Archive hat Daten in einem unerwarteten Format geliefert.",
     "archiveInvalidJson": "Die Antwort des Internet Archive konnte nicht gelesen werden.",
+    "archiveNetwork": "Das Internet Archive ist nicht erreichbar. Prüfe deine Verbindung.",
+    "archiveBusy": "Das Internet Archive ist gerade überlastet. Versuche es in einer Minute noch einmal.",
+    "archiveMissing": "Das gibt es im Internet Archive nicht mehr.",
+    "archiveLocked": "Das Internet Archive gibt das nicht frei.",
+    "archiveUnavailable": "Das Internet Archive hat gerade eine Störung. Versuche es später noch einmal.",
     "archiveNoText": "Zu diesem Fund gibt es keinen lesbaren Text."
   },
   "aiErrors": {
@@ -94,12 +99,12 @@
     "unknown": "Die KI-Anfrage ist fehlgeschlagen. Versuche es erneut."
   },
   "errorBoundary": {
-    "title": "Systemfehler",
-    "description": "In dieser Ansicht ist ein Fehler aufgetreten. Erneut versuchen, neu laden oder lokale Daten zurücksetzen.",
-    "retry": "Erneut versuchen",
-    "reset": "Daten zurücksetzen & neu laden",
-    "resetConfirm": "Dies setzt lokale Einstellungen, Bibliotheksdaten und Caches zurück und lädt die App neu. Fortfahren?",
-    "details": "Fehlerdetails"
+    "title": "Da ist etwas durcheinandergeraten",
+    "description": "Meist hilft es, die App neu zu laden. Bleibt der Fehler, setze die Daten auf diesem Gerät zurück.",
+    "retry": "Neu laden",
+    "reset": "Daten zurücksetzen",
+    "resetConfirm": "Das löscht deine Einstellungen, deine Bibliothek und alle Zwischenspeicher auf diesem Gerät. Fortfahren?",
+    "details": "Technische Angaben"
   },
   "hubError": {
     "title": "Dieser Bereich wurde nicht geladen",
