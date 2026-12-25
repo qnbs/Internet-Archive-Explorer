@@ -34,11 +34,14 @@ export const FeatureSlot: React.FC<FeatureSlotProps> = ({
       className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8"
     >
       {picture}
-      <div className="min-w-0 space-y-3" aria-live="polite">
-        <p className="font-semibold text-link">{reason}</p>
-        <h2 className="line-clamp-4 hyphens-auto break-words text-2xl font-bold leading-tight md:text-3xl">
-          {title}
-        </h2>
+      <div className="min-w-0 space-y-3">
+        {/* Only the name is read out when another find takes this place. */}
+        <div className="space-y-3" aria-live="polite">
+          <p className="font-semibold text-link">{reason}</p>
+          <h2 className="line-clamp-4 hyphens-auto break-words text-2xl font-bold leading-tight md:text-3xl">
+            {title}
+          </h2>
+        </div>
         <p className="flex flex-wrap items-center gap-x-5 gap-y-2">{facts}</p>
         <div className="flex flex-wrap gap-3 pt-1">
           <button

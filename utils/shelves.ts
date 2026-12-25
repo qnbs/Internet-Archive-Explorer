@@ -79,6 +79,22 @@ export const IMAGE_SHELVES: readonly ShelfSource[] = [
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-/** Another find each day, the same one all day long. */
-export const findOfTheDay = (items: ArchiveItemSummary[]): ArchiveItemSummary | undefined =>
-  items[Math.floor(Date.now() / DAY_IN_MS) % items.length];
+/** A number that looks random, but is always the same for the same text (FNV-1a). */
+const numberFor = (text: string): number => {
+  let hash = 0x811c9dc5;
+  for (const sign of text) hash = Math.imul(hash ^ (sign.codePointAt(0) ?? 0), 0x01000193);
+  return hash >>> 0;
+};
+
+/**
+ * Another find each day, the same one all day long. Each find draws a number for the day and the
+ * lowest one wins, so the order in which the archive answers does not matter.
+ */
+export const findOfTheDay = (items: ArchiveItemSummary[]): ArchiveItemSummary | undefined => {
+  const day = Math.floor(Date.now() / DAY_IN_MS);
+  const draw = ({ identifier }: ArchiveItemSummary) => numberFor(`${day} ${identifier}`);
+  return items.reduce<ArchiveItemSummary | undefined>(
+    (best, item) => (best && draw(best) <= draw(item) ? best : item),
+    undefined,
+  );
+};

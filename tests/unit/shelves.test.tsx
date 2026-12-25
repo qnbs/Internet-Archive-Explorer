@@ -85,6 +85,22 @@ describe('shelves of the archive', () => {
     expect(findOfTheDay([find(MediaType.Movies)])?.title).toBe('Detour');
     expect(findOfTheDay([])).toBeUndefined();
   });
+
+  it('keeps the find of the day when the archive sorts its answer in another way', () => {
+    const finds = ['A', 'B', 'C', 'D', 'E'].map((title) => find(MediaType.Movies, title));
+    expect(findOfTheDay([...finds.slice(1), finds[0]])).toBe(findOfTheDay(finds));
+  });
+
+  it('takes turns: within a month there are many different finds', () => {
+    vi.useFakeTimers();
+    const finds = [...'ABCDEFGHIJKLMNO'].map((title) => find(MediaType.Movies, title));
+    const month = Array.from({ length: 30 }, (_, day) => {
+      vi.setSystemTime(new Date(2027, 0, day + 1, 12));
+      return findOfTheDay(finds)?.title;
+    });
+    vi.useRealTimers();
+    expect(new Set(month).size).toBeGreaterThan(8);
+  });
 });
 
 describe('areas made of shelves', () => {
@@ -137,10 +153,10 @@ describe('areas made of shelves', () => {
   it('says so if a shelf cannot be loaded, and offers another try', async () => {
     vi.mocked(searchArchive).mockRejectedValue(new Error('No connection'));
     show(<VideothekView />);
-    expect(await screen.findAllByText('No connection')).toHaveLength(FILM_SHELVES.length);
-    expect(screen.getAllByRole('button', { name: 'common:retry' })).toHaveLength(
-      FILM_SHELVES.length,
-    );
+    // The film of the day stands above the shelves and says so as well.
+    const places = FILM_SHELVES.length + 1;
+    expect(await screen.findAllByText('No connection')).toHaveLength(places);
+    expect(screen.getAllByRole('button', { name: 'common:retry' })).toHaveLength(places);
   });
 
   it.each([true, false])('keeps AI closed at the end, or leaves it out: %s', (isEnabled) => {

@@ -1,6 +1,7 @@
 import type React from 'react';
 import { Cover } from '@/components/shelf/Cover';
 import { creditOf } from '@/components/shelf/finds';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import type { ArchiveItemSummary } from '@/types';
 import { findOfTheDay, type ShelfSource } from '@/utils/shelves';
@@ -33,7 +34,7 @@ export const DailyFind: React.FC<DailyFindProps> = ({
   shape,
   isWhole,
 }) => {
-  const { items, isLoading } = useArchivalItems(source.query, 15, source.sorts);
+  const { items, isLoading, error, refetch } = useArchivalItems(source.query, 15, source.sorts);
   const frame = `shrink-0 rounded-md ${SHAPES[shape]}`;
   if (isLoading) {
     return (
@@ -49,7 +50,7 @@ export const DailyFind: React.FC<DailyFindProps> = ({
     );
   }
   const item = findOfTheDay(items);
-  if (!item) return null;
+  if (!item) return error && <LoadFailed message={error} onRetry={() => void refetch()} />;
   return (
     <FeatureSlot
       item={item}
