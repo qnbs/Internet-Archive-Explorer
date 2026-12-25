@@ -115,7 +115,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           className={FIELD}
         >
           <option value="">{t('searchPopover:anyLanguage')}</option>
-          {languageOptions(language).map(({ value, label }) => (
+          {languageOptions(language, facets.language).map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
             </option>

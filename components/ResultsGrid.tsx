@@ -37,17 +37,10 @@ const LoadingGrid: React.FC = () => (
 );
 
 const FoundItems: React.FC<
-  Pick<ResultsGridProps, 'results' | 'totalResults' | 'lastElementRef' | 'isLoadingMore'>
-> = ({ results, totalResults, lastElementRef, isLoadingMore }) => {
-  const { t, language } = useLanguage();
+  Pick<ResultsGridProps, 'results' | 'lastElementRef' | 'isLoadingMore'>
+> = ({ results, lastElementRef, isLoadingMore }) => {
   return (
     <>
-      <p className="mb-4 text-soft">
-        {t('common:itemsFound', {
-          count: totalResults,
-          formattedCount: totalResults.toLocaleString(language),
-        })}
-      </p>
       <ul className={GRID}>
         {results.map((item, index) => (
           <li
@@ -76,7 +69,7 @@ export const ResultsGrid: React.FC<ResultsGridProps> = ({
   emptyAction,
   ...found
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const renderBody = () => {
     if (isLoading) return <LoadingGrid />;
@@ -102,7 +95,15 @@ export const ResultsGrid: React.FC<ResultsGridProps> = ({
   };
 
   return (
-    <section aria-label={ariaLabel} aria-live="polite" aria-busy={isLoading || found.isLoadingMore}>
+    <section aria-label={ariaLabel} aria-busy={isLoading || found.isLoadingMore}>
+      <p role="status" className={found.results.length > 0 ? 'mb-4 text-soft' : 'sr-only'}>
+        {!isLoading &&
+          !error &&
+          t('common:itemsFound', {
+            count: found.totalResults,
+            formattedCount: found.totalResults.toLocaleString(language),
+          })}
+      </p>
       {renderBody()}
     </section>
   );

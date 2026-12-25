@@ -34,9 +34,12 @@ const nameOfLanguage = (name: string, appLanguage: string): string => {
   return (code && names.of(code)) || name;
 };
 
-/** `value` is the archive's name, `label` the name in the language of the app. */
-export const languageOptions = (appLanguage: string) =>
-  [...LANGUAGE_CODES.keys()]
+/**
+ * `value` is the archive's name, `label` the name in the language of the app. A language that is
+ * already chosen, for example by a link, stays in the list even if it is a rare one.
+ */
+export const languageOptions = (appLanguage: string, chosen?: string) =>
+  [...new Set([...LANGUAGE_CODES.keys(), ...(chosen ? [chosen] : [])])]
     .map((value) => ({ value, label: nameOfLanguage(value, appLanguage) }))
     .sort((a, b) => a.label.localeCompare(b.label, appLanguage));
 
