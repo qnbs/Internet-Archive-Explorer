@@ -75,14 +75,22 @@
   },
   "serviceErrors": {
     "archiveValidation": "The Internet Archive returned data in an unexpected format.",
-    "archiveInvalidJson": "The Internet Archive response could not be read.",
-    "geminiValidation": "The AI returned data in an unexpected format.",
-    "geminiInvalidJson": "The AI response could not be read as JSON.",
-    "geminiResponseShape": "The Gemini API returned an unexpected response shape.",
-    "geminiRateLimit": "Gemini rate limit reached. Please wait a moment and try again.",
-    "geminiQuota": "Gemini quota exceeded. Check your API key limits in Google AI Studio.",
-    "geminiNetwork": "Could not reach Gemini. Check your connection and try again.",
-    "geminiAuth": "Gemini authentication failed. Verify your API key in Settings."
+    "archiveInvalidJson": "The Internet Archive response could not be read."
+  },
+  "aiErrors": {
+    "invalidKey": "The AI service did not accept your key. Check it in the settings.",
+    "noAccess": "Your key may not use this model. Choose another model in the settings.",
+    "modelNotFound": "The chosen model no longer exists. Choose another one in the settings.",
+    "rateLimit": "Too many requests in a short time. Wait a minute and try again.",
+    "quota": "Your limit or credit at the AI service is used up. Check your account there.",
+    "network": "The AI service cannot be reached. Check your connection.",
+    "timeout": "The model took too long to answer. Try again or choose a faster model.",
+    "unavailable": "The AI service has a problem right now. Try again later.",
+    "blocked": "The AI service refused to answer this request.",
+    "truncated": "The answer was cut off. Try a shorter text or another model.",
+    "empty": "The model sent an empty answer. Try again.",
+    "invalidFormat": "The model answered in a form the app cannot read. Try again or choose another model.",
+    "unknown": "The AI request failed. Try again."
   },
   "errorBoundary": {
     "title": "System Encountered an Error",

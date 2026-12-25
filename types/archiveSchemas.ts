@@ -10,11 +10,6 @@ export const SERVICE_I18N = {
     validationFailed: 'common:serviceErrors.archiveValidation',
     invalidJson: 'common:serviceErrors.archiveInvalidJson',
   },
-  gemini: {
-    validationFailed: 'common:serviceErrors.geminiValidation',
-    invalidJson: 'common:serviceErrors.geminiInvalidJson',
-    responseShape: 'common:serviceErrors.geminiResponseShape',
-  },
 } as const;
 
 const mediaTypeValues = [
@@ -105,37 +100,6 @@ export const archiveMetadataSchema = z
 /** CDX API returns a header row plus data rows */
 export const waybackCdxJsonSchema = z.array(z.array(z.union([z.string(), z.number()])));
 
-export const geminiInlineDataSchema = z
-  .object({
-    data: z.string(),
-    mimeType: z.string(),
-  })
-  .passthrough();
-
-export const geminiPartSchema = z
-  .object({
-    text: z.string().optional(),
-    inlineData: geminiInlineDataSchema.optional(),
-  })
-  .passthrough();
-
-export const geminiApiResponseSchema = z.object({
-  candidates: z
-    .array(
-      z
-        .object({
-          content: z
-            .object({
-              parts: z.array(geminiPartSchema).optional(),
-            })
-            .passthrough()
-            .optional(),
-        })
-        .passthrough(),
-    )
-    .optional(),
-});
-
 export const extractedEntitiesSchema = z.object({
   people: z.array(z.string()),
   places: z.array(z.string()),
@@ -153,11 +117,14 @@ export const magicOrganizeResultSchema = z.object({
   collections: z.array(z.string()),
 });
 
+export const gameRecommendationsSchema = z.object({
+  recommendations: z.array(z.string()),
+});
+
 export type ValidatedArchiveItemSummary = z.infer<typeof archiveItemSummarySchema>;
 export type ValidatedArchiveSearchResponse = z.infer<typeof archiveSearchResponseSchema>;
 export type ValidatedArchiveMetadata = z.infer<typeof archiveMetadataSchema>;
 export type ValidatedArchiveFile = z.infer<typeof archiveFileSchema>;
-export type ValidatedGeminiApiResponse = z.infer<typeof geminiApiResponseSchema>;
 export type ValidatedExtractedEntities = z.infer<typeof extractedEntitiesSchema>;
 export type ValidatedImageAnalysisResult = z.infer<typeof imageAnalysisResultSchema>;
 export type ValidatedMagicOrganizeResult = z.infer<typeof magicOrganizeResultSchema>;

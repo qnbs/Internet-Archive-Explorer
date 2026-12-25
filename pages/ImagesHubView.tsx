@@ -7,7 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { getItemCount } from '@/services/archiveService';
-import { generateMuseumExhibitConcept } from '@/services/geminiService';
+import { generateMuseumExhibitConcept } from '@/services/aiService';
 import { AIGenerationType, MediaType } from '@/types';
 
 const HERO_QUERY = 'collection:nasa AND mediatype:image';

@@ -2,9 +2,9 @@ import React, { useCallback, useState } from 'react';
 import { SparklesIcon, TagIcon } from '@/components/Icons';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { extractEntities, getSummary } from '@/services/geminiService';
+import { extractEntities, getSummary } from '@/services/aiService';
 import type { ExtractedEntities, WorksetDocument } from '@/types';
-import { formatGeminiError } from '@/utils/geminiErrorMessage';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 import { AnalysisPane } from './AnalysisPane';
 import { AskAIModal } from './AskAIModal';
@@ -39,9 +39,7 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
       } catch (error) {
         logger.error(error);
         addToast(
-          error instanceof Error
-            ? formatGeminiError(error, t)
-            : t('scriptorium:toast.analysisError'),
+          error instanceof Error ? formatAiError(error, t) : t('scriptorium:toast.analysisError'),
           'error',
         );
       } finally {

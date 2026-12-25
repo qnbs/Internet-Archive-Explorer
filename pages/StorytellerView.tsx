@@ -4,7 +4,7 @@ import { AILoadingIndicator } from '@/components/AILoadingIndicator';
 import { SparklesIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
-import { generateStory } from '@/services/geminiService';
+import { generateStory } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import { autoArchiveAIAtom } from '@/store/settings';
 import { AIGenerationType } from '@/types';

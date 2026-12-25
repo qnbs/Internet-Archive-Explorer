@@ -5,12 +5,12 @@ import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { SparklesIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
-import { answerFromText } from '@/services/geminiService';
+import { answerFromText } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import { AIGenerationType, type WorksetDocument } from '@/types';
-import { formatGeminiError } from '@/utils/geminiErrorMessage';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { Spinner } from '../Spinner';
 import { FIELD, PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
@@ -50,7 +50,7 @@ export const AskAIModal: React.FC<AskAIModalProps> = ({ textContent, document, o
         autoArchive,
       );
     } catch (err) {
-      setAnswer(formatGeminiError(err, t));
+      setAnswer(formatAiError(err, t));
     } finally {
       setIsLoading(false);
     }

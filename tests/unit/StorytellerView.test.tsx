@@ -22,7 +22,7 @@ vi.mock('@/hooks/useLanguage', () => ({
   }),
 }));
 
-vi.mock('@/services/geminiService', () => ({
+vi.mock('@/services/aiService', () => ({
   generateStory: vi.fn(),
 }));
 

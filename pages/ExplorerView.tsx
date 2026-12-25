@@ -13,7 +13,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
 import { archiveAIGeneration, findArchivedDailyInsight } from '@/services/aiPersistenceService';
 import { searchArchive } from '@/services/archiveService';
-import { generateDailyHistoricalEvent } from '@/services/geminiService';
+import { generateDailyHistoricalEvent } from '@/services/aiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';

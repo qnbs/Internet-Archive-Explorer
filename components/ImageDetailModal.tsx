@@ -8,7 +8,7 @@ import { useImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { archiveAIGeneration, findArchivedItemAnalysis } from '@/services/aiPersistenceService';
-import { analyzeImage, askAboutImage } from '@/services/geminiService';
+import { analyzeImage, askAboutImage } from '@/services/aiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import {
   addLibraryItemAtom,
