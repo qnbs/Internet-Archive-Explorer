@@ -25,7 +25,7 @@ export const useExplorerSearch = () => {
   const queryClient = useQueryClient();
 
   const queryString = buildArchiveQuery({ text: debouncedQuery, facets });
-  const sorts = queryString ? buildArchiveSort(facets.sort, debouncedQuery) : [];
+  const sorts = buildArchiveSort(facets.sort, debouncedQuery);
 
   const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } =
     useInfiniteQuery({

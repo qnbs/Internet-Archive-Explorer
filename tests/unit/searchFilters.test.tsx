@@ -33,7 +33,13 @@ describe('FilterPanel', () => {
   it('sets kind, years, language and availability', () => {
     show(<FilterPanel onClose={vi.fn()} />);
     fireEvent.click(screen.getByLabelText('itemCard:kinds.film'));
-    fireEvent.change(screen.getByLabelText('searchPopover:from'), { target: { value: '1902' } });
+    const from = screen.getByLabelText('searchPopover:from');
+    fireEvent.change(from, { target: { value: '1902' } });
+    fireEvent.keyDown(from, { key: 'Enter' });
+    const collection = screen.getByLabelText('searchPopover:collection');
+    fireEvent.change(collection, { target: { value: ' prelinger ' } });
+    expect(store.get(facetsAtom).collection).toBeUndefined();
+    fireEvent.blur(collection);
     fireEvent.change(screen.getByLabelText('searchPopover:language'), {
       target: { value: 'German' },
     });
@@ -43,18 +49,20 @@ describe('FilterPanel', () => {
       yearStart: 1902,
       language: 'German',
       availability: 'free',
+      collection: 'prelinger',
     });
-    expect(store.get(activeFilterCountAtom)).toBe(4);
+    expect(store.get(activeFilterCountAtom)).toBe(5);
     expect(screen.getByRole('option', { name: 'Deutsch' })).toBeTruthy();
   });
 
-  it('waits for a complete year', () => {
+  it('keeps and marks an incomplete year', () => {
     show(<FilterPanel onClose={vi.fn()} />);
     const from = screen.getByLabelText('searchPopover:from') as HTMLInputElement;
     fireEvent.change(from, { target: { value: '19' } });
-    expect(store.get(facetsAtom).yearStart).toBeUndefined();
     fireEvent.blur(from);
-    expect(from.value).toBe('');
+    expect(store.get(facetsAtom).yearStart).toBeUndefined();
+    expect(from.value).toBe('19');
+    expect(from.getAttribute('aria-invalid')).toBe('true');
   });
 
   it('clears the filters but keeps the order', () => {

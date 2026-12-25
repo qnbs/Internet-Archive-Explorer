@@ -7,13 +7,15 @@ import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/componen
 import { useLanguage } from '@/hooks/useLanguage';
 import { clearFiltersAtom, facetsAtom, showResultsAtom } from '@/store/search';
 import type { Facets, MediaType } from '@/types';
+import { CommitField } from './CommitField';
 import { AVAILABILITY_OPTIONS, KIND_OPTIONS, languageOptions } from './filterOptions';
-import { YearField } from './YearField';
 
 const OPTION =
   'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 px-3 text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-board';
 const optionClass = (isChosen: boolean) =>
   `${OPTION} ${isChosen ? 'border-board bg-label font-semibold !text-label-ink' : 'border-edge hover:border-board'}`;
+
+const isYear = (text: string): boolean => /^\d{4}$/.test(text);
 
 const toggled = (types: Set<MediaType>, type: MediaType): Set<MediaType> => {
   const next = new Set(types);
@@ -28,6 +30,7 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const clearFilters = useSetAtom(clearFiltersAtom);
   const showResults = useSetAtom(showResultsAtom);
   const languageId = useId();
+  const yearHintId = useId();
   const change = (changes: Partial<Facets>) => setFacets((old) => ({ ...old, ...changes }));
 
   return (
@@ -57,17 +60,26 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       <fieldset>
         <legend className="sr-only">{t('searchPopover:yearRange')}</legend>
         <div className="flex gap-3">
-          <YearField
+          <CommitField
             label={t('searchPopover:from')}
-            year={facets.yearStart}
-            onChange={(yearStart) => change({ yearStart })}
+            value={facets.yearStart?.toString() ?? ''}
+            onCommit={(year) => change({ yearStart: Number(year) || undefined })}
+            isComplete={isYear}
+            inputMode="numeric"
+            hintId={yearHintId}
           />
-          <YearField
+          <CommitField
             label={t('searchPopover:to')}
-            year={facets.yearEnd}
-            onChange={(yearEnd) => change({ yearEnd })}
+            value={facets.yearEnd?.toString() ?? ''}
+            onCommit={(year) => change({ yearEnd: Number(year) || undefined })}
+            isComplete={isYear}
+            inputMode="numeric"
+            hintId={yearHintId}
           />
         </div>
+        <p id={yearHintId} className="mt-1.5 text-sm text-soft">
+          {t('searchPopover:yearHint')}
+        </p>
       </fieldset>
 
       <div>
@@ -106,6 +118,13 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           ))}
         </div>
       </fieldset>
+
+      <CommitField
+        label={t('searchPopover:collection')}
+        value={facets.collection ?? ''}
+        onCommit={(collection) => change({ collection: collection || undefined })}
+        placeholder={t('searchPopover:collectionPlaceholder')}
+      />
 
       <div className="flex flex-wrap gap-3">
         <button

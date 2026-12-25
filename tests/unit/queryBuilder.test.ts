@@ -5,6 +5,7 @@ import { buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
 describe('buildArchiveQuery', () => {
   it.each([
     [{ yearStart: 1900, yearEnd: 1910 }, 'year:[1900 TO 1910]'],
+    [{ yearStart: 1910, yearEnd: 1900 }, 'year:[1900 TO 1910]'],
     [{ yearStart: 1900 }, 'year:[1900 TO *]'],
     [{ yearEnd: 1910 }, 'year:[* TO 1910]'],
   ])('looks for the year of the work, not of the upload: %o', (facets, expected) => {

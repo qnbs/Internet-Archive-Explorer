@@ -4,7 +4,7 @@
   "from": "Von",
   "to": "Bis",
   "collection": "Sammlung",
-  "collectionPlaceholder": "z.B. prelinger",
+  "collectionPlaceholder": "z. B. prelinger",
   "availability": "Verfügbarkeit",
   "availabilities": {
     "all": "Alle Einträge",
@@ -22,5 +22,6 @@
     "popular": "Meistgesehen",
     "newest": "Neu hinzugefügt",
     "oldest": "Älteste Werke"
-  }
+  },
+  "yearHint": "Vierstellig, zum Beispiel 1965"
 }

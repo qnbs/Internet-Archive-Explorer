@@ -31,8 +31,13 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
     }
 
     // The year of the work. `publicdate` would be the day of the upload.
-    if (facets.yearStart || facets.yearEnd) {
-      queryParts.push(`year:[${facets.yearStart || '*'} TO ${facets.yearEnd || '*'}]`);
+    const { yearStart, yearEnd } = facets;
+    if (yearStart && yearEnd) {
+      // The order in which the two years were typed does not matter.
+      const [first, last] = [yearStart, yearEnd].sort((a, b) => a - b);
+      queryParts.push(`year:[${first} TO ${last}]`);
+    } else if (yearStart || yearEnd) {
+      queryParts.push(`year:[${yearStart || '*'} TO ${yearEnd || '*'}]`);
     }
 
     if (facets.collection) {

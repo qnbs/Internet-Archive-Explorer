@@ -42,7 +42,7 @@ export const SaveButton: React.FC<{ item: ArchiveItemSummary; className?: string
     >
       <Icon
         name="save"
-        className={`h-8 w-8 ${isSaved ? 'text-stripe' : 'fill-none stroke-soft stroke-[1.6] text-transparent hover:stroke-ink'}`}
+        className={`h-8 w-8 ${isSaved ? 'text-board' : 'fill-none stroke-soft stroke-[1.6] text-transparent hover:stroke-ink'}`}
       />
     </button>
   );
