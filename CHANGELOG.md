@@ -7,11 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+The app has its own identity now: a lovingly sorted crate of finds, with the curious cassette as its
+logo. Most areas are rebuilt, and the classics in the Rec Room run right in the app.
+
+### Added
+
+- **Logo and design system:** the cassette as logo and app icon, own colors for light, dark and sepia,
+  two free fonts shipped with the app, one icon family, and the rules in `DESIGN.md` (#100, #103).
+- **Rec Room:** shelves of playable games by system, search without AI, a game window that scales to
+  the screen, and honest notes on keys and gamepads (#109).
+- **Search:** new results and filters that also work on a phone (#106).
+- **Library:** shelves, collections that can be filled and opened, and a real place for AI texts (#114).
+- **AI archive and my archive:** search in names, tags, sources and notes; filters that work (#115).
+
 ### Changed
 
-- Changed the license for project-owned source code and documentation from MIT to Apache-2.0. Earlier
-  MIT grants remain unchanged; third-party dependencies, fonts, and Internet Archive content retain
-  their own licenses and rights.
+- New menus, home view, detail view and hubs for films, audio and images (#104, #108, #113).
+- All AI features use one common layer, so that more providers can follow. Only Gemini is available
+  in this version (#97, #102).
+- Animations use CSS instead of a library. The app is about 50 KB smaller (#110).
+- License of project-owned source code and documentation changed from MIT to Apache-2.0. Earlier MIT
+  grants remain unchanged; third-party dependencies, fonts, and Internet Archive content retain their
+  own licenses and rights (#86).
+
+### Fixed
+
+- **Book texts** can be loaded again, for reading and for AI features (#116).
+- **After an update** an open app loads the new version by itself instead of showing an error (#112).
+- Good answers are no longer reported as "offline" when the device cannot store them (#116).
+- The content of every dialog can be reached on every screen (#99).
+- Lists keep what is loaded when the next page fails (#111).
+- Live concerts, "Film Noir" and "Contemporary Music" show finds again (#107, #113).
+- The web archive shows real dates and accepts full addresses (#105).
+- Errors of the archive are explained in your language instead of technical English (#124).
+- Storyteller fits on a phone, and the first start uses the language of the browser (#94).
+
+### Security
+
+- Patched advisories in dependencies, escaped search queries, and exact verified deployments
+  (#50, #62, #63, #95).
+
+### Known limits
+
+- Scriptorium, web archive, storyteller, uploader pages, For You, settings, help and the audio player
+  still have their old look (#117, #118).
+- OpenRouter, OpenAI, Anthropic and Ollama are not available yet (#119).
 
 ## [1.3.19] - 2026-10-03
 

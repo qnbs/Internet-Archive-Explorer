@@ -5,10 +5,22 @@ import { recommendGames } from '@/services/aiService';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary } from '@/types';
 import { formatAiError } from '@/utils/aiErrorMessage';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { buildGameQuery } from '@/utils/games';
 import { logger } from '@/utils/logger';
 
 const GAME_LIST_QUERY = `${buildGameQuery({ system: 'dos' })} AND avg_rating:[4 TO 5]`;
+
+const loadGames = async (identifiers: string[]): Promise<ArchiveItemSummary[]> => {
+  const answers = await Promise.all(
+    identifiers.map((id) => searchArchive(`identifier:${id}`, 1, [], undefined, 1)),
+  );
+  return answers.flatMap(({ response }) => response?.docs[0] ?? []);
+};
+
+/** The list of games comes from the archive, not from the AI. */
+const explain = (error: unknown, t: (key: string) => string): string =>
+  error instanceof AiError ? formatAiError(error, t) : formatArchiveError(error, t);
 
 export function useGameFinder() {
   const { t } = useLanguage();
@@ -45,23 +57,11 @@ export function useGameFinder() {
       try {
         const identifiers = await recommendGames(query, await loadGameList());
 
-        if (identifiers.length > 0) {
-          const searchResults = await Promise.all(
-            identifiers.map((id) => searchArchive(`identifier:${id}`, 1, [], undefined, 1)),
-          );
-          const games = searchResults
-            .map((res) => res.response?.docs[0])
-            .filter((doc): doc is ArchiveItemSummary => Boolean(doc));
-          setSuggestions(games);
-        } else {
-          setError(t('recRoom:gameFinder.error'));
-        }
+        if (identifiers.length === 0) setError(t('recRoom:gameFinder.error'));
+        else setSuggestions(await loadGames(identifiers));
       } catch (err) {
         logger.error(err);
-        // The list of games comes from the archive, not from the AI.
-        setError(
-          err instanceof AiError ? formatAiError(err, t) : t('recRoom:gameFinder.loadError'),
-        );
+        setError(explain(err, t));
       } finally {
         setIsLoading(false);
       }

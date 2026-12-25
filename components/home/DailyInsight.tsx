@@ -65,7 +65,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   };
 
   const renderContent = () => {
-    if (text) return <InsightText text={text} isFresh={fresh !== null} />;
+    if (text) return <InsightText text={text} isFresh={fresh?.language === language} />;
     return (
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         {isWorking ? (
