@@ -3,7 +3,6 @@ import {
   archiveMetadataSchema,
   archiveSearchResponseSchema,
   extractedEntitiesSchema,
-  geminiApiResponseSchema,
   imageAnalysisResultSchema,
   magicOrganizeResultSchema,
   waybackCdxJsonSchema,
@@ -56,13 +55,6 @@ describe('archiveSchemas', () => {
       ['urlkey', 'timestamp'],
       ['com,example)/', '20200101000000'],
     ]);
-    expect(result.success).toBe(true);
-  });
-
-  it('geminiApiResponseSchema accepts candidates with text parts', () => {
-    const result = geminiApiResponseSchema.safeParse({
-      candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
-    });
     expect(result.success).toBe(true);
   });
 

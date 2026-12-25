@@ -10,7 +10,6 @@ export type {
   ValidatedArchiveMetadata,
   ValidatedArchiveSearchResponse,
   ValidatedExtractedEntities,
-  ValidatedGeminiApiResponse,
   ValidatedImageAnalysisResult,
   ValidatedMagicOrganizeResult,
 } from './archiveSchemas';
