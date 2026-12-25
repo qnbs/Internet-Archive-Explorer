@@ -9,8 +9,10 @@ export const toWebAddress = (text: string): string | null => {
   try {
     const { hostname, username } = new URL(address);
     // "mailto:someone@example.com" would otherwise count as a login for example.com.
-    const isPage = !username && /[^.]\.[^.\d][^.]+$/.test(hostname);
-    return isPage ? address : null;
+    const isDomain = /[^.]\.[^.\d][^.]+\.?$/.test(hostname);
+    // The browser completes "1.5" to "1.0.0.5", so the address must have been typed in full.
+    const isIpAddress = /^(\d+\.){3}\d+$/.test(hostname) && typed.includes(hostname);
+    return !username && (isDomain || isIpAddress) ? address : null;
   } catch {
     return null;
   }

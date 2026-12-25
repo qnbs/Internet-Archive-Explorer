@@ -31,7 +31,15 @@ describe('WebArchiveView', () => {
   it('shows when the snapshot was taken', async () => {
     render(<WebArchiveView />);
     lookUp('example.com');
-    const link = await screen.findByRole('link', { name: /January 26, 1997/ });
+    // The view shows local time, so the expected text depends on where the test runs.
+    const taken = new Date('1997-01-26T04:58:28Z').toLocaleString('en', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const link = await screen.findByRole('link', { name: taken });
     expect(link.getAttribute('href')).toBe(
       'https://web.archive.org/web/19970126045828/http://example.com/',
     );
@@ -44,6 +52,8 @@ describe('WebArchiveView', () => {
     'http://www.example.co.uk',
     'https://bücher.example',
     'example.com:8080/path',
+    'example.com.',
+    'https://192.0.2.1/index.html',
   ])('accepts the address %s', async (address) => {
     render(<WebArchiveView />);
     lookUp(address);
