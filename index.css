@@ -189,6 +189,18 @@
     filter: none !important;
   }
 
+  /* Backgrounds disappear here, so the light text of the petrol wall must follow. */
+  .bg-wall,
+  .bg-wall * {
+    color: CanvasText;
+  }
+
+  /* The label strip marks the current area only by its background. */
+  [aria-current="page"] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
   .ia-focus-visible-enhanced:focus-visible {
     outline: 3px solid Highlight !important;
     box-shadow: none !important;

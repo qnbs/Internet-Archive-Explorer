@@ -1,7 +1,7 @@
 import type React from 'react';
+import { Link } from 'react-router-dom';
 import { MediaObject, type MediaObjectName } from '@/components/icons/MediaObject';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useNavigation } from '@/hooks/useNavigation';
 import type { View } from '@/types';
 
 const SHELF: readonly { view: View; object: MediaObjectName; label: string }[] = [
@@ -16,7 +16,6 @@ const SHELF: readonly { view: View; object: MediaObjectName; label: string }[] =
 /** The entrance: six objects on a shelf, each one the door to an area. */
 export const HomeWall: React.FC = () => {
   const { t } = useLanguage();
-  const { navigateTo } = useNavigation();
   return (
     <section className="-mx-4 bg-wall text-on-wall sm:mx-0 sm:rounded-[10px]">
       <h1 className="px-4 pt-4 text-xl font-bold leading-tight md:px-8 md:pt-6 lg:text-[34px]">
@@ -28,9 +27,8 @@ export const HomeWall: React.FC = () => {
       <ul className="flex pb-3 pt-3 sm:px-3 md:px-5 md:pb-6 md:pt-5">
         {SHELF.map(({ view, object, label }) => (
           <li key={view} className="min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => navigateTo(view)}
+            <Link
+              to={{ search: `?view=${view}` }}
               className="group flex w-full flex-col items-center focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-bright"
             >
               <MediaObject
@@ -42,7 +40,7 @@ export const HomeWall: React.FC = () => {
                   {t(`sideMenu:short.${label}`)}
                 </span>
               </span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

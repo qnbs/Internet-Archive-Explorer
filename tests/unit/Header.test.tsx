@@ -1,0 +1,50 @@
+import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { Header } from '@/components/Header';
+import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
+import { modalAtom } from '@/store/app';
+
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: () => ({ language: 'en', t: (key: string) => key }),
+}));
+
+const withStore = (store = createStore()) => ({
+  store,
+  wrapper: ({ children }: { children: ReactNode }) => <Provider store={store}>{children}</Provider>,
+});
+
+describe('search filters', () => {
+  it('close on Escape and give the focus back to their button', () => {
+    render(
+      <Header onMenuClick={vi.fn()} onHomeClick={vi.fn()} onOpenCommandPalette={vi.fn()} />,
+      withStore(),
+    );
+    const button = screen.getByRole('button', { name: 'header:filters' });
+    fireEvent.click(button);
+    screen.getAllByRole('radio')[0].focus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+});
+
+describe('command palette shortcut', () => {
+  it.each([{ ctrlKey: true }, { metaKey: true }])('opens with %o and K', (modifier) => {
+    const onOpen = vi.fn();
+    renderHook(() => useCommandPaletteShortcut(onOpen), withStore());
+    fireEvent.keyDown(window, { key: 'k', ...modifier });
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a plain K and does not replace an open dialog', () => {
+    const onOpen = vi.fn();
+    const options = withStore();
+    options.store.set(modalAtom, { type: 'commandPalette' });
+    renderHook(() => useCommandPaletteShortcut(onOpen), options);
+    fireEvent.keyDown(window, { key: 'k' });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+});

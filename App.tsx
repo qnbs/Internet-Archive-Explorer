@@ -1,5 +1,6 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
 import { AppearanceManager } from './components/AppearanceManager';
@@ -217,6 +218,7 @@ const AppContent: React.FC = () => {
   };
 
   const openCommandPalette = useCallback(() => setModal({ type: 'commandPalette' }), [setModal]);
+  useCommandPaletteShortcut(openCommandPalette);
 
   const showConfirmation = useCallback(
     (options: ConfirmationOptions) => {

@@ -1,8 +1,9 @@
 import type React from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { CloseIcon } from '@/components/Icons';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useLanguage } from '@/hooks/useLanguage';
+import { SIDE_NAV_LAYOUT, useMediaQuery } from '@/hooks/useMediaQuery';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import type { NavigationProps } from './AreaButton';
 import { AreaMenu } from './AreaMenu';
@@ -16,6 +17,13 @@ export const PhoneMenu: React.FC<NavigationProps & { onClose: () => void }> = ({
   const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
   useModalFocusTrap({ modalRef: panelRef, isOpen: true, onClose });
+
+  // Turning the phone can bring up the side navigation. A hidden menu must not hold the focus.
+  const hasSideNav = useMediaQuery(SIDE_NAV_LAYOUT);
+  useEffect(() => {
+    if (hasSideNav) onClose();
+  }, [hasSideNav, onClose]);
+
   return (
     <div
       ref={panelRef}

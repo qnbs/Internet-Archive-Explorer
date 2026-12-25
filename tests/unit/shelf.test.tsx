@@ -34,6 +34,7 @@ describe('credit line', () => {
 
   it('treats unknown types as a collection', () => {
     expect(kindOf({ mediatype: 'data' as MediaType })).toBe('collection');
+    expect(kindOf({ mediatype: 'constructor' as MediaType })).toBe('collection');
   });
 });
 

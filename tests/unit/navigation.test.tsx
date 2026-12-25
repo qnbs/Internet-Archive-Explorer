@@ -77,6 +77,15 @@ describe('menus', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it('closes the phone menu when the side navigation takes over', () => {
+    const wide = { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockReturnValue(wide as never);
+    const onClose = vi.fn();
+    render(<PhoneMenu activeView="explore" onNavigate={vi.fn()} onClose={onClose} />);
+    expect(onClose).toHaveBeenCalled();
+    matchMedia.mockRestore();
+  });
+
   it('marks the current area in the bottom bar', () => {
     render(<BottomBar activeView="recroom" onNavigate={vi.fn()} />);
     const current = screen.getByRole('button', { current: 'page' });

@@ -10,7 +10,7 @@ import { generateDailyHistoricalEvent } from '@/services/aiService';
 import { getValidAccessToken } from '@/services/geminiAuthStorage';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
-import { autoArchiveAIAtom } from '@/store/settings';
+import { autoArchiveAIAtom, enableAiFeaturesAtom } from '@/store/settings';
 import { AIGenerationType, type ArchiveItemSummary } from '@/types';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
@@ -28,8 +28,9 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   const [isWorking, setIsWorking] = useState(false);
 
   const text = fresh?.language === language ? fresh.text : archivedText;
+  const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
   const hasAccess = hasKey || getValidAccessToken() !== null;
-  const canAsk = hasAccess && items.length > 0;
+  const canAsk = isAiEnabled && hasAccess && items.length > 0;
   if (!text && !canAsk) return null;
 
   const ask = async () => {

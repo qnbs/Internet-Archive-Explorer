@@ -54,7 +54,7 @@ export const RecRoomItemCard: React.FC<RecRoomItemCardProps> = React.memo(({ ite
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && handleSelect()}
       aria-label={t('recRoom:card.startItem', { title: item.title })}
     >
-      <div className="relative aspect-w-4 aspect-h-3">
+      <div className="relative aspect-[4/3]">
         {isRestricted && (
           <div
             className="absolute top-2 left-2 z-10 p-1.5 bg-black/60 rounded-full"

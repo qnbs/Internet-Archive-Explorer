@@ -1,6 +1,7 @@
 import { useAtomValue } from 'jotai';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { PALETTE_SHORTCUT } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
 import { facetsAtom } from '@/store/search';
 import { BrandLogo } from './BrandLogo';
@@ -52,6 +53,7 @@ const FilterButton: React.FC = () => {
   const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const facets = useAtomValue(facetsAtom);
   const otherFilters = [facets.language, facets.availability !== 'all'];
   const activeCount = facets.mediaType.size + otherFilters.filter(Boolean).length;
@@ -62,7 +64,9 @@ const FilterButton: React.FC = () => {
       if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      buttonRef.current?.focus();
     };
     document.addEventListener('mousedown', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
@@ -75,6 +79,7 @@ const FilterButton: React.FC = () => {
   return (
     <div ref={wrapperRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
@@ -117,10 +122,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCommandPalette, ...phoneAc
           onClick={onOpenCommandPalette}
           aria-label={t('header:openCommandPalette')}
           title={t('header:openCommandPalette')}
+          aria-keyshortcuts="Control+K Meta+K"
           className={`hidden gap-1.5 px-3 md:inline-flex ${SQUARE}`}
         >
           <Icon name="keyboard" className="h-5 w-5" />
-          <kbd className="font-sans text-sm font-semibold">Ctrl K</kbd>
+          <kbd className="font-sans text-sm font-semibold">{PALETTE_SHORTCUT}</kbd>
         </button>
         <div className="hidden md:block">
           <ThemeToggle />

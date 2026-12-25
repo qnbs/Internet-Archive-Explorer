@@ -131,8 +131,8 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 
 ### Icons
 
-- Use **lucide-react** for all UI icons
-- Custom SVG icons: wrap in `components/Icons.tsx` as React components
+- Icons: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else
+- `components/Icons.tsx` is legacy, do not add to it
 - Size with Tailwind classes: `w-4 h-4`, `w-5 h-5`, `w-6 h-6`
 
 ### Testing

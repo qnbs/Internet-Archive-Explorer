@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { getDefaultStore } from 'jotai';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
@@ -7,6 +8,7 @@ import './styles/tokens.css';
 import './index.css';
 import { ArchiveServiceError } from '@/services/archiveService';
 import { cleanupExpiredSearchResults } from '@/services/searchCache';
+import { languageAtom, loadTranslations } from '@/store/i18n';
 import { hydratePersistStorage } from '@/store/persistStorage';
 import { logger } from '@/utils/logger';
 import App from './App';
@@ -73,6 +75,10 @@ async function bootstrap(): Promise<void> {
   } catch (error) {
     logger.error('[Persist] hydrate failed on startup', error);
   }
+  // The start picture stays until the texts are there, so no button is ever without a name.
+  await loadTranslations(getDefaultStore().get(languageAtom)).catch((error) => {
+    logger.error('[i18n] texts could not be loaded on startup', error);
+  });
   cleanupExpiredSearchResults().catch(() => undefined);
   root.render(
     <React.StrictMode>
