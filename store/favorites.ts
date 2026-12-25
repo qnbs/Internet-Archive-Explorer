@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { v4 as uuidv4 } from 'uuid';
-import { type ArchiveItemSummary, type LibraryItem, MediaType, type UserCollection } from '@/types';
+import { type ArchiveItemSummary, type LibraryItem, type UserCollection } from '@/types';
 import { safeAtomWithStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
@@ -33,23 +33,18 @@ export const addLibraryItemAtom = atom(null, (get, set, item: ArchiveItemSummary
   set(libraryItemsAtom, { ...currentItems, [item.identifier]: newItem });
 });
 
-export const removeLibraryItemAtom = atom(null, (_get, set, identifier: string) => {
-  set(libraryItemsAtom, (items) => {
-    const newItems = { ...items };
-    delete newItems[identifier];
-    return newItems;
-  });
+/** Takes finds out of the library, and out of all collections with them. */
+export const removeLibraryItemsAtom = atom(null, (_get, set, identifiers: string[]) => {
+  const gone = new Set(identifiers);
+  set(libraryItemsAtom, (items) =>
+    Object.fromEntries(Object.entries(items).filter(([identifier]) => !gone.has(identifier))),
+  );
+  set(userCollectionsAtom, (collections) => collections.map((entry) => without(entry, gone)));
 });
 
-export const removeLibraryItemsAtom = atom(null, (_get, set, identifiers: string[]) => {
-  set(libraryItemsAtom, (items) => {
-    const newItems = { ...items };
-    for (const id of identifiers) {
-      delete newItems[id];
-    }
-    return newItems;
-  });
-});
+export const removeLibraryItemAtom = atom(null, (_get, set, identifier: string) =>
+  set(removeLibraryItemsAtom, [identifier]),
+);
 
 export const updateLibraryItemNotesAtom = atom(
   null,
@@ -94,6 +89,11 @@ export const removeUploaderFavoriteAtom = atom(null, (_get, set, identifier: str
 });
 
 // --- User Collections ---
+const without = (collection: UserCollection, gone: ReadonlySet<string>): UserCollection => ({
+  ...collection,
+  itemIdentifiers: collection.itemIdentifiers.filter((identifier) => !gone.has(identifier)),
+});
+
 export const userCollectionsAtom = safeAtomWithStorage<UserCollection[]>(
   STORAGE_KEYS.userCollections,
   [],
@@ -133,6 +133,17 @@ export const addItemsToCollectionAtom = atom(
   },
 );
 
+/** The finds stay in the library. */
+export const removeItemsFromCollectionAtom = atom(
+  null,
+  (_get, set, { collectionId, itemIds }: { collectionId: string; itemIds: string[] }) => {
+    const gone = new Set(itemIds);
+    set(userCollectionsAtom, (collections) =>
+      collections.map((entry) => (entry.id === collectionId ? without(entry, gone) : entry)),
+    );
+  },
+);
+
 // --- User Tags ---
 export const allTagsAtom = atom((get) => {
   const items = Object.values(get(libraryItemsAtom)) as LibraryItem[];
@@ -161,39 +172,6 @@ export const addTagsToItemsAtom = atom(
     });
   },
 );
-
-// --- Derived Analytics Atom ---
-export const libraryCountsAtom = atom((get) => {
-  const items = Object.values(get(libraryItemsAtom)) as LibraryItem[];
-  const counts = {
-    total: items.length,
-    movies: 0,
-    audio: 0,
-    texts: 0,
-    image: 0,
-    software: 0,
-  };
-  for (const item of items) {
-    switch (item.mediatype) {
-      case MediaType.Movies:
-        counts.movies++;
-        break;
-      case MediaType.Audio:
-        counts.audio++;
-        break;
-      case MediaType.Texts:
-        counts.texts++;
-        break;
-      case MediaType.Image:
-        counts.image++;
-        break;
-      case MediaType.Software:
-        counts.software++;
-        break;
-    }
-  }
-  return counts;
-});
 
 // --- Global Library Actions ---
 export const clearLibraryAtom = atom(null, (_get, set) => {

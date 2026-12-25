@@ -119,6 +119,11 @@ const generationTypeFilters: { type: AIGenerationType; labelKey: string; icon: R
       labelKey: 'aiArchive:types.recRoomInsight',
       icon: <JoystickIcon className="w-4 h-4" />,
     },
+    {
+      type: AIGenerationType.LibraryInsight,
+      labelKey: 'aiArchive:types.libraryInsight',
+      icon: <JoystickIcon className="w-4 h-4" />,
+    },
   ];
 
 const languageFilters: { lang: Language; label: string }[] = [
@@ -257,7 +262,7 @@ export const AIArchiveSidebar: React.FC<AIArchiveSidebarProps> = ({
 
         <div>
           <h3 className="px-3 pt-3 pb-1 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-            {t('favorites:sidebar.tags')}
+            {t('favorites:library.tags')}
           </h3>
           <div className="space-y-1">
             {allTags.map((tag) => (
@@ -271,7 +276,7 @@ export const AIArchiveSidebar: React.FC<AIArchiveSidebarProps> = ({
               />
             ))}
             {allTags.length === 0 && (
-              <p className="px-3 text-sm text-gray-500">{t('favorites:sidebar.noTags')}</p>
+              <p className="px-3 text-sm text-gray-500">{t('favorites:library.noTags')}</p>
             )}
           </div>
         </div>

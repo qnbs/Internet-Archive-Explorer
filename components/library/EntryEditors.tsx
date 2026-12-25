@@ -1,12 +1,12 @@
+import { X } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
-import { BookIcon, CloseIcon, TagIcon } from '@/components/Icons';
 import { useAutosavedText } from '@/hooks/useAutosavedText';
 import { useLanguage } from '@/hooks/useLanguage';
 import { RichTextEditor } from '../RichTextEditor';
 import { FIELD } from '../ui/formStyles';
 
-const HEADING = 'flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300';
+const HEADING = 'font-semibold text-ink';
 
 interface TagsEditorProps {
   tags: string[];
@@ -28,23 +28,21 @@ export const TagsEditor: React.FC<TagsEditorProps> = ({ tags, onChange }) => {
 
   return (
     <section>
-      <h3 className={`${HEADING} mb-2`}>
-        <TagIcon className="h-5 w-5" /> {t('favorites:details.tags')}
-      </h3>
+      <h3 className={`${HEADING} mb-2`}>{t('favorites:details.tags')}</h3>
       <div className="mb-2 flex flex-wrap gap-2">
         {tags.map((tag) => (
           <span
             key={tag}
-            className="inline-flex max-w-full items-center gap-1 rounded-full bg-accent-700 py-1 pl-3 pr-1 text-sm font-medium text-white"
+            className="inline-flex max-w-full items-center rounded-md bg-label pl-3 font-semibold text-label-ink"
           >
             <span className="truncate">{tag}</span>
             <button
               type="button"
               onClick={() => onChange(tags.filter((other) => other !== tag))}
               aria-label={t('favorites:details.removeTag', { tag })}
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full hover:bg-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-black/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-label-ink"
             >
-              <CloseIcon className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden />
             </button>
           </span>
         ))}
@@ -77,16 +75,20 @@ export const NotesEditor: React.FC<NotesEditorProps> = ({ savedNotes, onSave, is
   return (
     <section>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className={HEADING}>
-          <BookIcon className="h-5 w-5" /> {t('favorites:details.notes')}
-        </h3>
-        <span role="status" className="text-sm text-gray-600 dark:text-gray-400">
+        <h3 className={HEADING}>{t('favorites:details.notes')}</h3>
+        <span role="status" className="text-sm text-soft">
           {status === 'saving' && t('favorites:details.notesSaving')}
           {status === 'saved' && t('favorites:details.notesSaved')}
         </span>
       </div>
       {isRich ? (
-        <RichTextEditor value={text} onChange={change} placeholder={placeholder} className="h-48" />
+        <RichTextEditor
+          value={text}
+          onChange={change}
+          placeholder={placeholder}
+          label={t('favorites:details.notes')}
+          className="h-48"
+        />
       ) : (
         <textarea
           value={text}

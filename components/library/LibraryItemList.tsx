@@ -1,196 +1,95 @@
-import { useSetAtom } from 'jotai';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  CloseIcon,
-  CollectionIcon,
-  SearchIcon,
-  SparklesIcon,
-  TagIcon,
-  TrashIcon,
-} from '@/components/Icons';
+import type React from 'react';
+import { useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import { modalAtom } from '@/store/app';
-import { removeLibraryItemsAtom } from '@/store/favorites';
 import type { LibraryFilter, LibraryItem } from '@/types';
+import { searchLibrary } from '@/utils/library';
 import { LibraryItemCard } from './LibraryItemCard';
+import { SelectionBar } from './SelectionBar';
 
 interface LibraryItemListProps {
   items: LibraryItem[];
   filter: LibraryFilter;
-  selectedItemId: string | null;
-  onSelectItem: (id: string | null) => void;
-  onOpenFilters: () => void;
+  openId: string | null;
+  onOpen: (id: string) => void;
 }
 
-const BulkActionsToolbar: React.FC<{ selectedIds: string[]; onClear: () => void }> = ({
-  selectedIds,
-  onClear,
-}) => {
-  const { t } = useLanguage();
-  const setModal = useSetAtom(modalAtom);
-  const removeItems = useSetAtom(removeLibraryItemsAtom);
-  const count = selectedIds.length;
-
-  const handleDelete = () => {
-    setModal({
-      type: 'confirmation',
-      options: {
-        title: t('favorites:bulkActions.deleteTitle', { count }),
-        message: t('favorites:bulkActions.deleteMessage'),
-        confirmLabel: t('common:delete'),
-        confirmClass: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
-        onConfirm: () => {
-          removeItems(selectedIds);
-          onClear();
-        },
-      },
-    });
-  };
-
-  return (
-    <div className="flex-shrink-0 p-2 bg-gray-700/50 rounded-lg flex items-center justify-between animate-fade-in">
-      <span className="text-sm font-semibold text-white pl-2">
-        {t('favorites:bulkActions.selected', { count })}
-      </span>
-      <div className="flex items-center gap-1">
-        <button
-          onClick={() => setModal({ type: 'addToCollection', itemIds: selectedIds })}
-          title={t('favorites:bulkActions.addToCollection')}
-          className="p-2 rounded hover:bg-gray-600"
-        >
-          <CollectionIcon className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => setModal({ type: 'addTags', itemIds: selectedIds })}
-          title={t('favorites:bulkActions.addTags')}
-          className="p-2 rounded hover:bg-gray-600"
-        >
-          <TagIcon className="w-5 h-5" />
-        </button>
-        <button
-          onClick={() => setModal({ type: 'magicOrganize', itemIds: selectedIds })}
-          title={t('favorites:bulkActions.magicOrganize')}
-          className="p-2 rounded hover:bg-gray-600"
-        >
-          <SparklesIcon className="w-5 h-5" />
-        </button>
-        <div className="w-px h-6 bg-gray-600 mx-1"></div>
-        <button
-          onClick={handleDelete}
-          title={t('common:delete')}
-          className="p-2 rounded hover:bg-red-500/20 text-red-400"
-        >
-          <TrashIcon className="w-5 h-5" />
-        </button>
-        <button
-          onClick={onClear}
-          title={t('common:clearSelection')}
-          className="p-2 rounded hover:bg-gray-600"
-        >
-          <CloseIcon className="w-5 h-5" />
-        </button>
-      </div>
-    </div>
-  );
-};
-
+/** The finds of a shelf, with a search and a way to pick several of them. */
 export const LibraryItemList: React.FC<LibraryItemListProps> = ({
   items,
   filter,
-  selectedItemId,
-  onSelectItem,
-  onOpenFilters: _onOpenFilters,
+  openId,
+  onOpen,
 }) => {
   const { t } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const isSelectMode = selectedIds.size > 0;
+  const [text, setText] = useState('');
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const isSelecting = picked !== null;
+  const found = searchLibrary(items, text);
+  // Finds that were taken away meanwhile do not count any more.
+  const selectedIds = items
+    .map(({ identifier }) => identifier)
+    .filter((identifier) => picked?.has(identifier));
 
-  // Clear selection and search when filter changes
-  // biome-ignore lint/correctness/useExhaustiveDependencies: run when `filter` changes
-  useEffect(() => {
-    setSelectedIds(new Set());
-    setSearchQuery('');
-  }, [filter]);
-
-  const searchedItems = useMemo(() => {
-    if (!searchQuery) return items;
-    const lowerQuery = searchQuery.toLowerCase();
-    return items.filter(
-      (item) =>
-        item.title.toLowerCase().includes(lowerQuery) ||
-        (Array.isArray(item.creator) ? item.creator.join(' ') : item.creator || '')
-          .toLowerCase()
-          .includes(lowerQuery) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
-        item.notes.toLowerCase().includes(lowerQuery),
-    );
-  }, [items, searchQuery]);
-
-  const handleItemClick = (item: LibraryItem) => {
-    if (isSelectMode) {
-      const newIds = new Set(selectedIds);
-      if (newIds.has(item.identifier)) {
-        newIds.delete(item.identifier);
-      } else {
-        newIds.add(item.identifier);
-      }
-      setSelectedIds(newIds);
-    } else {
-      onSelectItem(selectedItemId === item.identifier ? null : item.identifier);
-    }
+  const toggle = (identifier: string) => {
+    const next = new Set(selectedIds);
+    if (!next.delete(identifier)) next.add(identifier);
+    setPicked(next);
   };
 
   return (
-    <div className="bg-gray-900 border border-gray-700/50 rounded-xl h-full flex flex-col p-4 shadow-sm">
-      <div className="flex-shrink-0 flex flex-col gap-3">
-        <div className="flex justify-between items-center">
-          <h2 className="text-lg font-bold text-white">{t('favorites:sidebar.items')}</h2>
+    <div className="space-y-3">
+      <div className="relative">
+        <Icon
+          name="search"
+          className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-soft"
+        />
+        <input
+          type="search"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          placeholder={t('favorites:library.search')}
+          aria-label={t('favorites:library.search')}
+          className={`${FIELD} pl-10`}
+        />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setPicked(isSelecting ? null : new Set())}
+          className={SECONDARY_ACTION}
+        >
+          {t(isSelecting ? 'favorites:library.stopSelecting' : 'favorites:library.select')}
+        </button>
+        {isSelecting && (
           <button
-            onClick={() => setSelectedIds(new Set(items.map((i) => i.identifier)))}
-            className="text-sm font-medium text-cyan-400 hover:underline"
+            type="button"
+            onClick={() => setPicked(new Set(found.map(({ identifier }) => identifier)))}
+            className={SECONDARY_ACTION}
           >
             {t('common:selectAll')}
           </button>
-        </div>
-        <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-          <input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search in collection..."
-            className="w-full bg-gray-700/50 border-2 border-transparent focus:border-cyan-500 rounded-lg text-sm pl-9 pr-3 py-1.5 focus:outline-none"
-          />
-        </div>
-      </div>
-
-      {isSelectMode && (
-        <div className="mt-2">
-          <BulkActionsToolbar
-            selectedIds={Array.from(selectedIds)}
-            onClear={() => setSelectedIds(new Set())}
-          />
-        </div>
-      )}
-
-      <div className="flex-grow overflow-y-auto space-y-2 pr-1 mt-2">
-        {searchedItems.length > 0 ? (
-          searchedItems.map((item) => (
-            <LibraryItemCard
-              key={item.identifier}
-              item={item}
-              onSelect={() => handleItemClick(item)}
-              isSelected={selectedIds.has(item.identifier)}
-              isSelectMode={isSelectMode}
-              isDetailViewTarget={selectedItemId === item.identifier}
-            />
-          ))
-        ) : (
-          <div className="text-center text-gray-500 pt-16">
-            <p>{t('common:noResultsFound')}</p>
-          </div>
         )}
       </div>
+      {isSelecting && (
+        <SelectionBar selectedIds={selectedIds} filter={filter} onDone={() => setPicked(null)} />
+      )}
+      <ul className="space-y-1">
+        {found.map((item) => (
+          <li key={item.identifier}>
+            <LibraryItemCard
+              item={item}
+              onClick={() => (isSelecting ? toggle(item.identifier) : onOpen(item.identifier))}
+              isOpen={openId === item.identifier}
+              isSelecting={isSelecting}
+              isSelected={!!picked?.has(item.identifier)}
+            />
+          </li>
+        ))}
+      </ul>
+      {found.length === 0 && <EmptyState title={t('common:noResultsFound')} />}
     </div>
   );
 };

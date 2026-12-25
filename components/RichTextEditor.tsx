@@ -7,6 +7,8 @@ interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  /** The name of the field for screen readers. */
+  label: string;
   className?: string;
 }
 
@@ -20,7 +22,8 @@ const ToolbarButton: React.FC<{
     onMouseDown={(e) => e.preventDefault()}
     onClick={onClick}
     title={title}
-    className="p-2 rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-900 dark:hover:text-white transition-colors"
+    aria-label={title}
+    className="flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
   >
     {children}
   </button>
@@ -30,6 +33,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   value,
   onChange,
   placeholder,
+  label,
   className,
 }) => {
   const { t } = useLanguage();
@@ -61,9 +65,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
   return (
     <div
-      className={`h-full flex flex-col bg-white dark:bg-gray-900/50 rounded-lg border border-gray-300 dark:border-gray-700 ${className || ''}`}
+      className={`flex h-full flex-col rounded-md border-2 border-edge bg-field focus-within:border-board ${className || ''}`}
     >
-      <div className="flex-shrink-0 flex items-center space-x-1 p-1 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex-shrink-0 flex items-center border-b-2 border-line">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>
           <BoldIcon />
         </ToolbarButton>
@@ -79,7 +83,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         >
           <UnderlineIcon />
         </ToolbarButton>
-        <div className="w-px h-6 bg-gray-300 dark:bg-gray-700 mx-1"></div>
+        <div className="w-px h-6 bg-line mx-1"></div>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertUnorderedList')}
           title={t('common:richText.unorderedList')}
@@ -96,9 +100,13 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       <div
         ref={editorRef}
         contentEditable
+        role="textbox"
+        aria-multiline="true"
+        aria-label={label}
+        tabIndex={0}
         onInput={handleInput}
         dangerouslySetInnerHTML={{ __html: sanitizedValue }}
-        className="prose-editor w-full flex-grow bg-transparent text-gray-700 dark:text-gray-300 p-3 overflow-y-auto resize-none focus:outline-none placeholder-gray-500 prose prose-sm dark:prose-invert max-w-none"
+        className="prose-editor w-full flex-grow bg-transparent p-3 text-ink overflow-y-auto resize-none focus:outline-none prose prose-sm dark:prose-invert max-w-none"
         data-placeholder={placeholder}
       />
     </div>

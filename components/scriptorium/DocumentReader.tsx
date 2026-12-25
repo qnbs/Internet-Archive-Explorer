@@ -129,13 +129,14 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
     <div className="h-full flex flex-col bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
       <header className="flex-shrink-0 p-3 border-b border-gray-200 dark:border-gray-700">
         <h3 className="text-md font-bold text-gray-900 dark:text-white">
-          {t('scriptorium.reader.notes')}
+          {t('scriptorium:reader.notes')}
         </h3>
       </header>
       <RichTextEditor
         value={notes}
         onChange={setNotes}
         placeholder={t('scriptorium:reader.notesPlaceholder')}
+        label={t('scriptorium:reader.notes')}
       />
     </div>
   );

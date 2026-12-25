@@ -1,86 +1,64 @@
 import { useAtomValue } from 'jotai';
-import React, { useEffect, useMemo, useState } from 'react';
-import { StarIcon } from '@/components/Icons';
+import type React from 'react';
+import { useState } from 'react';
+import { LabelHeading } from '@/components/shelf/LabelHeading';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Modal } from '@/components/ui/Modal';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
-import { libraryItemsAtom } from '@/store/favorites';
+import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
 import type { LibraryFilter, LibraryItem } from '@/types';
-import { Modal } from '../ui/Modal';
+import { filterLibrary } from '@/utils/library';
+import { CollectionTools } from './CollectionTools';
+import { EmptyLibrary } from './LibraryDashboard';
 import { LibraryDetailContent, LibraryDetailPane } from './LibraryDetailPane';
 import { LibraryItemList } from './LibraryItemList';
 
-const LibraryEmptyState: React.FC = () => {
-  const { t } = useLanguage();
+/** The list, with the details beside it, or above it on a small screen. */
+const ListAndDetails: React.FC<{ items: LibraryItem[]; filter: LibraryFilter }> = ({
+  items,
+  filter,
+}) => {
+  const isWide = useMediaQuery(WIDE_LAYOUT);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openItem = items.find(({ identifier }) => identifier === openId) ?? null;
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center text-gray-600 dark:text-gray-400 p-8 col-span-full">
-      <StarIcon className="w-16 h-16 text-gray-500 dark:text-gray-600 mb-4" />
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-        {t('favorites:noItemsTitle')}
-      </h2>
-      <p className="mt-2 max-w-sm">{t('favorites:noItemsDesc')}</p>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <LibraryItemList items={items} filter={filter} openId={openId} onOpen={setOpenId} />
+      {isWide && <LibraryDetailPane selectedItem={openItem} />}
+      {!isWide && openItem && (
+        <Modal title={openItem.title} onClose={() => setOpenId(null)} size="full">
+          <LibraryDetailContent selectedItem={openItem} hasTitle={false} />
+        </Modal>
+      )}
     </div>
   );
 };
 
-interface LibraryCollectionViewProps {
-  items: LibraryItem[];
-  filter: LibraryFilter;
-}
+/** One shelf of the library. */
+export const LibraryCollectionView: React.FC<{ filter: LibraryFilter }> = ({ filter }) => {
+  const { t } = useLanguage();
+  const allItems = Object.values(useAtomValue(libraryItemsAtom));
+  const collections = useAtomValue(userCollectionsAtom);
+  const name = useLibraryFilterName(filter);
+  const collection = filter.type === 'collection' && collections.find(({ id }) => id === filter.id);
+  const items = filterLibrary(allItems, filter, collections);
 
-export const LibraryCollectionView: React.FC<LibraryCollectionViewProps> = ({ items, filter }) => {
-  const allItems = useAtomValue(libraryItemsAtom);
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
-  const isWide = useMediaQuery(WIDE_LAYOUT);
-
-  const selectedItem = useMemo(() => {
-    return allItems[selectedItemId || ''] || null;
-  }, [allItems, selectedItemId]);
-
-  // When filter changes, deselect item if it's not in the new filtered list
-  useEffect(() => {
-    if (selectedItemId && !items.some((i) => i.identifier === selectedItemId)) {
-      setSelectedItemId(null);
-    }
-  }, [items, selectedItemId]);
-
-  // Also reset if the main items array becomes empty (e.g. from deleting the last item)
-  useEffect(() => {
-    if (items.length === 0) {
-      setSelectedItemId(null);
-    }
-  }, [items]);
-
-  if (Object.keys(allItems).length === 0) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <LibraryEmptyState />
-      </div>
-    );
-  }
-
+  if (allItems.length === 0) return <EmptyLibrary />;
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full min-h-[calc(100vh-12rem)] animate-fade-in">
-      <div className="lg:col-span-1">
-        <LibraryItemList
-          items={items}
-          filter={filter}
-          selectedItemId={selectedItemId}
-          onSelectItem={setSelectedItemId}
-          onOpenFilters={() => {
-            /* Handled in parent */
-          }}
-        />
+    <div className="space-y-5">
+      <div className="flex border-b-[3px] border-board">
+        <LabelHeading>{name}</LabelHeading>
       </div>
-      {isWide ? (
-        <div className="lg:col-span-2">
-          <LibraryDetailPane selectedItem={selectedItem} />
-        </div>
+      {collection && <CollectionTools collection={collection} />}
+      {items.length > 0 ? (
+        <ListAndDetails items={items} filter={filter} />
       ) : (
-        selectedItem && (
-          <Modal title={selectedItem.title} onClose={() => setSelectedItemId(null)} size="full">
-            <LibraryDetailContent selectedItem={selectedItem} />
-          </Modal>
-        )
+        <EmptyState
+          title={t('favorites:library.emptyShelfTitle')}
+          text={collection ? t('favorites:library.emptyShelfText') : undefined}
+        />
       )}
     </div>
   );

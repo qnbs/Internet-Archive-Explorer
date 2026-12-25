@@ -1,0 +1,107 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { ModalManager } from '@/components/ModalManager';
+import { ToastProvider } from '@/contexts/ToastContext';
+import LibraryView from '@/pages/LibraryView';
+import { activeViewAtom, modalAtom } from '@/store/app';
+import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
+import { type LibraryItem, MediaType } from '@/types';
+
+const screenSize = vi.hoisted(() => ({ isWide: true }));
+vi.mock('@/hooks/useMediaQuery', () => ({
+  WIDE_LAYOUT: 'wide',
+  SIDE_NAV_LAYOUT: 'side',
+  useMediaQuery: () => screenSize.isWide,
+}));
+vi.mock('@/hooks/useLanguage', () => {
+  const t = (key: string, values?: { name?: string }) =>
+    values?.name ? `${key} ${values.name}` : key;
+  return { useLanguage: () => ({ language: 'en', t }) };
+});
+
+const saved = (identifier: string, tags: string[] = []): LibraryItem => ({
+  identifier,
+  title: identifier,
+  publicdate: '',
+  mediatype: MediaType.Texts,
+  notes: '',
+  tags,
+  collections: [],
+  addedAt: 0,
+});
+
+let store = createStore();
+const show = () =>
+  render(
+    <Provider store={store}>
+      <ToastProvider>
+        <LibraryView />
+        <ModalManager />
+      </ToastProvider>
+    </Provider>,
+  );
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+
+beforeEach(() => {
+  localStorage.clear();
+  screenSize.isWide = true;
+  store = createStore();
+  store.set(libraryItemsAtom, { Emma: saved('Emma', ['novel']), Dracula: saved('Dracula') });
+  store.set(userCollectionsAtom, [{ id: 'c', name: 'Trip', itemIdentifiers: ['Emma'] }]);
+});
+
+it('leads from an empty library to the finds', () => {
+  store.set(libraryItemsAtom, {});
+  show();
+  press('favorites:library.explore');
+  expect(store.get(activeViewAtom)).toBe('explore');
+});
+
+it('renames a collection without a mouse pointer over it', () => {
+  show();
+  press(/^Trip/);
+  press('favorites:library.rename');
+  const field = screen.getByRole('textbox', { name: 'favorites:modals.newCollectionName' });
+  fireEvent.change(field, { target: { value: 'Journey' } });
+  press('common:save');
+  expect(store.get(userCollectionsAtom)[0].name).toBe('Journey');
+});
+
+it('takes a find out of a collection, but not out of the library', () => {
+  show();
+  press(/^Trip/);
+  press('favorites:library.select');
+  fireEvent.click(screen.getByRole('checkbox', { name: /Emma/ }));
+  press('favorites:library.takeOut');
+  expect(store.get(userCollectionsAtom)[0].itemIdentifiers).toEqual([]);
+  expect(Object.keys(store.get(libraryItemsAtom))).toHaveLength(2);
+});
+
+it('goes back to the overview when the open collection is deleted', async () => {
+  show();
+  press(/^Trip/);
+  press('common:delete');
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'common:delete' }));
+  expect(store.get(userCollectionsAtom)).toEqual([]);
+  expect(await screen.findByRole('region', { name: 'favorites:library.latest' })).toBeTruthy();
+});
+
+it('opens the shelves and the details as dialogs on a phone', () => {
+  screenSize.isWide = false;
+  show();
+  press(/^favorites:library.shelfNamed/);
+  fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: /favorites:library.all/ }),
+  );
+  expect(screen.queryByRole('dialog')).toBeNull();
+  press(/^Emma/);
+  expect(screen.getByRole('dialog', { name: 'Emma' })).toBeTruthy();
+});
+
+it('hands finds without tags to the sorting by AI', () => {
+  show();
+  press('favorites:library.ai.sortUntagged');
+  expect(store.get(modalAtom)).toEqual({ type: 'magicOrganize', itemIds: ['Dracula'] });
+});
