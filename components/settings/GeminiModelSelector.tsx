@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   GEMINI_MODEL_PRESETS,
@@ -47,7 +47,7 @@ const CustomModelField: React.FC<CustomModelFieldProps> = ({ initialValue, onApp
           aria-label={t('settings:ai.geminiModels.custom')}
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? errorId : undefined}
-          className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
+          className="bg-white text-gray-900 dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
         />
         <button
           type="button"
@@ -81,9 +81,13 @@ export const GeminiModelSelector: React.FC<GeminiModelSelectorProps> = ({
   const effectiveModel = resolveGeminiModel(value);
   const isPreset = PRESET_IDS.has(effectiveModel);
   const [useCustom, setUseCustom] = useState(!isPreset);
+  const selectRef = useRef<HTMLSelectElement>(null);
 
   const applyModel = (modelId: string) => {
-    setUseCustom(!PRESET_IDS.has(modelId));
+    const isKnownPreset = PRESET_IDS.has(modelId);
+    setUseCustom(!isKnownPreset);
+    // The custom field disappears with its focused button, so hand the focus over.
+    if (isKnownPreset) selectRef.current?.focus();
     onChange(modelId);
   };
 
@@ -95,10 +99,11 @@ export const GeminiModelSelector: React.FC<GeminiModelSelectorProps> = ({
   return (
     <div className="flex flex-col items-stretch sm:items-end gap-2">
       <select
+        ref={selectRef}
         id="gemini-model-select"
         value={useCustom ? CUSTOM_OPTION : effectiveModel}
         onChange={(e) => handleSelectChange(e.target.value)}
-        className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
+        className="bg-white text-gray-900 dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
         {...ariaProps}
       >
         {GEMINI_MODEL_PRESETS.map((preset) => (

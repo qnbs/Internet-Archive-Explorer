@@ -63,6 +63,7 @@ describe('GeminiModelSelector', () => {
     await applyCustom('GEMINI-3.5-FLASH-LITE');
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('gemini-3.5-flash-lite');
     expect(screen.queryByRole('textbox')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('combobox'));
   });
 
   it('gives the apply button a visible focus ring', async () => {
