@@ -101,9 +101,9 @@
     "details": "Fehlerdetails"
   },
   "hubError": {
-    "title": "Diese Ansicht konnte nicht geladen werden",
-    "description": "Beim Rendern dieses Bereichs ist ein unerwarteter Fehler aufgetreten. Ihre übrigen Daten sind nicht betroffen.",
-    "retry": "Erneut versuchen"
+    "title": "Dieser Bereich wurde nicht geladen",
+    "description": "Vielleicht gibt es eine neue Version, oder die Verbindung war weg. Lade die App neu. Deine Bibliothek und Einstellungen bleiben erhalten.",
+    "retry": "Neu laden"
   },
   "geminiKeyPrompt": {
     "openSettings": "KI-Einstellungen öffnen"

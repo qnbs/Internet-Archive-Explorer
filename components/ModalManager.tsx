@@ -2,41 +2,56 @@ import { useAtom } from 'jotai';
 import React, { lazy, Suspense } from 'react';
 import { useNavigation } from '@/hooks/useNavigation';
 import type { ArchiveItemSummary } from '@/types';
+import { loadPart } from '@/utils/loadPart';
 import { modalAtom } from '../store';
 import { ConfirmationModal } from './ConfirmationModal';
 import { Spinner } from './Spinner';
 
 const ItemDetailModal = lazy(() =>
-  import('./ItemDetailModal').then((module) => ({ default: module.ItemDetailModal })),
+  loadPart(() => import('./ItemDetailModal')).then((module) => ({
+    default: module.ItemDetailModal,
+  })),
 );
 const ImageDetailModal = lazy(() =>
-  import('./ImageDetailModal').then((module) => ({ default: module.ImageDetailModal })),
+  loadPart(() => import('./ImageDetailModal')).then((module) => ({
+    default: module.ImageDetailModal,
+  })),
 );
 const EmulatorModal = lazy(() =>
-  import('./EmulatorModal').then((module) => ({ default: module.EmulatorModal })),
+  loadPart(() => import('./EmulatorModal')).then((module) => ({ default: module.EmulatorModal })),
 );
 const CommandPalette = lazy(() =>
-  import('./CommandPalette').then((module) => ({ default: module.CommandPalette })),
+  loadPart(() => import('./CommandPalette')).then((module) => ({ default: module.CommandPalette })),
 );
 const BookReaderModal = lazy(() =>
-  import('./BookReaderModal').then((module) => ({ default: module.BookReaderModal })),
+  loadPart(() => import('./BookReaderModal')).then((module) => ({
+    default: module.BookReaderModal,
+  })),
 );
 const NewCollectionModal = lazy(() =>
-  import('./library/NewCollectionModal').then((module) => ({ default: module.NewCollectionModal })),
+  loadPart(() => import('./library/NewCollectionModal')).then((module) => ({
+    default: module.NewCollectionModal,
+  })),
 );
 const AddToCollectionModal = lazy(() =>
-  import('./library/AddToCollectionModal').then((module) => ({
+  loadPart(() => import('./library/AddToCollectionModal')).then((module) => ({
     default: module.AddToCollectionModal,
   })),
 );
 const AddTagsModal = lazy(() =>
-  import('./library/AddTagsModal').then((module) => ({ default: module.AddTagsModal })),
+  loadPart(() => import('./library/AddTagsModal')).then((module) => ({
+    default: module.AddTagsModal,
+  })),
 );
 const MagicOrganizeModal = lazy(() =>
-  import('./library/MagicOrganizeModal').then((module) => ({ default: module.MagicOrganizeModal })),
+  loadPart(() => import('./library/MagicOrganizeModal')).then((module) => ({
+    default: module.MagicOrganizeModal,
+  })),
 );
 const InstallModal = lazy(() =>
-  import('./modals/InstallModal').then((module) => ({ default: module.InstallModal })),
+  loadPart(() => import('./modals/InstallModal')).then((module) => ({
+    default: module.InstallModal,
+  })),
 );
 
 const ModalFallback: React.FC = () => (

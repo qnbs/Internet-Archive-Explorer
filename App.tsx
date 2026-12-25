@@ -2,6 +2,7 @@ import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
+import { loadPart } from '@/utils/loadPart';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
 import { AppearanceManager } from './components/AppearanceManager';
 import AudioPlayer from './components/audiothek/AudioPlayer';
@@ -39,22 +40,22 @@ import {
 import type { BeforeInstallPromptEvent } from './store/pwa';
 import type { ConfirmationOptions } from './types';
 
-const ForYouView = lazy(() => import('./pages/ForYouView'));
-const ExplorerView = lazy(() => import('./pages/ExplorerView'));
-const LibraryView = lazy(() => import('./pages/LibraryView'));
-const ScriptoriumView = lazy(() => import('./pages/ScriptoriumView'));
-const RecRoomView = lazy(() => import('./pages/RecRoomView'));
-const VideothekView = lazy(() => import('./pages/VideothekView'));
-const AudiothekView = lazy(() => import('./pages/AudiothekView'));
-const ImagesHubView = lazy(() => import('./pages/ImagesHubView'));
-const UploaderHubView = lazy(() => import('./pages/UploaderHubView'));
-const UploaderDetailView = lazy(() => import('./pages/UploaderDetailView'));
-const SettingsView = lazy(() => import('./pages/SettingsView'));
-const HelpView = lazy(() => import('./pages/HelpView'));
-const StorytellerView = lazy(() => import('./pages/StorytellerView'));
-const MyArchiveView = lazy(() => import('./pages/MyArchiveView'));
-const AIArchiveView = lazy(() => import('./pages/AIArchiveView'));
-const WebArchiveView = lazy(() => import('./pages/WebArchiveView'));
+const ForYouView = lazy(() => loadPart(() => import('./pages/ForYouView')));
+const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
+const LibraryView = lazy(() => loadPart(() => import('./pages/LibraryView')));
+const ScriptoriumView = lazy(() => loadPart(() => import('./pages/ScriptoriumView')));
+const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
+const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
+const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
+const ImagesHubView = lazy(() => loadPart(() => import('./pages/ImagesHubView')));
+const UploaderHubView = lazy(() => loadPart(() => import('./pages/UploaderHubView')));
+const UploaderDetailView = lazy(() => loadPart(() => import('./pages/UploaderDetailView')));
+const SettingsView = lazy(() => loadPart(() => import('./pages/SettingsView')));
+const HelpView = lazy(() => loadPart(() => import('./pages/HelpView')));
+const StorytellerView = lazy(() => loadPart(() => import('./pages/StorytellerView')));
+const MyArchiveView = lazy(() => loadPart(() => import('./pages/MyArchiveView')));
+const AIArchiveView = lazy(() => loadPart(() => import('./pages/AIArchiveView')));
+const WebArchiveView = lazy(() => loadPart(() => import('./pages/WebArchiveView')));
 
 const PageSpinner: React.FC = () => {
   const { t } = useLanguage();
@@ -91,7 +92,6 @@ const ToastBridge: React.FC = () => {
 };
 
 const AppContent: React.FC = () => {
-  const { addToast } = useToast();
   const { t } = useLanguage();
   const [activeView] = useAtom(activeViewAtom);
   const setModal = useSetAtom(modalAtom);
@@ -208,14 +208,8 @@ const AppContent: React.FC = () => {
     };
   }, [setWaitingWorker]);
 
-  const handleUpdate = () => {
-    if (waitingWorker) {
-      addToast(t('pwa:reloadToast'), 'info');
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      // The 'controllerchange' listener in index.html will handle the reload
-      setWaitingWorker(null);
-    }
-  };
+  // The new service worker is already in charge, so loading the page again is all it needs.
+  const handleUpdate = () => window.location.reload();
 
   const openCommandPalette = useCallback(() => setModal({ type: 'commandPalette' }), [setModal]);
   useCommandPaletteShortcut(openCommandPalette);
