@@ -1,5 +1,4 @@
 {
-  "reloadToast": "Loading new version…",
   "offline": {
     "library": "You’re offline. Your Library items stay on this device — play or open anything already saved. New searches need a connection.",
     "trendingHub": "You’re offline. Showing the last cached trending items where available; reconnect to refresh from the Internet Archive.",

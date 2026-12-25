@@ -31,9 +31,8 @@ class ErrorBoundary extends React.Component<Props, State> {
     );
   }
 
-  private handleRetry = () => {
-    this.setState({ hasError: false, error: null });
-  };
+  /** React keeps a failed file as failed, so only loading the page again helps. */
+  private handleRetry = () => window.location.reload();
 
   private handleHardReset = (): void => {
     Object.keys(localStorage).forEach((key) => {

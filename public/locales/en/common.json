@@ -101,9 +101,9 @@
     "details": "Error Details"
   },
   "hubError": {
-    "title": "This view could not be loaded",
-    "description": "An unexpected error occurred while rendering this section. Your other data is unaffected.",
-    "retry": "Try Again"
+    "title": "This area did not load",
+    "description": "There may be a new version, or the connection was lost. Load the app again. Your library and settings stay as they are.",
+    "retry": "Load again"
   },
   "geminiKeyPrompt": {
     "openSettings": "Open AI Settings"
