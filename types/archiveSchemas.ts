@@ -23,29 +23,37 @@ const mediaTypeValues = [
   'web',
 ] as const;
 
-export const mediaTypeSchema = z.enum(mediaTypeValues);
+/** Live concerts have a type of their own. They are audio, and an unknown type must not hide a find. */
+export const mediaTypeSchema = z.preprocess(
+  (type) => (type === 'etree' ? 'audio' : type),
+  z.enum(mediaTypeValues).catch('data'),
+);
 
 const optionalStringOrStringArray = z.union([z.string(), z.array(z.string())]).optional();
 
+const optionalNumber = z.coerce.number().optional().catch(undefined);
+
+/** Lenient on purpose: one odd entry would otherwise cost the whole list. */
 export const archiveItemSummarySchema = z
   .object({
     identifier: z.string(),
-    title: z.string(),
+    title: optionalStringOrStringArray,
     thumbnail: z.string().optional(),
     creator: optionalStringOrStringArray,
     publicdate: z.string().optional(),
     year: z.coerce.string().optional(),
     mediatype: mediaTypeSchema.optional(),
     uploader: z.string().optional(),
-    'access-restricted-item': z.enum(['true', 'false']).optional(),
-    downloads: z.coerce.number().optional(),
-    week: z.coerce.number().optional(),
-    avg_rating: z.coerce.number().optional(),
+    'access-restricted-item': z.enum(['true', 'false']).optional().catch(undefined),
+    downloads: optionalNumber,
+    week: optionalNumber,
+    avg_rating: optionalNumber,
     reviewdate: z.string().optional(),
     reviewtitle: z.string().optional(),
     reviewbody: z.string().optional(),
   })
-  .passthrough();
+  .passthrough()
+  .transform((doc) => ({ ...doc, title: [doc.title].flat()[0] ?? doc.identifier }));
 
 export const archiveSearchResponseSchema = z.object({
   response: z.object({

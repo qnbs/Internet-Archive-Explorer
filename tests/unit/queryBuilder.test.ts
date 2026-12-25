@@ -15,7 +15,7 @@ describe('buildArchiveQuery', () => {
   it('joins words and filters', () => {
     const facets = { mediaType: new Set([MediaType.Movies, MediaType.Audio]), language: 'German' };
     expect(buildArchiveQuery({ text: ' moon ', facets })).toBe(
-      '(moon) AND mediatype:(movies OR audio) AND language:("German")',
+      '(moon) AND mediatype:(movies OR audio OR etree) AND language:("German")',
     );
   });
 });
