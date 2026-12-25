@@ -51,7 +51,7 @@ export const CommitField: React.FC<CommitFieldProps> = ({
         value={text}
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
-        onKeyDown={(event) => event.key === 'Enter' && commit()}
+        onKeyDown={(event) => event.key === 'Enter' && !event.nativeEvent.isComposing && commit()}
         inputMode={inputMode}
         placeholder={placeholder}
         aria-invalid={isInvalid}

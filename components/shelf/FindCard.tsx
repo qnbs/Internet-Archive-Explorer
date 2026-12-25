@@ -48,7 +48,9 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
             className={`rounded-t ${COVER_HEIGHT} ${width} group-focus-visible:outline group-focus-visible:outline-[3px] group-focus-visible:outline-offset-2 group-focus-visible:outline-board`}
           />
         </span>
-        <span className="flex items-start gap-2 border-t-[3px] border-board px-2">
+        <span
+          className={`flex items-start gap-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : 'pr-2'}`}
+        >
           <KindLabel kind={kind} />
           {isRestricted && (
             <span className="pt-1 text-[13px] leading-none text-soft">{t('itemCard:borrow')}</span>

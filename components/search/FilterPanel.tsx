@@ -15,7 +15,7 @@ const OPTION =
 const optionClass = (isChosen: boolean) =>
   `${OPTION} ${isChosen ? 'border-board bg-label font-semibold !text-label-ink' : 'border-edge hover:border-board'}`;
 
-const isYear = (text: string): boolean => /^\d{4}$/.test(text);
+const isYear = (text: string): boolean => /^[1-9]\d{3}$/.test(text);
 
 const toggled = (types: Set<MediaType>, type: MediaType): Set<MediaType> => {
   const next = new Set(types);

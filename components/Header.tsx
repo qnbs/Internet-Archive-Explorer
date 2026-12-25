@@ -63,7 +63,10 @@ const FilterButton: React.FC = () => {
   useEffect(() => {
     if (!isOpen) return;
     const closeOutside = (event: MouseEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (wrapperRef.current?.contains(event.target as Node)) return;
+      // Leaving a field passes its text on. Not every browser does that for a field that is removed.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      setIsOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeAndFocusButton();

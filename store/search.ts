@@ -39,15 +39,26 @@ export const hasActiveSearchAtom = atom(
   (get) => get(searchQueryAtom).trim() !== '' || get(activeFilterCountAtom) > 0,
 );
 
+/** All finds were asked for, without words or filters. */
+export const isBrowsingAllAtom = atom(false);
+
 export const clearFiltersAtom = atom(null, (_get, set) => {
   set(facetsAtom, ({ sort }) => ({ ...defaultFacets, sort }));
 });
 
 /** Goes to the finds from any view. */
 export const showResultsAtom = atom(null, (get, set) => {
+  set(isBrowsingAllAtom, true);
   if (get(activeViewAtom) === 'explore') return;
   set(searchNavigationPendingAtom, true);
   set(activeViewAtom, 'explore');
+});
+
+/** Back to the start page. */
+export const leaveSearchAtom = atom(null, (_get, set) => {
+  set(searchQueryAtom, '');
+  set(facetsAtom, defaultFacets);
+  set(isBrowsingAllAtom, false);
 });
 
 // --- Search History ---

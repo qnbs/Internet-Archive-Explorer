@@ -23,5 +23,6 @@
     "newest": "Newly added",
     "oldest": "Oldest works"
   },
-  "yearHint": "Four digits, for example 1965"
+  "yearHint": "Four digits, for example 1965",
+  "data": "Data"
 }

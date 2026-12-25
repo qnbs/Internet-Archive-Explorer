@@ -8,7 +8,12 @@ import { ResultsHeader } from '@/components/search/ResultsHeader';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { activeViewAtom } from '@/store/app';
 import { libraryItemIdentifiersAtom } from '@/store/favorites';
-import { activeFilterCountAtom, defaultFacets, facetsAtom } from '@/store/search';
+import {
+  activeFilterCountAtom,
+  defaultFacets,
+  facetsAtom,
+  isBrowsingAllAtom,
+} from '@/store/search';
 import { MediaType } from '@/types';
 
 vi.mock('@/hooks/useLanguage', () => {
@@ -74,6 +79,14 @@ describe('FilterPanel', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('does not take 0000 for a year', () => {
+    show(<FilterPanel onClose={vi.fn()} />);
+    const from = screen.getByLabelText('searchPopover:from');
+    fireEvent.change(from, { target: { value: '0000' } });
+    fireEvent.blur(from);
+    expect(from.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('clears the filters but keeps the order', () => {
     store.set(facetsAtom, { ...defaultFacets, language: 'German', sort: 'oldest' });
     show(<FilterPanel onClose={vi.fn()} />);
@@ -88,11 +101,19 @@ describe('FilterPanel', () => {
     show(<FilterPanel onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'searchPopover:showResults' }));
     expect(store.get(activeViewAtom)).toBe('explore');
+    expect(store.get(isBrowsingAllAtom)).toBe(true);
     expect(onClose).toHaveBeenCalledOnce();
   });
 });
 
 describe('search results', () => {
+  it('shows a filter that only a link can set', () => {
+    store.set(facetsAtom, { ...defaultFacets, mediaType: new Set([MediaType.Web]) });
+    show(<ActiveFilters />);
+    fireEvent.click(screen.getByRole('button', { name: 'itemCard:kinds.web' }));
+    expect(store.get(facetsAtom).mediaType.size).toBe(0);
+  });
+
   it('takes single filters away', () => {
     store.set(facetsAtom, { ...defaultFacets, yearStart: 1900, yearEnd: 1910, language: 'German' });
     show(

@@ -12,8 +12,14 @@ import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
 import { useTrendingItems } from '@/hooks/useTrendingItems';
-import { activeFilterCountAtom, clearFiltersAtom, hasActiveSearchAtom } from '@/store/search';
+import {
+  activeFilterCountAtom,
+  clearFiltersAtom,
+  hasActiveSearchAtom,
+  isBrowsingAllAtom,
+} from '@/store/search';
 import { showExplorerHubAtom } from '@/store/settings';
+import { focusMainContent } from '@/utils/focus';
 
 const HomeHub: React.FC = () => {
   const { t } = useLanguage();
@@ -49,7 +55,14 @@ const SearchResults: React.FC = () => {
         onRetry={handleRetry}
         emptyAction={
           filterCount > 0 && (
-            <button type="button" onClick={clearFilters} className={SECONDARY_ACTION}>
+            <button
+              type="button"
+              onClick={() => {
+                focusMainContent();
+                clearFilters();
+              }}
+              className={SECONDARY_ACTION}
+            >
               {t('searchPopover:clear')}
             </button>
           )
@@ -63,7 +76,8 @@ const ExplorerView: React.FC = () => {
   useSearchUrlSync();
   const showHub = useAtomValue(showExplorerHubAtom);
   const hasActiveSearch = useAtomValue(hasActiveSearchAtom);
-  return showHub && !hasActiveSearch ? <HomeHub /> : <SearchResults />;
+  const isBrowsingAll = useAtomValue(isBrowsingAllAtom);
+  return showHub && !hasActiveSearch && !isBrowsingAll ? <HomeHub /> : <SearchResults />;
 };
 
 export default ExplorerView;

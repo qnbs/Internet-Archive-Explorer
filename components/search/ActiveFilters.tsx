@@ -1,10 +1,12 @@
 import { useAtom } from 'jotai';
 import type React from 'react';
 import { CloseIcon } from '@/components/Icons';
+import { kindOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
 import { facetsAtom } from '@/store/search';
 import type { Facets } from '@/types';
-import { KIND_OPTIONS, nameOfLanguage } from './filterOptions';
+import { focusMainContent } from '@/utils/focus';
+import { nameOfLanguage } from './filterOptions';
 
 interface ActiveFilter {
   id: string;
@@ -24,13 +26,15 @@ const listFilters = (
   t: (key: string) => string,
   language: string,
 ): ActiveFilter[] => {
-  const kinds = KIND_OPTIONS.filter(({ type }) => facets.mediaType.has(type)).map(
-    ({ type, kind }) => ({
-      id: type,
-      label: t(`itemCard:kinds.${kind}`),
-      without: { mediaType: new Set([...facets.mediaType].filter((other) => other !== type)) },
-    }),
-  );
+  // A link can ask for types that the panel does not offer.
+  const kinds = [...facets.mediaType].map((type) => ({
+    id: type,
+    label:
+      type === 'data'
+        ? t('searchPopover:data')
+        : t(`itemCard:kinds.${kindOf({ mediatype: type })}`),
+    without: { mediaType: new Set([...facets.mediaType].filter((other) => other !== type)) },
+  }));
   const others: (ActiveFilter | false | undefined | 0 | '')[] = [
     (facets.yearStart || facets.yearEnd) && {
       id: 'years',
@@ -59,8 +63,9 @@ const listFilters = (
 /** Moves the focus to a neighbour before a chip disappears, or to the page after the last one. */
 const passFocusOn = (chip: Element | null) => {
   const neighbour = chip?.nextElementSibling ?? chip?.previousElementSibling;
-  const next = neighbour?.querySelector('button') ?? document.getElementById('main-content');
-  next?.focus({ preventScroll: neighbour === undefined || neighbour === null });
+  const next = neighbour?.querySelector('button');
+  if (next) next.focus();
+  else focusMainContent();
 };
 
 /** What narrows the search right now, each with a way to take it away. */
