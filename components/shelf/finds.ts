@@ -1,5 +1,6 @@
 import type { MediaObjectName } from '@/components/icons/MediaObject';
-import type { ArchiveItemSummary } from '@/types';
+import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import { toList, yearOfWork } from '@/utils/itemFacts';
 
 export type FindKind = 'film' | 'audio' | 'book' | 'image' | 'game' | 'web' | 'collection';
 
@@ -32,3 +33,9 @@ export const creditOf = ({ creator, year }: ArchiveItemSummary): string => {
   const names = Array.isArray(creator) ? creator.join(', ') : creator;
   return [names, year].filter(Boolean).join(', ');
 };
+
+/** Who made it and when. The full record of the archive knows more than a search result. */
+export const creditLine = (item: ArchiveItemSummary, record: ArchiveMetadata | null): string =>
+  record
+    ? [...toList(record.metadata.creator), yearOfWork(record.metadata)].filter(Boolean).join(', ')
+    : creditOf(item);

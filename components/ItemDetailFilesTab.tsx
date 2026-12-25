@@ -1,45 +1,56 @@
-import React from 'react';
+import { Download } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
 import type { ArchiveFile } from '@/types';
 import { formatBytes } from '@/utils/formatter';
-import { FileIcon } from './Icons';
+import { fileUrl } from '@/utils/itemFacts';
+import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface ItemDetailFilesTabProps {
   files: ArchiveFile[];
   itemIdentifier: string;
 }
 
+/** Some finds have thousands of files. */
+const SHOWN_AT_FIRST = 20;
+
 export const ItemDetailFilesTab: React.FC<ItemDetailFilesTabProps> = ({
   files,
   itemIdentifier,
 }) => {
-  const filteredFiles = files.filter((f) => f.format !== 'Metadata' && f.format !== 'Item Image');
+  const { t } = useLanguage();
+  const [showsAll, setShowsAll] = useState(false);
+  const listed = files.filter(({ format }) => format !== 'Metadata' && format !== 'Item Image');
+  const shown = showsAll ? listed : listed.slice(0, SHOWN_AT_FIRST);
 
   return (
-    <div className="max-h-80 overflow-y-auto bg-gray-50 dark:bg-gray-900/50 rounded-lg p-2 space-y-2 border border-gray-200 dark:border-gray-700">
-      {filteredFiles.map((file: ArchiveFile) => (
-        <a
-          key={file.name}
-          href={`https://archive.org/download/${itemIdentifier}/${encodeURIComponent(file.name)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between p-3 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors"
-        >
-          <div className="flex items-center space-x-3 truncate">
-            <FileIcon />
-            <span className="truncate text-gray-800 dark:text-gray-300 text-sm" title={file.name}>
-              {file.name}
-            </span>
-          </div>
-          <div className="flex items-center space-x-4 flex-shrink-0 ml-4">
-            <span className="text-xs text-gray-500 dark:text-gray-500">
-              {formatBytes(file.size)}
-            </span>
-            <span className="text-xs font-mono bg-gray-100 text-cyan-800 dark:bg-gray-600 dark:text-cyan-300 px-2 py-0.5 rounded">
-              {file.format}
-            </span>
-          </div>
-        </a>
-      ))}
+    <div className="space-y-4">
+      <ul className="divide-y divide-line">
+        {shown.map(({ name, format, size }) => (
+          <li key={name}>
+            <a
+              href={fileUrl(itemIdentifier, name)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 items-center gap-3 py-2 hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
+            >
+              <Download className="h-5 w-5 shrink-0 text-link" aria-hidden />
+              <span className="min-w-0">
+                <span className="block font-semibold [overflow-wrap:anywhere]">{name}</span>
+                <span className="block text-sm text-soft">
+                  {[format, Number(size) > 0 && formatBytes(size)].filter(Boolean).join(', ')}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {shown.length < listed.length && (
+        <button type="button" onClick={() => setShowsAll(true)} className={SECONDARY_ACTION}>
+          {t('modals:details.allFiles', { count: listed.length })}
+        </button>
+      )}
     </div>
   );
 };

@@ -1,16 +1,22 @@
 import { useAtomValue } from 'jotai';
-import React, { useId } from 'react';
+import type React from 'react';
+import { useId } from 'react';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
+import type { ItemDetailTab } from '@/hooks/useItemDetail';
 import { useLanguage } from '@/hooks/useLanguage';
 import { enableAiFeaturesAtom } from '@/store/settings';
-import type { ArchiveItemSummary } from '@/types';
+import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { AIToolsTab } from './AIToolsTab';
+import { ItemActions } from './detail/ItemActions';
+import { ItemFacts } from './detail/ItemFacts';
+import { ItemStage } from './detail/ItemStage';
 import { ItemDetailDescriptionTab } from './ItemDetailDescriptionTab';
 import { ItemDetailFilesTab } from './ItemDetailFilesTab';
-import { ItemDetailRelatedTab } from './ItemDetailRelatedTab';
-import { ItemDetailSidebar } from './ItemDetailSidebar';
-import { ItemDetailTabs } from './ItemDetailTabs';
+import { RelatedItems } from './RelatedItems';
 import { Spinner } from './Spinner';
+import { EmptyState } from './ui/EmptyState';
+import { SECONDARY_ACTION } from './ui/formStyles';
+import { TabPanel, Tabs } from './ui/Tabs';
 
 interface ItemDetailLayoutProps {
   onCreatorSelect: (creator: string) => void;
@@ -19,95 +25,100 @@ interface ItemDetailLayoutProps {
   onClose: () => void;
 }
 
+const DetailTabs: React.FC<{ metadata: ArchiveMetadata; onClose: () => void }> = ({
+  metadata,
+  onClose,
+}) => {
+  const { t } = useLanguage();
+  const { item, activeTab, setActiveTab, plainText, isLoadingText, textError } =
+    useItemDetailContext();
+  const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
+  const idBase = useId();
+
+  const tabs: { id: ItemDetailTab; label: string }[] = [
+    { id: 'description', label: t('modals:details.about') },
+    { id: 'files', label: t('common:files') },
+    { id: 'related', label: t('common:related') },
+  ];
+  if (item.mediatype === 'texts' && isAiEnabled) {
+    tabs.push({ id: 'ai', label: t('common:aiAnalysis') });
+  }
+
+  const panels: Readonly<Record<ItemDetailTab, () => React.ReactNode>> = {
+    description: () => <ItemDetailDescriptionTab description={metadata.metadata.description} />,
+    files: () => <ItemDetailFilesTab files={metadata.files} itemIdentifier={item.identifier} />,
+    related: () => <RelatedItems metadata={metadata} currentItemIdentifier={item.identifier} />,
+    ai: () => (
+      <AIToolsTab
+        item={item}
+        textContent={plainText}
+        isLoadingText={isLoadingText}
+        textError={textError}
+        onClose={onClose}
+      />
+    ),
+  };
+
+  return (
+    <div className="min-w-0 space-y-4">
+      <Tabs
+        idBase={idBase}
+        label={t('modals:details.sections')}
+        tabs={tabs}
+        active={activeTab}
+        onChange={setActiveTab}
+      />
+      <TabPanel idBase={idBase} id={activeTab}>
+        {panels[activeTab]()}
+      </TabPanel>
+    </div>
+  );
+};
+
+/** The find comes first: it is there at once, the rest follows when the archive has answered. */
 export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
   onCreatorSelect,
   onUploaderSelect,
   onEmulate,
   onClose,
 }) => {
-  const {
-    item,
-    metadata,
-    isLoading,
-    error,
-    activeTab,
-    setActiveTab,
-    plainText,
-    isLoadingText,
-    textError,
-    fetchMetadata,
-  } = useItemDetailContext();
+  const { metadata, isLoading, error, fetchMetadata } = useItemDetailContext();
   const { t } = useLanguage();
-  const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
-  const uniqueId = useId();
-
-  const renderTabContent = () => {
-    if (!metadata) return null;
-
-    return (
-      <div className="pt-2 animate-fade-in" key={activeTab}>
-        {activeTab === 'description' && (
-          <ItemDetailDescriptionTab description={metadata.metadata.description} />
-        )}
-        {activeTab === 'ai' && item.mediatype === 'texts' && enableAiFeatures && (
-          <AIToolsTab
-            item={item}
-            textContent={plainText}
-            isLoadingText={isLoadingText}
-            textError={textError}
-            onClose={onClose}
-          />
-        )}
-        {activeTab === 'files' && (
-          <ItemDetailFilesTab files={metadata.files} itemIdentifier={item.identifier} />
-        )}
-        {activeTab === 'related' && (
-          <ItemDetailRelatedTab metadata={metadata} currentItemIdentifier={item.identifier} />
-        )}
-      </div>
-    );
-  };
 
   return (
-    <div aria-busy={isLoading}>
-      {isLoading && (
-        <div className="flex justify-center items-center min-h-[40dvh]">
-          <Spinner size="lg" />
-        </div>
-      )}
-      {error && (
-        <div className="flex flex-col justify-center items-center min-h-[40dvh] text-center">
-          <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
-          <button
-            onClick={() => {
-              void fetchMetadata();
-            }}
-            className="px-4 py-2 bg-accent-700 text-white font-semibold rounded-lg hover:bg-accent-600 transition-colors touch-target-min"
-          >
-            {t('common:retry')}
-          </button>
-        </div>
-      )}
-      {metadata && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-1">
-            <ItemDetailSidebar
-              onEmulate={onEmulate}
-              onCreatorSelect={onCreatorSelect}
-              onUploaderSelect={onUploaderSelect}
-            />
+    <div
+      aria-busy={isLoading}
+      className="grid gap-x-6 gap-y-6 md:grid-cols-[minmax(0,1fr)_minmax(15rem,18rem)] md:items-start"
+    >
+      <div className="min-w-0 space-y-5">
+        <ItemStage />
+        <ItemActions onEmulate={onEmulate} />
+        {isLoading && (
+          <div className="flex justify-center py-10">
+            <Spinner size="lg" />
           </div>
-          <div className="md:col-span-2 space-y-4">
-            <ItemDetailTabs
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              showAiTab={item.mediatype === 'texts' && enableAiFeatures}
-              uniqueId={uniqueId}
-            />
-            {renderTabContent()}
-          </div>
-        </div>
-      )}
+        )}
+        {error && (
+          <EmptyState isError title={t('modals:details.loadFailed')} text={error}>
+            <button
+              type="button"
+              onClick={() => {
+                void fetchMetadata();
+              }}
+              className={SECONDARY_ACTION}
+            >
+              {t('common:retry')}
+            </button>
+          </EmptyState>
+        )}
+        {metadata?.metadata['access-restricted-item'] === 'true' && (
+          <p className="border-l-4 border-stripe pl-3">
+            {t('modals:details.restrictedAccessDesc')}
+          </p>
+        )}
+        {metadata && <DetailTabs metadata={metadata} onClose={onClose} />}
+      </div>
+      <ItemFacts onCreatorSelect={onCreatorSelect} onUploaderSelect={onUploaderSelect} />
     </div>
   );
 };

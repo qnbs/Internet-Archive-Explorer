@@ -12,7 +12,7 @@ export const ItemDetailDescriptionTab: React.FC<ItemDetailDescriptionTabProps> =
   const { t } = useLanguage();
 
   if (!description) {
-    return <p className="text-gray-500 dark:text-gray-400">{t('common:noDescription')}</p>;
+    return <p className="text-soft">{t('common:noDescription')}</p>;
   }
 
   const descriptionText = (
@@ -25,7 +25,7 @@ export const ItemDetailDescriptionTab: React.FC<ItemDetailDescriptionTabProps> =
     .filter((p) => p.length > 0);
 
   return (
-    <div className="text-gray-600 dark:text-gray-300 leading-relaxed space-y-3">
+    <div className="max-w-[68ch] space-y-3 leading-relaxed [overflow-wrap:anywhere] [&_a]:text-link [&_a]:underline">
       {paragraphs.map((p, index) => (
         <p key={index} dangerouslySetInnerHTML={{ __html: sanitizeHtml(p) }} />
       ))}

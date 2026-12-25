@@ -29,14 +29,14 @@ export type ModalTone = 'surface' | 'media';
 
 const TONES: Record<ModalTone, { panel: string; border: string; close: string }> = {
   surface: {
-    panel: 'bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100',
-    border: 'border-gray-200 dark:border-gray-700',
-    close: 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700',
+    panel: 'bg-page text-ink',
+    border: 'border-line',
+    close: 'text-ink hover:bg-raised focus-visible:outline-board',
   },
   media: {
     panel: 'bg-gray-950 text-white',
     border: 'border-white/15',
-    close: 'text-white/80 hover:bg-white/15 hover:text-white',
+    close: 'text-white/80 hover:bg-white/15 hover:text-white focus-visible:outline-white',
   },
 };
 
@@ -125,24 +125,27 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={describedBy}
-        className={`flex w-full flex-col overflow-hidden rounded-2xl shadow-2xl ${SIZES[size]} ${colors.panel}`}
+        className={`flex w-full flex-col overflow-hidden rounded-[10px] shadow-dialog ${SIZES[size]} ${colors.panel}`}
       >
         <header
           className={`flex shrink-0 items-center gap-2 border-b py-2 pl-4 pr-2 ${colors.border}`}
         >
           {leading}
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="line-clamp-2 break-words text-base font-bold sm:text-lg">
+            <h2
+              id={titleId}
+              className="line-clamp-5 hyphens-auto break-words [@media(max-height:480px)]:line-clamp-2 font-title text-[17px] font-bold leading-tight sm:text-xl"
+            >
               {title}
             </h2>
-            {subtitle && <p className="truncate text-sm opacity-75">{subtitle}</p>}
+            {subtitle && <p className="truncate opacity-80">{subtitle}</p>}
           </div>
           {actions}
           <button
             type="button"
             onClick={onClose}
             aria-label={closeLabel ?? t('common:close')}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${colors.close}`}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 ${colors.close}`}
           >
             <CloseIcon className="h-6 w-6" />
           </button>

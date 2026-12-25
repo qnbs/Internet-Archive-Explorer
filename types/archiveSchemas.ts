@@ -85,6 +85,9 @@ export const archiveMetadataSchema = z
         mediatype: mediaTypeSchema,
         description: optionalStringOrStringArray,
         licenseurl: z.string().optional(),
+        year: z.coerce.string().optional(),
+        date: z.string().optional(),
+        language: optionalStringOrStringArray,
         collection: z.union([z.string(), z.array(z.string())]).optional(),
         'access-restricted-item': z.enum(['true', 'false']).optional(),
       })
