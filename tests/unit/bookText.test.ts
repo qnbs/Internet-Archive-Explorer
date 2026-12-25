@@ -1,0 +1,47 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { getItemPlainText } from '@/services/archiveService';
+
+vi.mock('@/services/cacheService', () => ({ metadataCache: { get: vi.fn(), set: vi.fn() } }));
+
+const metadataWith = (...names: string[]) => ({
+  metadata: { identifier: 'book', title: 'Book', mediatype: 'texts', publicdate: '2020-01-01' },
+  files: names.map((name) => ({ name, format: 'Text', source: 'original' })),
+});
+const answerWith = (metadata: object) => {
+  const request = vi.fn(async (url: string) =>
+    String(url).includes('/metadata/')
+      ? Response.json(metadata)
+      : new Response(' Line one\r\nLine two '),
+  );
+  vi.stubGlobal('fetch', request);
+  return request;
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+it.each([
+  ['the recognized text', ['notes.txt', 'scan 1_djvu.txt'], 'scan%201_djvu.txt'],
+  ['an uploaded text', ['book_meta.txt', 'book.pdf', 'texts/19033.txt'], 'texts/19033.txt'],
+])('loads %s from the address for other websites', async (_name, files, path) => {
+  const request = answerWith(metadataWith(...files));
+  expect(await getItemPlainText('book')).toBe('Line one\nLine two');
+  expect(String(request.mock.calls[1][0])).toBe(`https://archive.org/cors/book/${path}`);
+});
+
+it('says so when there is no text', async () => {
+  answerWith(metadataWith('book.pdf'));
+  await expect(getItemPlainText('book')).rejects.toMatchObject({
+    i18nKey: 'common:serviceErrors.archiveNoText',
+    retryable: false,
+  });
+});
+
+it('tries again when the transfer breaks off in the middle', async () => {
+  const request = answerWith(metadataWith('book_djvu.txt'));
+  const broken = new Response('Line');
+  broken.text = () => Promise.reject(new TypeError('network error'));
+  request.mockResolvedValueOnce(Response.json(metadataWith('book_djvu.txt')));
+  request.mockResolvedValueOnce(broken);
+  expect(await getItemPlainText('book')).toBe('Line one\nLine two');
+  expect(request).toHaveBeenCalledTimes(3);
+});

@@ -3,7 +3,7 @@
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
  * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
-const CACHE_VERSION = 'v16';
+const CACHE_VERSION = 'v17';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
 const CACHE_API = `ia-explorer-api-${CACHE_VERSION}`;
 const CACHE_IMAGES = `ia-explorer-images-${CACHE_VERSION}`;
@@ -198,6 +198,19 @@ const putInCache = async (cacheName, request, response) => {
   await enforceBudgetsAfterPut(cacheName);
 };
 
+/**
+ * Stores a copy in the background. A full storage or a failing cache must never cost the answer
+ * itself. The copy is made right away, before the page starts to read the body.
+ */
+const storeCopy = (event, cacheName, request, response) => {
+  const copy = response.clone();
+  event.waitUntil(
+    putInCache(cacheName, request, copy).catch((error) =>
+      console.warn('[SW] Not stored:', request.url, error),
+    ),
+  );
+};
+
 /** Stale-while-revalidate for IA JSON/API responses */
 const handleApiStaleWhileRevalidate = (event, request) => {
   event.respondWith(
@@ -206,10 +219,8 @@ const handleApiStaleWhileRevalidate = (event, request) => {
       const cached = await cache.match(request);
 
       const networkPromise = timeoutFetch(request, API_NETWORK_TIMEOUT_MS)
-        .then(async (networkResponse) => {
-          if (networkResponse?.ok) {
-            await putInCache(CACHE_API, request, networkResponse);
-          }
+        .then((networkResponse) => {
+          if (networkResponse.ok) storeCopy(event, CACHE_API, request, networkResponse);
           return networkResponse;
         })
         .catch(() => null);
@@ -221,8 +232,8 @@ const handleApiStaleWhileRevalidate = (event, request) => {
       }
 
       const fresh = await networkPromise;
-      if (fresh?.ok) return responseForClient(fresh);
-      return offlineApiResponse();
+      // The page has to know whether something is missing or the archive is busy.
+      return fresh ? responseForClient(fresh) : offlineApiResponse();
     })(),
   );
 };
@@ -237,8 +248,8 @@ const handleImageCacheFirst = (event, request) => {
         touch(request.url);
         event.waitUntil(
           timeoutFetch(request)
-            .then(async (res) => {
-              if (res?.ok) await putInCache(CACHE_IMAGES, request, res);
+            .then((res) => {
+              if (res.ok) storeCopy(event, CACHE_IMAGES, request, res);
             })
             .catch(() => undefined),
         );
@@ -246,9 +257,7 @@ const handleImageCacheFirst = (event, request) => {
       }
       try {
         const networkResponse = await timeoutFetch(request);
-        if (networkResponse?.ok) {
-          await putInCache(CACHE_IMAGES, request, networkResponse);
-        }
+        if (networkResponse.ok) storeCopy(event, CACHE_IMAGES, request, networkResponse);
         return networkResponse;
       } catch (e) {
         console.error('[SW] Image fetch failed:', e);
@@ -265,9 +274,9 @@ const handleStaticStaleWhileRevalidate = (event, request) => {
       const cache = await caches.open(CACHE_STATIC);
       const cached = await cache.match(request);
       const fetchPromise = timeoutFetch(request)
-        .then(async (networkResponse) => {
-          if (networkResponse?.status === 200) {
-            await putInCache(CACHE_STATIC, request, networkResponse);
+        .then((networkResponse) => {
+          if (networkResponse.status === 200) {
+            storeCopy(event, CACHE_STATIC, request, networkResponse);
           }
           return networkResponse;
         })
