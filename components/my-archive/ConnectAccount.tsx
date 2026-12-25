@@ -17,7 +17,7 @@ const profileOf = (name: string, account: string): Profile => {
     first?.toLowerCase() === second.toLowerCase();
   const curatedData =
     UPLOADER_DATA.find(({ searchUploader }) => isSame(searchUploader, account)) ??
-    (account === name
+    (isSame(account, name)
       ? UPLOADER_DATA.find(
           (known) => isSame(known.username, name) || isSame(known.screenname, name),
         )
@@ -60,7 +60,7 @@ const NameForm: React.FC<NameFormProps> = ({ initialName, isSearching, onSearch 
           type="submit"
           disabled={!name.trim()}
           aria-disabled={isSearching}
-          className={`${PRIMARY_ACTION} shrink-0`}
+          className={`${PRIMARY_ACTION} shrink-0 aria-disabled:opacity-50`}
         >
           {t(isSearching ? 'myArchive:connect.searching' : 'myArchive:connect.button')}
         </button>
@@ -171,7 +171,7 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
       </header>
       <NameForm initialName={name} isSearching={isLoading} onSearch={search} />
       <div aria-live="polite">
-        {!isAsking && numFound === 0 && (
+        {!isAsking && !error && numFound === 0 && (
           <EmptyState
             isCompact
             title={t('myArchive:connect.errorTitle')}
