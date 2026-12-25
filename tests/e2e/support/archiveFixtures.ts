@@ -62,7 +62,7 @@ const fulfillArchive = (route: Route) => {
   if (pathname.startsWith('/embed/')) {
     return route.fulfill({ contentType: 'text/html', body: '<p>Embed fixture</p>' });
   }
-  if (pathname.startsWith('/stream/')) {
+  if (pathname.startsWith('/cors/')) {
     return route.fulfill({
       contentType: 'text/plain',
       headers: { 'access-control-allow-origin': '*' },

@@ -218,53 +218,74 @@ export const getItemMetadata = async (
   return data as ArchiveMetadata;
 };
 
-export const getItemPlainText = (
+/** The recognized text of a scanned book, or else a text file that was uploaded. */
+const findTextFile = (files: ArchiveMetadata['files'] = []): string | undefined => {
+  const texts = files.filter(({ name }) => /\.txt$/i.test(name) && !/_meta\.txt$/i.test(name));
+  const scanned = texts.find(({ name }) => /_djvu\.txt$/i.test(name));
+  return (scanned ?? texts[0])?.name;
+};
+
+/** The transfer of a long text can break off in the middle, after `fetchWithRetry` is done. */
+const readTextFile = async (
+  url: string,
   identifier: string,
   options?: ArchiveRequestOptions,
-): Promise<string> =>
-  withArchiveOrgConcurrency(async () => {
-    const txtUrl = `${API_BASE_URL}/stream/${identifier}/${identifier}_djvu.txt`;
-    const fetchInit = { signal: options?.signal };
+  triesLeft = 2,
+): Promise<string> => {
+  const response = await fetchWithRetry(
+    url,
+    { signal: options?.signal },
+    2,
+    1000,
+    REQUEST_TIMEOUT_MS,
+  );
+  recordCacheAge(response);
+  if (!response.ok) {
+    throw new ArchiveServiceError(
+      `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
+      response.status,
+      undefined,
+      httpStatusAllowsRetry(response.status),
+    );
+  }
+  try {
+    return await response.text();
+  } catch (error) {
+    if (triesLeft === 0 || !(error instanceof TypeError)) throw error;
+    await delay(VALIDATION_BACKOFF_MS);
+    return readTextFile(url, identifier, options, triesLeft - 1);
+  }
+};
 
+/**
+ * Loads the text of a book. `/cors/` is the address for other websites: `/stream/` answers with a
+ * web page that browsers do not hand over, and `/download/` leads to servers the CSP does not allow.
+ */
+export const getItemPlainText = async (
+  identifier: string,
+  options?: ArchiveRequestOptions,
+): Promise<string> => {
+  const { files } = await getItemMetadata(identifier, options);
+  const name = findTextFile(files);
+  if (!name) {
+    throw new ArchiveServiceError(
+      `There is no plain text for ${identifier}.`,
+      404,
+      SERVICE_I18N.archive.noText,
+      false,
+    );
+  }
+  const path = name.split('/').map(encodeURIComponent).join('/');
+  const url = `${API_BASE_URL}/cors/${encodeURIComponent(identifier)}/${path}`;
+
+  return withArchiveOrgConcurrency(async () => {
     try {
-      const response = await fetchWithRetry(txtUrl, fetchInit, 2, 1000, REQUEST_TIMEOUT_MS);
-      recordCacheAge(response);
-      if (!response.ok) {
-        if (response.status === 404) {
-          const fallbackResponse = await fetchWithRetry(
-            `${API_BASE_URL}/stream/${identifier}/${identifier}.txt`,
-            fetchInit,
-            2,
-            1000,
-            REQUEST_TIMEOUT_MS,
-          );
-          if (fallbackResponse.ok) {
-            recordCacheAge(fallbackResponse);
-            return (await fallbackResponse.text()).replace(/(\r\n|\n|\r)/gm, '\n').trim();
-          }
-
-          throw new ArchiveServiceError(
-            `Failed to fetch plain text for ${identifier}. Status: ${fallbackResponse.status}`,
-            fallbackResponse.status,
-            undefined,
-            httpStatusAllowsRetry(fallbackResponse.status),
-          );
-        }
-
-        throw new ArchiveServiceError(
-          `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
-          response.status,
-          undefined,
-          httpStatusAllowsRetry(response.status),
-        );
-      }
-
-      const text = await response.text();
-      return text.replace(/(\r\n|\n|\r)/gm, '\n').trim();
+      return (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
     } catch (error) {
       return handleFetchError(error, `plain text for ${identifier}`);
     }
   });
+};
 
 export const searchWaybackMachine = async (url: string): Promise<WaybackResponse> => {
   const cdxUrl = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&fl=timestamp,original&collapse=digest`;

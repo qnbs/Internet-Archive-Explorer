@@ -75,7 +75,8 @@
   },
   "serviceErrors": {
     "archiveValidation": "The Internet Archive returned data in an unexpected format.",
-    "archiveInvalidJson": "The Internet Archive response could not be read."
+    "archiveInvalidJson": "The Internet Archive response could not be read.",
+    "archiveNoText": "There is no readable text for this find."
   },
   "aiErrors": {
     "invalidKey": "The AI service did not accept your key. Check it in the settings.",
