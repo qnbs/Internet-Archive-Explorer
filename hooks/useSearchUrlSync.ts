@@ -2,7 +2,7 @@ import { useAtom } from 'jotai';
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { facetsAtom, searchNavigationPendingAtom, searchQueryAtom } from '@/store/search';
-import type { Availability, Facets, MediaType } from '@/types';
+import type { Availability, Facets, MediaType, SearchSort } from '@/types';
 import { acknowledgeSearchParams, patchSearchParams } from '@/utils/urlParamsSync';
 
 const QUERY_PARAM = 'q';
@@ -12,6 +12,7 @@ const LANGUAGE_PARAM = 'language';
 const YEAR_START_PARAM = 'yearStart';
 const YEAR_END_PARAM = 'yearEnd';
 const COLLECTION_PARAM = 'collection';
+const SORT_PARAM = 'sort';
 
 const SEARCH_PARAM_KEYS = [
   QUERY_PARAM,
@@ -21,6 +22,7 @@ const SEARCH_PARAM_KEYS = [
   YEAR_START_PARAM,
   YEAR_END_PARAM,
   COLLECTION_PARAM,
+  SORT_PARAM,
 ] as const;
 
 const VALID_MEDIA_TYPES = new Set<string>([
@@ -52,6 +54,12 @@ function parseAvailabilityParam(value: string | null): Availability {
   return 'all';
 }
 
+const VALID_SORTS = new Set<string>(['popular', 'newest', 'oldest']);
+
+function parseSortParam(value: string | null): SearchSort | undefined {
+  return value && VALID_SORTS.has(value) ? (value as SearchSort) : undefined;
+}
+
 function parseNumberParam(value: string | null): number | undefined {
   if (!value) return undefined;
   const parsed = Number(value);
@@ -66,6 +74,7 @@ function facetsFromSearchParams(searchParams: URLSearchParams): Facets {
     yearStart: parseNumberParam(searchParams.get(YEAR_START_PARAM)),
     yearEnd: parseNumberParam(searchParams.get(YEAR_END_PARAM)),
     collection: searchParams.get(COLLECTION_PARAM) ?? undefined,
+    sort: parseSortParam(searchParams.get(SORT_PARAM)),
   };
 }
 
@@ -84,7 +93,8 @@ function isSameFacets(a: Facets, b: Facets): boolean {
     a.language === b.language &&
     a.yearStart === b.yearStart &&
     a.yearEnd === b.yearEnd &&
-    a.collection === b.collection
+    a.collection === b.collection &&
+    a.sort === b.sort
   );
 }
 
@@ -104,46 +114,20 @@ function applySearchStateToParams(
   searchQuery: string,
   facets: Facets,
 ): void {
-  if (searchQuery.trim()) {
-    params.set(QUERY_PARAM, searchQuery.trim());
-  } else {
-    params.delete(QUERY_PARAM);
-  }
-
-  if (facets.mediaType.size > 0) {
-    params.set(MEDIA_TYPE_PARAM, Array.from(facets.mediaType).join(','));
-  } else {
-    params.delete(MEDIA_TYPE_PARAM);
-  }
-
-  if (facets.availability !== 'all') {
-    params.set(AVAILABILITY_PARAM, facets.availability);
-  } else {
-    params.delete(AVAILABILITY_PARAM);
-  }
-
-  if (facets.language) {
-    params.set(LANGUAGE_PARAM, facets.language);
-  } else {
-    params.delete(LANGUAGE_PARAM);
-  }
-
-  if (facets.yearStart !== undefined) {
-    params.set(YEAR_START_PARAM, String(facets.yearStart));
-  } else {
-    params.delete(YEAR_START_PARAM);
-  }
-
-  if (facets.yearEnd !== undefined) {
-    params.set(YEAR_END_PARAM, String(facets.yearEnd));
-  } else {
-    params.delete(YEAR_END_PARAM);
-  }
-
-  if (facets.collection) {
-    params.set(COLLECTION_PARAM, facets.collection);
-  } else {
-    params.delete(COLLECTION_PARAM);
+  const values: Record<(typeof SEARCH_PARAM_KEYS)[number], string | undefined> = {
+    [QUERY_PARAM]: searchQuery.trim(),
+    [MEDIA_TYPE_PARAM]: Array.from(facets.mediaType).join(','),
+    [AVAILABILITY_PARAM]: facets.availability === 'all' ? undefined : facets.availability,
+    [LANGUAGE_PARAM]: facets.language,
+    [YEAR_START_PARAM]: facets.yearStart?.toString(),
+    [YEAR_END_PARAM]: facets.yearEnd?.toString(),
+    [COLLECTION_PARAM]: facets.collection,
+    [SORT_PARAM]: facets.sort,
+  };
+  for (const key of SEARCH_PARAM_KEYS) {
+    const value = values[key];
+    if (value) params.set(key, value);
+    else params.delete(key);
   }
 }
 
@@ -163,6 +147,7 @@ function getStateSearchSlice(searchQuery: string, facets: Facets): string {
  * - `?language=<language>`
  * - `?yearStart=<year>&yearEnd=<year>`
  * - `?collection=<collection>`
+ * - `?sort=popular|newest|oldest`
  *
  * Empty/default values are removed from the URL. Only search-owned query parameters
  * are read and mutated so view/modal URL-sync hooks are never clobbered.

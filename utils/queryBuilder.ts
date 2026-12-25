@@ -1,4 +1,4 @@
-import type { Facets } from '@/types';
+import type { Facets, SearchSort } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 
 interface QueryOptions {
@@ -6,6 +6,14 @@ interface QueryOptions {
   text?: string;
   facets?: Partial<Facets>;
 }
+
+/** The year of the work, not of the upload. The order in which the years were typed is free. */
+const yearRange = ({ yearStart, yearEnd }: Partial<Facets>): string | null => {
+  if (!yearStart && !yearEnd) return null;
+  const isReversed = !!yearStart && !!yearEnd && yearStart > yearEnd;
+  const [first, last] = isReversed ? [yearEnd, yearStart] : [yearStart, yearEnd];
+  return `year:[${first || '*'} TO ${last || '*'}]`;
+};
 
 /** Live concerts are audio with a type of their own. */
 const SEARCH_TYPES: ReadonlyMap<string, string> = new Map([['audio', 'audio OR etree']]);
@@ -36,13 +44,8 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
       queryParts.push(`mediatype:(${mediaTypes})`);
     }
 
-    if (facets.yearStart && facets.yearEnd) {
-      queryParts.push(`publicdate:[${facets.yearStart} TO ${facets.yearEnd}]`);
-    } else if (facets.yearStart) {
-      queryParts.push(`publicdate:[${facets.yearStart} TO 9999]`);
-    } else if (facets.yearEnd) {
-      queryParts.push(`publicdate:[0000 TO ${facets.yearEnd}]`);
-    }
+    const years = yearRange(facets);
+    if (years) queryParts.push(years);
 
     if (facets.collection) {
       queryParts.push(`collection:("${escapeArchiveQueryLiteral(facets.collection)}")`);
@@ -60,4 +63,16 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
   }
 
   return queryParts.join(' AND ');
+};
+
+const SORT_FIELDS: Readonly<Record<Exclude<SearchSort, 'relevance'>, string>> = {
+  popular: '-downloads',
+  newest: '-publicdate',
+  oldest: 'date',
+};
+
+/** The order for the API. Without search words nothing can match best, so popular finds lead. */
+export const buildArchiveSort = (sort: SearchSort = 'relevance', text = ''): string[] => {
+  if (sort !== 'relevance') return [SORT_FIELDS[sort]];
+  return text.trim() ? [] : [SORT_FIELDS.popular];
 };

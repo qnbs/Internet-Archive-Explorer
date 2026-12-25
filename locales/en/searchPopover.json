@@ -1,15 +1,28 @@
 {
-  "mediaType": "Media Type",
-  "yearRange": "Year Range",
+  "mediaType": "Kind of find",
+  "yearRange": "Year of the work",
   "from": "From",
-  "to": "To",
+  "to": "Until",
   "collection": "Collection",
-  "collectionPlaceholder": "e.g., prelinger",
+  "collectionPlaceholder": "e.g. prelinger",
   "availability": "Availability",
   "availabilities": {
     "all": "All Items",
     "free": "Freely Available",
     "borrowable": "Borrowable Only"
   },
-  "language": "Language"
+  "language": "Language",
+  "anyLanguage": "Any language",
+  "showResults": "Show finds",
+  "clear": "Clear filters",
+  "remove": "Remove filter {{name}}",
+  "sort": "Order",
+  "sorts": {
+    "relevance": "Best match",
+    "popular": "Most viewed",
+    "newest": "Newly added",
+    "oldest": "Oldest works"
+  },
+  "yearHint": "Four digits, for example 1965",
+  "data": "Data"
 }

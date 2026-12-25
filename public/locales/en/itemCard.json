@@ -14,5 +14,8 @@
     "web": "Web page",
     "collection": "Collection"
   },
-  "borrow": "To borrow"
+  "borrow": "To borrow",
+  "views_one": "{{formattedCount}} view",
+  "views_other": "{{formattedCount}} views",
+  "save": "Save {{title}}"
 }

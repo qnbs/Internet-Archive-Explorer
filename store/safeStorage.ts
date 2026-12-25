@@ -49,6 +49,11 @@ export const safeJotaiSyncStorage = {
  * @returns A Jotai atom that syncs with localStorage safely.
  */
 export function safeAtomWithStorage<Value>(key: string, initialValue: Value) {
-  const storage = isIndexedDbPersistKey(key) ? indexedDbJotaiSyncStorage : safeJotaiSyncStorage;
-  return atomWithStorage(key, initialValue, storage as SyncStorage<Value>);
+  const isInIndexedDb = isIndexedDbPersistKey(key);
+  const storage = isInIndexedDb ? indexedDbJotaiSyncStorage : safeJotaiSyncStorage;
+  // Read localStorage at once, so the first render already has the stored language and theme.
+  // IndexedDB is filled later, during startup; those atoms read it when they are mounted.
+  return atomWithStorage(key, initialValue, storage as SyncStorage<Value>, {
+    getOnInit: !isInIndexedDb,
+  });
 }

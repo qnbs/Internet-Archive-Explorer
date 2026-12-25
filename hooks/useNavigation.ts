@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback } from 'react';
 import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { activeViewAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
+import { isBrowsingAllAtom, leaveSearchAtom } from '@/store/search';
 import type { Profile, View } from '@/types';
 
 export const useNavigation = () => {
@@ -9,12 +10,17 @@ export const useNavigation = () => {
   const setSelectedProfile = useSetAtom(selectedProfileAtom);
   const setProfileReturnView = useSetAtom(profileReturnViewAtom);
   const currentView = useAtomValue(activeViewAtom);
+  const leaveSearch = useSetAtom(leaveSearchAtom);
+  const setIsBrowsingAll = useSetAtom(isBrowsingAllAtom);
 
   const navigateTo = useCallback(
     (view: View) => {
+      // Whoever is looking at search results and goes to the start wants the start page.
+      if (view === 'explore' && currentView === 'explore') leaveSearch();
+      setIsBrowsingAll(false);
       setActiveView(view);
     },
-    [setActiveView],
+    [currentView, leaveSearch, setIsBrowsingAll, setActiveView],
   );
 
   const navigateToProfile = useCallback(

@@ -1,18 +1,25 @@
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
 import { DailyInsight } from '@/components/home/DailyInsight';
 import { HomeWall } from '@/components/home/HomeWall';
 import { OnThisDay } from '@/components/OnThisDay';
 import { ResultsGrid } from '@/components/ResultsGrid';
+import { ResultsHeader } from '@/components/search/ResultsHeader';
 import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
+import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
 import { useTrendingItems } from '@/hooks/useTrendingItems';
-import { lastCacheAgeAtom } from '@/store/cacheAge';
-import { facetsAtom, searchQueryAtom } from '@/store/search';
+import {
+  activeFilterCountAtom,
+  clearFiltersAtom,
+  hasActiveSearchAtom,
+  isBrowsingAllAtom,
+} from '@/store/search';
 import { showExplorerHubAtom } from '@/store/settings';
+import { focusMainContent } from '@/utils/focus';
 
 const HomeHub: React.FC = () => {
   const { t } = useLanguage();
@@ -34,59 +41,43 @@ const HomeHub: React.FC = () => {
   );
 };
 
-const ExplorerView: React.FC = () => {
-  useSearchUrlSync();
-
-  const [searchQuery] = useAtom(searchQueryAtom);
+const SearchResults: React.FC = () => {
   const { t } = useLanguage();
-  const {
-    results,
-    isLoading,
-    isLoadingMore,
-    error,
-    totalResults,
-    hasMore,
-    lastElementRef,
-    handleRetry,
-  } = useExplorerSearch();
-  const showHub = useAtomValue(showExplorerHubAtom);
-  const [facets] = useAtom(facetsAtom);
-  const lastCacheTime = useAtomValue(lastCacheAgeAtom);
-
-  const hasActiveSearch =
-    searchQuery.trim().length > 0 ||
-    facets.mediaType.size > 0 ||
-    !!facets.collection ||
-    !!facets.yearStart ||
-    !!facets.yearEnd ||
-    facets.availability !== 'all' ||
-    !!facets.language;
-
-  if (showHub && !hasActiveSearch) {
-    return <HomeHub />;
-  }
-
+  const filterCount = useAtomValue(activeFilterCountAtom);
+  const clearFilters = useSetAtom(clearFiltersAtom);
+  const { handleRetry, ...search } = useExplorerSearch();
   return (
     <div className="space-y-4">
-      {lastCacheTime ? (
-        <div className="flex justify-end">
-          <CacheAgeIndicator />
-        </div>
-      ) : null}
+      <ResultsHeader />
       <ResultsGrid
         ariaLabel={t('common:searchResultsRegion')}
-        results={results}
-        isLoading={isLoading}
-        isLoadingMore={isLoadingMore}
-        error={error}
-        hasMore={hasMore}
-        totalResults={totalResults}
-        lastElementRef={lastElementRef}
+        {...search}
         onRetry={handleRetry}
-        searchQuery={searchQuery}
+        emptyAction={
+          filterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                focusMainContent();
+                clearFilters();
+              }}
+              className={SECONDARY_ACTION}
+            >
+              {t('searchPopover:clear')}
+            </button>
+          )
+        }
       />
     </div>
   );
+};
+
+const ExplorerView: React.FC = () => {
+  useSearchUrlSync();
+  const showHub = useAtomValue(showExplorerHubAtom);
+  const hasActiveSearch = useAtomValue(hasActiveSearchAtom);
+  const isBrowsingAll = useAtomValue(isBrowsingAllAtom);
+  return showHub && !hasActiveSearch && !isBrowsingAll ? <HomeHub /> : <SearchResults />;
 };
 
 export default ExplorerView;

@@ -1,14 +1,14 @@
 import { useAtomValue } from 'jotai';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PALETTE_SHORTCUT } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
-import { facetsAtom } from '@/store/search';
+import { activeFilterCountAtom } from '@/store/search';
 import { BrandLogo } from './BrandLogo';
 import { FilterIcon } from './Icons';
 import { Icon } from './icons/Icon';
 import { SearchBar } from './SearchBar';
-import { SearchPopover } from './SearchPopover';
+import { FilterPanel } from './search/FilterPanel';
 import { ThemeToggle } from './ui/ThemeToggle';
 
 interface HeaderProps {
@@ -54,19 +54,22 @@ const FilterButton: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const facets = useAtomValue(facetsAtom);
-  const otherFilters = [facets.language, facets.availability !== 'all'];
-  const activeCount = facets.mediaType.size + otherFilters.filter(Boolean).length;
+  const activeCount = useAtomValue(activeFilterCountAtom);
 
+  const closeAndFocusButton = useCallback(() => {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  }, []);
   useEffect(() => {
     if (!isOpen) return;
     const closeOutside = (event: MouseEvent) => {
-      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
+      if (wrapperRef.current?.contains(event.target as Node)) return;
+      // Leaving a field passes its text on. Not every browser does that for a field that is removed.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      setIsOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setIsOpen(false);
-      buttonRef.current?.focus();
+      if (event.key === 'Escape') closeAndFocusButton();
     };
     document.addEventListener('mousedown', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
@@ -74,10 +77,17 @@ const FilterButton: React.FC = () => {
       document.removeEventListener('mousedown', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [isOpen]);
+  }, [isOpen, closeAndFocusButton]);
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // Without a new target the window lost the focus, or the pointer did it: see above.
+        if (relatedTarget && !currentTarget.contains(relatedTarget)) setIsOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"
@@ -98,7 +108,7 @@ const FilterButton: React.FC = () => {
           {activeCount}
         </span>
       )}
-      {isOpen && <SearchPopover onClose={() => setIsOpen(false)} />}
+      {isOpen && <FilterPanel onClose={closeAndFocusButton} />}
     </div>
   );
 };

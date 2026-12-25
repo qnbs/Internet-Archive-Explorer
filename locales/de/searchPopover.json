@@ -1,15 +1,28 @@
 {
-  "mediaType": "Medientyp",
-  "yearRange": "Jahresbereich",
+  "mediaType": "Art des Fundstücks",
+  "yearRange": "Jahr des Werks",
   "from": "Von",
   "to": "Bis",
   "collection": "Sammlung",
-  "collectionPlaceholder": "z.B. prelinger",
+  "collectionPlaceholder": "z. B. prelinger",
   "availability": "Verfügbarkeit",
   "availabilities": {
     "all": "Alle Einträge",
     "free": "Frei verfügbar",
     "borrowable": "Nur ausleihbar"
   },
-  "language": "Sprache"
+  "language": "Sprache",
+  "anyLanguage": "Alle Sprachen",
+  "showResults": "Fundstücke zeigen",
+  "clear": "Filter leeren",
+  "remove": "Filter {{name}} entfernen",
+  "sort": "Reihenfolge",
+  "sorts": {
+    "relevance": "Beste Treffer",
+    "popular": "Meistgesehen",
+    "newest": "Neu hinzugefügt",
+    "oldest": "Älteste Werke"
+  },
+  "yearHint": "Vierstellig, zum Beispiel 1965",
+  "data": "Daten"
 }

@@ -12,7 +12,7 @@ import {
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
 import type { ArchiveItemSummary, ArchiveSearchResponse } from '@/types';
-import { buildArchiveQuery } from '@/utils/queryBuilder';
+import { buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
 const jotaiStore = getDefaultStore();
@@ -25,13 +25,13 @@ export const useExplorerSearch = () => {
   const queryClient = useQueryClient();
 
   const queryString = buildArchiveQuery({ text: debouncedQuery, facets });
+  const sorts = buildArchiveSort(facets.sort, debouncedQuery);
 
   const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } =
     useInfiniteQuery({
-      queryKey: ['explorerSearch', queryString],
+      queryKey: ['explorerSearch', queryString, sorts],
       queryFn: async ({ pageParam, signal }) => {
         const finalQuery = queryString || 'featured';
-        const sorts = queryString ? ['-publicdate'] : [];
         const page = pageParam as number;
         const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts);
 
@@ -43,7 +43,7 @@ export const useExplorerSearch = () => {
               .then((fresh) => {
                 setCachedSearchResult(cacheKey, fresh);
                 queryClient.setQueryData<InfiniteData<ArchiveSearchResponse>>(
-                  ['explorerSearch', queryString],
+                  ['explorerSearch', queryString, sorts],
                   (old) => {
                     if (!old) return old;
                     const pageIndex = old.pageParams.indexOf(page);

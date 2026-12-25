@@ -14,7 +14,6 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
 import { useUploaderUploads } from '@/hooks/useUploaderUploads';
-import { profileSearchQueryAtom } from '@/store/search';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
 import type { MediaType, Profile, UploaderTab, View } from '@/types';
 
@@ -33,7 +32,6 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
 }) => {
   const { t } = useLanguage();
   const defaultTab = useAtomValue(defaultUploaderDetailTabAtom);
-  const profileSearchQuery = useAtomValue(profileSearchQueryAtom);
   const { stats, isLoading: isLoadingStats } = useUploaderStats(profile);
   const { visibleTabs, isLoading: isLoadingTabs } = useUploaderTabCounts(profile);
 
@@ -93,7 +91,6 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
               totalResults={totalResults}
               lastElementRef={lastElementRef}
               onRetry={handleRetry}
-              searchQuery={profileSearchQuery}
             />
           </div>
         );

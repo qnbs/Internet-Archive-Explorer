@@ -297,7 +297,11 @@ const AppContent: React.FC = () => {
         onHomeClick={() => navigateTo('explore')}
         onOpenCommandPalette={openCommandPalette}
       />
-      <main id="main-content" className={`p-4 pt-3 sm:px-6 ${mainContentPadding}`}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board p-4 pt-3 sm:px-6 ${mainContentPadding}`}
+      >
         <PwaWorkerBridge />
         <OfflineHubBanner />
         <HubErrorBoundary key={activeView}>

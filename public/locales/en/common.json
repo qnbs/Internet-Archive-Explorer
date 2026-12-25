@@ -1,10 +1,10 @@
 {
   "retry": "Retry",
-  "noResultsFound": "No Results Found",
-  "noResultsMessage": "Try adjusting your search or filters to find what you're looking for.",
+  "noResultsFound": "Nothing found",
+  "noResultsMessage": "Try other words or fewer filters.",
   "resultsFor": "Results for",
-  "itemsFound_one": "{{formattedCount}} item found",
-  "itemsFound_other": "{{formattedCount}} items found",
+  "itemsFound_one": "{{formattedCount}} find",
+  "itemsFound_other": "{{formattedCount}} finds",
   "loading": "Loading...",
   "skipToMain": "Skip to main content",
   "searchResultsRegion": "Search results",
@@ -119,5 +119,7 @@
   },
   "scrollBack": "Scroll back",
   "scrollOn": "Scroll on",
-  "clearSearch": "Clear search"
+  "clearSearch": "Clear search",
+  "allFinds": "All finds",
+  "loadFailed": "The finds could not be loaded"
 }
