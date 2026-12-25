@@ -9,8 +9,48 @@ export const STORAGE_KEYS = {
   language: 'app-language',
 };
 
+const SUPPORTED_LANGUAGES: ReadonlySet<Language> = new Set<Language>(['en', 'de']);
+
+/**
+ * Picks the first supported app language from the browser's language preferences.
+ * Falls back to `'en'` when no preference matches or `navigator` is unavailable.
+ */
+export function detectBrowserLanguage(
+  languages?: readonly string[],
+  fallbackLanguage?: string,
+): Language {
+  const candidates: string[] = [];
+
+  if (languages && languages.length > 0) {
+    candidates.push(...languages);
+  } else if (typeof navigator !== 'undefined') {
+    if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+      candidates.push(...navigator.languages);
+    }
+    if (navigator.language) {
+      candidates.push(navigator.language);
+    }
+  }
+
+  if (fallbackLanguage) {
+    candidates.push(fallbackLanguage);
+  }
+
+  for (const tag of candidates) {
+    const primary = tag.trim().toLowerCase().split(/[-_]/)[0] as Language;
+    if (SUPPORTED_LANGUAGES.has(primary)) {
+      return primary;
+    }
+  }
+
+  return 'en';
+}
+
 // --- Language & Translations ---
-export const languageAtom = safeAtomWithStorage<Language>(STORAGE_KEYS.language, 'en');
+export const languageAtom = safeAtomWithStorage<Language>(
+  STORAGE_KEYS.language,
+  detectBrowserLanguage(),
+);
 
 const NAMESPACES = [
   'common',

@@ -48,31 +48,32 @@ const StorytellerView: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-page-fade-in">
+    <div className="w-full max-w-4xl mx-auto space-y-6 sm:space-y-8 animate-page-fade-in">
       <header className="text-center">
-        <h1 className="text-4xl font-bold text-accent-600 dark:text-accent-400 flex items-center justify-center gap-3">
-          <SparklesIcon className="w-10 h-10" />
-          {t('storyteller:title')}
+        <h1 className="text-2xl sm:text-4xl font-bold text-accent-600 dark:text-accent-400 flex flex-wrap items-center justify-center gap-2 sm:gap-3 break-words">
+          <SparklesIcon className="w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0" aria-hidden="true" />
+          <span>{t('storyteller:title')}</span>
         </h1>
-        <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">
+        <p className="mt-2 text-base sm:text-lg text-gray-600 dark:text-gray-400">
           {t('storyteller:description')}
         </p>
       </header>
 
-      <form onSubmit={handleGenerate} className="flex gap-4">
+      <form onSubmit={handleGenerate} className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full">
         <input
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={t('storyteller:promptPlaceholder')}
-          className="flex-grow bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700/50 focus-within:border-accent-500 rounded-lg py-3 px-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none transition-colors"
+          aria-label={t('storyteller:promptPlaceholder')}
+          className="w-full min-w-0 sm:flex-1 bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700/50 focus-within:border-accent-500 rounded-lg py-3 px-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none transition-colors"
           disabled={isLoading}
         />
         <button
           type="submit"
           disabled={isLoading || !prompt.trim()}
-          className="flex-shrink-0 flex items-center justify-center bg-accent-600 hover:bg-accent-500 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 shadow-lg disabled:bg-gray-500 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto sm:flex-shrink-0 flex items-center justify-center bg-accent-600 hover:bg-accent-500 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-300 shadow-lg disabled:bg-gray-500 disabled:cursor-not-allowed"
         >
-          <SparklesIcon className="w-5 h-5 mr-2" />
+          <SparklesIcon className="w-5 h-5 mr-2 flex-shrink-0" aria-hidden="true" />
           {isLoading ? t('storyteller:generating') : t('storyteller:generateButton')}
         </button>
       </form>
