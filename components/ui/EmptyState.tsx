@@ -1,0 +1,23 @@
+import type React from 'react';
+import { BrandLogo } from '@/components/BrandLogo';
+
+interface EmptyStateProps {
+  title: string;
+  text?: string;
+  /** One clear next step. */
+  children?: React.ReactNode;
+  isError?: boolean;
+}
+
+/** For empty lists, errors and no connection: the cassette, what happened, and what to do. */
+export const EmptyState: React.FC<EmptyStateProps> = ({ title, text, children, isError }) => (
+  <div
+    role={isError ? 'alert' : undefined}
+    className="mx-auto flex max-w-md flex-col items-center px-4 py-10 text-center md:py-16"
+  >
+    <BrandLogo className="h-24 w-24" />
+    <h2 className="mt-4 text-xl font-bold text-ink">{title}</h2>
+    {text && <p className="mt-2 text-soft">{text}</p>}
+    {children && <div className="mt-5">{children}</div>}
+  </div>
+);

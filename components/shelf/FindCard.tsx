@@ -6,6 +6,7 @@ import type { ArchiveItemSummary } from '@/types';
 import { Cover } from './Cover';
 import { creditOf, type FindKind, kindOf } from './finds';
 import { KindLabel } from './KindLabel';
+import { SaveButton } from './SaveButton';
 
 /** All covers of a shelf are equally high; the width shows what kind of find it is. */
 const WIDTHS: Readonly<Record<FindKind, string>> = {
@@ -20,41 +21,61 @@ const WIDTHS: Readonly<Record<FindKind, string>> = {
 
 export const COVER_HEIGHT = 'h-[148px] md:h-[178px]';
 
+interface FindCardProps {
+  item: ArchiveItemSummary;
+  /** In a grid the column sets the width, and the find can be saved right away. */
+  isInGrid?: boolean;
+}
+
 /** A find on a shelf: cover, shelf edge with label, title, author and year. */
-export const FindCard: React.FC<{ item: ArchiveItemSummary }> = React.memo(({ item }) => {
-  const { t } = useLanguage();
+export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = false }) => {
+  const { t, language } = useLanguage();
   const selectItem = useSetAtom(selectItemAtom);
   const kind = kindOf(item);
+  const width = isInGrid ? 'w-full' : WIDTHS[kind];
   const isRestricted = item['access-restricted-item'] === 'true';
   return (
-    <button
-      type="button"
-      onClick={() => selectItem(item)}
-      aria-label={t('itemCard:viewDetails', { title: item.title })}
-      className="group flex h-full flex-col items-stretch justify-start text-left focus-visible:outline-none"
-    >
-      <span className="block px-2">
-        <Cover
-          item={item}
-          className={`rounded-t ${COVER_HEIGHT} ${WIDTHS[kind]} group-focus-visible:outline group-focus-visible:outline-[3px] group-focus-visible:outline-offset-2 group-focus-visible:outline-board`}
-        />
-      </span>
-      <span className="flex items-start gap-2 border-t-[3px] border-board px-2">
-        <KindLabel kind={kind} />
-        {isRestricted && (
-          <span className="pt-1 text-[13px] leading-none text-soft">{t('itemCard:borrow')}</span>
-        )}
-      </span>
-      <span className={`block px-2 pt-1.5 ${WIDTHS[kind]} box-content`}>
-        <span
-          title={item.title}
-          className="line-clamp-2 break-words font-semibold leading-snug text-ink group-hover:underline"
-        >
-          {item.title}
+    <article className="relative h-full">
+      <button
+        type="button"
+        onClick={() => selectItem(item)}
+        aria-label={t('itemCard:viewDetails', { title: item.title })}
+        className="group flex h-full w-full flex-col items-stretch justify-start text-left focus-visible:outline-none"
+      >
+        <span className="block px-2">
+          <Cover
+            item={item}
+            className={`rounded-t ${COVER_HEIGHT} ${width} group-focus-visible:outline group-focus-visible:outline-[3px] group-focus-visible:outline-offset-2 group-focus-visible:outline-board`}
+          />
         </span>
-        <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
-      </span>
-    </button>
+        <span className="flex items-start gap-2 border-t-[3px] border-board px-2">
+          <KindLabel kind={kind} />
+          {isRestricted && (
+            <span className="pt-1 text-[13px] leading-none text-soft">{t('itemCard:borrow')}</span>
+          )}
+        </span>
+        <span className={`block px-2 pt-1.5 ${isInGrid ? '' : `${width} box-content`}`}>
+          <span
+            title={item.title}
+            className={`line-clamp-2 break-words font-semibold leading-snug text-ink group-hover:underline ${isInGrid ? 'pr-9' : ''}`}
+          >
+            {item.title}
+          </span>
+          <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
+          {isInGrid && !!item.downloads && (
+            <span className="block text-sm text-soft">
+              {t('itemCard:views', {
+                count: item.downloads,
+                formattedCount: item.downloads.toLocaleString(language, { notation: 'compact' }),
+              })}
+            </span>
+          )}
+        </span>
+      </button>
+      {isInGrid && (
+        <SaveButton item={item} className="absolute right-1 top-[151px] md:top-[181px]" />
+      )}
+    </article>
   );
 });
 FindCard.displayName = 'FindCard';

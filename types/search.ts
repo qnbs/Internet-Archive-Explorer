@@ -9,6 +9,9 @@ export interface CategoryContent {
 
 export type Availability = 'all' | 'free' | 'borrowable';
 
+/** `relevance` is the default. `oldest` goes by the date of the work, not of the upload. */
+export type SearchSort = 'relevance' | 'popular' | 'newest' | 'oldest';
+
 export interface Facets {
   mediaType: Set<MediaType>;
   yearStart?: number;
@@ -16,4 +19,5 @@ export interface Facets {
   collection?: string;
   availability: Availability;
   language?: string;
+  sort?: SearchSort;
 }

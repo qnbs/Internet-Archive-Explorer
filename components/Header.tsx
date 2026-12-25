@@ -3,12 +3,12 @@ import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { PALETTE_SHORTCUT } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
-import { facetsAtom } from '@/store/search';
+import { activeFilterCountAtom } from '@/store/search';
 import { BrandLogo } from './BrandLogo';
 import { FilterIcon } from './Icons';
 import { Icon } from './icons/Icon';
 import { SearchBar } from './SearchBar';
-import { SearchPopover } from './SearchPopover';
+import { FilterPanel } from './search/FilterPanel';
 import { ThemeToggle } from './ui/ThemeToggle';
 
 interface HeaderProps {
@@ -54,9 +54,7 @@ const FilterButton: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const facets = useAtomValue(facetsAtom);
-  const otherFilters = [facets.language, facets.availability !== 'all'];
-  const activeCount = facets.mediaType.size + otherFilters.filter(Boolean).length;
+  const activeCount = useAtomValue(activeFilterCountAtom);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -98,7 +96,7 @@ const FilterButton: React.FC = () => {
           {activeCount}
         </span>
       )}
-      {isOpen && <SearchPopover onClose={() => setIsOpen(false)} />}
+      {isOpen && <FilterPanel onClose={() => setIsOpen(false)} />}
     </div>
   );
 };

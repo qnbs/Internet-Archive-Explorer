@@ -124,7 +124,7 @@ describe('useSearchUrlSync', () => {
 
   it('restores all facet params from the URL', () => {
     renderWithRouter([
-      '/?mediaType=texts,audio&availability=free&language=English&yearStart=1900&yearEnd=2000&collection=foo',
+      '/?mediaType=texts,audio&availability=free&language=English&yearStart=1900&yearEnd=2000&collection=foo&sort=oldest',
     ]);
 
     const facets = JSON.parse(screen.getByTestId('facets').textContent ?? '') as {
@@ -133,6 +133,7 @@ describe('useSearchUrlSync', () => {
       language?: string;
       yearStart?: number;
       yearEnd?: number;
+      sort?: string;
       collection?: string;
     };
     expect(new Set(facets.mediaType)).toEqual(new Set(['texts', 'audio']));
@@ -140,6 +141,7 @@ describe('useSearchUrlSync', () => {
     expect(facets.language).toBe('English');
     expect(facets.yearStart).toBe(1900);
     expect(facets.yearEnd).toBe(2000);
+    expect(facets.sort).toBe('oldest');
     expect(facets.collection).toBe('foo');
   });
 

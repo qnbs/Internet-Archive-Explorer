@@ -1,5 +1,6 @@
 import { atom } from 'jotai';
 import type { Facets, MediaType } from '@/types';
+import { activeViewAtom } from './app';
 import { safeAtomWithStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
@@ -21,6 +22,33 @@ export const defaultFacets: Facets = {
 };
 
 export const facetsAtom = atom<Facets>(defaultFacets);
+
+/** How many filters narrow the search. The order of the finds is not a filter. */
+export const activeFilterCountAtom = atom((get) => {
+  const facets = get(facetsAtom);
+  const others = [
+    facets.language,
+    facets.collection,
+    facets.yearStart || facets.yearEnd,
+    facets.availability !== 'all',
+  ];
+  return facets.mediaType.size + others.filter(Boolean).length;
+});
+
+export const hasActiveSearchAtom = atom(
+  (get) => get(searchQueryAtom).trim() !== '' || get(activeFilterCountAtom) > 0,
+);
+
+export const clearFiltersAtom = atom(null, (_get, set) => {
+  set(facetsAtom, ({ sort }) => ({ ...defaultFacets, sort }));
+});
+
+/** Goes to the finds from any view. */
+export const showResultsAtom = atom(null, (get, set) => {
+  if (get(activeViewAtom) === 'explore') return;
+  set(searchNavigationPendingAtom, true);
+  set(activeViewAtom, 'explore');
+});
 
 // --- Search History ---
 export const searchHistoryAtom = safeAtomWithStorage<string[]>(STORAGE_KEYS.searchHistory, []);

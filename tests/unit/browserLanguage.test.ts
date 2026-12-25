@@ -70,4 +70,14 @@ describe('i18n browser language detection on first launch', () => {
     expect(store.get(languageAtom)).toBe('en');
     unsub();
   });
+
+  it('knows the stored language before the first render', async () => {
+    mockNavigatorLanguages(['en-US'], 'en-US');
+    localStorage.setItem('app-language', JSON.stringify('de'));
+
+    const { languageAtom } = await import('@/store/i18n');
+
+    // Nothing is mounted yet. The app loads its texts at this moment.
+    expect(createStore().get(languageAtom)).toBe('de');
+  });
 });

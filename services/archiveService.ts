@@ -160,7 +160,8 @@ const fetchValidated = async <T>(
 export const searchArchive = async (
   query: string,
   page: number,
-  sorts: string[] = [],
+  /** Empty: best match first. */
+  sorts: string[] = query ? ['-publicdate'] : [],
   fields: string[] = [
     'identifier',
     'title',
@@ -185,11 +186,7 @@ export const searchArchive = async (
     output: 'json',
   });
 
-  if (sorts.length > 0) {
-    sorts.forEach((sort) => params.append('sort[]', sort));
-  } else if (query !== 'featured') {
-    params.append('sort[]', '-publicdate');
-  }
+  for (const sort of sorts) params.append('sort[]', sort);
 
   const url = `${API_BASE_URL}/advancedsearch.php?${params.toString()}`;
   const data = await fetchValidated(url, 'search results', archiveSearchResponseSchema, options);

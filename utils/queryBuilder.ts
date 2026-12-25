@@ -1,4 +1,4 @@
-import type { Facets } from '@/types';
+import type { Facets, SearchSort } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 
 interface QueryOptions {
@@ -30,12 +30,9 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
       queryParts.push(`mediatype:(${mediaTypes})`);
     }
 
-    if (facets.yearStart && facets.yearEnd) {
-      queryParts.push(`publicdate:[${facets.yearStart} TO ${facets.yearEnd}]`);
-    } else if (facets.yearStart) {
-      queryParts.push(`publicdate:[${facets.yearStart} TO 9999]`);
-    } else if (facets.yearEnd) {
-      queryParts.push(`publicdate:[0000 TO ${facets.yearEnd}]`);
+    // The year of the work. `publicdate` would be the day of the upload.
+    if (facets.yearStart || facets.yearEnd) {
+      queryParts.push(`year:[${facets.yearStart || '*'} TO ${facets.yearEnd || '*'}]`);
     }
 
     if (facets.collection) {
@@ -54,4 +51,16 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
   }
 
   return queryParts.join(' AND ');
+};
+
+const SORT_FIELDS: Readonly<Record<Exclude<SearchSort, 'relevance'>, string>> = {
+  popular: '-downloads',
+  newest: '-publicdate',
+  oldest: 'date',
+};
+
+/** The order for the API. Without search words nothing can match best, so popular finds lead. */
+export const buildArchiveSort = (sort: SearchSort = 'relevance', text = ''): string[] => {
+  if (sort !== 'relevance') return [SORT_FIELDS[sort]];
+  return text.trim() ? [] : [SORT_FIELDS.popular];
 };
