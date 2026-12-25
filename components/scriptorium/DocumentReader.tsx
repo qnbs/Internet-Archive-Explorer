@@ -55,13 +55,18 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
 
   const loadText = useCallback(() => {
     setIsLoading(true);
-    setError(null);
     getItemPlainText(document.identifier)
-      .then(setTextContent)
+      .then((text) => {
+        setTextContent(text);
+        setError(null);
+      })
       .catch(setError)
       .finally(() => setIsLoading(false));
   }, [document.identifier]);
-  useEffect(loadText, [loadText]);
+  useEffect(() => {
+    setError(null);
+    loadText();
+  }, [loadText]);
 
   useEffect(() => {
     setNotes(document.notes || '');
@@ -84,14 +89,20 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
   ]);
 
   const renderContent = () => {
-    if (isLoading)
+    if (isLoading && !error)
       return (
         <div className="flex justify-center items-center h-full">
           <Spinner />
         </div>
       );
     if (error) {
-      return <LoadFailed message={formatArchiveError(error, t)} onRetry={loadText} />;
+      return (
+        <LoadFailed
+          message={formatArchiveError(error, t)}
+          isRetrying={isLoading}
+          onRetry={loadText}
+        />
+      );
     }
     if (textContent) {
       return (

@@ -92,7 +92,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
       className={[
         'relative inline-flex items-center gap-1.5',
         'h-11 px-3 rounded-md',
-        'border border-edge text-ink hover:border-board hover:bg-page',
+        'border border-edge text-ink hover:bg-page',
         'transition-colors duration-150',
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board',
         className,

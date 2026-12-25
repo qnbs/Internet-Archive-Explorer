@@ -2,6 +2,30 @@
 
 Quick reference for AI coding agents working on this project. Expected tools: **pnpm**, **Biome**, **Vite**, **Vitest**, **Playwright**. Detailed rules and current development status are in **CLAUDE.md** and **CONTRIBUTING.md**; deployment details are in **docs/DEPLOYMENT.md**.
 
+## 0. Current Work (handoff, 26 December 2026)
+
+Version 1.4.0 is the starting point. Overview and status: issue #40. The open work is in its sub-issues, in this order: #118 players and downloads, #117 remaining areas, #119 AI providers, #120 bugs, #121 README, screenshots and final polish, #123 cleanup. #122 waits for the owner to choose.
+
+**How the owner wants it**
+
+- Everything on GitHub is in English. Talk to the owner in German.
+- Small pull requests, each with before and after pictures. For bugs: a failing test first, then the fix.
+- Look at the app in a browser: 390x844, 390x664, 844x390, 1280x720, light, dark and sepia, German and English, with very long titles and missing covers.
+- Run `cs delta origin/main` (CodeScene CLI) before each commit.
+- Answer every review note, also the ones CodeAnt lists as "Nitpicks" in a normal comment. They are not threads and easy to miss.
+- Merge by squash when all required checks of the last commit are green and no thread is open. No extra approval needed.
+- Ask first: tags, releases, repository settings, paid services, deleting data or branches of others, removing any function or area. The desktop app (#74 to #85) is not up yet.
+- Keys come only from the user inside the app, never in code, tests, logs or chat.
+- The app is independent of the Internet Archive. Name, logo and texts keep that clear.
+- Go easy on archive.org: tests use mocked answers (`tests/e2e/support/archiveFixtures.ts`).
+- The owner's computer is weak: one heavy command at a time, full test runs only in GitHub Actions.
+
+**Good to know**
+
+- Texts and files of a find come from `https://archive.org/cors/<id>/<file>`. `/stream/` and `/download/` do not work from the browser.
+- `downloads` in archive.org answers means views.
+- Pictures for pull requests live on the branch `design/pictures`, never in `main`, because they show covers from the archive.
+
 ## 1. Project Overview
 
 **Internet Archive Explorer** is a client-only **React 19 + TypeScript 6 + Vite 8** single-page application (SPA). It runs as an installable **Progressive Web App (PWA)** with English and German interfaces and is delivered on **GitHub Pages** under the base path `/Internet-Archive-Explorer/`. Deploys run automatically on every push to `main`.
@@ -38,7 +62,7 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 | State | Jotai 2.14.0 | `store/` |
 | Server State | TanStack Query 5.90.21 | `index.tsx`, `hooks/useInfiniteArchive.ts` |
 | Styling | Tailwind CSS 3.4.19 | `tailwind.config.js`, `postcss.config.js` |
-| Animation | Framer Motion 12.35.1 | |
+| Animation | CSS (`index.css`, Tailwind) | no animation library since 1.4.0 |
 | Icons | own family, lucide-react 1.51.0 | See `components/icons/` and DESIGN.md |
 | Linter / Formatter | Biome 2.4.13 | `biome.json` — **only** Biome, no ESLint/Prettier |
 | Unit Tests | Vitest 4.1.0 | `vitest.config.ts`, `@vitest/coverage-v8` |
@@ -425,4 +449,4 @@ pnpm run deploy   # gh-pages branch — prefer GitHub Actions
 
 ---
 
-*Last updated: July 2026 — always treat the current checkout of `CLAUDE.md`, `CONTRIBUTING.md`, and `docs/DEPLOYMENT.md` as authoritative.*
+*Last updated: December 2026 — always treat the current checkout of `CLAUDE.md`, `CONTRIBUTING.md`, and `docs/DEPLOYMENT.md` as authoritative.*

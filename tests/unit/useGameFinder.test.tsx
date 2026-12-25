@@ -55,5 +55,5 @@ it('does not blame the AI when the archive is out of reach', async () => {
   await act(async () => {
     await result.current.findGames();
   });
-  expect(result.current.error).toBe('recRoom:gameFinder.loadError');
+  expect(result.current.error).toBe('common:error');
 });

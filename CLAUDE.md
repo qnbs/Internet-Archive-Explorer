@@ -4,7 +4,7 @@ This file lives in the **repository root** (`CLAUDE.md`) and describes the expec
 
 ---
 
-## Current Development State (July 2026)
+## Current Development State (December 2026, 1.4.0)
 
 | Topic | Status |
 |-------|--------|
@@ -184,4 +184,4 @@ Before fixing, identify which command exposes the bug: `pnpm exec tsc --noEmit`,
 
 ---
 
-*Last updated: 2026-07-12 — always treat the current checkout of this file, `CONTRIBUTING.md`, and `docs/DEPLOYMENT.md` as authoritative.*
+*Last updated: 2026-12-26 — always treat the current checkout of this file, `CONTRIBUTING.md`, and `docs/DEPLOYMENT.md` as authoritative.*
