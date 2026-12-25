@@ -1,18 +1,14 @@
 import { useAtom } from 'jotai';
-import { atomWithStorage } from 'jotai/utils';
 import React, { useCallback, useEffect, useState } from 'react';
 import { HistoryIcon, SearchIcon, WebIcon } from '@/components/Icons';
 import { Spinner } from '@/components/Spinner';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchWaybackMachine } from '@/services/archiveService';
+import { safeAtomWithStorage } from '@/store/safeStorage';
 import type { WaybackResponse } from '@/types';
+import { isWebAddress, parseSnapshotTime } from '@/utils/webAddress';
 
-const waybackHistoryAtom = atomWithStorage<string[]>('wayback-history', []);
-
-const isValidUrl = (url: string) => {
-  // A simple check for a domain name with a TLD.
-  return /^[a-zA-Z0-9-]+\.[a-zA-Z]{2,}/.test(url);
-};
+const waybackHistoryAtom = safeAtomWithStorage<string[]>('wayback-history', []);
 
 const WebArchiveView: React.FC = () => {
   const { t, language } = useLanguage();
@@ -30,7 +26,7 @@ const WebArchiveView: React.FC = () => {
         setError(null);
         return;
       }
-      if (!isValidUrl(trimmedUrl)) {
+      if (!isWebAddress(trimmedUrl)) {
         setError(t('webArchive:errorInvalidUrl'));
         setResults([]);
         return;
@@ -61,9 +57,8 @@ const WebArchiveView: React.FC = () => {
     const sharedUrl = sessionStorage.getItem('sharedUrl');
     if (sharedUrl) {
       sessionStorage.removeItem('sharedUrl'); // Consume the shared URL
-      const decodedUrl = decodeURIComponent(sharedUrl);
-      setUrl(decodedUrl);
-      performSearch(decodedUrl);
+      setUrl(sharedUrl);
+      performSearch(sharedUrl);
     }
   }, [performSearch]);
 
@@ -118,11 +113,7 @@ const WebArchiveView: React.FC = () => {
                 </thead>
                 <tbody>
                   {results.map(([timestamp, original], i) => {
-                    const date = new Date(
-                      parseInt(
-                        `${timestamp.slice(0, 4)}-${timestamp.slice(4, 6)}-${timestamp.slice(6, 8)}T${timestamp.slice(8, 10)}:${timestamp.slice(10, 12)}:${timestamp.slice(12, 14)}Z`,
-                      ),
-                    );
+                    const date = parseSnapshotTime(timestamp);
                     return (
                       <tr key={i} className="border-b border-gray-700 hover:bg-gray-700/50">
                         <td className="px-6 py-4 font-mono text-accent-400">
