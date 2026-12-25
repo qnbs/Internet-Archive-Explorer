@@ -4,7 +4,7 @@ import type { ArchiveItemSummary } from '@/types';
 import { Spinner } from './Spinner';
 import { COVER_HEIGHT, FindCard } from './shelf/FindCard';
 import { EmptyState } from './ui/EmptyState';
-import { SECONDARY_ACTION } from './ui/formStyles';
+import { LoadFailed } from './ui/LoadFailed';
 
 interface ResultsGridProps {
   /** Accessible name for the live region (WCAG 2.2 async search results) */
@@ -61,50 +61,46 @@ const FoundItems: React.FC<
   );
 };
 
-export const ResultsGrid: React.FC<ResultsGridProps> = ({
-  ariaLabel,
+const Body: React.FC<Omit<ResultsGridProps, 'ariaLabel'>> = ({
   isLoading,
   error,
-  onRetry,
   emptyAction,
+  lastElementRef,
   ...found
 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  if (isLoading) return <LoadingGrid />;
+  if (found.results.length > 0) {
+    // Without the reference to the last element the list does not go on by itself.
+    return <FoundItems {...found} lastElementRef={error ? undefined : lastElementRef} />;
+  }
+  if (error) return null;
+  return (
+    <EmptyState title={t('common:noResultsFound')} text={t('common:noResultsMessage')}>
+      {emptyAction}
+    </EmptyState>
+  );
+};
 
-  const renderBody = () => {
-    if (isLoading) return <LoadingGrid />;
-    if (error) {
-      return (
-        <EmptyState isError title={t('common:loadFailed')} text={error}>
-          {onRetry && (
-            <button type="button" onClick={onRetry} className={SECONDARY_ACTION}>
-              {t('common:retry')}
-            </button>
-          )}
-        </EmptyState>
-      );
-    }
-    if (found.results.length === 0) {
-      return (
-        <EmptyState title={t('common:noResultsFound')} text={t('common:noResultsMessage')}>
-          {emptyAction}
-        </EmptyState>
-      );
-    }
-    return <FoundItems {...found} />;
-  };
+export const ResultsGrid: React.FC<ResultsGridProps> = ({ ariaLabel, onRetry, ...list }) => {
+  const { t, language } = useLanguage();
+  const { results, totalResults, isLoading, isLoadingMore, error } = list;
+  const hasResults = results.length > 0;
+  const isCountKnown = !isLoading && (hasResults || !error);
 
   return (
-    <section aria-label={ariaLabel} aria-busy={isLoading || found.isLoadingMore}>
-      <p role="status" className={found.results.length > 0 ? 'mb-4 text-soft' : 'sr-only'}>
-        {!isLoading &&
-          !error &&
+    <section aria-label={ariaLabel} aria-busy={isLoading || isLoadingMore}>
+      <p role="status" className={hasResults ? 'mb-4 text-soft' : 'sr-only'}>
+        {isCountKnown &&
           t('common:itemsFound', {
-            count: found.totalResults,
-            formattedCount: found.totalResults.toLocaleString(language),
+            count: totalResults,
+            formattedCount: totalResults.toLocaleString(language),
           })}
       </p>
-      {renderBody()}
+      <Body {...list} />
+      {error && !isLoading && (
+        <LoadFailed message={error} isRetrying={isLoadingMore} onRetry={onRetry} />
+      )}
     </section>
   );
 };

@@ -1,14 +1,13 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { searchArchive } from '@/services/archiveService';
 import { profileSearchQueryAtom } from '@/store/search';
 import { resultsPerPageAtom } from '@/store/settings';
-import type { ArchiveItemSummary, Facets, MediaType, Profile } from '@/types';
+import type { Facets, MediaType, Profile } from '@/types';
 import { getProfileApiQuery } from '@/utils/profileUtils';
 import { buildArchiveQuery } from '@/utils/queryBuilder';
 import { useDebounce } from './useDebounce';
-import { useInfiniteScroll } from './useInfiniteScroll';
+import { usePagedList } from './usePagedList';
 
 export const useUploaderUploads = (profile: Profile, mediaTypeFilter: MediaType | 'all') => {
   const resultsPerPage = useAtomValue(resultsPerPageAtom);
@@ -27,56 +26,11 @@ export const useUploaderUploads = (profile: Profile, mediaTypeFilter: MediaType 
   const queryString = buildArchiveQuery({ base: baseQuery, text: debouncedSearchQuery, facets });
   const sortParam = `${sortDirection === 'desc' ? '-' : ''}${sort}`;
 
-  const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } =
-    useInfiniteQuery({
-      queryKey: ['uploaderUploads', profile.searchIdentifier, queryString, sortParam],
-      queryFn: async ({ pageParam }) => {
-        return searchArchive(
-          queryString,
-          pageParam as number,
-          [sortParam],
-          undefined,
-          resultsPerPage,
-        );
-      },
-      initialPageParam: 1,
-      getNextPageParam: (lastPage, allPages) => {
-        const total = lastPage?.response?.numFound ?? 0;
-        const loaded = allPages.reduce((acc, p) => acc + (p?.response?.docs?.length ?? 0), 0);
-        return loaded < total ? allPages.length + 1 : undefined;
-      },
-    });
-
-  const results: ArchiveItemSummary[] = data?.pages.flatMap((p) => p?.response?.docs ?? []) ?? [];
-  const totalResults = data?.pages[0]?.response?.numFound ?? 0;
-  const hasMore = hasNextPage ?? false;
-  const isLoadingMore = isFetchingNextPage;
-
-  const handleLoadMore = useCallback(() => {
-    if (!isFetchingNextPage && hasNextPage) fetchNextPage();
-  }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
-
-  const handleRetry = useCallback(() => refetch(), [refetch]);
-
-  const lastElementRef = useInfiniteScroll({
-    isLoading: isFetchingNextPage,
-    hasMore,
-    onLoadMore: handleLoadMore,
-    rootMargin: '400px',
+  const list = usePagedList({
+    queryKey: ['uploaderUploads', queryString, sortParam, resultsPerPage],
+    pageSize: resultsPerPage,
+    loadPage: (page) => searchArchive(queryString, page, [sortParam], undefined, resultsPerPage),
   });
 
-  return {
-    results,
-    isLoading,
-    isLoadingMore,
-    error: error instanceof Error ? error.message : error ? 'An error occurred' : null,
-    totalResults,
-    hasMore,
-    lastElementRef,
-    handleRetry,
-    sort,
-    setSort,
-    sortDirection,
-    toggleSortDirection,
-  };
+  return { ...list, sort, setSort, sortDirection, toggleSortDirection };
 };

@@ -47,7 +47,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
     totalResults,
     hasMore,
     lastElementRef,
-    handleRetry,
+    onRetry,
     sort,
     setSort,
     sortDirection,
@@ -90,7 +90,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
               hasMore={hasMore}
               totalResults={totalResults}
               lastElementRef={lastElementRef}
-              onRetry={handleRetry}
+              onRetry={onRetry}
             />
           </div>
         );
