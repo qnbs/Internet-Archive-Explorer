@@ -1,147 +1,170 @@
-import React, { MouseEvent as ReactMouseEvent, useCallback, useState } from 'react';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const ZOOM_SENSITIVITY = 0.001;
+const ZOOM_STEP = 1.2;
 const MAX_ZOOM = 10;
 const MIN_ZOOM = 0.5;
 
-function clampZoomValue(newZoom: number): number {
-  return Math.min(Math.max(newZoom, MIN_ZOOM), MAX_ZOOM);
+interface Point {
+  x: number;
+  y: number;
 }
 
-interface UseImageViewerReturn {
+interface ViewState {
   zoom: number;
   rotation: number;
-  offset: { x: number; y: number };
-  isDragging: boolean;
+  offset: Point;
+}
+
+const INITIAL_VIEW: ViewState = { zoom: 1, rotation: 0, offset: { x: 0, y: 0 } };
+
+const clampZoom = (zoom: number): number => Math.min(Math.max(zoom, MIN_ZOOM), MAX_ZOOM);
+
+const distance = ([a, b]: Point[]): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+const midpoint = ([a, b]: Point[]): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+
+/** Zooms while the image point below `anchor` stays where it is. */
+const zoomAround = (view: ViewState, nextZoom: number, anchor: Point): ViewState => {
+  const zoom = clampZoom(nextZoom);
+  const ratio = zoom / view.zoom;
+  return {
+    ...view,
+    zoom,
+    offset: {
+      x: anchor.x - (anchor.x - view.offset.x) * ratio,
+      y: anchor.y - (anchor.y - view.offset.y) * ratio,
+    },
+  };
+};
+
+export interface ImageViewer extends ViewState {
   announcement: string;
+  stageRef: React.RefObject<HTMLDivElement | null>;
   zoomIn: () => void;
   zoomOut: () => void;
   rotateCW: () => void;
   rotateCCW: () => void;
   reset: () => void;
-  handleMouseDown: (e: ReactMouseEvent<HTMLDivElement>) => void;
-  handleMouseMove: (e: ReactMouseEvent<HTMLDivElement>) => void;
-  handleMouseUp: () => void;
-  handleWheel: (e: React.WheelEvent<HTMLDivElement>) => void;
+  pointerHandlers: {
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
+    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => void;
+    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => void;
+  };
 }
 
-export const useImageViewer = (): UseImageViewerReturn => {
-  const [zoom, setZoom] = useState(1);
-  const [rotation, setRotation] = useState(0);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+/** Zoom, rotation and dragging of an image with mouse, wheel, touch and buttons. */
+export const useImageViewer = (): ImageViewer => {
+  const [view, setView] = useState(INITIAL_VIEW);
   const [announcement, setAnnouncement] = useState('');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pointers = useRef(new Map<number, Point>());
 
-  const zoomIn = useCallback(
-    () =>
-      setZoom((prev) => {
-        const next = clampZoomValue(prev * 1.2);
-        setAnnouncement(`Zoom ${Math.round(next * 100)}%`);
-        return next;
-      }),
-    [],
-  );
-  const zoomOut = useCallback(
-    () =>
-      setZoom((prev) => {
-        const next = clampZoomValue(prev / 1.2);
-        setAnnouncement(`Zoom ${Math.round(next * 100)}%`);
-        return next;
-      }),
-    [],
+  const zoomBy = useCallback(
+    (factor: number) => {
+      const next = zoomAround(view, view.zoom * factor, { x: 0, y: 0 });
+      setView(next);
+      setAnnouncement(`Zoom ${Math.round(next.zoom * 100)}%`);
+    },
+    [view],
   );
 
-  const rotateCW = useCallback(
-    () =>
-      setRotation((prev) => {
-        const next = (prev + 90) % 360;
-        setAnnouncement(`Rotation ${next}°`);
-        return next;
-      }),
-    [],
-  );
-  const rotateCCW = useCallback(
-    () =>
-      setRotation((prev) => {
-        const next = (prev - 90 + 360) % 360;
-        setAnnouncement(`Rotation ${next}°`);
-        return next;
-      }),
-    [],
+  const rotateBy = useCallback(
+    (degrees: number) => {
+      const rotation = (view.rotation + degrees + 360) % 360;
+      setView({ ...view, rotation });
+      setAnnouncement(`Rotation ${rotation}°`);
+    },
+    [view],
   );
 
+  const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
+  const zoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
+  const rotateCW = useCallback(() => rotateBy(90), [rotateBy]);
+  const rotateCCW = useCallback(() => rotateBy(-90), [rotateBy]);
   const reset = useCallback(() => {
-    setZoom(1);
-    setRotation(0);
-    setOffset({ x: 0, y: 0 });
+    setView(INITIAL_VIEW);
     setAnnouncement('View reset');
   }, []);
 
-  const handleMouseDown = useCallback(
-    (e: ReactMouseEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      setIsDragging(true);
-      setDragStart({
-        x: e.clientX - offset.x,
-        y: e.clientY - offset.y,
-      });
-    },
-    [offset],
-  );
-
-  const handleMouseMove = useCallback(
-    (e: ReactMouseEvent<HTMLDivElement>) => {
-      if (!isDragging) return;
-      e.preventDefault();
-      setOffset({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y,
-      });
-    },
-    [isDragging, dragStart],
-  );
-
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
+  /** Position relative to the center of the stage, which is the origin of all transforms. */
+  const toStagePoint = useCallback((e: { clientX: number; clientY: number }): Point => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    return {
+      x: e.clientX - rect.left - rect.width / 2,
+      y: e.clientY - rect.top - rect.height / 2,
+    };
   }, []);
 
-  const handleWheel = useCallback(
-    (e: React.WheelEvent<HTMLDivElement>) => {
+  // React registers wheel listeners as passive, where preventDefault has no effect.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const { clientX, clientY, deltaY } = e;
-      const rect = e.currentTarget.getBoundingClientRect();
+      const anchor = toStagePoint(e);
+      setView((prev) => zoomAround(prev, prev.zoom * (1 - e.deltaY * ZOOM_SENSITIVITY), anchor));
+    };
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
+  }, [toStagePoint]);
 
-      const newZoom = clampZoomValue(zoom - deltaY * ZOOM_SENSITIVITY * zoom);
-
-      // Calculate the mouse position relative to the image container
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      // Calculate the offset adjustment needed to keep the point under the cursor stationary
-      const newOffsetX = x - (x - offset.x) * (newZoom / zoom);
-      const newOffsetY = y - (y - offset.y) * (newZoom / zoom);
-
-      setZoom(newZoom);
-      setOffset({ x: newOffsetX, y: newOffsetY });
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      // Buttons on top of the image keep their click.
+      if ((e.target as Element).closest('button')) return;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      pointers.current.set(e.pointerId, toStagePoint(e));
     },
-    [zoom, offset],
+    [toStagePoint],
   );
 
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const before = [...pointers.current.values()];
+      const previous = pointers.current.get(e.pointerId);
+      if (!previous) return;
+      const current = toStagePoint(e);
+      pointers.current.set(e.pointerId, current);
+
+      if (before.length === 2) {
+        const after = [...pointers.current.values()];
+        const factor = distance(after) / Math.max(distance(before), 1);
+        setView((prev) => zoomAround(prev, prev.zoom * factor, midpoint(after)));
+        return;
+      }
+      setView((prev) => ({
+        ...prev,
+        offset: {
+          x: prev.offset.x + current.x - previous.x,
+          y: prev.offset.y + current.y - previous.y,
+        },
+      }));
+    },
+    [toStagePoint],
+  );
+
+  const onPointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId);
+  }, []);
+
   return {
-    zoom,
-    rotation,
-    offset,
-    isDragging,
+    ...view,
     announcement,
+    stageRef,
     zoomIn,
     zoomOut,
     rotateCW,
     rotateCCW,
     reset,
-    handleMouseDown,
-    handleMouseMove,
-    handleMouseUp,
-    handleWheel,
+    pointerHandlers: {
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: onPointerEnd,
+      onPointerCancel: onPointerEnd,
+    },
   };
 };

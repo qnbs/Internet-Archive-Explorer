@@ -2,9 +2,11 @@ import { useAtomValue } from 'jotai';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StarIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
 import { libraryItemsAtom } from '@/store/favorites';
 import type { LibraryFilter, LibraryItem } from '@/types';
-import { LibraryDetailPane } from './LibraryDetailPane';
+import { Modal } from '../ui/Modal';
+import { LibraryDetailContent, LibraryDetailPane } from './LibraryDetailPane';
 import { LibraryItemList } from './LibraryItemList';
 
 const LibraryEmptyState: React.FC = () => {
@@ -28,6 +30,7 @@ interface LibraryCollectionViewProps {
 export const LibraryCollectionView: React.FC<LibraryCollectionViewProps> = ({ items, filter }) => {
   const allItems = useAtomValue(libraryItemsAtom);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const isWide = useMediaQuery(WIDE_LAYOUT);
 
   const selectedItem = useMemo(() => {
     return allItems[selectedItemId || ''] || null;
@@ -68,13 +71,16 @@ export const LibraryCollectionView: React.FC<LibraryCollectionViewProps> = ({ it
           }}
         />
       </div>
-      <div className="hidden lg:block lg:col-span-2">
-        <LibraryDetailPane selectedItem={selectedItem} onBack={() => setSelectedItemId(null)} />
-      </div>
-      {selectedItem && (
-        <div className="fixed inset-0 bg-gray-900 z-20 p-4 md:p-6 lg:hidden animate-fade-in-left">
-          <LibraryDetailPane selectedItem={selectedItem} onBack={() => setSelectedItemId(null)} />
+      {isWide ? (
+        <div className="lg:col-span-2">
+          <LibraryDetailPane selectedItem={selectedItem} />
         </div>
+      ) : (
+        selectedItem && (
+          <Modal title={selectedItem.title} onClose={() => setSelectedItemId(null)} size="full">
+            <LibraryDetailContent selectedItem={selectedItem} />
+          </Modal>
+        )
       )}
     </div>
   );

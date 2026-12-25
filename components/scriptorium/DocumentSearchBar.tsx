@@ -41,21 +41,23 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
   };
 
   return (
-    <div className="flex-shrink-0 p-2 border-t border-gray-700 bg-gray-900/50 flex items-center justify-between text-sm gap-4">
+    <div className="flex-shrink-0 p-2 border-t border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-900/50 flex items-center justify-between text-sm gap-4">
       <div className="flex items-center gap-2 flex-grow min-w-0">
-        <SearchIcon className="w-4 h-4 text-gray-500 flex-shrink-0" />
+        <SearchIcon className="w-4 h-4 text-gray-600 dark:text-gray-500 flex-shrink-0" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('scriptorium:reader.searchDocument')}
+          aria-label={t('scriptorium:reader.searchDocument')}
           className="bg-transparent focus:outline-none w-full"
         />
         {query && (
           <button
             type="button"
             onClick={clearSearch}
-            className="p-1 rounded-full text-gray-500 hover:text-white"
+            aria-label={t('scriptorium:reader.clearSearch')}
+            className="p-1 rounded-full text-gray-600 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white"
           >
             <CloseIcon className="w-4 h-4" />
           </button>
@@ -63,7 +65,7 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
       </div>
       {query && (
         <div className="flex items-center gap-2 flex-shrink-0">
-          <span className="text-gray-400">
+          <span className="text-gray-600 dark:text-gray-400">
             {matchStarts.length > 0
               ? t('scriptorium:reader.matchCount', {
                   current: currentMatchIndex + 1,
@@ -76,7 +78,8 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
             type="button"
             onClick={() => goToMatch('prev')}
             disabled={matchStarts.length === 0}
-            className="p-1 rounded hover:bg-gray-700 disabled:opacity-50"
+            aria-label={t('scriptorium:reader.previousMatch')}
+            className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
           >
             <ChevronUpIcon />
           </button>
@@ -84,7 +87,8 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
             type="button"
             onClick={() => goToMatch('next')}
             disabled={matchStarts.length === 0}
-            className="p-1 rounded hover:bg-gray-700 disabled:opacity-50"
+            aria-label={t('scriptorium:reader.nextMatch')}
+            className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50"
           >
             <ChevronDownIcon />
           </button>

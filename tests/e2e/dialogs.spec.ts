@@ -1,0 +1,163 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { LONG_TITLE, mockArchive, seedStorage } from './support/archiveFixtures';
+import { findUnreachable } from './support/reachability';
+
+/** The last entry is a phone whose on-screen keyboard leaves about half of the screen. */
+const VIEWPORTS = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'small phone', width: 390, height: 664 },
+  { name: 'landscape phone', width: 844, height: 390 },
+  { name: 'desktop', width: 1280, height: 720 },
+  { name: 'phone with keyboard', width: 390, height: 340 },
+];
+
+const PHONE = VIEWPORTS[1];
+
+const topDialog = (page: Page) => page.locator('[role="dialog"][aria-modal="true"]').last();
+
+const openByUrl = (query: string) => async (page: Page) => {
+  await page.goto(`./?${query}`);
+};
+
+const openLibraryList = async (page: Page) => {
+  await page.goto('./?view=library');
+  await page.locator('#main-content .md\\:hidden button').first().click();
+  await page
+    .getByRole('button', { name: /Alle Einträge/ })
+    .first()
+    .click();
+};
+
+const openBulkAction = (title: RegExp) => async (page: Page) => {
+  await openLibraryList(page);
+  await page.getByRole('button', { name: 'Alle auswählen' }).click();
+  await page.getByTitle(title).click();
+};
+
+const openScriptorium = async (page: Page) => {
+  await page.goto('./?view=scriptorium');
+  await page.getByRole('button', { name: /Test workset/ }).click();
+};
+
+const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
+  'item detail': openByUrl('modal=itemDetail&id=fixture-text'),
+  'item detail, many files': async (page) => {
+    await openByUrl('modal=itemDetail&id=fixture-audio')(page);
+    await topDialog(page)
+      .getByRole('tab', { name: /Dateien/ })
+      .click();
+  },
+  'image detail': openByUrl('modal=imageDetail&id=fixture-image'),
+  emulator: openByUrl('modal=emulator&id=fixture-software'),
+  'book reader': openByUrl('modal=bookReader&id=fixture-text'),
+  'command palette': openByUrl('modal=commandPalette'),
+  'app install': openByUrl('modal=pwaInstall'),
+  confirmation: openBulkAction(/^Löschen$/),
+  'add to collection': openBulkAction(/Sammlung/),
+  'add tags': openBulkAction(/Tags|Schlagw/),
+  'magic organize': openBulkAction(/Magisch|KI|Organis/),
+  'new collection': async (page) => {
+    await page.goto('./?view=library');
+    await page.locator('#main-content .md\\:hidden button').first().click();
+    await page
+      .getByRole('button', { name: /newCollection|Neue Sammlung/ })
+      .first()
+      .click();
+  },
+  'add document': async (page) => {
+    await openScriptorium(page);
+    await page.getByRole('button', { name: /Dokument hinzufügen|addDocument/ }).click();
+    await topDialog(page).getByRole('textbox').fill('title');
+    await expect(topDialog(page).getByText(LONG_TITLE).first()).toBeVisible();
+  },
+  'ask the document': async (page) => {
+    await openScriptorium(page);
+    await page
+      .getByRole('button', { name: new RegExp(LONG_TITLE) })
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Fragen', exact: true }).click();
+  },
+  'library detail': async (page) => {
+    await openLibraryList(page);
+    await page
+      .getByRole('button', { name: new RegExp(LONG_TITLE) })
+      .first()
+      .click();
+  },
+  'AI archive detail': async (page) => {
+    await page.goto('./?view=aiArchive');
+    await page
+      .getByRole('button', { name: /Summary/ })
+      .first()
+      .click();
+  },
+};
+
+const expectSettled = async (dialog: Locator) => {
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.animate-spin')).toHaveCount(0);
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(PHONE);
+  await mockArchive(page);
+  await seedStorage(page);
+});
+
+for (const [name, open] of Object.entries(DIALOGS)) {
+  test(`dialog "${name}": all content is reachable on every screen`, async ({ page }) => {
+    await open(page);
+    const dialog = topDialog(page);
+    await expectSettled(dialog);
+
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize(viewport);
+      // Panes that sit next to the list on wide screens are not dialogs there.
+      if (!(await dialog.isVisible())) continue;
+      await expect
+        .poll(() => findUnreachable(dialog), { message: `unreachable on ${viewport.name}` })
+        .toEqual([]);
+    }
+  });
+}
+
+test('the command palette keeps the keyboard focus inside', async ({ page }) => {
+  await DIALOGS['command palette'](page);
+  const palette = topDialog(page);
+  await expectSettled(palette);
+  for (const key of ['Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect
+      .poll(() => palette.evaluate((el) => el.contains(document.activeElement)), { message: key })
+      .toBe(true);
+  }
+});
+
+test('image detail shows a usable image viewer on every screen', async ({ page }) => {
+  await DIALOGS['image detail'](page);
+  const dialog = topDialog(page);
+  await expectSettled(dialog);
+  const stage = dialog.getByRole('img', { name: LONG_TITLE, exact: true }).first();
+
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize(viewport);
+    await expect
+      .poll(async () => (await stage.boundingBox())?.height ?? 0, { message: viewport.name })
+      .toBeGreaterThan(viewport.height * 0.3);
+  }
+});
+
+test('side menu: every entry is reachable on a landscape phone', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: /Menü/ }).first().click();
+  const menu = page.locator('aside').first();
+  await expect(menu).toBeInViewport();
+  for (const viewport of VIEWPORTS) {
+    await page.setViewportSize(viewport);
+    await expect
+      .poll(() => findUnreachable(menu), { message: `unreachable on ${viewport.name}` })
+      .toEqual([]);
+  }
+});

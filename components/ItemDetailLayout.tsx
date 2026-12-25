@@ -69,14 +69,14 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
   };
 
   return (
-    <div className="flex-grow overflow-y-auto p-6">
+    <div aria-busy={isLoading}>
       {isLoading && (
-        <div className="flex justify-center items-center h-full">
+        <div className="flex justify-center items-center min-h-[40dvh]">
           <Spinner size="lg" />
         </div>
       )}
       {error && (
-        <div className="flex flex-col justify-center items-center h-full text-center">
+        <div className="flex flex-col justify-center items-center min-h-[40dvh] text-center">
           <p className="text-red-600 dark:text-red-400 mb-4">{error}</p>
           <button
             onClick={() => {

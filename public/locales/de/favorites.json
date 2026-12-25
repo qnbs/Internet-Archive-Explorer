@@ -20,6 +20,9 @@
   "details": {
     "selectItem": "Wählen Sie einen Eintrag aus der Liste, um Details anzuzeigen.",
     "tags": "Tags",
+    "removeTag": "Tag {{tag}} entfernen",
+    "notesSaving": "Wird gespeichert …",
+    "notesSaved": "Gespeichert",
     "addTagPlaceholder": "Tag hinzufügen & Enter drücken",
     "notes": "Meine Notizen",
     "notesPlaceholder": "Ihre persönlichen Notizen zu diesem Eintrag..."
@@ -44,6 +47,7 @@
     "addedToCollection_one": "{{count}} Eintrag zu '{{collectionName}}' hinzugefügt.",
     "addedToCollection_other": "{{count}} Einträge zu '{{collectionName}}' hinzugefügt.",
     "addTagsPrompt": "Tags hinzufügen, getrennt durch Kommas",
+    "addTagsPlaceholder": "z. B. Forschung, Science-Fiction, 1950er",
     "tagsAdded": "Tags wurden hinzugefügt."
   },
   "magicOrganize": {

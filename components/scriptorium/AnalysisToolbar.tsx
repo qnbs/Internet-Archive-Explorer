@@ -56,21 +56,21 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
       <div className="flex items-center space-x-1">
         <button
           onClick={() => handleAnalyze('summary')}
-          className="p-2 rounded-full text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10"
+          className="p-2 rounded-full text-gray-600 dark:text-gray-400 hover:text-accent-400 hover:bg-accent-500/10"
           title={t('aiTools:summaryTitle')}
         >
           <SparklesIcon className="w-5 h-5" />
         </button>
         <button
           onClick={() => handleAnalyze('entities')}
-          className="p-2 rounded-full text-gray-400 hover:text-cyan-400 hover:bg-cyan-500/10"
+          className="p-2 rounded-full text-gray-600 dark:text-gray-400 hover:text-accent-400 hover:bg-accent-500/10"
           title={t('aiTools:entityAnalysisTitle')}
         >
           <TagIcon className="w-5 h-5" />
         </button>
         <button
           onClick={() => setIsAskModalOpen(true)}
-          className="px-3 py-1.5 text-sm font-semibold rounded-full text-cyan-400 hover:bg-cyan-500/10"
+          className="px-3 py-1.5 text-sm font-semibold rounded-full text-accent-700 dark:text-accent-400 hover:bg-accent-500/10"
           title={t('aiTools:ask')}
         >
           {t('aiTools:ask')}
