@@ -1,8 +1,12 @@
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useToast } from '@/contexts/ToastContext';
 import { PALETTE_SHORTCUT } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useRandomGame } from '@/hooks/useRandomGame';
+import { activeViewAtom } from '@/store/app';
+import { gameFiltersAtom, randomGameAtom } from '@/store/games';
 import { activeFilterCountAtom } from '@/store/search';
 import { BrandLogo } from './BrandLogo';
 import { FilterIcon } from './Icons';
@@ -113,12 +117,56 @@ const FilterButton: React.FC = () => {
   );
 };
 
+/** In the Rec Room chance picks a game. */
+const RandomGameButton: React.FC = () => {
+  const { t } = useLanguage();
+  const { addToast } = useToast();
+  const filters = useAtomValue(gameFiltersAtom);
+  const setRandomGame = useSetAtom(randomGameAtom);
+  const { mutate, isPending } = useRandomGame();
+
+  const currentFilters = useRef(filters);
+  currentFilters.current = filters;
+
+  const roll = () =>
+    mutate(filters, {
+      onSuccess: (game) => {
+        // Somebody chose other filters in the meantime.
+        if (currentFilters.current !== filters) return;
+        if (!game) {
+          addToast(t('recRoom:noGames'), 'info');
+          return;
+        }
+        setRandomGame(game);
+        window.scrollTo({ top: 0 });
+      },
+      onError: (error) => addToast(error.message, 'error'),
+    });
+
+  return (
+    <button
+      type="button"
+      onClick={roll}
+      disabled={isPending}
+      aria-label={t('recRoom:surpriseMe')}
+      className={`flex gap-2 px-2.5 font-bold disabled:opacity-60 ${SQUARE}`}
+    >
+      <Icon
+        name="dice"
+        className={`h-6 w-6 ${isPending ? 'animate-spin motion-reduce:animate-none' : ''}`}
+      />
+      <span className="hidden sm:inline">{t('recRoom:surpriseMe')}</span>
+    </button>
+  );
+};
+
 /**
  * Phone: the name and the menu stay in view, the search row scrolls away with the page.
  * From tablet width on, only the search row is needed, and it stays.
  */
 export const Header: React.FC<HeaderProps> = ({ onOpenCommandPalette, ...phoneActions }) => {
   const { t } = useLanguage();
+  const isInRecRoom = useAtomValue(activeViewAtom) === 'recroom';
   return (
     <>
       <PhoneTopBar {...phoneActions} />
@@ -126,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCommandPalette, ...phoneAc
         <div className="min-w-0 flex-1">
           <SearchBar />
         </div>
-        <FilterButton />
+        {isInRecRoom ? <RandomGameButton /> : <FilterButton />}
         <button
           type="button"
           onClick={onOpenCommandPalette}

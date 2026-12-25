@@ -84,6 +84,9 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
 }) => {
   const { metadata, isLoading, error, fetchMetadata } = useItemDetailContext();
   const { t } = useLanguage();
+  // Restricted games cannot be downloaded, but they do start in the browser.
+  const isToBorrow =
+    metadata?.metadata['access-restricted-item'] === 'true' && !metadata.metadata.emulator;
 
   return (
     <div
@@ -111,7 +114,7 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
             </button>
           </EmptyState>
         )}
-        {metadata?.metadata['access-restricted-item'] === 'true' && (
+        {isToBorrow && (
           <p className="border-l-4 border-stripe pl-3">
             {t('modals:details.restrictedAccessDesc')}
           </p>

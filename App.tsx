@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
@@ -272,6 +272,11 @@ const AppContent: React.FC = () => {
         return <ExplorerView />;
     }
   };
+
+  // Set before the first paint, so that the room does not light up for a moment.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('game-room', activeView === 'recroom');
+  }, [activeView]);
 
   return (
     <div className="md:pl-60">

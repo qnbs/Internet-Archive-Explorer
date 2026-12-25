@@ -2,6 +2,7 @@ import { cleanup } from '@testing-library/react';
 import { beforeEach, vi } from 'vitest';
 
 class ResizeObserverStub {
+  constructor(readonly callback: ResizeObserverCallback) {}
   observe(): void {
     /* jsdom stub for cmdk */
   }

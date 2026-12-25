@@ -24,6 +24,8 @@ export interface ArchiveItemSummary {
   downloads?: number;
   week?: number;
   avg_rating?: number;
+  /** The machine on which a program starts in the browser. Missing if there is none. */
+  emulator?: string;
   reviewdate?: string;
   reviewtitle?: string;
   reviewbody?: string;
@@ -60,6 +62,7 @@ export interface ArchiveMetadata {
     date?: string;
     language?: string | string[];
     collection?: string[];
+    emulator?: string;
     'access-restricted-item'?: 'true' | 'false';
   };
   files: ArchiveFile[];

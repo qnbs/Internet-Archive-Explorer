@@ -1,33 +1,62 @@
 {
-  "title": "The Rec Room",
-  "description": "Welcome to the Software Library. Play thousands of classic MS-DOS games, console titles, and explore historical software directly in your browser. No installation required.",
-  "endOfArcade": "You've reached the end of the arcade.",
-  "heroFeatured": "Featured Game",
-  "playNow": "Play Now",
-  "collections": {
-    "msdos": "MS-DOS Classics",
-    "apple_ii": "Apple II Gems",
-    "console_living_room": "Console Living Room",
-    "classic_pc": "Classic PC Games"
-  },
+  "title": "Rec Room",
   "card": {
     "start": "Start",
     "startItem": "Start {{title}}"
   },
   "aiInsight": {
-    "title": "Retro Gamer's Corner",
-    "description": "Let our AI journalist write a nostalgic editor's note, finding a fun connection between classic games in the arcade.",
-    "button": "Write Editor's Note"
+    "title": "A note on the classics",
+    "description": "The AI writes a short note about games on these shelves.",
+    "button": "Write a note"
   },
   "gameFinder": {
-    "title": "AI Game Finder",
-    "description": "Describe the game you want to play, and our AI will find it for you in the archives!",
-    "placeholder": "e.g., a fast-paced space shooter from the 90s",
-    "button": "Find Games",
-    "loading": "Searching the archives...",
-    "error": "Sorry, the AI couldn't find a match. Try being more descriptive or check back later.",
-    "resultsTitle": "Here's what I found for you:"
+    "title": "AI game finder",
+    "description": "What would you like to play?",
+    "placeholder": "a fast space game from the 90s",
+    "button": "Find games",
+    "loading": "Looking",
+    "error": "No game fits this. Try describing it in other words.",
+    "resultsTitle": "These could fit"
   },
-  "viewAll": "View All",
-  "ratingTooltip": "Average rating: {{rating}} out of 5 stars"
+  "searchPlaceholder": "Find a game",
+  "surpriseMe": "Surprise me",
+  "noGames": "No game matches these filters.",
+  "play": "Play now",
+  "firstStart": "Runs right here in the app. The first start loads the machine and can take a minute.",
+  "slot": {
+    "recent": "Played last",
+    "daily": "Game of the day",
+    "random": "Picked by chance"
+  },
+  "recent": "Played recently",
+  "clearRecent": "Clear list",
+  "saved": "Saved games",
+  "allSystems": "All systems",
+  "allYears": "All years",
+  "decade": "{{year}}s",
+  "years": "Years",
+  "filterSystem": "System",
+  "showAll": "Show all",
+  "gamesFound_one": "{{formattedCount}} game",
+  "gamesFound_other": "{{formattedCount}} games",
+  "clearFilters": "Show all games",
+  "noGamesText": "Try another system, other years or a shorter word.",
+  "systems": {
+    "dos": "MS-DOS",
+    "arcade": "Arcade",
+    "console": "Consoles",
+    "apple": "Apple II",
+    "c64": "Commodore 64",
+    "spectrum": "ZX Spectrum",
+    "windows": "Windows 3",
+    "classic": "Classic PC"
+  },
+  "controls": {
+    "keyboard": "Made for the keyboard",
+    "unchecked": "Keyboard and gamepad not checked"
+  },
+  "ai": {
+    "title": "Search with AI",
+    "text": "Describe a game, or have a note written about the classics."
+  }
 }

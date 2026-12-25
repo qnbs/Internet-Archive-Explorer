@@ -18,6 +18,9 @@ interface ContentCarouselProps {
   viewMoreLabel?: string;
   hideTitle?: boolean;
   headerAddon?: React.ReactNode;
+  /** Draws a find in another way than as a cover. */
+  renderItem?: (item: ArchiveItemSummary) => React.ReactNode;
+  loadingRow?: React.ReactNode;
 }
 
 const FOCUS =
@@ -63,13 +66,15 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
   viewMoreLabel,
   hideTitle = false,
   headerAddon,
+  renderItem = (item) => <FindCard item={item} />,
+  loadingRow = <LoadingRow />,
 }) => {
   const { t } = useLanguage();
   const rowId = useId();
   const { rowRef, canScrollBack, canScrollOn, scroll } = useScrollRow();
 
   const renderRow = () => {
-    if (isLoading) return <LoadingRow />;
+    if (isLoading) return loadingRow;
     if (error) return <LoadError message={error} onRetry={onRetry} />;
     return (
       <ul
@@ -79,7 +84,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
       >
         {items.map((item) => (
           <li key={item.identifier} className="shrink-0">
-            <FindCard item={item} />
+            {renderItem(item)}
           </li>
         ))}
       </ul>
