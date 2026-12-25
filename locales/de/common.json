@@ -58,7 +58,8 @@
     "rotateLeft": "Links drehen (Shift+R)",
     "resetView": "Ansicht zurücksetzen (0)",
     "fullscreen": "Vollbild",
-    "download": "Bild herunterladen"
+    "download": "Bild herunterladen",
+    "analysisCorsUnavailable": "Dieses Bild kann im Browser nicht direkt für die KI-Analyse geladen werden (durch CORS-Richtlinien oder Zugriffsbeschränkungen des Archivservers blockiert). Ohne eigenen Proxy-Server ist die Analyse für dieses Bild nicht möglich."
   },
   "richText": {
     "bold": "Fett",

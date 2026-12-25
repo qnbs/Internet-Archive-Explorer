@@ -58,7 +58,8 @@
     "rotateLeft": "Rotate Left (Shift+R)",
     "resetView": "Reset View (0)",
     "fullscreen": "Fullscreen",
-    "download": "Download Image"
+    "download": "Download Image",
+    "analysisCorsUnavailable": "This image cannot be loaded directly in the browser for AI analysis (blocked by server CORS policy or access restrictions). Static hosting does not use a proxy server."
   },
   "richText": {
     "bold": "Bold",

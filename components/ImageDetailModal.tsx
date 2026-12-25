@@ -22,7 +22,7 @@ import {
   type ImageAnalysisResult,
   MediaType,
 } from '@/types';
-import { findBestImageUrl, urlToBase64 } from '@/utils/imageUtils';
+import { findBestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
 import {
@@ -315,7 +315,7 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
     setAnalysisResult(null);
 
     try {
-      const { base64, mimeType } = await urlToBase64(imageUrl);
+      const { base64, mimeType } = await urlToBase64(imageUrl, item.identifier);
       const result = await analyzeImage(base64, mimeType, language);
       setAnalysisResult(result);
       archiveAIGeneration(
@@ -329,7 +329,13 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
         autoArchive,
       );
     } catch (err) {
-      addToast(err instanceof Error ? err.message : 'Failed to analyze image.', 'error');
+      const message =
+        err instanceof ImageCorsFetchError
+          ? t(err.i18nKey)
+          : err instanceof Error
+            ? err.message
+            : t('common:imageViewer.analysisCorsUnavailable');
+      addToast(message, 'error');
       setIsAiPanelOpen(false); // Close panel on error
     } finally {
       setIsAnalyzing(false);
@@ -339,7 +345,7 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   const handleAskFollowUp = async (question: string): Promise<string | null> => {
     if (!imageUrl) return null;
     try {
-      const { base64, mimeType } = await urlToBase64(imageUrl);
+      const { base64, mimeType } = await urlToBase64(imageUrl, item.identifier);
       const answer = await askAboutImage(base64, mimeType, question, language);
 
       archiveAIGeneration(
@@ -357,6 +363,9 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
       return answer;
     } catch (err) {
       logger.error('Follow-up question failed:', err);
+      if (err instanceof ImageCorsFetchError) {
+        addToast(t(err.i18nKey), 'error');
+      }
       return null;
     }
   };

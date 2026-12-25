@@ -6,6 +6,80 @@ import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
  */
 const PREFERRED_FORMATS = ['PNG', 'JPEG', 'Single Page Processed JP2 ZIP', 'GIF'];
 
+const ARCHIVE_CORS_IMAGE_BASE = 'https://archive.org/services/get-item-image.php?identifier=';
+
+export class ImageCorsFetchError extends Error {
+  readonly code = 'IMAGE_CORS_UNAVAILABLE' as const;
+  readonly i18nKey = 'common:imageViewer.analysisCorsUnavailable' as const;
+
+  constructor(
+    message = 'This image cannot be loaded directly in the browser for AI analysis (blocked by CORS or access restrictions without a proxy server).',
+  ) {
+    super(message);
+    this.name = 'ImageCorsFetchError';
+  }
+}
+
+/**
+ * Extracts the Internet Archive item identifier from an `archive.org/download/<id>/...` URL.
+ */
+function extractArchiveDownloadIdentifier(imageUrl: string): string | null {
+  try {
+    const parsed = new URL(imageUrl);
+    if (parsed.hostname !== 'archive.org' && parsed.hostname !== 'www.archive.org') {
+      return null;
+    }
+    const match = parsed.pathname.match(/^\/download\/([^/]+)\//);
+    return match?.[1] ? decodeURIComponent(match[1]) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds an ordered list of direct browser-fetchable image URLs (no server `/proxy`).
+ *
+ * `archive.org/download/<id>/<file>` redirects to storage nodes (`dn*.archive.org` /
+ * `ia*.us.archive.org`) that do not send `Access-Control-Allow-Origin` and sit outside
+ * the static app's CSP `connect-src`. By contrast, `archive.org/services/get-item-image.php`
+ * responds directly from `archive.org` with `Access-Control-Allow-Origin: *`, so it is
+ * preferred whenever the source URL is an `archive.org/download/` path.
+ */
+function buildDirectImageCandidates(imageUrl: string, fallbackIdentifier?: string): string[] {
+  const candidates: string[] = [];
+  const addCandidate = (url: string | null) => {
+    if (url && !candidates.includes(url)) {
+      candidates.push(url);
+    }
+  };
+
+  const downloadId = extractArchiveDownloadIdentifier(imageUrl);
+  if (downloadId) {
+    addCandidate(`${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(downloadId)}`);
+  } else {
+    addCandidate(imageUrl);
+  }
+
+  if (fallbackIdentifier) {
+    addCandidate(`${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(fallbackIdentifier)}`);
+  }
+
+  return candidates;
+}
+
+const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.byteLength === 0) {
+    throw new ImageCorsFetchError();
+  }
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + chunkSize)));
+  }
+  return btoa(parts.join(''));
+};
+
 /**
  * Finds the best-quality, web-compatible image URL from a list of files for an Internet Archive item.
  *
@@ -49,11 +123,11 @@ export const findBestImageUrl = (files: ArchiveFile[], identifier: string): stri
 
   // Final fallback: Use the item's main image service if all else fails.
   if (!bestFile && files.some((f) => f.format === 'Item Image')) {
-    return `https://archive.org/services/get-item-image.php?identifier=${identifier}`;
+    return `${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(identifier)}`;
   }
 
   if (bestFile) {
-    return `https://archive.org/download/${identifier}/${encodeURIComponent(bestFile.name)}`;
+    return `https://archive.org/download/${encodeURIComponent(identifier)}/${encodeURIComponent(bestFile.name)}`;
   }
 
   return null;
@@ -71,33 +145,36 @@ export const getArchiveThumbnailUrl = (identifier: string): string =>
   `https://archive.org/download/${encodeURIComponent(identifier)}/__ia_thumb.jpg`;
 
 /**
- * Fetches an image from a URL and converts it to a base64 string.
- * @param imageUrl The URL of the image to fetch.
- * @returns A promise that resolves to an object containing the base64 string and MIME type.
+ * Fetches an image directly from the browser (without any server-side proxy) and converts it
+ * to a base64 payload suitable for multimodal AI requests.
+ *
+ * Throws `ImageCorsFetchError` when no CORS-accessible image response is available.
  */
 export const urlToBase64 = async (
   imageUrl: string,
+  fallbackIdentifier?: string,
 ): Promise<{ base64: string; mimeType: string }> => {
-  // AI Studio provides a CORS proxy, which is necessary for fetching images from archive.org
-  const proxyUrl = `/proxy?url=${encodeURIComponent(imageUrl)}`;
-  const response = await fetchWithTimeout(proxyUrl, {}, 15000);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch image: ${response.statusText}`);
-  }
-  const blob = await response.blob();
-  const mimeType = blob.type;
+  const candidates = buildDirectImageCandidates(imageUrl, fallbackIdentifier);
 
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = reject;
-    reader.onload = () => {
-      const base64String = (reader.result as string).split(',')[1];
-      if (base64String) {
-        resolve({ base64: base64String, mimeType });
-      } else {
-        reject(new Error('Failed to convert blob to base64'));
+  for (const candidateUrl of candidates) {
+    try {
+      const response = await fetchWithTimeout(candidateUrl, { mode: 'cors' }, 15000);
+      if (!response.ok) {
+        continue;
       }
-    };
-    reader.readAsDataURL(blob);
-  });
+
+      const mimeType =
+        response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? '';
+      if (!mimeType.startsWith('image/')) {
+        continue;
+      }
+
+      const base64 = arrayBufferToBase64(await response.arrayBuffer());
+      return { base64, mimeType };
+    } catch {
+      // Try next CORS-compatible candidate; if none succeed, report honestly below.
+    }
+  }
+
+  throw new ImageCorsFetchError();
 };
