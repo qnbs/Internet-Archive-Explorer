@@ -27,6 +27,30 @@ describe('archiveSchemas', () => {
     expect(result.success).toBe(true);
   });
 
+  it('shows live concerts as audio and does not drop a whole list for one odd entry', () => {
+    const docs = [
+      { identifier: 'gd77-05-08', title: 'Live at Barton Hall', mediatype: 'etree' },
+      { identifier: 'someone', title: 'Someone', mediatype: 'account' },
+      { identifier: 'two-titles', title: ['First', 'Second'], mediatype: 'texts' },
+      { identifier: 'no-title', mediatype: 'texts', downloads: 'many' },
+    ];
+    const result = archiveSearchResponseSchema.parse({ response: { numFound: 4, start: 0, docs } });
+    expect(result.response.docs).toMatchObject([
+      { mediatype: 'audio' },
+      { mediatype: 'data' },
+      { title: 'First' },
+      { title: 'no-title', downloads: undefined },
+    ]);
+
+    const metadata = {
+      identifier: 'gd77-05-08',
+      title: 'Live',
+      publicdate: '',
+      mediatype: 'etree',
+    };
+    expect(archiveMetadataSchema.parse({ metadata, files: [] }).metadata.mediatype).toBe('audio');
+  });
+
   it('archiveSearchResponseSchema rejects missing docs', () => {
     const result = archiveSearchResponseSchema.safeParse({
       response: { numFound: 0, start: 0 },

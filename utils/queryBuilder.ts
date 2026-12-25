@@ -7,6 +7,9 @@ interface QueryOptions {
   facets?: Partial<Facets>;
 }
 
+/** Live concerts are audio with a type of their own. */
+const SEARCH_TYPES: ReadonlyMap<string, string> = new Map([['audio', 'audio OR etree']]);
+
 /**
  * Builds a valid Lucene query string for the Internet Archive API.
  * @param options An object containing the query parts.
@@ -26,7 +29,10 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
 
   if (facets) {
     if (facets.mediaType?.size) {
-      const mediaTypes = Array.from(facets.mediaType).join(' OR ');
+      const mediaTypes = Array.from(
+        facets.mediaType,
+        (type) => SEARCH_TYPES.get(type) ?? type,
+      ).join(' OR ');
       queryParts.push(`mediatype:(${mediaTypes})`);
     }
 
