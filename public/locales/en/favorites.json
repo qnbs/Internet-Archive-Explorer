@@ -15,7 +15,7 @@
     "notesSaved": "Saved",
     "addTagPlaceholder": "Add a tag and press Enter",
     "notes": "My Notes",
-    "notesPlaceholder": "Your personal notes about this item..."
+    "notesPlaceholder": "What comes to your mind"
   },
   "modals": {
     "newCollectionTitle": "Create New Collection",
@@ -30,9 +30,10 @@
     "addToCollection": "Add to Collection",
     "addTags": "Add Tags",
     "magicOrganize": "Sort with AI",
-    "deleteTitle_one": "Delete {{count}} Item?",
-    "deleteTitle_other": "Delete {{count}} Items?",
-    "deleteMessage": "This will permanently remove the selected item(s) from your library. This action cannot be undone.",
+    "deleteTitle_one": "Delete {{count}} find?",
+    "deleteTitle_other": "Delete {{count}} finds?",
+    "deleteMessage_one": "The find disappears from your library, with its tags and notes. This cannot be undone.",
+    "deleteMessage_other": "The finds disappear from your library, with their tags and notes. This cannot be undone.",
     "selectCollection": "Select a collection",
     "addedToCollection_one": "Added {{count}} item to '{{collectionName}}'.",
     "addedToCollection_other": "Added {{count}} items to '{{collectionName}}'.",

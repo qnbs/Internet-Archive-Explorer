@@ -28,7 +28,10 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
   const { t } = useLanguage();
   const sortKey = sorts.join(',');
 
-  const { data, isLoading, isError, error, refetch } = useQuery<ArchivalItemsPayload, Error>({
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery<
+    ArchivalItemsPayload,
+    Error
+  >({
     queryKey: ['archivalItems', query, limit, sortKey],
     queryFn: async () => {
       const cacheKey = buildSearchCacheKey('archivalItems', query, 1, sorts, limit);
@@ -80,6 +83,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
     offlineCachedAt: data?.offlineCachedAt ?? null,
     numFound: data?.numFound ?? null,
     isLoading,
+    isFetching,
     error: isError ? (error?.message ?? 'Error') : null,
     refetch,
   };

@@ -1,116 +1,109 @@
 import { useAtom, useAtomValue } from 'jotai';
-import React, { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
 import {
   AIArchiveDetailContent,
   AIArchiveDetailPane,
 } from '@/components/ai-archive/AIArchiveDetailPane';
 import { AIArchiveList } from '@/components/ai-archive/AIArchiveList';
-import { AIArchiveSidebar } from '@/components/ai-archive/AIArchiveSidebar';
-import { BrainIcon } from '@/components/Icons';
+import { AIArchiveNav, LANGUAGE_NAMES } from '@/components/ai-archive/AIArchiveNav';
+import { LabelHeading } from '@/components/shelf/LabelHeading';
+import { ShelfPicker } from '@/components/shelf/ShelfNav';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
+import { useNavigation } from '@/hooks/useNavigation';
 import {
   aiArchiveAtom,
-  aiArchiveSearchQueryAtom,
+  aiArchiveFilterAtom,
   filteredAndSortedEntriesAtom,
   selectedAIEntryIdAtom,
 } from '@/store/aiArchive';
-import type { AIArchiveFilter, AIArchiveSortOption } from '@/types';
 
-const AIArchiveEmptyState: React.FC = () => {
+/** What the open shelf is called. */
+const useShelfName = (): string => {
   const { t } = useLanguage();
+  const filter = useAtomValue(aiArchiveFilterAtom);
+  switch (filter.type) {
+    case 'generation':
+      return t(`aiArchive:types.${filter.generationType}`);
+    case 'language':
+      return LANGUAGE_NAMES[filter.language];
+    case 'tag':
+      return filter.tag;
+    default:
+      return t('aiArchive:filters.all');
+  }
+};
+
+/** The text beside the list, or above it on a small screen. */
+const Details: React.FC<{ isWide: boolean }> = ({ isWide }) => {
+  const { t } = useLanguage();
+  const [selectedId, setSelectedId] = useAtom(selectedAIEntryIdAtom);
+  const entries = useAtomValue(filteredAndSortedEntriesAtom);
+  const entry = entries.find(({ id }) => id === selectedId);
+  if (entries.length === 0) return null;
+  if (isWide) return <AIArchiveDetailPane selectedEntry={entry ?? null} />;
+  if (!entry) return null;
   return (
-    <div className="flex flex-col items-center justify-center h-full text-center p-8 col-span-full">
-      <BrainIcon className="w-16 h-16 text-gray-600 dark:text-gray-400 mb-4" />
-      <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-        {t('aiArchive:empty.title')}
-      </h2>
-      <p className="mt-2 max-w-sm text-gray-800 dark:text-gray-300">
-        {t('aiArchive:empty.description')}
-      </p>
-    </div>
+    <Modal
+      title={t(`aiArchive:types.${entry.type}`)}
+      onClose={() => setSelectedId(null)}
+      size="full"
+    >
+      <AIArchiveDetailContent selectedEntry={entry} hasTitle={false} />
+    </Modal>
   );
 };
 
+/** Everything the AI has written, to read again, sort and search. */
 const AIArchiveView: React.FC = () => {
   const { t } = useLanguage();
   const isWide = useMediaQuery(WIDE_LAYOUT);
-  const allEntries = useAtomValue(aiArchiveAtom);
-  const [searchQuery, setSearchQuery] = useAtom(aiArchiveSearchQueryAtom);
-  const [selectedEntryId, setSelectedEntryId] = useAtom(selectedAIEntryIdAtom);
-  const filteredAndSortedEntries = useAtomValue(filteredAndSortedEntriesAtom);
+  const isEmpty = useAtomValue(aiArchiveAtom).length === 0;
+  const name = useShelfName();
+  const { navigateTo } = useNavigation();
+  const title = <h1 className="sr-only">{t('sideMenu:aiArchive')}</h1>;
 
-  // UI state for filter/sort is kept local to the view
-  const [filter, setFilter] = useState<AIArchiveFilter>({ type: 'all' });
-  const [sort, setSort] = useState<AIArchiveSortOption>('timestamp_desc');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  const selectedEntry = useMemo(() => {
-    return allEntries.find((e) => e.id === selectedEntryId) || null;
-  }, [allEntries, selectedEntryId]);
-
-  // When filter changes, deselect entry if it's not in the new filtered list
-  useEffect(() => {
-    if (selectedEntryId && !filteredAndSortedEntries.some((e) => e.id === selectedEntryId)) {
-      setSelectedEntryId(null);
-    }
-  }, [filteredAndSortedEntries, selectedEntryId, setSelectedEntryId]);
-
-  if (allEntries.length === 0) {
+  if (isEmpty) {
     return (
-      <div className="animate-page-fade-in flex items-center justify-center min-h-[60vh]">
-        <AIArchiveEmptyState />
-      </div>
+      <>
+        {title}
+        <EmptyState title={t('aiArchive:empty.title')} text={t('aiArchive:empty.description')}>
+          <button
+            type="button"
+            onClick={() => navigateTo('storyteller')}
+            className={PRIMARY_ACTION}
+          >
+            {t('aiArchive:empty.action')}
+          </button>
+        </EmptyState>
+      </>
     );
   }
-
-  const sidebarProps = { filter, setFilter, searchQuery, setSearchQuery, sort, setSort };
-
   return (
-    <div className="flex flex-col md:flex-row gap-6 h-full min-h-[calc(100vh-10rem)] animate-page-fade-in">
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 z-30 md:hidden"
-          onClick={() => setIsSidebarOpen(false)}
-        >
-          <div className="bg-gray-900 w-72 h-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <AIArchiveSidebar {...sidebarProps} onClose={() => setIsSidebarOpen(false)} />
-          </div>
-        </div>
-      )}
-      <div className="hidden md:block">
-        <AIArchiveSidebar {...sidebarProps} />
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
-          <div className="lg:col-span-1">
-            <AIArchiveList
-              entries={filteredAndSortedEntries}
-              selectedEntryId={selectedEntryId}
-              onSelectEntry={setSelectedEntryId}
-              onOpenFilters={() => setIsSidebarOpen(true)}
-            />
-          </div>
+    <>
+      {title}
+      <div className="flex flex-col gap-6 pt-2 lg:flex-row lg:gap-8">
+        <div className="shrink-0 lg:w-60">
           {isWide ? (
-            <div className="lg:col-span-1">
-              <AIArchiveDetailPane selectedEntry={selectedEntry} />
-            </div>
+            <AIArchiveNav />
           ) : (
-            selectedEntry && (
-              <Modal
-                title={t(`aiArchive:types.${selectedEntry.type}`)}
-                onClose={() => setSelectedEntryId(null)}
-                size="full"
-              >
-                <AIArchiveDetailContent selectedEntry={selectedEntry} />
-              </Modal>
-            )
+            <ShelfPicker name={name}>{(close) => <AIArchiveNav onChosen={close} />}</ShelfPicker>
           )}
         </div>
+        <div className="min-w-0 flex-1 space-y-5">
+          <div className="flex border-b-[3px] border-board">
+            <LabelHeading>{name}</LabelHeading>
+          </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <AIArchiveList />
+            <Details isWide={isWide} />
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

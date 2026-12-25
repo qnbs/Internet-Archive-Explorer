@@ -7,14 +7,20 @@ interface LoadFailedProps {
   message: string;
   /** While another try is running, the button stays, so that the focus stays too. */
   isRetrying?: boolean;
+  isCompact?: boolean;
   onRetry?: () => void;
 }
 
 /** Says what could not be loaded, and offers another try. */
-export const LoadFailed: React.FC<LoadFailedProps> = ({ message, isRetrying, onRetry }) => {
+export const LoadFailed: React.FC<LoadFailedProps> = ({
+  message,
+  isRetrying,
+  isCompact,
+  onRetry,
+}) => {
   const { t } = useLanguage();
   return (
-    <EmptyState isError title={t('common:loadFailed')} text={message}>
+    <EmptyState isError isCompact={isCompact} title={t('common:loadFailed')} text={message}>
       {onRetry && (
         <button
           type="button"

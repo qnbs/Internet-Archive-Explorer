@@ -1,38 +1,23 @@
 {
   "connect": {
-    "title": "Connect Your Archive Account",
-    "description": "Enter your public Internet Archive screen name to create a personalized dashboard with your stats, uploads, and favorites.",
-    "placeholder": "Enter your screen name...",
-    "button": "Find Account",
-    "privacy": "This feature only uses public data and does not require you to log in. Your screen name is saved locally in your browser.",
-    "confirmTitle": "Is This You?",
-    "confirmDescription": "We found some public uploads associated with this name. Please select your specific uploader identifier below to confirm your account.",
-    "selectIdentifier": "Select Your Uploader Identifier",
-    "noIdentifierFound": "Could not automatically determine your uploader identifier from the results. You can still proceed if the items shown are yours.",
-    "confirmButton": "Confirm & Load Dashboard",
-    "errorTitle": "Account Not Found",
-    "errorNotFound": "Sorry, we could not find any public uploads associated with that name. Please check the spelling and try again.",
-    "tryAgain": "Try Again"
+    "title": "Your account at the Internet Archive",
+    "description": "Have you uploaded something there? Then your uploads, favorites and numbers are here.",
+    "placeholder": "Your public name",
+    "button": "Find account",
+    "searching": "Searching …",
+    "privacy": "You do not have to sign in. The search only uses public data, and your name stays on this device.",
+    "confirmTitle": "Is this you?",
+    "confirmDescription": "These uploads belong to the name.",
+    "selectIdentifier": "Your account",
+    "noIdentifierFound": "No account is given for these uploads. If they are yours, go on with the name.",
+    "confirmButton": "Yes, this is me",
+    "otherName": "Another name",
+    "errorTitle": "No account with this name",
+    "errorNotFound": "Check the spelling. Only accounts with public uploads can be found."
   },
   "dashboard": {
-    "welcome": "Welcome back, {{name}}!",
-    "viewPublicProfile": "View Public Profile",
-    "disconnect": "Switch User",
-    "statsTitle": "At a Glance",
-    "activityFeedTitle": "Recent Activity",
-    "activity": {
-      "upload": "Uploaded",
-      "favorite": "Favorited",
-      "review": "Reviewed"
-    },
-    "noActivity": "No recent public activity found.",
-    "recentUploads": "Your Recent Uploads",
-    "recentFavorites": "Your Recent Favorites",
-    "recentReviews": "Your Recent Reviews"
+    "disconnect": "Another account",
+    "statsTitle": "In numbers"
   },
-  "tabs": {
-    "dashboard": "Dashboard",
-    "myUploads": "My Uploads"
-  },
-  "searchMyUploads": "Search my uploads..."
+  "searchMyUploads": "Search your uploads"
 }
