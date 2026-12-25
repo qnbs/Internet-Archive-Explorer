@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Archive Explorer Logo Proposal C - Archival Viewfinder">
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#0D1B2A"/>
-  <path d="M15 24V17a2 2 0 0 1 2-2h7M40 15h7a2 2 0 0 1 2 2v7M49 40v7a2 2 0 0 1-2 2h-7M24 49h-7a2 2 0 0 1-2-2v-7" fill="none" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="10.5" fill="none" stroke="#F8FAFC" stroke-width="3.6"/>
-  <circle cx="32" cy="32" r="4" fill="#F59E0B"/>
-</svg>
