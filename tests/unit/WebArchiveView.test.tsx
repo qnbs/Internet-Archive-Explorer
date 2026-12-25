@@ -54,6 +54,7 @@ describe('WebArchiveView', () => {
     'example.com:8080/path',
     'example.com.',
     'https://192.0.2.1/index.html',
+    'https://[2001:db8::1]/',
   ])('accepts the address %s', async (address) => {
     render(<WebArchiveView />);
     lookUp(address);
