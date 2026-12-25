@@ -123,6 +123,7 @@ export {
   highContrastModeAtom,
   isValidGeminiModelId,
   layoutDensityAtom,
+  normalizeGeminiModelId,
   openLinksInNewTabAtom,
   rememberFiltersAtom,
   rememberSortAtom,

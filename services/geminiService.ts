@@ -3,7 +3,12 @@ import { getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { onGeminiApiKeyChange, resolveGeminiApiKey } from '@/services/geminiApiKeyStorage';
 import { clearStoredOAuthToken, getValidAccessToken } from '@/services/geminiAuthStorage';
-import { DEFAULT_GEMINI_MODEL, isValidGeminiModelId, settingsAtom } from '@/store/settings';
+import {
+  DEFAULT_GEMINI_MODEL,
+  isValidGeminiModelId,
+  normalizeGeminiModelId,
+  settingsAtom,
+} from '@/store/settings';
 import type {
   ExtractedEntities,
   GeminiContent,
@@ -24,7 +29,7 @@ import {
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
 
 export const getSelectedGeminiModel = (): string => {
-  const configured = getDefaultStore().get(settingsAtom)?.geminiModel?.trim() ?? '';
+  const configured = normalizeGeminiModelId(getDefaultStore().get(settingsAtom)?.geminiModel ?? '');
   if (configured && isValidGeminiModelId(configured)) {
     return configured;
   }

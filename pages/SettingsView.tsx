@@ -13,6 +13,7 @@ import {
   UploadIcon,
 } from '@/components/Icons';
 import { CacheManager } from '@/components/settings/CacheManager';
+import { GeminiModelSelector } from '@/components/settings/GeminiModelSelector';
 import { PWAInstallManager } from '@/components/settings/PWAInstallManager';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
 import { useToast } from '@/contexts/ToastContext';
@@ -25,9 +26,6 @@ import {
   clearLibraryAtom,
   clearScriptoriumAtom,
   clearSearchHistoryAtom,
-  DEFAULT_GEMINI_MODEL,
-  GEMINI_MODEL_PRESETS,
-  isValidGeminiModelId,
   languageAtom,
   resetSettingsAtom,
   setSettingAtom,
@@ -498,86 +496,6 @@ const ContentSettingsPanel: React.FC = () => {
           <Toggle value={value} onChange={onChange} ariaProps={ariaProps} />
         )}
       />
-    </div>
-  );
-};
-
-const GeminiModelSelector: React.FC<{
-  value: string;
-  onChange: (value: string) => void;
-  ariaProps: { 'aria-labelledby': string; 'aria-describedby': string };
-}> = ({ value, onChange, ariaProps }) => {
-  const { t } = useLanguage();
-  const effectiveModel = value?.trim() || DEFAULT_GEMINI_MODEL;
-  const presetIds = new Set<string>(GEMINI_MODEL_PRESETS.map((preset) => preset.id));
-  const isPreset = presetIds.has(effectiveModel);
-  const [useCustom, setUseCustom] = useState(!isPreset);
-  const [customDraft, setCustomDraft] = useState(isPreset ? '' : effectiveModel);
-  const [customError, setCustomError] = useState<string | null>(null);
-
-  const selectValue = useCustom ? '__custom__' : effectiveModel;
-
-  const handleSelectChange = (next: string) => {
-    setCustomError(null);
-    if (next === '__custom__') {
-      setUseCustom(true);
-      setCustomDraft(isPreset ? '' : effectiveModel);
-      return;
-    }
-    setUseCustom(false);
-    onChange(next);
-  };
-
-  const handleApplyCustom = () => {
-    const trimmed = customDraft.trim();
-    if (!isValidGeminiModelId(trimmed)) {
-      setCustomError(t('settings:ai.customModelInvalid'));
-      return;
-    }
-    setCustomError(null);
-    onChange(trimmed);
-  };
-
-  return (
-    <div className="flex flex-col items-stretch sm:items-end gap-2">
-      <select
-        id="gemini-model-select"
-        value={selectValue}
-        onChange={(e) => handleSelectChange(e.target.value)}
-        className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
-        {...ariaProps}
-      >
-        {GEMINI_MODEL_PRESETS.map((preset) => (
-          <option key={preset.id} value={preset.id}>
-            {t(preset.labelKey)} ({preset.id})
-          </option>
-        ))}
-        <option value="__custom__">{t('settings:ai.geminiModels.custom')}</option>
-      </select>
-      {useCustom && (
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <input
-            id="gemini-custom-model-input"
-            type="text"
-            value={customDraft}
-            onChange={(e) => {
-              setCustomDraft(e.target.value);
-              setCustomError(null);
-            }}
-            placeholder={t('settings:ai.customModelPlaceholder')}
-            aria-label={t('settings:ai.geminiModels.custom')}
-            className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
-          />
-          <button
-            type="button"
-            onClick={handleApplyCustom}
-            className="px-3 py-1.5 text-sm font-semibold bg-accent-600 text-white rounded-md hover:bg-accent-700 transition-colors touch-target-min"
-          >
-            {t('settings:ai.customModelSave')}
-          </button>
-        </div>
-      )}
-      {customError && <p className="text-xs text-red-600 dark:text-red-400">{customError}</p>}
     </div>
   );
 };

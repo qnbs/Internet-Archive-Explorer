@@ -16,8 +16,11 @@ export const GEMINI_MODEL_PRESETS = [
   { id: 'gemini-3.1-pro-preview', labelKey: 'settings:ai.geminiModels.pro' },
 ] as const;
 
+/** Google publishes model IDs in lower case only, so user input is normalized before use. */
+export const normalizeGeminiModelId = (value: string): string => value.trim().toLowerCase();
+
 export const isValidGeminiModelId = (value: string): boolean =>
-  /^[a-z0-9][a-z0-9._-]{1,80}$/i.test(value.trim());
+  /^[a-z0-9][a-z0-9._-]{1,80}$/.test(value);
 
 // --- Settings ---
 export const defaultSettings: AppSettings = {

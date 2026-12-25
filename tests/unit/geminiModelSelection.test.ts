@@ -20,7 +20,7 @@ vi.mock('@google/genai', () => ({
 
 describe('Gemini model selection (1e)', () => {
   beforeEach(() => {
-    sessionStorage.setItem('gemini_api_key', 'AIzaSyTestKeyForModelSelection12345');
+    sessionStorage.setItem('gemini_api_key', `AIza${'0'.repeat(35)}`);
     getDefaultStore().set(settingsAtom, defaultSettings);
     generateContentMock.mockReset();
     generateContentMock.mockResolvedValue({ text: 'Generated output' });
@@ -62,12 +62,20 @@ describe('Gemini model selection (1e)', () => {
   it('supports a custom Gemini model ID from settings without silently replacing it', async () => {
     getDefaultStore().set(settingsAtom, {
       ...defaultSettings,
-      geminiModel: 'gemini-3.5-flash-lite',
+      geminiModel: 'gemini-9-custom-test',
     });
 
     await getSummary('Historical letter', 'de', 'detailed');
 
     expect(generateContentMock).toHaveBeenCalledTimes(1);
-    expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-3.5-flash-lite');
+    expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-9-custom-test');
+  });
+
+  it('normalizes the casing of a stored model ID before sending the request', async () => {
+    getDefaultStore().set(settingsAtom, { ...defaultSettings, geminiModel: ' GEMINI-3.8-FLASH ' });
+
+    await getSummary('Historical letter', 'de', 'detailed');
+
+    expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-3.8-flash');
   });
 });
