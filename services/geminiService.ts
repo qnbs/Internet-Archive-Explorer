@@ -1,7 +1,9 @@
 import { GoogleGenAI, Type } from '@google/genai';
+import { getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { onGeminiApiKeyChange, resolveGeminiApiKey } from '@/services/geminiApiKeyStorage';
 import { clearStoredOAuthToken, getValidAccessToken } from '@/services/geminiAuthStorage';
+import { DEFAULT_GEMINI_MODEL, isValidGeminiModelId, settingsAtom } from '@/store/settings';
 import type {
   ExtractedEntities,
   GeminiContent,
@@ -21,9 +23,12 @@ import {
 } from '@/types/archiveSchemas';
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
 
-const MODELS = {
-  FAST: 'gemini-2.5-flash',
-  SMART: 'gemini-3-pro-preview',
+export const getSelectedGeminiModel = (): string => {
+  const configured = getDefaultStore().get(settingsAtom)?.geminiModel?.trim() ?? '';
+  if (configured && isValidGeminiModelId(configured)) {
+    return configured;
+  }
+  return DEFAULT_GEMINI_MODEL;
 };
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
@@ -317,7 +322,7 @@ export const getSummary = async (
   const systemInstruction = `You are a helpful assistant that summarizes text. The user will provide a block of text. ${tones[tone]} The summary should be in ${language}.`;
 
   return generateContentHelper({
-    model: MODELS.FAST,
+    model: getSelectedGeminiModel(),
     contents: textContent,
     config: { systemInstruction },
   });
@@ -358,7 +363,7 @@ export const extractEntities = async (
 
   const jsonText = await generateContentHelper(
     {
-      model: MODELS.SMART,
+      model: getSelectedGeminiModel(),
       contents: textContent,
       config: {
         systemInstruction,
@@ -386,7 +391,7 @@ export const answerFromText = async (
   const prompt = `CONTEXT:\n---\n${context}\n---\n\nQUESTION: ${question}`;
 
   return generateContentHelper({
-    model: MODELS.FAST,
+    model: getSelectedGeminiModel(),
     contents: prompt,
     config: { systemInstruction },
   });
@@ -396,7 +401,7 @@ export const generateStory = async (prompt: string, language: Language): Promise
   const systemInstruction = `You are a creative storyteller. Write a short story based on the user's prompt. The story should be in ${language}.`;
 
   return generateContentHelper({
-    model: MODELS.SMART,
+    model: getSelectedGeminiModel(),
     contents: prompt,
     config: { systemInstruction },
   });
@@ -412,7 +417,7 @@ const generateInsightFromTitles = async (
   const prompt = `TITLES:\n- ${titles.join('\n- ')}`;
 
   return generateContentHelper({
-    model: MODELS.SMART,
+    model: getSelectedGeminiModel(),
     contents: prompt,
     config: { systemInstruction },
   });
@@ -485,7 +490,7 @@ export const analyzeImage = async (
 
   const jsonText = await generateContentHelper(
     {
-      model: MODELS.FAST,
+      model: getSelectedGeminiModel(),
       contents: { parts: [textPart, imagePart] },
       config: {
         systemInstruction,
@@ -515,7 +520,7 @@ export const askAboutImage = async (
   const imagePart = { inlineData: { data: base64Data, mimeType } };
 
   return generateContentHelper({
-    model: MODELS.FAST,
+    model: getSelectedGeminiModel(),
     contents: { parts: [textPart, imagePart] },
     config: { systemInstruction },
   });
@@ -551,7 +556,7 @@ export const organizeLibraryItems = async (
 
   const jsonText = await generateContentHelper(
     {
-      model: MODELS.SMART,
+      model: getSelectedGeminiModel(),
       contents: prompt,
       config: {
         systemInstruction,

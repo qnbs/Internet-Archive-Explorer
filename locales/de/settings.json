@@ -78,6 +78,17 @@
   },
   "ai": {
     "title": "KI-Funktionen",
+    "geminiModel": "Gemini-Modell",
+    "geminiModelDesc": "Wählen Sie das aktive Google-Gemini-Modell für Zusammenfassungen, Entitätenextraktion, Geschichten und Bildanalyse.",
+    "geminiModels": {
+      "flash": "Gemini 3.8 Flash (Empfohlen)",
+      "flashLite": "Gemini 3.5 Flash-Lite (Schnell)",
+      "pro": "Gemini 3.1 Pro Preview (Tiefgehend)",
+      "custom": "Eigene Modell-ID..."
+    },
+    "customModelPlaceholder": "z. B. gemini-3.8-flash",
+    "customModelSave": "Übernehmen",
+    "customModelInvalid": "Bitte eine gültige Gemini-Modell-ID eingeben (Buchstaben, Ziffern, Punkte, Unterstriche oder Bindestriche).",
     "enableAiFeatures": "KI-Funktionen aktivieren",
     "enableAiFeaturesDesc": "Aktiviert oder deaktiviert global alle Funktionen, die von der Gemini-KI unterstützt werden, wie z.B. Zusammenfassungen und Entitätenanalyse.",
     "autoArchiveAI": "KI-Generierungen automatisch speichern",
