@@ -2,12 +2,7 @@ import { useAtom } from 'jotai';
 import type React from 'react';
 import { useMemo } from 'react';
 import { BrandLogo } from '@/components/BrandLogo';
-import {
-  CheckIcon,
-  DownloadIcon,
-  PlusSquareIcon,
-  ShareIOSIcon,
-} from '@/components/Icons';
+import { CheckIcon, DownloadIcon, PlusSquareIcon, ShareIOSIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { deferredPromptAtom } from '@/store/pwa';
 import { Modal } from '../ui/Modal';
