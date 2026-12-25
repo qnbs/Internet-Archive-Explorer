@@ -15,7 +15,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
 import { useAtomValue } from 'jotai';
 import React, { useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -141,11 +140,11 @@ export const DraggableLibrary: React.FC<DraggableLibraryProps> = ({ onSelectItem
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={orderedIds} strategy={verticalListSortingStrategy}>
-        <motion.div className="space-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <div className="space-y-2 animate-fade-in">
           {items.map((item) => (
             <SortableLibraryItem key={item.identifier} item={item} onSelect={onSelectItem} />
           ))}
-        </motion.div>
+        </div>
       </SortableContext>
     </DndContext>
   );

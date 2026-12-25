@@ -81,11 +81,7 @@ export default defineConfig(({ mode }) => {
               return 'query-core';
             }
 
-            if (
-              id.includes('/framer-motion/') ||
-              id.includes('/lucide-react/') ||
-              id.includes('/cmdk/')
-            ) {
+            if (id.includes('/lucide-react/') || id.includes('/cmdk/')) {
               return 'ui-kit';
             }
 

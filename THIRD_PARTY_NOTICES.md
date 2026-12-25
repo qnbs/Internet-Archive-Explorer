@@ -55,13 +55,10 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `csstype` | `3.2.3` | MIT | https://github.com/frenic/csstype | License text included |
 | `detect-node-es` | `1.1.0` | MIT | https://github.com/thekashey/detect-node | License text included |
 | `dompurify` | `3.5.1` | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify | License text included |
-| `framer-motion` | `12.35.1` | MIT | https://github.com/motiondivision/motion | License text included |
 | `get-nonce` | `1.0.1` | MIT | https://github.com/theKashey/get-nonce | License text included |
 | `jotai` | `2.18.0` | MIT | https://github.com/pmndrs/jotai | License text included |
 | `js-tokens` | `4.0.0` | MIT | lydell/js-tokens | License text included |
 | `lucide-react` | `1.51.0` | ISC | https://github.com/lucide-icons/lucide | License text included |
-| `motion-dom` | `12.35.1` | MIT | https://github.com/motiondivision/motion | License text included |
-| `motion-utils` | `12.29.2` | MIT | https://github.com/motiondivision/motion | License text included |
 | `picocolors` | `1.1.1` | ISC | alexeyraspopov/picocolors | License text included |
 | `react` | `19.3.0` | MIT | https://github.com/react/react | License text included |
 | `react-dom` | `19.3.0` | MIT | https://github.com/react/react | License text included |
@@ -78,7 +75,7 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `uuid` | `14.0.2` | MIT | https://github.com/uuidjs/uuid | License text included |
 | `zod` | `4.6.7` | MIT | https://github.com/colinhacks/zod | License text included |
 
-The inventory contains 62 resolved production package records and 27 distinct included license/notice text blocks.
+The inventory contains 59 resolved production package records and 25 distinct included license/notice text blocks.
 
 ## Included license and notice texts
 
@@ -1004,36 +1001,6 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 ```
 
-### `framer-motion@12.35.1`
-
-Source file(s): `LICENSE.md`.
-Package source/homepage: <https://github.com/motiondivision/motion>.
-Included-text SHA-256: `aac842346e3368e0459dd620003c2c90e5caf48c8aeac28da6504f66b26b13be`.
-
-```text
-The MIT License (MIT)
-
-Copyright (c) 2018 Framer B.V.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ### `get-nonce@1.0.1`
 
 Source file(s): `LICENSE`.
@@ -1156,36 +1123,6 @@ airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circl
 The MIT License (MIT) (for the icons listed above)
 
 Copyright (c) 2013-present Cole Bemis
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### `motion-dom@12.35.1`, `motion-utils@12.29.2`
-
-Source file(s): `LICENSE.md`.
-Package source/homepage: <https://github.com/motiondivision/motion>.
-Included-text SHA-256: `bb59eb35f694a158d8f9892e7ce188428bc5d1e719910c7a29444d7c0787e57d`.
-
-```text
-The MIT License (MIT)
-
-Copyright (c) 2024 [Motion](https://motion.dev) B.V.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

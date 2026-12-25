@@ -96,6 +96,9 @@
   .animate-fade-in {
     animation: fadeIn 0.5s ease-in-out forwards;
   }
+  .animate-pop-in {
+    animation: popIn 0.15s ease-out;
+  }
   .animate-page-fade-in {
     animation: pageFadeIn 0.4s ease-out forwards;
   }
@@ -123,6 +126,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
+  .animate-pop-in,
   .animate-page-fade-in,
   .animate-fade-in-left,
   .animate-slide-up {
@@ -139,6 +143,12 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
   }
 }
 @keyframes pageFadeIn {
