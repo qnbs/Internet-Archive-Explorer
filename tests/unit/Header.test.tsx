@@ -30,6 +30,20 @@ describe('search filters', () => {
   });
 });
 
+describe('search field', () => {
+  it('keeps the focus after it has been cleared', () => {
+    render(
+      <Header onMenuClick={vi.fn()} onHomeClick={vi.fn()} onOpenCommandPalette={vi.fn()} />,
+      withStore(),
+    );
+    const field = screen.getByRole('searchbox');
+    fireEvent.change(field, { target: { value: 'moon' } });
+    fireEvent.click(screen.getByRole('button', { name: 'common:clearSearch' }));
+    expect((field as HTMLInputElement).value).toBe('');
+    expect(document.activeElement).toBe(field);
+  });
+});
+
 describe('command palette shortcut', () => {
   it.each([{ ctrlKey: true }, { metaKey: true }])('opens with %o and K', (modifier) => {
     const onOpen = vi.fn();

@@ -60,7 +60,10 @@ export const PhoneMenu: React.FC<NavigationProps & { onClose: () => void }> = ({
         />
         <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-wall-line px-3 pt-4">
           <span>{t('header:appearance')}</span>
-          <ThemeToggle showLabel className="border-on-wall-soft text-on-wall hover:bg-wall-line" />
+          <ThemeToggle
+            showLabel
+            className="border-on-wall-soft text-on-wall hover:bg-wall-line focus-visible:!outline-brand-bright"
+          />
         </div>
       </nav>
     </div>

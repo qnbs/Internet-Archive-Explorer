@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DailyInsight } from '@/components/home/DailyInsight';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { generateDailyHistoricalEvent } from '@/services/aiService';
+import { aiArchiveAtom } from '@/store/aiArchive';
 import { geminiApiKeyAtom } from '@/store/geminiApiKey';
 import { settingsAtom } from '@/store/settings';
-import { type ArchiveItemSummary, MediaType } from '@/types';
+import { type AIArchiveEntry, AIGenerationType, type ArchiveItemSummary, MediaType } from '@/types';
 
 vi.mock('@/hooks/useLanguage', () => {
   const t = (key: string) => key;
@@ -18,9 +19,20 @@ const finds: ArchiveItemSummary[] = [
   { identifier: 'moon', title: 'A Trip to the Moon', publicdate: '', mediatype: MediaType.Movies },
 ];
 
-const renderInsight = ({ key = 'not-a-real-key', enabled = true } = {}) => {
+const savedAnswer: AIArchiveEntry = {
+  id: 'saved',
+  timestamp: Date.now(),
+  type: AIGenerationType.DailyInsight,
+  content: 'All of them float.',
+  language: 'en',
+  tags: [],
+  userNotes: '',
+};
+
+const renderInsight = ({ key = 'not-a-real-key', enabled = true, saved = false } = {}) => {
   const store = createStore();
   store.set(geminiApiKeyAtom, key);
+  store.set(aiArchiveAtom, saved ? [savedAnswer] : []);
   store.set(settingsAtom, (settings) => ({ ...settings, enableAiFeatures: enabled }));
   return render(
     <Provider store={store}>
@@ -43,8 +55,14 @@ describe('DailyInsight', () => {
     expect(ask()).toBeNull();
   });
 
-  it('stays away when AI is switched off in the settings', () => {
-    renderInsight({ enabled: false });
+  it('stays away when AI is switched off in the settings, even with a saved answer', () => {
+    const { container } = renderInsight({ enabled: false, saved: true });
+    expect(container.querySelector('section')).toBeNull();
+  });
+
+  it('shows the answer saved today without asking again', () => {
+    renderInsight({ saved: true });
+    expect(screen.getByText('All of them float.')).toBeTruthy();
     expect(ask()).toBeNull();
   });
 

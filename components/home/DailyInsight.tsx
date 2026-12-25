@@ -30,8 +30,8 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
   const text = fresh?.language === language ? fresh.text : archivedText;
   const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
   const hasAccess = hasKey || getValidAccessToken() !== null;
-  const canAsk = isAiEnabled && hasAccess && items.length > 0;
-  if (!text && !canAsk) return null;
+  const canAsk = hasAccess && items.length > 0;
+  if (!isAiEnabled || !(text || canAsk)) return null;
 
   const ask = async () => {
     setIsWorking(true);

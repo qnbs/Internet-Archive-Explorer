@@ -1,5 +1,5 @@
 import { useAtom, useSetAtom } from 'jotai';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeViewAtom } from '@/store/app';
 import {
@@ -23,6 +23,7 @@ export const SearchBar: React.FC = () => {
   const addSearchHistory = useSetAtom(addSearchHistoryAtom);
 
   const [inputValue, setInputValue] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     switch (activeView) {
@@ -57,6 +58,8 @@ export const SearchBar: React.FC = () => {
   };
 
   const handleClearSearch = () => {
+    // The clear button is about to disappear and would take the focus with it.
+    inputRef.current?.focus();
     setInputValue('');
     switch (activeView) {
       case 'uploaderDetail':
@@ -111,6 +114,7 @@ export const SearchBar: React.FC = () => {
       <Icon name="search" className="pointer-events-none h-5 w-5 text-soft" />
 
       <input
+        ref={inputRef}
         id="header-search"
         type="search"
         enterKeyHint="search"
