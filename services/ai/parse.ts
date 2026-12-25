@@ -9,21 +9,18 @@ const tryParse = (text: string): unknown => {
   }
 };
 
+/** A finished block, a block that was cut off, or thoughts of which only the closing tag arrived. */
+const LEADING_REASONING =
+  /^\s*(?:<think(?:ing)?>[\s\S]*?(?:<\/think(?:ing)?>|$)|(?:(?!<think)[\s\S])*?<\/think(?:ing)?>)/i;
+
 /**
- * Removes the reasoning some models write into their answer. A block that never
- * ends means that the answer was cut off while the model was still thinking.
- * An answer that is JSON as a whole stays as it is, because a tag in it is content.
+ * Removes the reasoning some models write in front of their answer. Tags further on
+ * belong to the answer, and so does every tag in an answer that is JSON as a whole.
  */
 export const stripReasoning = (text: string): string => {
   if (tryParse(text) !== undefined) return text.trim();
-  return (
-    text
-      .replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, '')
-      // Some models send only the closing tag.
-      .replace(/^[\s\S]*<\/think(?:ing)?>/i, '')
-      .replace(/<think(?:ing)?>[\s\S]*$/i, '')
-      .trim()
-  );
+  const rest = text.replace(LEADING_REASONING, '');
+  return rest === text ? text.trim() : stripReasoning(rest);
 };
 
 const CLOSING: Readonly<Record<string, string>> = { '{': '}', '[': ']' };
