@@ -84,7 +84,6 @@ export const RelatedItems: React.FC<RelatedItemsProps> = ({ metadata, currentIte
       isLoading={isLoading}
       error={error}
       onRetry={fetchRelated}
-      cardAspectRatio="portrait"
     />
   );
 };

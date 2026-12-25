@@ -1,9 +1,12 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import type React from 'react';
+import { useId } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useScrollRow } from '@/hooks/useScrollRow';
 import type { ArchiveItemSummary } from '@/types';
-import { AspectRatio, CarouselItemCard } from './CarouselItemCard';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
-import { SkeletonCard } from './SkeletonCard';
+import { COVER_HEIGHT, FindCard } from './shelf/FindCard';
+import { LabelHeading } from './shelf/LabelHeading';
+import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface ContentCarouselProps {
   title: string;
@@ -11,171 +14,122 @@ interface ContentCarouselProps {
   isLoading: boolean;
   error: string | null;
   onRetry?: () => void;
-  cardAspectRatio: AspectRatio;
   viewMoreAction?: () => void;
   viewMoreLabel?: string;
-  titleIcon?: React.ReactNode;
   hideTitle?: boolean;
   headerAddon?: React.ReactNode;
 }
 
+const FOCUS =
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
+const ARROW = `hidden h-11 w-9 items-center justify-center rounded-md text-link hover:bg-raised disabled:opacity-30 md:inline-flex ${FOCUS}`;
+
+/** Holds the place of the finds, so that nothing jumps when they arrive. */
+const LoadingRow: React.FC = () => (
+  <div className="flex overflow-hidden" aria-hidden="true">
+    {['w-[208px]', 'w-[148px]', 'w-[122px]', 'w-[208px]', 'w-[148px]', 'w-[208px]'].map(
+      (width, index) => (
+        <div key={index} className="shrink-0">
+          <div className={`mx-2 rounded-t bg-line ${COVER_HEIGHT} ${width}`} />
+          <div className="h-[92px] border-t-[3px] border-board" />
+        </div>
+      ),
+    )}
+  </div>
+);
+
+const LoadError: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-start gap-3 py-5" role="alert">
+      <p>{message}</p>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className={SECONDARY_ACTION}>
+          {t('common:retry')}
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** A shelf: a labelled row of finds that scrolls sideways. */
 export const ContentCarousel: React.FC<ContentCarouselProps> = ({
   title,
   items,
   isLoading,
   error,
   onRetry,
-  cardAspectRatio,
   viewMoreAction,
   viewMoreLabel,
-  titleIcon,
   hideTitle = false,
   headerAddon,
 }) => {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
   const { t } = useLanguage();
-  const containerId = useId();
+  const rowId = useId();
+  const { rowRef, canScrollBack, canScrollOn, scroll } = useScrollRow();
 
-  const checkForScrollability = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (el) {
-      setCanScrollLeft(el.scrollLeft > 5); // Add a small buffer
-      setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 5); // Add a small buffer
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(checkForScrollability, 100);
-    const el = scrollContainerRef.current;
-    el?.addEventListener('scroll', checkForScrollability, { passive: true });
-    window.addEventListener('resize', checkForScrollability);
-    return () => {
-      clearTimeout(timer);
-      el?.removeEventListener('scroll', checkForScrollability);
-      window.removeEventListener('resize', checkForScrollability);
-    };
-  }, [checkForScrollability]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll bounds depend on rendered carousel items / loading state (DOM), not on refs in the closure body
-  useEffect(() => {
-    const timer = setTimeout(checkForScrollability, 0);
-    return () => clearTimeout(timer);
-  }, [items, isLoading, checkForScrollability]);
-
-  const handleScroll = (direction: 'left' | 'right') => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = scrollContainerRef.current.clientWidth * 0.8;
-      scrollContainerRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
-      });
-    }
-  };
-
-  const renderContent = () => {
-    if (isLoading) {
-      return Array.from({ length: 8 }).map((_, index) => (
-        <div key={index} className="flex-shrink-0 w-40 sm:w-48 scroll-snap-align-start">
-          <SkeletonCard aspectRatio={cardAspectRatio} />
-        </div>
-      ));
-    }
-
-    if (error) {
-      return (
-        <div className="flex-grow flex flex-col items-center justify-center text-center p-4 bg-gray-50 dark:bg-gray-800/60 rounded-lg w-full">
-          <p className="text-red-700 dark:text-red-400 mb-4">{error}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="touch-target-min px-4 py-2 bg-accent-700 text-white font-semibold rounded-lg hover:bg-accent-600 transition-colors ia-focus-visible-enhanced"
-            >
-              {t('common:retry')}
-            </button>
-          )}
-        </div>
-      );
-    }
-
-    return items.map((item, index) => (
-      <CarouselItemCard
-        key={item.identifier}
-        item={item}
-        aspectRatio={cardAspectRatio}
-        index={index}
-      />
-    ));
+  const renderRow = () => {
+    if (isLoading) return <LoadingRow />;
+    if (error) return <LoadError message={error} onRetry={onRetry} />;
+    return (
+      <ul
+        id={rowId}
+        ref={rowRef}
+        className="-mx-4 flex overflow-x-auto px-2 pb-3 sm:mx-0 sm:px-0 [scrollbar-width:thin] [scroll-padding-inline:8px]"
+      >
+        {items.map((item) => (
+          <li key={item.identifier} className="shrink-0">
+            <FindCard item={item} />
+          </li>
+        ))}
+      </ul>
+    );
   };
 
   return (
-    <section
-      className={hideTitle ? '' : 'animate-fade-in'}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={title}
-      aria-busy={isLoading}
-      aria-live="polite"
-    >
+    <section aria-label={title} aria-busy={isLoading}>
       {!hideTitle && (
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white flex items-center">
-            {titleIcon && (
-              <span className="mr-3 text-accent-600 dark:text-accent-400">{titleIcon}</span>
+        <div className="mb-4 flex items-end justify-between gap-3 border-b-[3px] border-board">
+          <LabelHeading>{title}</LabelHeading>
+          <div className="flex shrink-0 items-center gap-1">
+            {headerAddon}
+            {viewMoreAction && (
+              <button
+                type="button"
+                onClick={viewMoreAction}
+                className={`min-h-11 rounded-md px-2 font-semibold text-link hover:underline ${FOCUS}`}
+              >
+                {viewMoreLabel || t('common:viewMore')}
+              </button>
             )}
-            {title}
-          </h2>
-          {headerAddon}
-          {viewMoreAction && (
-            <button
-              type="button"
-              onClick={viewMoreAction}
-              className="touch-target-min inline-flex items-center justify-center px-1 text-sm font-semibold text-gray-900 dark:text-accent-300 hover:text-gray-950 dark:hover:text-accent-200 transition-colors underline underline-offset-2 decoration-gray-600/60 hover:decoration-gray-900 dark:decoration-accent-700/60 dark:hover:decoration-accent-200"
-            >
-              {viewMoreLabel || t('common:viewMore')} &rarr;
-            </button>
-          )}
+            {(canScrollBack || canScrollOn) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => scroll(-1)}
+                  disabled={!canScrollBack}
+                  aria-label={t('common:scrollBack')}
+                  aria-controls={rowId}
+                  className={ARROW}
+                >
+                  <ChevronLeftIcon className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scroll(1)}
+                  disabled={!canScrollOn}
+                  aria-label={t('common:scrollOn')}
+                  aria-controls={rowId}
+                  className={ARROW}
+                >
+                  <ChevronRightIcon className="h-6 w-6" />
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
-      <div className="relative group">
-        <button
-          type="button"
-          onClick={() => handleScroll('left')}
-          disabled={!canScrollLeft || !!error}
-          className="absolute top-1/2 -left-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-raised rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
-          aria-label="Scroll left"
-          aria-controls={containerId}
-        >
-          <ChevronLeftIcon className="w-6 h-6 text-gray-800 dark:text-white" />
-        </button>
-
-        <div
-          id={containerId}
-          ref={scrollContainerRef}
-          className="flex space-x-4 overflow-x-auto pb-4 scroll-smooth"
-          style={{ scrollSnapType: 'x mandatory' }}
-        >
-          {renderContent()}
-        </div>
-
-        <div
-          aria-hidden="true"
-          className={`absolute top-0 right-0 h-full w-24 bg-gradient-to-l from-gray-100 dark:from-gray-900 to-transparent pointer-events-none z-10 transition-opacity duration-300 ${canScrollRight && !error ? 'opacity-100' : 'opacity-0'}`}
-        />
-
-        <button
-          type="button"
-          onClick={() => handleScroll('right')}
-          disabled={!canScrollRight || !!error}
-          className="absolute top-1/2 -right-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-raised rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
-          aria-label="Scroll right"
-          aria-controls={containerId}
-        >
-          <ChevronRightIcon className="w-6 h-6 text-gray-800 dark:text-white" />
-        </button>
-      </div>
+      {renderRow()}
     </section>
   );
 };

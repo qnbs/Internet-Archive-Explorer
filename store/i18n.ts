@@ -56,7 +56,6 @@ const NAMESPACES = [
   'common',
   'header',
   'sideMenu',
-  'bottomNav',
   'explorer',
   'searchPopover',
   'itemCard',

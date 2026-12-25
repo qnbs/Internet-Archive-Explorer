@@ -1,5 +1,5 @@
 {
-  "title": "Menü",
+  "title": "Alle Bereiche",
   "explore": "Entdecken",
   "forYou": "Für dich",
   "library": "Meine Bibliothek",
@@ -8,13 +8,31 @@
   "collections": "Sammlungen",
   "newCollection": "Neue Sammlung",
   "scriptorium": "Scriptorium",
-  "videothek": "Videothek",
-  "audiothek": "Audiothek",
-  "imagesHub": "Bilder-Hub",
+  "videothek": "Filme",
+  "audiothek": "Audio",
+  "imagesHub": "Bilder",
   "recRoom": "Rec Room",
   "tools": "Werkzeuge",
   "webArchive": "Web-Archiv",
   "aiArchive": "KI-Archiv",
   "settings": "Einstellungen",
-  "help": "Hilfe"
+  "help": "Hilfe",
+  "openMenu": "Menü öffnen",
+  "closeMenu": "Menü schließen",
+  "mainLabel": "Alle Bereiche",
+  "quickLabel": "Schnellzugriff",
+  "storyteller": "Storyteller",
+  "yours": "Deins",
+  "more": "Mehr",
+  "shelves": "Regale",
+  "short": {
+    "explore": "Entdecken",
+    "videothek": "Filme",
+    "audiothek": "Audio",
+    "recRoom": "Spiele",
+    "library": "Bibliothek",
+    "scriptorium": "Bücher",
+    "imagesHub": "Bilder",
+    "webArchive": "Web"
+  }
 }

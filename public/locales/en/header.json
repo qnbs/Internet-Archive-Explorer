@@ -1,3 +1,13 @@
 {
-  "openCommandPalette": "Open Command Palette (⌘K)"
+  "openCommandPalette": "Search areas and commands (Ctrl K)",
+  "filters": "Search filters",
+  "filtersActive": "Search filters, {{count}} active",
+  "appearance": "Appearance",
+  "theme": "Appearance: {{theme}}. Click for the next one.",
+  "themes": {
+    "light": "Light",
+    "dark": "Dark",
+    "sepia": "Sepia",
+    "system": "Automatic"
+  }
 }

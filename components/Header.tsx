@@ -1,84 +1,131 @@
 import { useAtomValue } from 'jotai';
-import React, { useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { facetsAtom } from '@/store/search';
-import { FilterIcon, MenuIcon } from './Icons';
+import { BrandLogo } from './BrandLogo';
+import { FilterIcon } from './Icons';
+import { Icon } from './icons/Icon';
 import { SearchBar } from './SearchBar';
 import { SearchPopover } from './SearchPopover';
 import { ThemeToggle } from './ui/ThemeToggle';
 
 interface HeaderProps {
   onMenuClick: () => void;
+  onHomeClick: () => void;
   onOpenCommandPalette: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onMenuClick, onOpenCommandPalette }) => {
-  const { t } = useLanguage();
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const facets = useAtomValue(facetsAtom);
+const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2';
+const SQUARE = `h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-edge text-ink hover:bg-raised focus-visible:outline-board ${FOCUS}`;
 
-  const activeFilterCount = facets.mediaType.size + (facets.language ? 1 : 0);
+const PhoneTopBar: React.FC<Pick<HeaderProps, 'onMenuClick' | 'onHomeClick'>> = ({
+  onMenuClick,
+  onHomeClick,
+}) => {
+  const { t } = useLanguage();
+  const wallButton = `rounded-md hover:bg-wall-line focus-visible:outline-brand-bright ${FOCUS}`;
+  return (
+    <div className="sticky top-0 z-20 flex h-14 items-center justify-between bg-wall pl-2 pr-1.5 text-on-wall md:hidden">
+      <button
+        type="button"
+        onClick={onHomeClick}
+        className={`flex h-11 items-center gap-2.5 px-2 ${wallButton}`}
+      >
+        <BrandLogo className="h-10 w-10 text-brand-bright" />
+        <span className="font-title text-lg font-bold">Archive Explorer</span>
+      </button>
+      <button
+        type="button"
+        onClick={onMenuClick}
+        aria-label={t('sideMenu:openMenu')}
+        aria-haspopup="dialog"
+        className={`flex h-11 w-11 items-center justify-center ${wallButton}`}
+      >
+        <Icon name="menu" className="h-7 w-7" />
+      </button>
+    </div>
+  );
+};
+
+const FilterButton: React.FC = () => {
+  const { t } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const facets = useAtomValue(facetsAtom);
+  const otherFilters = [facets.language, facets.availability !== 'all'];
+  const activeCount = facets.mediaType.size + otherFilters.filter(Boolean).length;
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        setIsPopoverOpen(false);
-      }
+    if (!isOpen) return;
+    const closeOutside = (event: MouseEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const buttonFocusStyles =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent-500 dark:focus-visible:ring-offset-gray-800';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('mousedown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('mousedown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [isOpen]);
 
   return (
-    <header className="fixed top-0 left-0 md:left-64 right-0 bg-raised shadow-md dark:shadow-black/30 border-b border-gray-200 dark:border-gray-700/50 z-20 flex items-center px-4 gap-2 sm:gap-4 h-16">
-      {/* Mobile menu button */}
+    <div ref={wrapperRef} className="relative">
       <button
-        onClick={onMenuClick}
-        className={`h-10 w-10 flex-shrink-0 flex items-center justify-center rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 md:hidden ${buttonFocusStyles}`}
-        aria-label={t('sideMenu:title')}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        aria-label={
+          activeCount > 0 ? t('header:filtersActive', { count: activeCount }) : t('header:filters')
+        }
+        className={`flex ${SQUARE}`}
       >
-        <MenuIcon />
+        <FilterIcon className="h-5 w-5" />
       </button>
-
-      {/* Search bar container (takes up all available space) */}
-      <div className="flex-1 min-w-0 mt-1">
-        <SearchBar />
-      </div>
-
-      {/* Action buttons group */}
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <div ref={popoverRef} className="relative">
-          <button
-            onClick={() => setIsPopoverOpen((o) => !o)}
-            className={`h-10 w-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors border border-gray-200 dark:border-gray-700/50 ${buttonFocusStyles}`}
-            aria-label="Open search filters"
-          >
-            <FilterIcon className="w-5 h-5" />
-          </button>
-          {activeFilterCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-white text-xs font-bold pointer-events-none">
-              {activeFilterCount}
-            </span>
-          )}
-          {isPopoverOpen && <SearchPopover onClose={() => setIsPopoverOpen(false)} />}
-        </div>
-
-        <button
-          onClick={onOpenCommandPalette}
-          className={`h-10 w-10 flex flex-col items-center justify-center rounded-lg text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700/50 border border-gray-200 dark:border-gray-700/50 hover:text-gray-800 dark:hover:text-gray-200 transition-colors ${buttonFocusStyles}`}
-          aria-label={t('header:openCommandPalette')}
+      {activeCount > 0 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-label px-1 text-[13px] font-bold text-label-ink shadow-[inset_0_-2px_0_rgb(var(--stripe))]"
         >
-          <span className="text-lg leading-none">⌘</span>
-          <kbd className="font-sans text-xs font-semibold leading-none">K</kbd>
-        </button>
+          {activeCount}
+        </span>
+      )}
+      {isOpen && <SearchPopover onClose={() => setIsOpen(false)} />}
+    </div>
+  );
+};
 
-        {/* Theme toggle — cycles light / dark / sepia / system */}
-        <ThemeToggle />
-      </div>
-    </header>
+/**
+ * Phone: the name and the menu stay in view, the search row scrolls away with the page.
+ * From tablet width on, only the search row is needed, and it stays.
+ */
+export const Header: React.FC<HeaderProps> = ({ onOpenCommandPalette, ...phoneActions }) => {
+  const { t } = useLanguage();
+  return (
+    <>
+      <PhoneTopBar {...phoneActions} />
+      <header className="z-20 flex items-center gap-2 bg-page px-4 pb-1 pt-3 sm:px-6 md:sticky md:top-0 md:pb-3">
+        <div className="min-w-0 flex-1">
+          <SearchBar />
+        </div>
+        <FilterButton />
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          aria-label={t('header:openCommandPalette')}
+          title={t('header:openCommandPalette')}
+          className={`hidden gap-1.5 px-3 md:inline-flex ${SQUARE}`}
+        >
+          <Icon name="keyboard" className="h-5 w-5" />
+          <kbd className="font-sans text-sm font-semibold">Ctrl K</kbd>
+        </button>
+        <div className="hidden md:block">
+          <ThemeToggle />
+        </div>
+      </header>
+    </>
   );
 };

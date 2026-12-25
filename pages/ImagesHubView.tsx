@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AIInsightPanel } from '@/components/AIInsightPanel';
 import { ArtIcon, HistoryIcon, ScienceIcon } from '@/components/Icons';
+import { Cover } from '@/components/shelf/Cover';
 import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -113,8 +114,6 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ collection }) => {
 
   if (!item) return null;
 
-  const thumbnailUrl = `https://archive.org/services/get-item-image.php?identifier=${item.identifier}`;
-
   return (
     <button
       type="button"
@@ -137,22 +136,7 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ collection }) => {
         ) : null}
       </div>
       <div className="flex-grow mt-4 relative aspect-square rounded-lg overflow-hidden">
-        <img
-          src={thumbnailUrl}
-          alt={collection.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            const fallbackUrl = `https://archive.org/download/${item.identifier}/__ia_thumb.jpg`;
-            const placeholderUrl = 'https://picsum.photos/400/400?grayscale';
-            if (target.src.includes('__ia_thumb.jpg')) {
-              target.onerror = null;
-              target.src = placeholderUrl;
-            } else {
-              target.src = fallbackUrl;
-            }
-          }}
-        />
+        <Cover item={item} className="h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
     </button>

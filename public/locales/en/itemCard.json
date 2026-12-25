@@ -4,5 +4,15 @@
   "addFavorite": "Add to My Library",
   "removeFavorite": "Remove from My Library",
   "viewsTooltip_one": "{{count}} view this week",
-  "viewsTooltip_other": "{{count}} views this week"
+  "viewsTooltip_other": "{{count}} views this week",
+  "kinds": {
+    "film": "Film",
+    "audio": "Audio",
+    "book": "Book",
+    "image": "Image",
+    "game": "Software",
+    "web": "Web page",
+    "collection": "Collection"
+  },
+  "borrow": "To borrow"
 }

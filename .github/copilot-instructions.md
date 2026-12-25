@@ -125,7 +125,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 4. Add hook in `hooks/useNewFeature.ts`
 5. Add i18n keys to `locales/en/newFeature.json` and `locales/de/newFeature.json`
 6. Register namespace in `store/i18n.ts` → `NAMESPACES` array
-7. Add navigation entry in `components/SideMenu.tsx` and/or `components/BottomNav.tsx`
+7. Add navigation entry in `components/navigation/areas.ts` (all menus read from it)
 8. Add view case in `App.tsx` view router
 9. Add test stub in `tests/e2e/`
 

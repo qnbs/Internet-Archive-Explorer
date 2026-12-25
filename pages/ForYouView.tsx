@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useAtomValue, useSetAtom } from 'jotai';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
-import { CompassIcon, SparklesIcon, StarIcon, TrendingIcon } from '@/components/Icons';
+import { CompassIcon, SparklesIcon, StarIcon } from '@/components/Icons';
 import { OnThisDay } from '@/components/OnThisDay';
 import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -114,8 +114,6 @@ const LibraryRecommendations: React.FC = () => {
         isLoading={isLoading}
         error={error ? t('common:error') : null}
         onRetry={refetch}
-        cardAspectRatio="video"
-        titleIcon={<StarIcon className="w-4 h-4" />}
       />
     </motion.div>
   );
@@ -165,8 +163,6 @@ const ContinueExploring: React.FC = () => {
         isLoading={isLoading}
         error={error ? t('common:error') : null}
         onRetry={refetch}
-        cardAspectRatio="video"
-        titleIcon={<CompassIcon className="w-4 h-4" />}
       />
     </motion.div>
   );
@@ -217,8 +213,6 @@ const TrendingSection: React.FC = () => {
         isLoading={isLoading}
         error={error ? t('common:error') : null}
         onRetry={refetch}
-        cardAspectRatio="video"
-        titleIcon={<TrendingIcon className="w-4 h-4" />}
         headerAddon={<CacheAgeIndicator cacheTimeMs={hubTrendingSavedAt ?? undefined} />}
       />
     </motion.div>

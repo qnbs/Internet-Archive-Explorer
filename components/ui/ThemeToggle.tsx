@@ -8,6 +8,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAtom } from 'jotai';
 import React from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
 import { themeAtom } from '@/store/settings';
 import type { Theme } from '@/types';
 
@@ -59,11 +60,11 @@ const SystemIcon: React.FC = () => (
 // ── Theme cycle order ─────────────────────────────────────────────────────────
 const CYCLE: Theme[] = ['light', 'dark', 'sepia', 'system'];
 
-const THEME_META: Record<Theme, { label: string; icon: React.ReactNode }> = {
-  light: { label: 'Light', icon: <SunIcon /> },
-  dark: { label: 'Dark', icon: <MoonIcon /> },
-  sepia: { label: 'Sepia', icon: <SepiaIcon /> },
-  system: { label: 'System', icon: <SystemIcon /> },
+const THEME_META: Record<Theme, { icon: React.ReactNode }> = {
+  light: { icon: <SunIcon /> },
+  dark: { icon: <MoonIcon /> },
+  sepia: { icon: <SepiaIcon /> },
+  system: { icon: <SystemIcon /> },
 };
 
 // ── Icon transition ───────────────────────────────────────────────────────────
@@ -93,7 +94,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
     setTheme(next);
   };
 
+  const { t } = useLanguage();
   const meta = THEME_META[theme];
+  const themeName = t(`header:themes.${theme}`);
 
   return (
     <motion.button
@@ -106,8 +109,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
         'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board',
         className,
       ].join(' ')}
-      aria-label={`Switch theme — currently ${meta.label}`}
-      title={`Theme: ${meta.label} (click to cycle)`}
+      aria-label={t('header:theme', { theme: themeName })}
+      title={t('header:theme', { theme: themeName })}
     >
       {/* Animated icon */}
       <span className="relative w-4 h-4 overflow-hidden flex items-center justify-center">
@@ -129,12 +132,12 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={theme + '-label'}
-            className="text-xs font-medium leading-none w-9 text-left"
+            className="text-sm font-semibold leading-none text-left"
             initial={{ opacity: 0, x: -4 }}
             animate={{ opacity: 1, x: 0, transition: { duration: 0.2 } }}
             exit={{ opacity: 0, x: 4, transition: { duration: 0.12 } }}
           >
-            {meta.label}
+            {themeName}
           </motion.span>
         </AnimatePresence>
       )}

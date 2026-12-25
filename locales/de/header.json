@@ -1,3 +1,13 @@
 {
-  "openCommandPalette": "Befehlspalette öffnen (⌘K)"
+  "openCommandPalette": "Bereiche und Befehle suchen (Strg K)",
+  "filters": "Suchfilter",
+  "filtersActive": "Suchfilter, {{count}} aktiv",
+  "appearance": "Aussehen",
+  "theme": "Aussehen: {{theme}}. Klick für das nächste.",
+  "themes": {
+    "light": "Hell",
+    "dark": "Dunkel",
+    "sepia": "Sepia",
+    "system": "Automatisch"
+  }
 }

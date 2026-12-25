@@ -274,7 +274,7 @@ When adding a new feature, touch all of the following:
 4. `hooks/useNewFeature.ts`
 5. `locales/en/newFeature.json` + `locales/de/newFeature.json`
 6. Register namespace in `store/i18n.ts`
-7. Navigation in `components/SideMenu.tsx` and `components/BottomNav.tsx`
+7. Navigation in `components/navigation/areas.ts` (all menus read from it)
 8. View case in `App.tsx`
 9. E2E test stub in `tests/e2e/`
 

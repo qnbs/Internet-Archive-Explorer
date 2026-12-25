@@ -121,7 +121,7 @@ Every new feature requires all of:
 4. `hooks/useNewFeature.ts`
 5. `locales/en/newFeature.json` + `locales/de/newFeature.json` (both required)
 6. Register namespace in `store/i18n.ts` → `NAMESPACES`
-7. Navigation in `components/SideMenu.tsx` / `components/BottomNav.tsx`
+7. Navigation in `components/navigation/areas.ts` (all menus read from it)
 8. View case in `App.tsx`
 9. Test stub in `tests/e2e/`
 

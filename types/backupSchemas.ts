@@ -38,6 +38,7 @@ const archiveItemSummarySchema = z.object({
   thumbnail: boundedString(2048).optional(),
   creator: z.union([boundedString(2000), z.array(boundedString(500))]).optional(),
   publicdate: boundedString(64),
+  year: boundedString(16).optional(),
   mediatype: z.string().max(64),
   uploader: boundedString(256).optional(),
   'access-restricted-item': z.enum(['true', 'false']).optional(),

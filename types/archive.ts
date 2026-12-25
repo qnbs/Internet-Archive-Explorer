@@ -14,7 +14,10 @@ export interface ArchiveItemSummary {
   title: string;
   thumbnail?: string;
   creator?: string | string[];
+  /** When the item was added to the archive, not when the work appeared. */
   publicdate: string;
+  /** When the work appeared, if the archive knows it. */
+  year?: string;
   mediatype: MediaType;
   uploader?: string;
   'access-restricted-item'?: 'true' | 'false';
