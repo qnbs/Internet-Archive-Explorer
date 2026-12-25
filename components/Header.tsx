@@ -80,7 +80,14 @@ const FilterButton: React.FC = () => {
   }, [isOpen, closeAndFocusButton]);
 
   return (
-    <div ref={wrapperRef} className="relative">
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // Without a new target the window lost the focus, or the pointer did it: see above.
+        if (relatedTarget && !currentTarget.contains(relatedTarget)) setIsOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"

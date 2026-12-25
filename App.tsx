@@ -300,7 +300,7 @@ const AppContent: React.FC = () => {
       <main
         id="main-content"
         tabIndex={-1}
-        className={`outline-none p-4 pt-3 sm:px-6 ${mainContentPadding}`}
+        className={`focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board p-4 pt-3 sm:px-6 ${mainContentPadding}`}
       >
         <PwaWorkerBridge />
         <OfflineHubBanner />
