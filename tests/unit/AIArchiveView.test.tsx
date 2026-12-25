@@ -98,3 +98,13 @@ it('leads from an empty archive to the first story', () => {
   fireEvent.click(screen.getByRole('button', { name: 'aiArchive:empty.action' }));
   expect(store.get(activeViewAtom)).toBe('storyteller');
 });
+
+it('does not open a text again that was filtered away', () => {
+  screenSize.isWide = false;
+  show();
+  fireEvent.click(screen.getByRole('button', { name: /Text A/ }));
+  const search = screen.getByPlaceholderText('aiArchive:searchPlaceholder');
+  fireEvent.change(search, { target: { value: 'whale' } });
+  fireEvent.change(search, { target: { value: '' } });
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

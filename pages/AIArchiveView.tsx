@@ -1,5 +1,6 @@
 import { useAtom, useAtomValue } from 'jotai';
 import type React from 'react';
+import { useEffect } from 'react';
 import {
   AIArchiveDetailContent,
   AIArchiveDetailPane,
@@ -43,6 +44,13 @@ const Details: React.FC<{ isWide: boolean }> = ({ isWide }) => {
   const [selectedId, setSelectedId] = useAtom(selectedAIEntryIdAtom);
   const entries = useAtomValue(filteredAndSortedEntriesAtom);
   const entry = entries.find(({ id }) => id === selectedId);
+
+  // Otherwise the text would open again by itself when the filter is taken away.
+  const isGone = selectedId !== null && !entry;
+  useEffect(() => {
+    if (isGone) setSelectedId(null);
+  }, [isGone, setSelectedId]);
+
   if (entries.length === 0) return null;
   if (isWide) return <AIArchiveDetailPane selectedEntry={entry ?? null} />;
   if (!entry) return null;

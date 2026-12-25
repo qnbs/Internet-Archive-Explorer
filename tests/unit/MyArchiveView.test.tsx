@@ -87,3 +87,18 @@ it('takes the name itself when no account stands at the finds', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'myArchive:connect.confirmButton' }));
   expect(store.get(myArchiveProfileAtom)?.searchIdentifier).toBe('Ada');
 });
+
+it('takes the known profile that belongs to the chosen account, not to the name', async () => {
+  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'The LEGO Archive')]));
+  searchFor('jakej');
+  fireEvent.click(await screen.findByRole('button', { name: 'myArchive:connect.confirmButton' }));
+  const profile = store.get(myArchiveProfileAtom);
+  expect(profile?.curatedData?.searchUploader).toBe('The LEGO Archive');
+});
+
+it('moves the focus to the question when the uploads arrive', async () => {
+  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
+  searchFor('Ada');
+  const heading = await screen.findByRole('heading', { name: 'myArchive:connect.confirmTitle' });
+  expect(document.activeElement).toBe(heading);
+});

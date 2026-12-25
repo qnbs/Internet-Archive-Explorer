@@ -78,7 +78,7 @@ export const AIArchiveList: React.FC = () => {
             <AIArchiveItemCard
               entry={entry}
               isOpen={entry.id === selectedId}
-              onOpen={() => setSelectedId(entry.id)}
+              onOpen={setSelectedId}
             />
           </li>
         ))}

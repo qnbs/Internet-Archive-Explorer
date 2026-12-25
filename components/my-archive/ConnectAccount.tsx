@@ -8,16 +8,20 @@ import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
 import { UPLOADER_DATA } from '@/pages/uploaderData';
 import type { ArchiveItemSummary, Profile } from '@/types';
+import { takeLostFocus } from '@/utils/focus';
 import { buildMyArchiveVerificationQuery } from '@/utils/profileUtils';
 
+/** The account decides. Only without one the name has to do, because names are not unique. */
 const profileOf = (name: string, account: string): Profile => {
-  const isSame = (text?: string) => text?.toLowerCase() === name.toLowerCase();
-  const curatedData = UPLOADER_DATA.find(
-    ({ username, screenname, searchUploader }) =>
-      isSame(username) ||
-      isSame(screenname) ||
-      searchUploader.toLowerCase() === account.toLowerCase(),
-  );
+  const isSame = (first: string | undefined, second: string) =>
+    first?.toLowerCase() === second.toLowerCase();
+  const curatedData =
+    UPLOADER_DATA.find(({ searchUploader }) => isSame(searchUploader, account)) ??
+    (account === name
+      ? UPLOADER_DATA.find(
+          (known) => isSame(known.username, name) || isSame(known.screenname, name),
+        )
+      : undefined);
   return {
     name: curatedData?.username ?? name,
     searchIdentifier: account,
@@ -76,11 +80,15 @@ interface ConfirmProps {
 const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => {
   const { t } = useLanguage();
   const accounts = [...new Set(items.flatMap(({ uploader }) => uploader || []))];
-  const [chosen, setChosen] = useState(accounts[0] ?? name);
+  const [clicked, setClicked] = useState<string | null>(null);
+  // The list can be refreshed in the background, so the clicked account may be gone.
+  const chosen = accounts.find((account) => account === clicked) ?? accounts[0] ?? name;
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold">{t('myArchive:connect.confirmTitle')}</h1>
+        <h1 ref={takeLostFocus} tabIndex={-1} className="text-2xl font-bold outline-none">
+          {t('myArchive:connect.confirmTitle')}
+        </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.confirmDescription')}</p>
       </header>
       <ContentCarousel
@@ -102,8 +110,8 @@ const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => 
                 type="radio"
                 name="account"
                 checked={chosen === account}
-                onChange={() => setChosen(account)}
-                className="h-5 w-5 shrink-0 accent-[rgb(var(--board))]"
+                onChange={() => setClicked(account)}
+                className="h-5 w-5 shrink-0 accent-board"
               />
               <span className="min-w-0 break-all">{account}</span>
             </label>
