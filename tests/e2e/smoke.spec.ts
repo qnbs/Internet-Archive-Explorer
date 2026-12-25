@@ -133,12 +133,18 @@ test('Uploader-Hub zeigt Beitragende', async ({ page }) => {
 test('Storyteller fits inside a 390px mobile viewport without horizontal overflow', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('app-language', JSON.stringify('de'));
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./?view=storyteller', { waitUntil: 'load', timeout: 60_000 });
   await waitForAppShell(page);
 
+  const heading = page.locator('#main-content').getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText(/Geschichtenerzähler/, { timeout: 60_000 });
+
   const submitButton = page.locator('#main-content button[type="submit"]');
-  await expect(submitButton).toBeVisible({ timeout: 60_000 });
+  await expect(submitButton).toHaveText(/Geschichte generieren/, { timeout: 60_000 });
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
