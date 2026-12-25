@@ -1,10 +1,11 @@
 import { useSetAtom } from 'jotai';
-import React, { useEffect, useRef, useState } from 'react';
-import { CloseIcon } from '@/components/Icons';
+import type React from 'react';
+import { useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { createCollectionAtom } from '@/store/favorites';
+import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '../ui/formStyles';
+import { Modal } from '../ui/Modal';
 
 interface NewCollectionModalProps {
   onClose: () => void;
@@ -15,14 +16,6 @@ export const NewCollectionModal: React.FC<NewCollectionModalProps> = ({ onClose 
   const createCollection = useSetAtom(createCollectionAtom);
   const { addToast } = useToast();
   const [name, setName] = useState('');
-  const modalRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useModalFocusTrap({ modalRef, isOpen: true, onClose });
-
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,53 +28,29 @@ export const NewCollectionModal: React.FC<NewCollectionModalProps> = ({ onClose 
   };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-center items-start pt-20 p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="new-collection-title"
+    <Modal
+      title={t('favorites:modals.newCollectionTitle')}
+      onClose={onClose}
+      size="sm"
+      footer={
+        <button type="submit" form="new-collection-form" className={PRIMARY_ACTION}>
+          {t('favorites:modals.create')}
+        </button>
+      }
     >
-      <div
-        ref={modalRef}
-        className="bg-gray-800 w-full max-w-md rounded-xl shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="flex items-center justify-between p-4 border-b border-gray-700">
-          <h2 id="new-collection-title" className="text-lg font-bold text-white">
-            {t('favorites:modals.newCollectionTitle')}
-          </h2>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-white rounded-full">
-            <CloseIcon />
-          </button>
-        </header>
-        <form onSubmit={handleSubmit}>
-          <div className="p-6">
-            <label
-              htmlFor="collection-name"
-              className="block text-sm font-medium text-gray-300 mb-2"
-            >
-              {t('favorites:modals.newCollectionName')}
-            </label>
-            <input
-              ref={inputRef}
-              id="collection-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t('favorites:modals.newCollectionPlaceholder')}
-              className="w-full bg-gray-700 border-2 border-gray-600 rounded-lg py-2 px-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            />
-          </div>
-          <footer className="px-6 py-4 bg-gray-900/50 rounded-b-xl text-right">
-            <button
-              type="submit"
-              className="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
-            >
-              {t('favorites:modals.create')}
-            </button>
-          </footer>
-        </form>
-      </div>
-    </div>
+      <form id="new-collection-form" onSubmit={handleSubmit}>
+        <label htmlFor="collection-name" className={FIELD_LABEL}>
+          {t('favorites:modals.newCollectionName')}
+        </label>
+        <input
+          id="collection-name"
+          data-autofocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('favorites:modals.newCollectionPlaceholder')}
+          className={FIELD}
+        />
+      </form>
+    </Modal>
   );
 };

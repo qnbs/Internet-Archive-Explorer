@@ -1,10 +1,9 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
-import { CloseIcon, SparklesIcon } from '@/components/Icons';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { organizeLibraryItems } from '@/services/geminiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
@@ -21,6 +20,39 @@ import type { MagicOrganizeResult } from '@/types';
 import { AIGenerationType as AIGenEnum } from '@/types';
 import { formatGeminiError } from '@/utils/geminiErrorMessage';
 import { AILoadingIndicator } from '../AILoadingIndicator';
+import { PRIMARY_ACTION } from '../ui/formStyles';
+import { Modal } from '../ui/Modal';
+
+interface SuggestionGroupProps {
+  title: string;
+  suggestions: string[];
+  selected: Set<string>;
+  onToggle: (suggestion: string) => void;
+}
+
+const SuggestionGroup: React.FC<SuggestionGroupProps> = ({
+  title,
+  suggestions,
+  selected,
+  onToggle,
+}) => (
+  <div>
+    <h3 className="mb-2 font-semibold text-gray-700 dark:text-gray-300">{title}</h3>
+    <div className="flex flex-wrap gap-2">
+      {suggestions.map((suggestion) => (
+        <button
+          type="button"
+          key={suggestion}
+          onClick={() => onToggle(suggestion)}
+          aria-pressed={selected.has(suggestion)}
+          className={`min-h-9 rounded-full border-2 px-3 py-1 text-sm transition-colors ${selected.has(suggestion) ? 'border-accent-600 bg-accent-500/20 text-accent-800 dark:border-accent-500 dark:text-accent-100' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-gray-600 dark:text-gray-300'}`}
+        >
+          {suggestion}
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 interface MagicOrganizeModalProps {
   itemIds: string[];
@@ -44,9 +76,6 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   const [error, setError] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [selectedCollections, setSelectedCollections] = useState<Set<string>>(new Set());
-
-  const modalRef = useRef<HTMLDivElement>(null);
-  useModalFocusTrap({ modalRef, isOpen: true, onClose });
 
   useEffect(() => {
     const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
@@ -126,82 +155,41 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-center items-center p-4"
-      onClick={onClose}
-      role="dialog"
+    <Modal
+      title={t('favorites:bulkActions.magicOrganize')}
+      onClose={onClose}
+      footer={
+        <button
+          type="button"
+          onClick={handleApply}
+          disabled={!suggestions}
+          className={PRIMARY_ACTION}
+        >
+          {t('common:confirm')}
+        </button>
+      }
     >
-      <div
-        ref={modalRef}
-        className="bg-gray-800 w-full max-w-lg rounded-xl shadow-2xl flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <header className="flex items-center justify-between p-4 border-b border-gray-700">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <SparklesIcon className="text-cyan-400" /> {t('favorites:bulkActions.magicOrganize')}
-          </h2>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-white rounded-full">
-            <CloseIcon />
-          </button>
-        </header>
-
-        <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto">
-          {!hasGeminiKey ? (
-            <GeminiKeyPrompt />
-          ) : isLoading ? (
-            <AILoadingIndicator type="summary" />
-          ) : error ? (
-            <p className="text-red-400 text-center">{error}</p>
-          ) : (
-            suggestions && (
-              <>
-                <div>
-                  <h3 className="font-semibold text-gray-300 mb-2">
-                    {t('favorites:magicOrganize.suggestedTags')}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {suggestions.tags.map((tag) => (
-                      <button
-                        key={tag}
-                        onClick={() => setSelectedTags((s) => toggleSelection(s, tag))}
-                        className={`px-2 py-1 text-xs rounded-full border-2 transition-colors ${selectedTags.has(tag) ? 'bg-cyan-500/30 border-cyan-500 text-cyan-100' : 'border-gray-600 text-gray-300 hover:border-gray-500'}`}
-                      >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-300 mb-2">
-                    {t('favorites:magicOrganize.suggestedCollections')}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {suggestions.collections.map((coll) => (
-                      <button
-                        key={coll}
-                        onClick={() => setSelectedCollections((s) => toggleSelection(s, coll))}
-                        className={`px-2 py-1 text-xs rounded-full border-2 transition-colors ${selectedCollections.has(coll) ? 'bg-cyan-500/30 border-cyan-500 text-cyan-100' : 'border-gray-600 text-gray-300 hover:border-gray-500'}`}
-                      >
-                        {coll}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )
-          )}
-        </div>
-
-        <footer className="px-6 py-4 bg-gray-900/50 rounded-b-xl text-right">
-          <button
-            onClick={handleApply}
-            disabled={isLoading || !!error}
-            className="bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed"
-          >
-            {t('common:confirm')}
-          </button>
-        </footer>
+      <div className="space-y-4">
+        {!hasGeminiKey && <GeminiKeyPrompt onNavigate={onClose} />}
+        {hasGeminiKey && isLoading && <AILoadingIndicator type="summary" />}
+        {error && <p className="text-center text-red-600 dark:text-red-400">{error}</p>}
+        {suggestions && (
+          <>
+            <SuggestionGroup
+              title={t('favorites:magicOrganize.suggestedTags')}
+              suggestions={suggestions.tags}
+              selected={selectedTags}
+              onToggle={(tag) => setSelectedTags((s) => toggleSelection(s, tag))}
+            />
+            <SuggestionGroup
+              title={t('favorites:magicOrganize.suggestedCollections')}
+              suggestions={suggestions.collections}
+              selected={selectedCollections}
+              onToggle={(name) => setSelectedCollections((s) => toggleSelection(s, name))}
+            />
+          </>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };

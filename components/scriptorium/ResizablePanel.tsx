@@ -48,16 +48,16 @@ export const ResizablePanel: React.FC<ResizablePanelProps> = ({ panelA, panelB }
     <div ref={containerRef} className="flex-grow flex flex-col min-h-0">
       {/* Mobile View: Tab-based interface */}
       <div className="md:hidden flex flex-col h-full">
-        <div className="flex-shrink-0 border-b border-gray-700 flex">
+        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 flex">
           <button
             onClick={() => setMobileTab('reader')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'reader' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-gray-400'}`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'reader' ? 'text-accent-700 dark:text-accent-400 border-b-2 border-accent-400' : 'text-gray-600 dark:text-gray-400'}`}
           >
             <BookIcon className="w-4 h-4" /> {t('scriptorium:reader.tabReader')}
           </button>
           <button
             onClick={() => setMobileTab('notes')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'notes' ? 'text-cyan-400 border-b-2 border-cyan-400' : 'text-gray-400'}`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'notes' ? 'text-accent-700 dark:text-accent-400 border-b-2 border-accent-400' : 'text-gray-600 dark:text-gray-400'}`}
           >
             <PencilAltIcon className="w-4 h-4" /> {t('scriptorium:reader.tabNotes')}
           </button>
@@ -71,7 +71,7 @@ export const ResizablePanel: React.FC<ResizablePanelProps> = ({ panelA, panelB }
           {panelA}
         </div>
         <div
-          className="w-1.5 h-full cursor-col-resize bg-gray-700 hover:bg-cyan-500 transition-colors flex-shrink-0"
+          className="w-1.5 h-full cursor-col-resize bg-gray-100 dark:bg-gray-700 hover:bg-accent-500 transition-colors flex-shrink-0"
           onMouseDown={handleMouseDown}
         />
         <div className="h-full flex-grow" style={{ width: `${100 - panelASize}%` }}>

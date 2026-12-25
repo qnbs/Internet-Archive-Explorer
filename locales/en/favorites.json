@@ -20,6 +20,9 @@
   "details": {
     "selectItem": "Select an item from the list to see its details.",
     "tags": "Tags",
+    "removeTag": "Remove tag {{tag}}",
+    "notesSaving": "Saving…",
+    "notesSaved": "Saved",
     "addTagPlaceholder": "Add a tag and press Enter",
     "notes": "My Notes",
     "notesPlaceholder": "Your personal notes about this item..."
@@ -44,6 +47,7 @@
     "addedToCollection_one": "Added {{count}} item to '{{collectionName}}'.",
     "addedToCollection_other": "Added {{count}} items to '{{collectionName}}'.",
     "addTagsPrompt": "Add tags, separated by commas",
+    "addTagsPlaceholder": "e.g. research, sci-fi, 1950s",
     "tagsAdded": "Tags have been added."
   },
   "magicOrganize": {

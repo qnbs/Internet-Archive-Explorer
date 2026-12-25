@@ -5,21 +5,15 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { modalAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
 import { formatIdentifierForDisplay } from '@/utils/formatter';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
-import {
-  BookIcon,
-  ExternalLinkIcon,
-  InfoIcon,
-  JoystickIcon,
-  MusicNoteIcon,
-  PauseIcon,
-  PlayIcon,
-} from './Icons';
+import { BookIcon, ExternalLinkIcon, InfoIcon, JoystickIcon } from './Icons';
+import { ItemDetailCover } from './ItemDetailCover';
 
 interface ItemDetailSidebarProps {
   onEmulate: (item: ArchiveItemSummary) => void;
   onCreatorSelect: (creator: string) => void;
   onUploaderSelect: (uploader: string) => void;
+  /** Off where the image itself is already on screen. */
+  showCover?: boolean;
 }
 
 const MetadataRow: React.FC<{ label: string; children: React.ReactNode; isButton?: boolean }> =
@@ -45,22 +39,13 @@ export const ItemDetailSidebar: React.FC<ItemDetailSidebarProps> = ({
   onEmulate,
   onCreatorSelect,
   onUploaderSelect,
+  showCover = true,
 }) => {
   const { t, language } = useLanguage();
   const setModal = useSetAtom(modalAtom);
-  const {
-    item,
-    metadata,
-    playableMedia,
-    mediaRef,
-    isPlaying,
-    handlePlayPause,
-    mediaEventListeners,
-  } = useItemDetailContext();
+  const { item, metadata, playableMedia, mediaRef, mediaEventListeners } = useItemDetailContext();
 
   if (!metadata) return null; // Should be handled by parent layout
-
-  const thumbnailUrl = getArchiveThumbnailUrl(item.identifier);
 
   const creators = Array.isArray(metadata.metadata.creator)
     ? metadata.metadata.creator
@@ -80,61 +65,7 @@ export const ItemDetailSidebar: React.FC<ItemDetailSidebarProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg overflow-hidden aspect-[3/4] shadow-md bg-gray-200 dark:bg-gray-700 relative group">
-        {playableMedia?.type === 'video' && (
-          <video
-            ref={mediaRef as React.RefObject<HTMLVideoElement>}
-            src={playableMedia.url}
-            className={`w-full h-full object-cover absolute inset-0 z-10 transition-opacity duration-300 ${isPlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-            onPlay={mediaEventListeners.onPlay}
-            onPause={mediaEventListeners.onPause}
-            onEnded={mediaEventListeners.onEnded}
-            controls
-          />
-        )}
-        <img
-          src={thumbnailUrl}
-          alt={`Cover for ${item.title}`}
-          className={`w-full h-full object-cover transition-opacity duration-300 ${isPlaying && playableMedia?.type === 'video' ? 'opacity-0' : 'opacity-100'}`}
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            const fallbackUrl = `https://archive.org/services/get-item-image.php?identifier=${item.identifier}`;
-            const placeholderUrl = 'https://picsum.photos/300/400?grayscale';
-            if (target.src.includes('get-item-image.php')) {
-              target.onerror = null;
-              target.src = placeholderUrl;
-            } else {
-              target.src = fallbackUrl;
-            }
-          }}
-        />
-
-        {playableMedia && (
-          <div
-            onClick={handlePlayPause}
-            className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity duration-300 cursor-pointer ${!isPlaying ? 'opacity-0 group-hover:opacity-100' : playableMedia.type === 'video' ? 'opacity-0' : 'opacity-100'}`}
-            role="button"
-            aria-label={isPlaying ? t('common:pause') : t('common:play')}
-          >
-            {isPlaying ? (
-              <PauseIcon className="w-16 h-16 text-white drop-shadow-lg" />
-            ) : (
-              <PlayIcon className="w-16 h-16 text-white drop-shadow-lg" />
-            )}
-          </div>
-        )}
-
-        {playableMedia?.type === 'audio' && isPlaying && (
-          <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 backdrop-blur-sm pointer-events-none">
-            <div className="flex items-center text-white animate-fade-in">
-              <MusicNoteIcon className="w-5 h-5 mr-2 flex-shrink-0" />
-              <span className="text-sm font-semibold truncate flex-grow" title={item.title}>
-                {item.title}
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
+      {showCover && <ItemDetailCover />}
 
       {playableMedia?.type === 'audio' && (
         <audio

@@ -157,14 +157,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-center items-start pt-24 p-4"
+        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex justify-center items-start p-2 sm:p-4 md:pt-24"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
       >
         <motion.div
-          className="w-full max-w-2xl"
+          className="flex max-h-full w-full max-w-2xl flex-col"
           initial={{ opacity: 0, scale: 0.95, y: -10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -10 }}
@@ -172,7 +172,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
           onClick={(e) => e.stopPropagation()}
         >
           <Command
-            className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+            className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 flex min-h-0 flex-col overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-label={t('commandPalette:title')}
@@ -202,7 +202,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
             </div>
 
             <Command.List
-              className="max-h-[60vh] overflow-y-auto p-2 overscroll-contain"
+              className="min-h-0 flex-1 overflow-y-auto p-2 overscroll-contain"
               aria-live="polite"
             >
               <Command.Empty className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">

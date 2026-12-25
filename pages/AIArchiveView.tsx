@@ -1,10 +1,15 @@
 import { useAtom, useAtomValue } from 'jotai';
 import React, { useEffect, useMemo, useState } from 'react';
-import { AIArchiveDetailPane } from '@/components/ai-archive/AIArchiveDetailPane';
+import {
+  AIArchiveDetailContent,
+  AIArchiveDetailPane,
+} from '@/components/ai-archive/AIArchiveDetailPane';
 import { AIArchiveList } from '@/components/ai-archive/AIArchiveList';
 import { AIArchiveSidebar } from '@/components/ai-archive/AIArchiveSidebar';
 import { BrainIcon } from '@/components/Icons';
+import { Modal } from '@/components/ui/Modal';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
 import {
   aiArchiveAtom,
   aiArchiveSearchQueryAtom,
@@ -29,6 +34,8 @@ const AIArchiveEmptyState: React.FC = () => {
 };
 
 const AIArchiveView: React.FC = () => {
+  const { t } = useLanguage();
+  const isWide = useMediaQuery(WIDE_LAYOUT);
   const allEntries = useAtomValue(aiArchiveAtom);
   const [searchQuery, setSearchQuery] = useAtom(aiArchiveSearchQueryAtom);
   const [selectedEntryId, setSelectedEntryId] = useAtom(selectedAIEntryIdAtom);
@@ -86,19 +93,20 @@ const AIArchiveView: React.FC = () => {
               onOpenFilters={() => setIsSidebarOpen(true)}
             />
           </div>
-          <div className="hidden lg:block lg:col-span-1">
-            <AIArchiveDetailPane
-              selectedEntry={selectedEntry}
-              onBack={() => setSelectedEntryId(null)}
-            />
-          </div>
-          {selectedEntry && (
-            <div className="fixed inset-0 bg-gray-900 z-20 p-4 md:p-6 lg:hidden animate-fade-in-left">
-              <AIArchiveDetailPane
-                selectedEntry={selectedEntry}
-                onBack={() => setSelectedEntryId(null)}
-              />
+          {isWide ? (
+            <div className="lg:col-span-1">
+              <AIArchiveDetailPane selectedEntry={selectedEntry} />
             </div>
+          ) : (
+            selectedEntry && (
+              <Modal
+                title={t(`aiArchive:types.${selectedEntry.type}`)}
+                onClose={() => setSelectedEntryId(null)}
+                size="full"
+              >
+                <AIArchiveDetailContent selectedEntry={selectedEntry} />
+              </Modal>
+            )
           )}
         </div>
       </div>

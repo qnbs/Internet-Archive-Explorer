@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 
 interface UseModalFocusTrapProps {
   modalRef: React.RefObject<HTMLElement | null>;
@@ -6,69 +7,82 @@ interface UseModalFocusTrapProps {
   onClose: () => void;
 }
 
-export const useModalFocusTrap = ({ modalRef, isOpen, onClose }: UseModalFocusTrapProps) => {
-  // Remember which element had focus before the modal opened so we can restore it on close
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), iframe';
 
+/** Open dialogs, last one on top. Only the top dialog reacts to keys. */
+const openDialogs: symbol[] = [];
+
+const getFocusable = (root: HTMLElement | null): HTMLElement[] =>
+  root ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)] : [];
+
+const keepFocusInside = (event: KeyboardEvent, root: HTMLElement | null) => {
+  const focusable = getFocusable(root);
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!first || !last) return;
+
+  const edge = event.shiftKey ? first : last;
+  const isOutside = !root?.contains(document.activeElement);
+  if (document.activeElement === edge || isOutside) {
+    (event.shiftKey ? last : first).focus();
+    event.preventDefault();
+  }
+};
+
+const focusFirst = (root: HTMLElement | null) => {
+  if (!root || root.contains(document.activeElement)) return;
+  const preferred = root.querySelector<HTMLElement>('[data-autofocus]');
+  (preferred ?? getFocusable(root)[0])?.focus();
+};
+
+/** Adds a dialog on top and locks page scrolling. Returns the function that undoes both. */
+const pushDialog = (id: symbol): (() => void) => {
+  const previousFocus = document.activeElement as HTMLElement | null;
+  openDialogs.push(id);
+  document.body.style.overflow = 'hidden';
+
+  return () => {
+    openDialogs.splice(openDialogs.indexOf(id), 1);
+    if (openDialogs.length === 0) document.body.style.overflow = '';
+    setTimeout(() => {
+      if (previousFocus?.isConnected && openDialogs.length === 0) previousFocus.focus();
+    }, 50);
+  };
+};
+
+/**
+ * Keeps keyboard focus inside an open dialog, closes it on Escape, locks page
+ * scrolling, and gives focus back to where it was. `data-autofocus` marks the
+ * element that receives focus first.
+ */
+export const useModalFocusTrap = ({ modalRef, isOpen, onClose }: UseModalFocusTrapProps) => {
+  // Callers often pass a new function per render; that must not move the focus again.
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (isOpen) {
-      // Capture the currently focused element
-      previousFocusRef.current = document.activeElement as HTMLElement;
-    } else {
-      // Restore focus to the element that was focused before the modal opened
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-        // Small delay so focus is restored after the modal finishes closing
-        const id = setTimeout(() => previousFocusRef.current?.focus(), 50);
-        return () => clearTimeout(id);
-      }
-    }
-  }, [isOpen]);
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!isOpen) return;
 
+    const id = Symbol('dialog');
+    const removeDialog = pushDialog(id);
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-      if (event.key === 'Tab' && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"]), iframe',
-        );
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (event.shiftKey) {
-          // Shift + Tab
-          if (document.activeElement === firstElement) {
-            lastElement.focus();
-            event.preventDefault();
-          }
-        } else {
-          // Tab
-          if (document.activeElement === lastElement) {
-            firstElement.focus();
-            event.preventDefault();
-          }
-        }
-      }
+      if (openDialogs[openDialogs.length - 1] !== id) return;
+      if (event.key === 'Escape') onCloseRef.current();
+      if (event.key === 'Tab') keepFocusInside(event, modalRef.current);
     };
-
     window.addEventListener('keydown', handleKeyDown);
 
-    // Delay focus to allow for transitions and rendering
-    const focusTimeout = setTimeout(() => {
-      const firstElement = modalRef.current?.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      )[0];
-      firstElement?.focus();
-    }, 100);
+    // Lazy content and transitions need a moment before an element can take focus.
+    const focusTimeout = setTimeout(() => focusFirst(modalRef.current), 100);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       clearTimeout(focusTimeout);
+      removeDialog();
     };
-  }, [isOpen, onClose, modalRef]);
+  }, [isOpen, modalRef]);
 };

@@ -1,18 +1,18 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import {
   addLibraryItemAtom,
   libraryItemIdentifiersAtom,
   removeLibraryItemAtom,
 } from '@/store/favorites';
 import type { ArchiveItemSummary } from '@/types';
-import { CloseIcon, StarIcon } from './Icons';
+import { StarIcon } from './Icons';
 import { ItemDetailLayout } from './ItemDetailLayout';
+import { Modal } from './ui/Modal';
 
 interface ItemDetailModalProps {
   item: ArchiveItemSummary;
@@ -54,11 +54,7 @@ const ItemDetailModalContent: React.FC<Omit<ItemDetailModalProps, 'item'>> = ({
   onUploaderSelect,
   onEmulate,
 }) => {
-  const [isClosing, setIsClosing] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
   const [theaterMode, setTheaterMode] = useState(false);
-
-  const modalRef = useRef<HTMLDivElement>(null);
 
   const { addToast } = useToast();
   const { t } = useLanguage();
@@ -70,17 +66,6 @@ const ItemDetailModalContent: React.FC<Omit<ItemDetailModalProps, 'item'>> = ({
 
   const isFavorite = libraryItemIdentifiers.has(item.identifier);
 
-  useModalFocusTrap({ modalRef, isOpen: isMounted && !isClosing, onClose });
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  const handleClose = useCallback(() => {
-    setIsClosing(true);
-    setTimeout(onClose, 300);
-  }, [onClose]);
-
   const handleFavoriteClick = () => {
     if (isFavorite) {
       removeLibraryItem(item.identifier);
@@ -91,89 +76,47 @@ const ItemDetailModalContent: React.FC<Omit<ItemDetailModalProps, 'item'>> = ({
     }
   };
 
+  const theaterLabel = theaterMode ? t('modals:theaterModeOff') : t('modals:theaterModeOn');
+
   return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-center items-center p-2 md:p-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isMounted && !isClosing ? 1 : 0 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-        onClick={handleClose}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-title"
-      >
-        <motion.div
-          ref={modalRef}
-          className={`bg-white dark:bg-gray-800 rounded-xl shadow-2xl flex flex-col overflow-hidden transition-all ${
-            theaterMode
-              ? 'w-full h-full max-w-full max-h-full rounded-none md:rounded-2xl'
-              : 'w-full max-w-4xl max-h-[90vh]'
-          }`}
-          initial={{ opacity: 0, y: 20, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.96 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          layout
-          onClick={(e) => e.stopPropagation()}
+    <Modal
+      title={item.title}
+      onClose={onClose}
+      size={theaterMode ? 'full' : 'lg'}
+      leading={
+        <button
+          type="button"
+          onClick={handleFavoriteClick}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:text-yellow-500 dark:text-gray-300"
+          aria-label={isFavorite ? t('itemCard:removeFavorite') : t('itemCard:addFavorite')}
         >
-          {/* Header */}
-          <header className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-            <div className="flex items-center space-x-3 min-w-0">
-              <button
-                onClick={handleFavoriteClick}
-                className="flex-shrink-0 text-gray-400 hover:text-yellow-400 transition-colors rounded-full p-1"
-                aria-label={isFavorite ? t('itemCard:removeFavorite') : t('itemCard:addFavorite')}
-              >
-                <StarIcon filled={isFavorite} className="w-6 h-6" />
-              </button>
-              <h2
-                id="modal-title"
-                className="text-xl font-bold text-gray-900 dark:text-white truncate"
-              >
-                {item.title}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2 flex-shrink-0 ml-4">
-              {/* Theater mode toggle */}
-              <button
-                onClick={() => setTheaterMode((v) => !v)}
-                className={`p-1.5 rounded-lg transition-colors ${
-                  theaterMode
-                    ? 'bg-accent-500/20 text-accent-500'
-                    : 'text-gray-400 hover:text-gray-600 dark:text-gray-400 dark:hover:text-white'
-                }`}
-                aria-label={
-                  theaterMode
-                    ? t('modals:theaterModeOff') || 'Exit Theater Mode'
-                    : t('modals:theaterModeOn') || 'Theater Mode'
-                }
-                title={theaterMode ? 'Kino-Modus beenden' : 'Kino-Modus'}
-              >
-                <TheaterIcon active={theaterMode} />
-              </button>
-
-              <button
-                onClick={handleClose}
-                className="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors rounded-full p-1"
-                aria-label={t('common:close')}
-              >
-                <CloseIcon className="w-6 h-6" />
-              </button>
-            </div>
-          </header>
-
-          <ItemDetailLayout
-            onCreatorSelect={onCreatorSelect}
-            onUploaderSelect={onUploaderSelect}
-            onEmulate={onEmulate}
-            onClose={handleClose}
-          />
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+          <StarIcon filled={isFavorite} className="h-6 w-6" />
+        </button>
+      }
+      actions={
+        <button
+          type="button"
+          onClick={() => setTheaterMode((v) => !v)}
+          aria-pressed={theaterMode}
+          aria-label={theaterLabel}
+          title={theaterLabel}
+          className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors sm:inline-flex ${
+            theaterMode
+              ? 'bg-accent-500/20 text-accent-700 dark:text-accent-300'
+              : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'
+          }`}
+        >
+          <TheaterIcon active={theaterMode} />
+        </button>
+      }
+    >
+      <ItemDetailLayout
+        onCreatorSelect={onCreatorSelect}
+        onUploaderSelect={onUploaderSelect}
+        onEmulate={onEmulate}
+        onClose={onClose}
+      />
+    </Modal>
   );
 };
 

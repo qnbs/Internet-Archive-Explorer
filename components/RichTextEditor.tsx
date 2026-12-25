@@ -20,7 +20,7 @@ const ToolbarButton: React.FC<{
     onMouseDown={(e) => e.preventDefault()}
     onClick={onClick}
     title={title}
-    className="p-2 rounded-md text-gray-400 hover:bg-gray-600 hover:text-white transition-colors"
+    className="p-2 rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-900 dark:hover:text-white transition-colors"
   >
     {children}
   </button>
@@ -63,7 +63,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     <div
       className={`h-full flex flex-col bg-gray-900/50 rounded-lg border border-gray-700 ${className || ''}`}
     >
-      <div className="flex-shrink-0 flex items-center space-x-1 p-1 border-b border-gray-700">
+      <div className="flex-shrink-0 flex items-center space-x-1 p-1 border-b border-gray-200 dark:border-gray-700">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>
           <BoldIcon />
         </ToolbarButton>
@@ -79,7 +79,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         >
           <UnderlineIcon />
         </ToolbarButton>
-        <div className="w-px h-6 bg-gray-700 mx-1"></div>
+        <div className="w-px h-6 bg-gray-100 dark:bg-gray-700 mx-1"></div>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertUnorderedList')}
           title={t('common:richText.unorderedList')}
@@ -98,7 +98,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         contentEditable
         onInput={handleInput}
         dangerouslySetInnerHTML={{ __html: sanitizedValue }}
-        className="prose-editor w-full flex-grow bg-transparent text-gray-300 p-3 overflow-y-auto resize-none focus:outline-none placeholder-gray-500 prose prose-sm dark:prose-invert max-w-none"
+        className="prose-editor w-full flex-grow bg-transparent text-gray-700 dark:text-gray-300 p-3 overflow-y-auto resize-none focus:outline-none placeholder-gray-500 prose prose-sm dark:prose-invert max-w-none"
         data-placeholder={placeholder}
       />
     </div>

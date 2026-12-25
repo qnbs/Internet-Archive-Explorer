@@ -52,7 +52,7 @@ export const AILoadingIndicator: React.FC<AILoadingIndicatorProps> = ({ type }) 
     <div className="flex flex-col items-center justify-center space-y-3 p-4 text-center">
       <Spinner size="md" />
       <p
-        className="text-gray-400 text-sm transition-opacity duration-500 animate-fade-in"
+        className="text-gray-500 dark:text-gray-400 text-sm transition-opacity duration-500 animate-fade-in"
         key={messageIndex}
       >
         {t(messageKeys[messageIndex])}
