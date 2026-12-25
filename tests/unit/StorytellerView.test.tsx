@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { describe, expect, it, vi } from 'vitest';
 import StorytellerView from '@/pages/StorytellerView';
+import { AiError } from '@/services/ai/errors';
+import { generateStory } from '@/services/aiService';
 
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({
@@ -22,7 +24,7 @@ vi.mock('@/hooks/useLanguage', () => ({
   }),
 }));
 
-vi.mock('@/services/geminiService', () => ({
+vi.mock('@/services/aiService', () => ({
   generateStory: vi.fn(),
 }));
 
@@ -49,4 +51,16 @@ describe('StorytellerView mobile layout', () => {
     expect(submitButton.className).toContain('sm:w-auto');
     expect(heading.className).toContain('flex-wrap');
   });
+});
+
+it('explains a failed request instead of showing its code', async () => {
+  vi.mocked(generateStory).mockRejectedValue(new AiError('RATE_LIMIT'));
+  render(
+    <Provider store={createStore()}>
+      <StorytellerView />
+    </Provider>,
+  );
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'A lighthouse' } });
+  fireEvent.click(screen.getByRole('button'));
+  expect(await screen.findByText('common:aiErrors.rateLimit')).toBeTruthy();
 });

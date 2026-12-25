@@ -10,12 +10,10 @@ export type {
   ValidatedArchiveMetadata,
   ValidatedArchiveSearchResponse,
   ValidatedExtractedEntities,
-  ValidatedGeminiApiResponse,
   ValidatedImageAnalysisResult,
   ValidatedMagicOrganizeResult,
 } from './archiveSchemas';
 export * from './audio';
-export * from './gemini';
 export * from './help';
 export * from './library';
 export * from './scriptorium';

@@ -3,7 +3,7 @@ import { AIInsightPanel } from '@/components/AIInsightPanel';
 import { ArchivalCarousel } from '@/components/ArchivalCarousel';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
-import { generateFilmDoubleFeatureConcept } from '@/services/geminiService';
+import { generateFilmDoubleFeatureConcept } from '@/services/aiService';
 import { AIGenerationType, MediaType } from '@/types';
 
 const getCollections = (t: (key: string) => string) => [

@@ -8,7 +8,7 @@ import { useImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { archiveAIGeneration, findArchivedItemAnalysis } from '@/services/aiPersistenceService';
-import { analyzeImage, askAboutImage } from '@/services/geminiService';
+import { analyzeImage, askAboutImage } from '@/services/aiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import {
   addLibraryItemAtom,
@@ -22,6 +22,7 @@ import {
   type ImageAnalysisResult,
   MediaType,
 } from '@/types';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { findBestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
@@ -247,12 +248,7 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
         autoArchive,
       );
     } catch (err) {
-      const message =
-        err instanceof ImageCorsFetchError
-          ? t(err.i18nKey)
-          : err instanceof Error
-            ? err.message
-            : t('common:imageViewer.analysisCorsUnavailable');
+      const message = err instanceof ImageCorsFetchError ? t(err.i18nKey) : formatAiError(err, t);
       addToast(message, 'error');
       setIsAiPanelOpen(false); // Close panel on error
     } finally {
@@ -280,9 +276,10 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
       return answer;
     } catch (err) {
       logger.error('Follow-up question failed:', err);
-      if (err instanceof ImageCorsFetchError) {
-        addToast(t(err.i18nKey), 'error');
-      }
+      addToast(
+        err instanceof ImageCorsFetchError ? t(err.i18nKey) : formatAiError(err, t),
+        'error',
+      );
       return null;
     }
   };

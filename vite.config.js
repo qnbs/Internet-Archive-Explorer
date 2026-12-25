@@ -81,10 +81,6 @@ export default defineConfig(({ mode }) => {
               return 'query-core';
             }
 
-            if (id.includes('/@google/genai/')) {
-              return 'ai-sdk';
-            }
-
             if (
               id.includes('/framer-motion/') ||
               id.includes('/lucide-react/') ||

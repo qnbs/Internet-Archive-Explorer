@@ -2,11 +2,11 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import React, { useCallback, useEffect, useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
-import { formatGeminiError } from '@/utils/geminiErrorMessage';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { useLanguage } from '../hooks/useLanguage';
 import { useSearchAndGo } from '../hooks/useSearchAndGo';
 import { archiveAIGeneration, findArchivedItemAnalysis } from '../services/aiPersistenceService';
-import { extractEntities, getSummary } from '../services/geminiService';
+import { extractEntities, getSummary } from '../services/aiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '../store/aiArchive';
 import { autoArchiveAIAtom, autoRunEntityExtractionAtom, summaryToneAtom } from '../store/settings';
 import { AIGenerationType, type ArchiveItemSummary, type ExtractedEntities } from '../types';
@@ -85,7 +85,7 @@ export const AIToolsTab: React.FC<AIToolsTabProps> = ({
         autoArchive,
       );
     } catch (err) {
-      setSummaryError(formatGeminiError(err, t));
+      setSummaryError(formatAiError(err, t));
     } finally {
       setIsSummarizing(false);
     }
@@ -121,7 +121,7 @@ export const AIToolsTab: React.FC<AIToolsTabProps> = ({
         autoArchive,
       );
     } catch (err) {
-      setEntityError(formatGeminiError(err, t));
+      setEntityError(formatAiError(err, t));
     } finally {
       setIsExtracting(false);
     }

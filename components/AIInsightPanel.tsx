@@ -7,7 +7,7 @@ import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { AIGenerationType, ArchiveItemSummary, Language } from '@/types';
-import { formatGeminiError } from '@/utils/geminiErrorMessage';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
 import { SparklesIcon } from './Icons';
@@ -78,7 +78,7 @@ export const AIInsightPanel: React.FC<AIInsightPanelProps> = ({
       );
     } catch (aiError) {
       logger.error('AI insight generation failed:', aiError);
-      setError(formatGeminiError(aiError, t));
+      setError(formatAiError(aiError, t));
     } finally {
       setIsLoading(false);
     }

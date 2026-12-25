@@ -45,7 +45,7 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 | E2E Tests | Playwright 1.52.0 | `playwright.config.ts`, `@axe-core/playwright` |
 | Runtime Validation | Zod 4.4.1 | `types/archiveSchemas.ts` |
 | DnD | `@dnd-kit/*` | Library, collections |
-| AI SDK | `@google/genai` 1.19.0 | `services/geminiService.ts` |
+| AI | REST with your own key, no SDK | `services/ai/` (provider), `services/aiService.ts` (tasks) |
 | XSS Protection | DOMPurify | `utils/sanitizer.ts` |
 
 ## 3. Project Structure

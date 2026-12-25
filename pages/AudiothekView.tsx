@@ -5,7 +5,7 @@ import { AudiothekHero } from '@/components/audiothek/AudiothekHero';
 import { CategoryGrid } from '@/components/audiothek/CategoryGrid';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
-import { generateRadioShowConcept } from '@/services/geminiService';
+import { generateRadioShowConcept } from '@/services/aiService';
 import { AIGenerationType } from '@/types';
 
 const getShelves = (t: (key: string) => string) => [

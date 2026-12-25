@@ -1,10 +1,9 @@
-import { GoogleGenAI, Type } from '@google/genai';
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { recommendGames } from '@/services/aiService';
 import { searchArchive } from '@/services/archiveService';
-import { resolveGeminiApiKey } from '@/services/geminiApiKeyStorage';
-import { GeminiServiceError, getSelectedGeminiModel } from '@/services/geminiService';
 import type { ArchiveItemSummary } from '@/types';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 
 const GAME_LIST_QUERY = 'collection:softwarelibrary_msdos_games AND avg_rating:[4 TO 5]';
@@ -45,52 +44,9 @@ export function useGameFinder() {
       setSuggestions([]);
 
       try {
-        const apiKey = resolveGeminiApiKey();
-        if (!apiKey) {
-          throw new GeminiServiceError(
-            'No Gemini API key',
-            'NO_API_KEY',
-            'settings:apiKey.noKeyConfigured',
-          );
-        }
+        const identifiers = await recommendGames(query, gameListCache.current);
 
-        const ai = new GoogleGenAI({ apiKey });
-        const gameListString = gameListCache.current
-          .map((g) => `${g.identifier}: ${g.title}`)
-          .join('\n');
-
-        const systemInstruction = `You are a retro gaming expert. Recommend 3-5 classic MS-DOS games from the provided list based on the user's request. Only recommend games from the list. Respond with a JSON object: {"recommendations": ["game_identifier_1", "game_identifier_2"]}.`;
-        const prompt = `User request: "${query}".\n\nAvailable games (identifier: title):\n${gameListString}`;
-
-        const response = await ai.models.generateContent({
-          model: getSelectedGeminiModel(),
-          contents: prompt,
-          config: {
-            systemInstruction,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                recommendations: {
-                  type: Type.ARRAY,
-                  items: { type: Type.STRING },
-                },
-              },
-            },
-          },
-        });
-
-        const responseText = response.text ?? '';
-        if (!responseText.trim()) {
-          throw new Error('Empty Gemini response');
-        }
-
-        const result = JSON.parse(responseText.trim()) as {
-          recommendations?: string[];
-        };
-        const identifiers = result.recommendations;
-
-        if (identifiers && identifiers.length > 0) {
+        if (identifiers.length > 0) {
           const searchResults = await Promise.all(
             identifiers.map((id) => searchArchive(`identifier:${id}`, 1, [], undefined, 1)),
           );
@@ -103,11 +59,7 @@ export function useGameFinder() {
         }
       } catch (err) {
         logger.error(err);
-        if (err instanceof GeminiServiceError && err.code === 'NO_API_KEY') {
-          setError(t('settings:apiKey.noKeyConfigured'));
-        } else {
-          setError(t('recRoom:gameFinder.error'));
-        }
+        setError(formatAiError(err, t));
       } finally {
         setIsLoading(false);
       }

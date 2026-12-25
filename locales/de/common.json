@@ -75,14 +75,22 @@
   },
   "serviceErrors": {
     "archiveValidation": "Das Internet Archive hat Daten in einem unerwarteten Format geliefert.",
-    "archiveInvalidJson": "Die Antwort des Internet Archive konnte nicht gelesen werden.",
-    "geminiValidation": "Die KI hat Daten in einem unerwarteten Format geliefert.",
-    "geminiInvalidJson": "Die KI-Antwort konnte nicht als JSON gelesen werden.",
-    "geminiResponseShape": "Die Gemini-API hat eine unerwartete Antwortstruktur geliefert.",
-    "geminiRateLimit": "Gemini-Ratenlimit erreicht. Bitte kurz warten und erneut versuchen.",
-    "geminiQuota": "Gemini-Kontingent überschritten. Prüfen Sie Ihre API-Schlüssel-Limits in Google AI Studio.",
-    "geminiNetwork": "Gemini nicht erreichbar. Verbindung prüfen und erneut versuchen.",
-    "geminiAuth": "Gemini-Authentifizierung fehlgeschlagen. API-Schlüssel in den Einstellungen prüfen."
+    "archiveInvalidJson": "Die Antwort des Internet Archive konnte nicht gelesen werden."
+  },
+  "aiErrors": {
+    "invalidKey": "Der KI-Dienst hat deinen Schlüssel nicht angenommen. Prüfe ihn in den Einstellungen.",
+    "noAccess": "Dein Schlüssel darf dieses Modell nicht nutzen. Wähle in den Einstellungen ein anderes.",
+    "modelNotFound": "Das gewählte Modell gibt es nicht mehr. Wähle in den Einstellungen ein anderes.",
+    "rateLimit": "Zu viele Anfragen in kurzer Zeit. Warte eine Minute und versuche es erneut.",
+    "quota": "Dein Limit oder Guthaben beim KI-Dienst ist aufgebraucht. Prüfe dort dein Konto.",
+    "network": "Der KI-Dienst ist nicht erreichbar. Prüfe deine Verbindung.",
+    "timeout": "Das Modell hat zu lange gebraucht. Versuche es erneut oder wähle ein schnelleres.",
+    "unavailable": "Der KI-Dienst hat gerade eine Störung. Versuche es später erneut.",
+    "blocked": "Der KI-Dienst hat die Antwort auf diese Anfrage verweigert.",
+    "truncated": "Die Antwort wurde abgeschnitten. Versuche es mit einem kürzeren Text oder einem anderen Modell.",
+    "empty": "Das Modell hat eine leere Antwort geschickt. Versuche es erneut.",
+    "invalidFormat": "Die App kann die Antwort des Modells nicht lesen. Versuche es erneut oder wähle ein anderes Modell.",
+    "unknown": "Die KI-Anfrage ist fehlgeschlagen. Versuche es erneut."
   },
   "errorBoundary": {
     "title": "Systemfehler",

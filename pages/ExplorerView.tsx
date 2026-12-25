@@ -12,13 +12,14 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
 import { archiveAIGeneration, findArchivedDailyInsight } from '@/services/aiPersistenceService';
+import { generateDailyHistoricalEvent } from '@/services/aiService';
 import { searchArchive } from '@/services/archiveService';
-import { generateDailyHistoricalEvent } from '@/services/geminiService';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
 import { autoArchiveAIAtom, showExplorerHubAtom } from '@/store/settings';
 import { AIGenerationType, type ArchiveItemSummary } from '@/types';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 import { loadExploreTrending, persistExploreTrending } from '@/utils/offlineHubCache';
 
@@ -102,7 +103,7 @@ const TrendingItems: React.FC = () => {
       }
     } catch (aiError) {
       logger.error('AI summary generation failed:', aiError);
-      setSummaryError(t('explorer:errorInsight'));
+      setSummaryError(formatAiError(aiError, t));
     } finally {
       setIsGeneratingInsight(false);
     }

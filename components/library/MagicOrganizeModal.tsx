@@ -5,7 +5,7 @@ import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
-import { organizeLibraryItems } from '@/services/geminiService';
+import { organizeLibraryItems } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import {
   addItemsToCollectionAtom,
@@ -18,7 +18,7 @@ import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { MagicOrganizeResult } from '@/types';
 import { AIGenerationType as AIGenEnum } from '@/types';
-import { formatGeminiError } from '@/utils/geminiErrorMessage';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { AILoadingIndicator } from '../AILoadingIndicator';
 import { PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
@@ -113,7 +113,7 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
           autoArchive,
         );
       })
-      .catch((err) => setError(formatGeminiError(err, t)))
+      .catch((err) => setError(formatAiError(err, t)))
       .finally(() => setIsLoading(false));
   }, [itemIds, allLibraryItems, language, t, addAIEntry, autoArchive, hasGeminiKey]);
 

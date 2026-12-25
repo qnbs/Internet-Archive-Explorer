@@ -5,14 +5,7 @@ import { useGameFinder } from '@/hooks/useGameFinder';
 import { searchArchive } from '@/services/archiveService';
 import { defaultSettings, settingsAtom } from '@/store/settings';
 
-const generateContentMock = vi.fn();
-
-vi.mock('@google/genai', () => ({
-  GoogleGenAI: class {
-    models = { generateContent: generateContentMock };
-  },
-  Type: { OBJECT: 'OBJECT', STRING: 'STRING', ARRAY: 'ARRAY' },
-}));
+const fetchMock = vi.fn<typeof fetch>();
 
 vi.mock('@/services/archiveService', () => ({ searchArchive: vi.fn() }));
 
@@ -25,10 +18,16 @@ beforeEach(() => {
   vi.mocked(searchArchive).mockResolvedValue({
     response: { numFound: 1, start: 0, docs: [{ identifier: 'game-1', title: 'Game 1' }] },
   } as unknown as Awaited<ReturnType<typeof searchArchive>>);
-  generateContentMock.mockResolvedValue({ text: '{"recommendations":["game-1"]}' });
+  vi.stubGlobal('fetch', fetchMock);
+  fetchMock.mockResolvedValue(
+    Response.json({
+      candidates: [{ content: { parts: [{ text: '{"recommendations":["game-1"]}' }] } }],
+    }),
+  );
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   sessionStorage.clear();
   getDefaultStore().set(settingsAtom, defaultSettings);
 });
@@ -44,5 +43,5 @@ it('asks the model chosen in the settings for game suggestions', async () => {
   });
 
   await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
-  expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-9-custom-test');
+  expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/gemini-9-custom-test:');
 });

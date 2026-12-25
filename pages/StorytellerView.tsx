@@ -4,10 +4,11 @@ import { AILoadingIndicator } from '@/components/AILoadingIndicator';
 import { SparklesIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
-import { generateStory } from '@/services/geminiService';
+import { generateStory } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import { autoArchiveAIAtom } from '@/store/settings';
 import { AIGenerationType } from '@/types';
+import { formatAiError } from '@/utils/aiErrorMessage';
 import { sanitizeHtml } from '@/utils/sanitizer';
 
 const StorytellerView: React.FC = () => {
@@ -41,7 +42,7 @@ const StorytellerView: React.FC = () => {
         autoArchive,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An unknown error occurred.');
+      setError(formatAiError(err, t));
     } finally {
       setIsLoading(false);
     }

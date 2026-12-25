@@ -101,7 +101,7 @@ Namespace-based runtime loading. Translations live in `locales/{en,de}/{namespac
 
 `services/archiveService.ts` — **all** Internet Archive API calls (retry, exponential backoff, concurrency cap, validation). Always consume via TanStack Query hooks in `hooks/`, never call directly from components.
 
-`services/geminiService.ts` — Gemini AI with request throttling. OAuth is PKCE-based via `geminiAuthStorage.ts`; no client secret in frontend.
+`services/aiService.ts` describes every AI task, `services/ai/` talks to the provider (throttling, errors, answer parsing). Never call a provider from anywhere else. OAuth is PKCE-based via `geminiAuthStorage.ts`; no client secret in frontend.
 
 ### PWA / Service Worker
 
@@ -156,7 +156,6 @@ These are already in `package.json`. Don't suggest installing duplicates:
 - **State**: `jotai`, `@tanstack/react-query`
 - **UI/Animation**: `framer-motion`, `lucide-react`, `cmdk`, `@dnd-kit/*`
 - **Routing**: `react-router-dom`
-- **AI**: `@google/genai`
 - **Security**: `dompurify`, `uuid`
 - **Testing**: `@playwright/test`, `@axe-core/playwright`
 - **Build / quality**: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, **Biome** (`@biomejs/biome`)
