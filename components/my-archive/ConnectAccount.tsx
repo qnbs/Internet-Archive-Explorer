@@ -86,7 +86,11 @@ const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => 
   return (
     <div className="space-y-6">
       <header>
-        <h1 ref={takeLostFocus} tabIndex={-1} className="text-2xl font-bold outline-none">
+        <h1
+          ref={takeLostFocus}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
+        >
           {t('myArchive:connect.confirmTitle')}
         </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.confirmDescription')}</p>
@@ -163,7 +167,14 @@ export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }>
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-2 md:py-8">
       <header>
-        <h1 className="text-2xl font-bold">{t('myArchive:connect.title')}</h1>
+        {/* Nobody presses anything before the first visit, so only the way back moves the focus. */}
+        <h1
+          ref={name ? takeLostFocus : undefined}
+          tabIndex={-1}
+          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
+        >
+          {t('myArchive:connect.title')}
+        </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.description')}</p>
         <p id="my-archive-privacy" className="mt-2 text-soft">
           {t('myArchive:connect.privacy')}

@@ -76,14 +76,19 @@ export const defaultSettings: AppSettings = {
 export const adoptNewDefaultColors = (): void => {
   const stored = safeJotaiSyncStorage.getItem(STORAGE_KEYS.settings, null);
   if (localStorage.getItem(STORAGE_KEYS.colorsAdopted)) return;
+  if (stored && typeof stored === 'object') {
+    const { accentColor, scrollbarColor } = stored as Partial<AppSettings>;
+    // Written without the safe storage, which hides errors: a full storage means trying again later.
+    localStorage.setItem(
+      STORAGE_KEYS.settings,
+      JSON.stringify({
+        ...stored,
+        ...(accentColor === 'cyan' && { accentColor: defaultSettings.accentColor }),
+        ...(scrollbarColor === '#22d3ee' && { scrollbarColor: defaultSettings.scrollbarColor }),
+      }),
+    );
+  }
   localStorage.setItem(STORAGE_KEYS.colorsAdopted, 'true');
-  if (!stored || typeof stored !== 'object') return;
-  const { accentColor, scrollbarColor } = stored as Partial<AppSettings>;
-  safeJotaiSyncStorage.setItem(STORAGE_KEYS.settings, {
-    ...stored,
-    ...(accentColor === 'cyan' && { accentColor: defaultSettings.accentColor }),
-    ...(scrollbarColor === '#22d3ee' && { scrollbarColor: defaultSettings.scrollbarColor }),
-  });
 };
 
 try {

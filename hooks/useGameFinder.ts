@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { AiError } from '@/services/ai/errors';
 import { recommendGames } from '@/services/aiService';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary } from '@/types';
@@ -57,7 +58,10 @@ export function useGameFinder() {
         }
       } catch (err) {
         logger.error(err);
-        setError(formatAiError(err, t));
+        // The list of games comes from the archive, not from the AI.
+        setError(
+          err instanceof AiError ? formatAiError(err, t) : t('recRoom:gameFinder.loadError'),
+        );
       } finally {
         setIsLoading(false);
       }

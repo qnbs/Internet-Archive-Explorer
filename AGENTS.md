@@ -39,7 +39,7 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 | Server State | TanStack Query 5.90.21 | `index.tsx`, `hooks/useInfiniteArchive.ts` |
 | Styling | Tailwind CSS 3.4.19 | `tailwind.config.js`, `postcss.config.js` |
 | Animation | Framer Motion 12.35.1 | |
-| Icons | own family, lucide-react 1.8.0 | See `components/icons/` and DESIGN.md |
+| Icons | own family, lucide-react 1.51.0 | See `components/icons/` and DESIGN.md |
 | Linter / Formatter | Biome 2.4.13 | `biome.json` — **only** Biome, no ESLint/Prettier |
 | Unit Tests | Vitest 4.1.0 | `vitest.config.ts`, `@vitest/coverage-v8` |
 | E2E Tests | Playwright 1.52.0 | `playwright.config.ts`, `@axe-core/playwright` |

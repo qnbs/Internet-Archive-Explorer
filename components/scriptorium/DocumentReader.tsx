@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeftIcon } from '@/components/Icons';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWorksets } from '@/hooks/useWorksets';
 import { getItemPlainText } from '@/services/archiveService';
 import type { WorksetDocument } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { buildHighlightSegments } from '@/utils/literalTextSearch';
 import { RichTextEditor } from '../RichTextEditor';
 import { Spinner } from '../Spinner';
@@ -45,22 +47,21 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
 
   const [textContent, setTextContent] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [notes, setNotes] = useState(document.notes || '');
   const debouncedNotes = useDebounce(notes, 1000);
 
-  useEffect(() => {
+  const loadText = useCallback(() => {
     setIsLoading(true);
     setError(null);
     getItemPlainText(document.identifier)
       .then(setTextContent)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : 'Failed to load document text.'),
-      )
+      .catch(setError)
       .finally(() => setIsLoading(false));
   }, [document.identifier]);
+  useEffect(loadText, [loadText]);
 
   useEffect(() => {
     setNotes(document.notes || '');
@@ -89,7 +90,9 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
           <Spinner />
         </div>
       );
-    if (error) return <div className="p-4 text-red-600 dark:text-red-400 text-center">{error}</div>;
+    if (error) {
+      return <LoadFailed message={formatArchiveError(error, t)} onRetry={loadText} />;
+    }
     if (textContent) {
       return (
         <div className="h-full flex flex-col">

@@ -53,6 +53,12 @@ export class ArchiveServiceError extends Error {
   }
 }
 
+const keyOfStatus = (status: number): string | undefined => {
+  const { busy, missing, locked, unavailable } = SERVICE_I18N.archive;
+  if (status >= 500) return unavailable;
+  return { 401: locked, 403: locked, 404: missing, 429: busy }[status];
+};
+
 const handleFetchError = (error: unknown, context: string): never => {
   if (error instanceof ArchiveServiceError) {
     throw error;
@@ -65,6 +71,8 @@ const handleFetchError = (error: unknown, context: string): never => {
   if (error instanceof TypeError) {
     throw new ArchiveServiceError(
       'A network error occurred. Please check your internet connection and try again.',
+      undefined,
+      SERVICE_I18N.archive.network,
     );
   }
 
@@ -93,7 +101,7 @@ const fetchRawJson = (
         throw new ArchiveServiceError(
           `Failed to fetch ${context}. Status: ${response.status} ${response.statusText}`,
           response.status,
-          undefined,
+          keyOfStatus(response.status),
           httpStatusAllowsRetry(response.status),
         );
       }
@@ -244,7 +252,7 @@ const readTextFile = async (
     throw new ArchiveServiceError(
       `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
       response.status,
-      undefined,
+      keyOfStatus(response.status),
       httpStatusAllowsRetry(response.status),
     );
   }

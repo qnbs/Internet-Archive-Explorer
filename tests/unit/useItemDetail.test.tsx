@@ -94,12 +94,32 @@ describe('useItemDetail', () => {
     );
   });
 
-  it('surfaces metadata fetch errors as strings', async () => {
+  it('shows a readable text instead of the raw error', async () => {
     vi.mocked(getItemMetadata).mockRejectedValue(new Error('metadata failed'));
     const { result } = renderHook(() => useItemDetail(textItem), {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.error).toBe('metadata failed'));
+    await waitFor(() => expect(result.current.error).toBe('common:error'));
+  });
+
+  it('does not start a file again that was paused right away', async () => {
+    getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      ...mockMetadata,
+      files: [{ name: 'song.mp3', format: 'VBR MP3' }],
+    } as ArchiveMetadata);
+    const play = vi.fn().mockResolvedValue(undefined);
+    const song = { ...textItem, mediatype: MediaType.Audio };
+    const { result } = renderHook(() => useItemDetail(song), { wrapper: createWrapper() });
+    Object.assign(result.current.mediaRef, { current: { play } });
+
+    await waitFor(() => expect(result.current.playableMedia).not.toBeNull());
+    act(() => {
+      result.current.mediaEventListeners.onPlay();
+      result.current.mediaEventListeners.onPause();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(play).not.toHaveBeenCalled();
   });
 });

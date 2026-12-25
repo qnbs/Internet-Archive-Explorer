@@ -8,6 +8,7 @@ import { useRandomGame } from '@/hooks/useRandomGame';
 import { activeViewAtom } from '@/store/app';
 import { gameFiltersAtom, randomGameAtom } from '@/store/games';
 import { activeFilterCountAtom } from '@/store/search';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { BrandLogo } from './BrandLogo';
 import { FilterIcon } from './Icons';
 import { Icon } from './icons/Icon';
@@ -140,7 +141,7 @@ const RandomGameButton: React.FC = () => {
         setRandomGame(game);
         window.scrollTo({ top: 0 });
       },
-      onError: (error) => addToast(error.message, 'error'),
+      onError: (error) => addToast(formatArchiveError(error, t), 'error'),
     });
 
   return (

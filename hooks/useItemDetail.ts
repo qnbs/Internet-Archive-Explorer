@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
 import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
 import { autoplayMediaAtom, defaultDetailTabAllAtom, enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { logger } from '@/utils/logger';
 import { findPlayableFile } from '@/utils/mediaUtils';
 
 export type ItemDetailTab = 'description' | 'ai' | 'files' | 'related';
 
 export const useItemDetail = (item: ArchiveItemSummary) => {
+  const { t } = useLanguage();
   const defaultTab = useAtomValue(defaultDetailTabAllAtom);
   const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
   const autoplayMedia = useAtomValue(autoplayMediaAtom);
@@ -29,6 +32,7 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   const {
     data: metadata,
     isLoading,
+    isFetching,
     error: metaError,
     refetch: fetchMetadata,
   } = useQuery({
@@ -64,38 +68,38 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     }
   }, [isPlaying]);
 
+  // Starts each file once. Otherwise a pause would start it again.
+  const startedUrl = useRef<string | null>(null);
   const mediaEventListeners = {
-    onPlay: () => setIsPlaying(true),
+    onPlay: () => {
+      startedUrl.current = playableMedia?.url ?? null;
+      setIsPlaying(true);
+    },
     onPause: () => setIsPlaying(false),
     onEnded: () => setIsPlaying(false),
   };
 
-  // Starts each file once. Otherwise a pause would start it again.
-  const autoplayedUrl = useRef<string | null>(null);
   useEffect(() => {
     const url = playableMedia?.url;
-    if (!autoplayMedia || !url || autoplayedUrl.current === url) return;
+    if (!autoplayMedia || !url || startedUrl.current === url) return;
     const timer = setTimeout(() => {
-      autoplayedUrl.current = url;
+      // Someone was faster and may have paused it already.
+      if (startedUrl.current === url) return;
+      startedUrl.current = url;
       mediaRef.current?.play().catch((e) => logger.error('Autoplay failed:', e));
     }, 100);
     return () => clearTimeout(timer);
   }, [playableMedia?.url, autoplayMedia]);
 
-  const error =
-    metaError instanceof Error ? metaError.message : metaError ? 'An unknown error occurred' : null;
+  const error = metaError ? formatArchiveError(metaError, t) : null;
 
-  const textError =
-    textQueryError instanceof Error
-      ? textQueryError.message
-      : textQueryError
-        ? 'Failed to load text content.'
-        : null;
+  const textError = textQueryError ? formatArchiveError(textQueryError, t) : null;
 
   return {
     item,
     metadata: metadata ?? null,
     isLoading,
+    isFetching,
     error,
     activeTab,
     setActiveTab,

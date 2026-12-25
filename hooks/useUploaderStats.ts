@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import { useLanguage } from '@/hooks/useLanguage';
 import { getItemCount } from '@/services/archiveService';
 import type { Profile, UploaderStats } from '@/types';
+import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { getProfileApiQuery } from '@/utils/profileUtils';
 import { promiseAllWithConcurrency } from '@/utils/requestQueue';
 
 export const useUploaderStats = (profile: Profile) => {
+  const { t } = useLanguage();
   const {
     data: stats,
     isLoading,
@@ -43,7 +46,7 @@ export const useUploaderStats = (profile: Profile) => {
   return {
     stats: stats ?? null,
     isLoading,
-    error: error?.message ?? null,
+    error: error ? formatArchiveError(error, t) : null,
     refetch,
   };
 };

@@ -25,7 +25,6 @@ export const GameFinder: React.FC = () => {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('recRoom:gameFinder.placeholder')}
             className={FIELD}
-            disabled={isLoading}
           />
           <button
             type="submit"

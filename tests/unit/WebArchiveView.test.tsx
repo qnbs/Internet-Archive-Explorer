@@ -68,6 +68,7 @@ describe('WebArchiveView', () => {
     'javascript:alert(1)',
     'https://',
     '1.5',
+    '1.5/1.0.0.5',
     'mailto:a@example.com',
     'ftp://example.com',
   ])('explains that "%s" is no address', (address) => {
@@ -79,7 +80,7 @@ describe('WebArchiveView', () => {
 
   it.each([
     ['example.com', 'https://example.com'],
-    ['HTTPS://example.com', 'HTTPS://example.com'],
+    ['HTTPS://Example.com/Page', 'https://example.com/Page'],
   ])('looks %s up again from the history', async (typed, stored) => {
     render(<WebArchiveView />);
     lookUp(typed);

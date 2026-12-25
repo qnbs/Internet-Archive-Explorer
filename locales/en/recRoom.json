@@ -16,7 +16,8 @@
     "button": "Find games",
     "loading": "Looking",
     "error": "No game fits this. Try describing it in other words.",
-    "resultsTitle": "These could fit"
+    "resultsTitle": "These could fit",
+    "loadError": "The list of games could not be loaded. Are you online?"
   },
   "searchPlaceholder": "Find a game",
   "surpriseMe": "Surprise me",

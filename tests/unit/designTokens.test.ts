@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adoptNewDefaultColors, defaultSettings, STORAGE_KEYS } from '@/store/settings';
 import { ACCENT_COLORS, ACCENT_SHADES, toChannels } from '@/utils/accentColors';
 
@@ -82,6 +82,17 @@ describe('adoptNewDefaultColors', () => {
     store({ accentColor: 'cyan' });
     adoptNewDefaultColors();
     expect(stored()).toEqual({ accentColor: 'cyan' });
+  });
+
+  it('tries again later when the storage is full', () => {
+    store({ accentColor: 'cyan' });
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    expect(adoptNewDefaultColors).toThrow('full');
+    setItem.mockRestore();
+    adoptNewDefaultColors();
+    expect(stored()).toEqual({ accentColor: 'petrol' });
   });
 
   it('keeps a color the user picked', () => {

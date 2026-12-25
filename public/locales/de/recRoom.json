@@ -16,7 +16,8 @@
     "button": "Spiele finden",
     "loading": "Sucht",
     "error": "Dazu passt kein Spiel. Beschreib es mit anderen Worten.",
-    "resultsTitle": "Das könnte passen"
+    "resultsTitle": "Das könnte passen",
+    "loadError": "Die Spieleliste ließ sich nicht laden. Bist du online?"
   },
   "searchPlaceholder": "Spiel suchen",
   "surpriseMe": "Überrasch mich",

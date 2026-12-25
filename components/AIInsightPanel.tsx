@@ -11,6 +11,7 @@ import type { AIArchiveEntry, AIGenerationType, ArchiveItemSummary, Language } f
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
+import { InsightText } from './InsightText';
 import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface InsightSource {
@@ -39,7 +40,7 @@ const useInsight = ({ items, generationFn, generationType }: InsightSource) => {
   const addEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
   const [fresh, setFresh] = useState<{ key: string; text: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const keyOfToday = () => `${language} ${dayOf(Date.now())}`;
@@ -65,7 +66,7 @@ const useInsight = ({ items, generationFn, generationType }: InsightSource) => {
       );
     } catch (aiError) {
       logger.error('AI insight generation failed:', aiError);
-      setError(formatAiError(aiError, t));
+      setError({ key: keyOfToday(), text: formatAiError(aiError, t) });
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +74,8 @@ const useInsight = ({ items, generationFn, generationType }: InsightSource) => {
 
   const text =
     fresh?.key === keyOfToday() ? fresh.text : findToday(entries, generationType, language);
-  return { text, isFresh: fresh !== null, error, isLoading, ask };
+  const errorText = error?.key === keyOfToday() ? error.text : null;
+  return { text, isFresh: fresh !== null, error: errorText, isLoading, ask };
 };
 
 interface InsightRequestProps {
@@ -110,21 +112,6 @@ const InsightRequest: React.FC<InsightRequestProps> = ({
     </div>
   );
 };
-
-/** The button is gone when the text arrives. Whoever pressed it goes on reading at the text. */
-const takeLostFocus = (node: HTMLElement | null) => {
-  if (document.activeElement === document.body) node?.focus();
-};
-
-const InsightText: React.FC<{ text: string; isFresh: boolean }> = ({ text, isFresh }) => (
-  <p
-    ref={isFresh ? takeLostFocus : undefined}
-    tabIndex={-1}
-    className="max-w-[66ch] leading-relaxed outline-none"
-  >
-    {text}
-  </p>
-);
 
 /** One text by the AI, made when asked for. */
 export const AIInsightPanel: React.FC<InsightSource & { buttonLabel: string }> = ({

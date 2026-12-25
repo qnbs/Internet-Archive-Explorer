@@ -46,9 +46,16 @@ export const ItemDetailFilesTab: React.FC<ItemDetailFilesTabProps> = ({
           </li>
         ))}
       </ul>
-      {shown.length < listed.length && (
-        <button type="button" onClick={() => setShowsAll(true)} className={SECONDARY_ACTION}>
-          {t('modals:details.allFiles', { count: listed.length })}
+      {listed.length > SHOWN_AT_FIRST && (
+        <button
+          type="button"
+          onClick={() => setShowsAll(!showsAll)}
+          aria-expanded={showsAll}
+          className={SECONDARY_ACTION}
+        >
+          {showsAll
+            ? t('modals:details.fewerFiles')
+            : t('modals:details.allFiles', { count: listed.length })}
         </button>
       )}
     </div>

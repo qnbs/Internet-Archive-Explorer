@@ -27,8 +27,12 @@ for (const [file, [width, height]] of Object.entries(SIZES)) {
     problems.push(`Missing ${file}`);
     continue;
   }
-  // Width and height sit at a fixed place in the PNG header.
   const png = readFileSync(path);
+  if (png.length < 24 || png.toString('latin1', 1, 4) !== 'PNG') {
+    problems.push(`${file} is not a PNG`);
+    continue;
+  }
+  // Width and height sit at a fixed place in the PNG header.
   const actual = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
   if (actual !== `${width}x${height}`) {
     problems.push(`${file} is ${actual}, expected ${width}x${height}`);

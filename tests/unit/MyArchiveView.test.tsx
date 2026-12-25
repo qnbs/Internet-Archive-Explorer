@@ -111,3 +111,13 @@ it('searches again when the same name is sent once more', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'myArchive:connect.button' }));
   expect(await screen.findByText('myArchive:connect.confirmTitle')).toBeTruthy();
 });
+
+it('moves the focus to the form on the way back', async () => {
+  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
+  searchFor('Ada');
+  const back = await screen.findByRole('button', { name: 'myArchive:connect.otherName' });
+  back.focus();
+  fireEvent.click(back);
+  const heading = screen.getByRole('heading', { name: 'myArchive:connect.title' });
+  expect(document.activeElement).toBe(heading);
+});

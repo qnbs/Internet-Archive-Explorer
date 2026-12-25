@@ -9,6 +9,11 @@ export const SERVICE_I18N = {
   archive: {
     validationFailed: 'common:serviceErrors.archiveValidation',
     invalidJson: 'common:serviceErrors.archiveInvalidJson',
+    network: 'common:serviceErrors.archiveNetwork',
+    busy: 'common:serviceErrors.archiveBusy',
+    missing: 'common:serviceErrors.archiveMissing',
+    locked: 'common:serviceErrors.archiveLocked',
+    unavailable: 'common:serviceErrors.archiveUnavailable',
     noText: 'common:serviceErrors.archiveNoText',
   },
 } as const;

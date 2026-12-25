@@ -5,10 +5,25 @@ import { BrandLogo } from '@/components/BrandLogo';
 
 const SHAPE_ATTRIBUTES = ['d', 'x', 'y', 'width', 'height', 'rx', 'cx', 'cy', 'r'];
 
+const brandColors =
+  /brand: \{([^}]*)\}/.exec(readFileSync('tailwind.config.js', 'utf8'))?.[1] ?? '';
+const COLORS = Object.fromEntries(
+  Array.from(brandColors.matchAll(/(\w+): '(#\w+)'/g), ([, name, color]) => [name, color]),
+);
+
+/** The component names its colors, the files spell them out. */
+const colorOf = (shape: Element) => {
+  const name = /(?:^| )fill-brand-(\w+)/.exec(shape.getAttribute('class') ?? '')?.[1];
+  const fill = name ? COLORS[name] : shape.getAttribute('fill');
+  return (fill === 'currentColor' ? COLORS.body : fill)?.toLowerCase();
+};
+
 const shapesOf = (root: ParentNode) =>
   Array.from(root.querySelectorAll('rect, path, circle'), (shape) =>
     [
       shape.tagName,
+      colorOf(shape),
+      Number(shape.getAttribute('fill-opacity') ?? 1),
       ...SHAPE_ATTRIBUTES.map((name) => {
         const value = shape.getAttribute(name);
         return name === 'd' || value === null ? value : Number(value);

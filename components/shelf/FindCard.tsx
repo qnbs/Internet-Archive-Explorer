@@ -9,7 +9,7 @@ import { KindLabel } from './KindLabel';
 import { SaveButton } from './SaveButton';
 
 /** All covers of a shelf are equally high; the width shows what kind of find it is. */
-const WIDTHS: Readonly<Record<FindKind, string>> = {
+export const WIDTHS: Readonly<Record<FindKind, string>> = {
   film: 'w-[208px] md:w-[248px]',
   web: 'w-[208px] md:w-[248px]',
   game: 'w-[176px] md:w-[216px]',
@@ -39,7 +39,6 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
       <button
         type="button"
         onClick={() => selectItem(item)}
-        aria-label={t('itemCard:viewDetails', { title: item.title })}
         className="group flex h-full w-full flex-col items-stretch justify-start text-left focus-visible:outline-none"
       >
         <span className="block px-2">
@@ -64,7 +63,7 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
             {item.title}
           </span>
           <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
-          {isInGrid && !!item.downloads && (
+          {isInGrid && typeof item.downloads === 'number' && (
             <span className="block text-sm text-soft">
               {t('itemCard:views', {
                 count: item.downloads,

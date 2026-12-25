@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DocumentReader } from '@/components/scriptorium/DocumentReader';
+import { getItemPlainText } from '@/services/archiveService';
 import { MediaType } from '@/types';
 
 vi.mock('@/services/archiveService', () => ({
@@ -54,4 +55,14 @@ describe('DocumentReader', () => {
     expect(await screen.findByText('<script>alert(1)</script> plain')).toBeTruthy();
     expect(document.querySelector('script')).toBeNull();
   });
+});
+
+it('offers another try when the text cannot be loaded', async () => {
+  vi.mocked(getItemPlainText).mockRejectedValueOnce(new Error('raw text'));
+  const book = { identifier: 'y', title: 'Doc', publicdate: '2020', mediatype: MediaType.Texts };
+  render(
+    <DocumentReader document={{ ...book, worksetId: 'w', notes: '' }} onBack={() => undefined} />,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'common:retry' }));
+  expect(await screen.findByText(/plain/)).toBeTruthy();
 });

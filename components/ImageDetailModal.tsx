@@ -27,8 +27,8 @@ import { ImageStage } from './ImageStage';
 import { Spinner } from './Spinner';
 import { creditLine } from './shelf/finds';
 import { SaveButton } from './shelf/SaveButton';
-import { EmptyState } from './ui/EmptyState';
 import { FIELD } from './ui/formStyles';
+import { LoadFailed } from './ui/LoadFailed';
 import { Modal } from './ui/Modal';
 
 const TagButton: React.FC<{ tag: string; onCloseModal: () => void }> = ({ tag, onCloseModal }) => {
@@ -40,7 +40,7 @@ const TagButton: React.FC<{ tag: string; onCloseModal: () => void }> = ({ tag, o
   return (
     <button
       onClick={handleTagClick}
-      className="min-h-8 rounded bg-raised px-2.5 text-sm font-semibold text-ink hover:bg-board hover:text-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+      className="min-h-11 rounded bg-raised px-3 text-sm font-semibold text-ink hover:bg-board hover:text-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
     >
       {tag}
     </button>
@@ -156,7 +156,7 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   const aiArchive = useAtomValue(aiArchiveAtom);
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
 
-  const { item, metadata, isLoading, error } = useItemDetailContext();
+  const { item, metadata, isLoading, isFetching, error, fetchMetadata } = useItemDetailContext();
   const viewer = useImageViewer();
 
   const [imageUrl, setImageUrl] = useState<string>(
@@ -286,7 +286,13 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
             <Spinner size="lg" />
           </div>
         )}
-        {error && <EmptyState isError title={t('modals:details.loadFailed')} text={error} />}
+        {error && (
+          <LoadFailed
+            message={error}
+            isRetrying={isFetching}
+            onRetry={() => void fetchMetadata()}
+          />
+        )}
         {metadata && (
           <>
             <ItemFacts onCreatorSelect={onCreatorSelect} onUploaderSelect={onUploaderSelect} />

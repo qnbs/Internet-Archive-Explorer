@@ -3,7 +3,7 @@ import { Cover } from '@/components/shelf/Cover';
 import type { ArchiveItemSummary } from '@/types';
 import { type GameSystem, systemOf } from '@/utils/games';
 
-/** Every system has its own plastic, so a shelf shows at a glance what is on it. */
+/** The color of the plastic tells the systems apart. A few related ones share a color. */
 const PLASTICS: Readonly<Record<GameSystem | 'other', string>> = {
   dos: 'fill-brand-bright',
   classic: 'fill-brand-bright',
