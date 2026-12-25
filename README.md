@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
+    <img src="docs/brand/logo-light.svg" alt="Logo: a cassette with two curious eyes" width="160" />
+  </picture>
+</p>
+
 # Internet Archive Explorer
 
 [![CI](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/qnbs/Internet-Archive-Explorer/actions/workflows/ci.yml)

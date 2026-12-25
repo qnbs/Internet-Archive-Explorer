@@ -1,8 +1,8 @@
 import React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { View } from '@/types';
+import { BrandLogo } from './BrandLogo';
 import {
-  ArchiveLogoIcon,
   AudioIcon,
   BookIcon,
   BrainIcon,
@@ -133,7 +133,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({
             className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white flex-shrink-0"
             aria-label="Home"
           >
-            <ArchiveLogoIcon className="text-accent-600 dark:text-accent-400" />
+            <BrandLogo className="h-9 w-9" />
             <span>Archive Explorer</span>
           </button>
         </div>

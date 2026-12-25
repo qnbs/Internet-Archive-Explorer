@@ -26,14 +26,7 @@ const previewOrigin = 'http://127.0.0.1:4173';
 const baseURL = `${previewOrigin}${basePath}`;
 
 const shotsDir = join(root, 'public/screenshots');
-const iconsDir = join(root, 'public/icons');
 mkdirSync(shotsDir, { recursive: true });
-mkdirSync(iconsDir, { recursive: true });
-
-const ICON_CAPTURES = [
-  { file: 'icon-192.png', size: 192 },
-  { file: 'icon-512.png', size: 512 },
-];
 
 const SCREENSHOT_ITEMS = [
   {
@@ -310,14 +303,6 @@ function startPreview() {
 }
 
 async function main() {
-  const iconsOnly = process.env.CAPTURE_PWA_ICONS_ONLY === '1';
-  const screenshotsOnly = process.env.CAPTURE_PWA_SCREENSHOTS_ONLY === '1';
-  if (iconsOnly && screenshotsOnly) {
-    throw new Error(
-      'CAPTURE_PWA_ICONS_ONLY and CAPTURE_PWA_SCREENSHOTS_ONLY cannot both be set to 1.',
-    );
-  }
-
   const distIndex = join(root, 'dist/index.html');
   try {
     await import('node:fs/promises').then((fs) => fs.access(distIndex));
@@ -365,57 +350,39 @@ async function main() {
       { libraryItems: SCREENSHOT_LIBRARY_ITEMS, collections: SCREENSHOT_COLLECTIONS },
     );
 
-    if (!iconsOnly) {
-      for (const shot of CAPTURES) {
-        const page = await context.newPage();
-        await page.setViewportSize({ width: shot.width, height: shot.height });
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        const target = `${baseURL}${shot.path.startsWith('?') ? shot.path : `?${shot.path}`}`;
-        console.log(`[capture-pwa-screenshots] ${shot.file} ← ${target}`);
-        await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90_000 });
-        await page.waitForSelector(shot.waitFor, { timeout: 90_000 });
-        if (shot.beforeScreenshot) {
-          await shot.beforeScreenshot(page);
-        }
+    for (const shot of CAPTURES) {
+      const page = await context.newPage();
+      await page.setViewportSize({ width: shot.width, height: shot.height });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const target = `${baseURL}${shot.path.startsWith('?') ? shot.path : `?${shot.path}`}`;
+      console.log(`[capture-pwa-screenshots] ${shot.file} ← ${target}`);
+      await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await page.waitForSelector(shot.waitFor, { timeout: 90_000 });
+      if (shot.beforeScreenshot) {
+        await shot.beforeScreenshot(page);
+      }
+      await page
+        .locator('img')
+        .evaluateAll((images) =>
+          Promise.all(images.map((image) => image.decode().catch(() => undefined))),
+        );
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        document.getElementById('main-content')?.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(1500);
+      if (shot.file === 'narrow-explore.png') {
+        // Relative cache age varies with capture timing and is not useful in the static image.
         await page
-          .locator('img')
-          .evaluateAll((images) =>
-            Promise.all(images.map((image) => image.decode().catch(() => undefined))),
-          );
-        await page.evaluate(() => {
-          window.scrollTo(0, 0);
-          document.getElementById('main-content')?.scrollTo(0, 0);
-        });
-        await page.waitForTimeout(1500);
-        if (shot.file === 'narrow-explore.png') {
-          // Relative cache age varies with capture timing and is not useful in the static image.
-          await page
-            .locator('#main-content [aria-label^="Cached "]')
-            .evaluateAll((indicators) => indicators.forEach((indicator) => indicator.remove()));
-        }
-        await page.screenshot({
-          path: join(shotsDir, shot.file),
-          type: 'png',
-          fullPage: false,
-        });
-        await page.close();
+          .locator('#main-content [aria-label^="Cached "]')
+          .evaluateAll((indicators) => indicators.forEach((indicator) => indicator.remove()));
       }
-    }
-
-    if (!screenshotsOnly) {
-      const iconSourceUrl = `${baseURL}pwa-icon-source.html`;
-      for (const icon of ICON_CAPTURES) {
-        const page = await context.newPage();
-        await page.setViewportSize({ width: icon.size, height: icon.size });
-        console.log(`[capture-pwa-screenshots] ${icon.file} ← ${iconSourceUrl}`);
-        await page.goto(iconSourceUrl, { waitUntil: 'load', timeout: 60_000 });
-        await page.waitForSelector('#pwa-icon-root', { timeout: 30_000 });
-        await page.locator('#pwa-icon-root').screenshot({
-          path: join(iconsDir, icon.file),
-          type: 'png',
-        });
-        await page.close();
-      }
+      await page.screenshot({
+        path: join(shotsDir, shot.file),
+        type: 'png',
+        fullPage: false,
+      });
+      await page.close();
     }
 
     await browser.close();
@@ -424,10 +391,8 @@ async function main() {
         `Unexpected external requests during screenshot capture: ${[...unexpectedExternalRequests].join(', ')}`,
       );
     }
-    const shotCount = iconsOnly ? 0 : CAPTURES.length;
-    const iconCount = screenshotsOnly ? 0 : ICON_CAPTURES.length;
     console.log(
-      `[capture-pwa-screenshots] Wrote ${shotCount} screenshots and ${iconCount} icons from synthetic local fixtures`,
+      `[capture-pwa-screenshots] Wrote ${CAPTURES.length} screenshots from synthetic local fixtures`,
     );
   } finally {
     preview.kill('SIGTERM');
