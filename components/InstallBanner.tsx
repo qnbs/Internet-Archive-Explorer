@@ -45,7 +45,7 @@ const InstallBanner: React.FC<InstallBannerProps> = ({ deferredPrompt, isAppInst
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-[100] w-full max-w-md p-4 bg-gray-800/90 backdrop-blur-md border border-cyan-500/50 rounded-xl shadow-2xl animate-fade-in"
+      className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-[100] w-full max-w-md p-4 bg-gray-800 border border-cyan-500/50 rounded-xl shadow-2xl animate-fade-in"
       role="dialog"
       aria-labelledby="install-banner-title"
       aria-describedby="install-banner-desc"

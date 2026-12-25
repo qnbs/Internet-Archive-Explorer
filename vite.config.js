@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => {
         enabled: isAnalyzeMode,
         analyzerMode: 'json',
         fileName: 'bundle-report',
-        reportTitle: 'Internet Archive Explorer Bundle Report',
+        reportTitle: 'Archive Explorer Bundle Report',
         openAnalyzer: false,
         defaultSizes: 'brotli',
       }),

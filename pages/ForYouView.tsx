@@ -42,22 +42,13 @@ const ForYouHero: React.FC = () => {
   return (
     <motion.div
       variants={sectionVariants}
-      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ia-500 via-ia-600 to-ia-700 text-white p-6 mb-6 shadow-glass"
+      className="relative overflow-hidden rounded-[10px] bg-wall text-on-wall p-6 mb-6"
     >
-      {/* decorative blobs */}
-      <div
-        className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-white/10 blur-2xl"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-white/10 blur-xl"
-        aria-hidden="true"
-      />
       <p className="text-3xl mb-1" aria-hidden="true">
         {greeting}
       </p>
       <h1 className="text-2xl font-bold tracking-tight">{t('forYou:title')}</h1>
-      <p className="mt-1 text-ia-100 text-sm">{t('forYou:subtitle')}</p>
+      <p className="mt-1 text-on-wall-soft text-sm">{t('forYou:subtitle')}</p>
     </motion.div>
   );
 };
@@ -97,9 +88,9 @@ const LibraryRecommendations: React.FC = () => {
     return (
       <motion.div
         variants={sectionVariants}
-        className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center gap-3 mb-6 dark:border-gray-700/50 dark:bg-gray-800/80"
+        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
       >
-        <StarIcon className="w-10 h-10 text-ia-400" />
+        <StarIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noLibraryItems')}</p>
         <button
           onClick={() => setActiveView('library' as View)}
@@ -152,9 +143,9 @@ const ContinueExploring: React.FC = () => {
     return (
       <motion.div
         variants={sectionVariants}
-        className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center gap-3 mb-6 dark:border-gray-700/50 dark:bg-gray-800/80"
+        className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6"
       >
-        <CompassIcon className="w-10 h-10 text-ia-400" />
+        <CompassIcon className="w-10 h-10 text-link" />
         <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noSearchHistory')}</p>
         <button
           onClick={() => setActiveView('explore' as View)}
@@ -240,7 +231,7 @@ const OnThisDaySection: React.FC = () => {
   return (
     <motion.div variants={sectionVariants} className="mb-6">
       <div className="flex items-center gap-2 mb-2 px-1">
-        <SparklesIcon className="w-4 h-4 text-ia-500" />
+        <SparklesIcon className="w-4 h-4 text-link" />
         <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
           {t('forYou:onThisDay')}
         </span>

@@ -111,7 +111,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-x-0 top-0 z-50 flex h-dvh items-center justify-center bg-black/70 p-2 backdrop-blur-sm animate-fade-in motion-reduce:animate-none sm:p-4"
+      className="fixed inset-x-0 top-0 z-50 flex h-dvh items-center justify-center bg-black/70 p-2 animate-fade-in motion-reduce:animate-none sm:p-4"
       style={overlayStyle}
       onClick={(event) => {
         // React events bubble through portals to the component that opened the dialog.

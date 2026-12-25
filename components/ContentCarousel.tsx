@@ -144,7 +144,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
           type="button"
           onClick={() => handleScroll('left')}
           disabled={!canScrollLeft || !!error}
-          className="absolute top-1/2 -left-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
+          className="absolute top-1/2 -left-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-raised rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
           aria-label="Scroll left"
           aria-controls={containerId}
         >
@@ -169,7 +169,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
           type="button"
           onClick={() => handleScroll('right')}
           disabled={!canScrollRight || !!error}
-          className="absolute top-1/2 -right-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
+          className="absolute top-1/2 -right-4 z-20 -translate-y-1/2 touch-target-min p-2 bg-raised rounded-full shadow-md hover:scale-110 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:cursor-not-allowed ia-focus-visible-enhanced"
           aria-label="Scroll right"
           aria-controls={containerId}
         >

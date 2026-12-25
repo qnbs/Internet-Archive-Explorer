@@ -7,6 +7,6 @@
     "state-core": 10,
     "vendor": 70
   },
-  "totalKB": 495,
-  "_comment": "Budgets in brotli-compressed KB. Total excludes separately distributed LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md; build artifact checks still require all three. Last measured in CI-like build (VITE_BASE_PATH set, ANALYZE=true) 2026-12-25: total≈488 after the Google AI SDK was removed; vendor≈65.5; Inter woff2 ~130 KB brotli."
+  "totalKB": 460,
+  "_comment": "Budgets in brotli-compressed KB. Total excludes separately distributed LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md; build artifact checks still require all three. Last measured in CI-like build (VITE_BASE_PATH set, ANALYZE=true) 2026-12-25: total≈451 after the Google AI SDK was removed and smaller fonts; vendor≈65.5; app fonts ~96 KB."
 }

@@ -59,11 +59,11 @@ const SystemIcon: React.FC = () => (
 // ── Theme cycle order ─────────────────────────────────────────────────────────
 const CYCLE: Theme[] = ['light', 'dark', 'sepia', 'system'];
 
-const THEME_META: Record<Theme, { label: string; icon: React.ReactNode; ringColor: string }> = {
-  light: { label: 'Light', icon: <SunIcon />, ringColor: 'ring-yellow-400' },
-  dark: { label: 'Dark', icon: <MoonIcon />, ringColor: 'ring-indigo-400' },
-  sepia: { label: 'Sepia', icon: <SepiaIcon />, ringColor: 'ring-sepia-500' },
-  system: { label: 'System', icon: <SystemIcon />, ringColor: 'ring-gray-400' },
+const THEME_META: Record<Theme, { label: string; icon: React.ReactNode }> = {
+  light: { label: 'Light', icon: <SunIcon /> },
+  dark: { label: 'Dark', icon: <MoonIcon /> },
+  sepia: { label: 'Sepia', icon: <SepiaIcon /> },
+  system: { label: 'System', icon: <SystemIcon /> },
 };
 
 // ── Icon transition ───────────────────────────────────────────────────────────
@@ -100,22 +100,12 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
       onClick={advance}
       className={[
         'relative inline-flex items-center gap-1.5',
-        'h-10 px-3 rounded-xl',
-        // Glass base — matches header style
-        'backdrop-blur-xl bg-white/10 dark:bg-white/5',
-        'border border-white/20 dark:border-white/10',
-        'text-gray-700 dark:text-gray-200',
-        // Hover neon-orange glow
-        'hover:border-ia-400/50 hover:shadow-neon-orange hover:text-ia-400',
-        'transition-all duration-200 ease-out',
-        // Focus ring dynamically coloured per theme
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-        `focus-visible:${meta.ringColor}`,
+        'h-11 px-3 rounded-md',
+        'border border-edge text-ink hover:bg-raised',
+        'transition-colors duration-150',
+        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board',
         className,
       ].join(' ')}
-      whileTap={{ scale: 0.93 }}
-      whileHover={{ scale: 1.04 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 20 }}
       aria-label={`Switch theme — currently ${meta.label}`}
       title={`Theme: ${meta.label} (click to cycle)`}
     >

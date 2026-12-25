@@ -16,7 +16,7 @@
   "desktop": {
     "title": "Über das Browser-Menü installieren",
     "step1": "Klicken Sie auf das Menü-Symbol (⋮) oben rechts im Browser.",
-    "step2": "Wählen Sie 'Internet Archive Explorer installieren' oder 'Verknüpfung erstellen'."
+    "step2": "Wählen Sie 'Archive Explorer installieren' oder 'Verknüpfung erstellen'."
   },
   "notAvailable": "Die Installation wird von Ihrem Browser derzeit nicht unterstützt."
 }

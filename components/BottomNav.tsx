@@ -42,7 +42,7 @@ const NavButton: React.FC<{ item: NavItem; isActive: boolean; onClick: (view: Vi
 
 export const BottomNav: React.FC<BottomNavProps> = ({ activeView, setActiveView }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 h-16 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-t-lg dark:shadow-black/30 border-t border-gray-200 dark:border-gray-700/50 flex md:hidden z-20">
+    <nav className="fixed bottom-0 left-0 right-0 h-16 bg-raised dark:shadow-black/30 border-t border-gray-200 dark:border-gray-700/50 flex md:hidden z-20">
       {navItems.map((item) => (
         <NavButton
           key={item.view}

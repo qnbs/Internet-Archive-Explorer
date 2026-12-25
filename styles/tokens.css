@@ -1,0 +1,102 @@
+/*
+ * The colors of the app, explained in DESIGN.md. Every value is "red green blue", so that
+ * Tailwind can add transparency. Use them through tailwind.config.js, never directly.
+ */
+:root {
+  /* The same in every theme. */
+  --wall: 10 65 68;
+  --wall-line: 30 100 104;
+  --on-wall: 255 241 207;
+  --on-wall-soft: 169 207 201;
+  --label: 255 241 207;
+  --label-ink: 11 46 49;
+  --stripe: 240 113 60;
+  --shade: 6 21 23;
+
+  /* The default accent. AppearanceManager replaces it with the one the user picked. */
+  --accent-50: 233 246 243;
+  --accent-100: 207 234 229;
+  --accent-200: 165 216 208;
+  --accent-300: 111 208 199;
+  --accent-400: 61 181 172;
+  --accent-500: 35 136 128;
+  --accent-600: 20 112 117;
+  --accent-700: 14 90 94;
+  --accent-800: 11 78 82;
+  --accent-900: 10 65 68;
+  --accent-950: 7 46 48;
+
+  /* Light theme. */
+  color-scheme: light;
+  --page: 237 238 230;
+  --raised: 251 251 246;
+  --field: 255 255 255;
+  --ink: 11 46 49;
+  --soft: 68 95 91;
+  --line: 198 205 194;
+  --edge: 102 128 122;
+  --board: var(--accent-700);
+  --link: var(--accent-700);
+  --paper: 251 251 246;
+  --gray-50: 246 247 241;
+  --gray-100: 237 238 230;
+  --gray-200: 221 224 214;
+  --gray-300: 198 205 194;
+  --gray-400: 138 156 150;
+  --gray-500: 79 104 100;
+  --gray-600: 68 95 91;
+  --gray-700: 43 72 73;
+  --gray-800: 22 57 59;
+  --gray-900: 11 46 49;
+  --gray-950: 6 28 31;
+}
+
+html.sepia {
+  color-scheme: light;
+  --page: 239 227 198;
+  --raised: 248 240 220;
+  --field: 252 246 230;
+  --ink: 42 42 30;
+  --soft: 90 86 66;
+  --line: 211 196 156;
+  --edge: 133 122 88;
+  --board: var(--accent-700);
+  --link: var(--accent-800);
+  --paper: 248 240 220;
+  --gray-50: 248 240 220;
+  --gray-100: 239 227 198;
+  --gray-200: 228 213 176;
+  --gray-300: 211 196 156;
+  --gray-400: 156 143 105;
+  --gray-500: 101 94 71;
+  --gray-600: 90 86 66;
+  --gray-700: 69 66 47;
+  --gray-800: 53 52 37;
+  --gray-900: 42 42 30;
+  --gray-950: 27 27 18;
+}
+
+html.dark {
+  color-scheme: dark;
+  --page: 12 29 31;
+  --raised: 19 43 45;
+  --field: 12 29 31;
+  --ink: 243 237 221;
+  --soft: 163 189 184;
+  --line: 43 74 75;
+  --edge: 95 133 131;
+  --board: var(--accent-400);
+  --link: var(--accent-300);
+  --paper: 255 255 255;
+  --gray-50: 250 246 234;
+  --gray-100: 243 237 221;
+  --gray-200: 221 229 220;
+  --gray-300: 195 212 207;
+  --gray-400: 163 189 184;
+  --gray-500: 127 156 152;
+  --gray-600: 53 86 87;
+  --gray-700: 33 64 63;
+  --gray-800: 19 43 45;
+  --gray-900: 12 29 31;
+  --gray-950: 6 21 23;
+}

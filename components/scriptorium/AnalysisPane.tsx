@@ -64,7 +64,7 @@ export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzin
   };
 
   return (
-    <div className="absolute inset-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm z-10 p-4 animate-fade-in flex flex-col">
+    <div className="absolute inset-0 bg-raised z-10 p-4 animate-fade-in flex flex-col">
       <div className="flex justify-between items-center mb-4 flex-shrink-0">
         <h3 className="text-lg font-semibold text-accent-700 dark:text-accent-400">
           {analysis?.type === 'summary'

@@ -4,24 +4,22 @@
 
 @layer base {
   :root {
-    font-family: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-
-    /* Default accent: cyan */
-    --color-accent-50: #ecfeff;
-    --color-accent-100: #cffafe;
-    --color-accent-200: #a5f3fd;
-    --color-accent-300: #67e8f9;
-    --color-accent-400: #22d3ee;
-    --color-accent-500: #06b6d4;
-    --color-accent-600: #0891b2;
-    --color-accent-700: #0e7490;
-    --color-accent-800: #155e75;
-    --color-accent-900: #164e63;
-    --color-accent-950: #083344;
+    font-family: theme("fontFamily.sans");
 
     /* Scrollbar */
-    --scrollbar-thumb-color: #06b6d4;
-    --scrollbar-thumb-hover-color: #0891b2;
+    --scrollbar-thumb-color: #3db5ac;
+  }
+
+  body {
+    @apply bg-page text-ink;
+  }
+
+  h1,
+  h2 {
+    @apply font-title;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   html {
@@ -34,20 +32,14 @@
     @apply !transition-colors duration-300;
   }
 
-  /* Sepia theme base */
-  html.sepia {
-    --tw-prose-body: #5c3720;
-    color-scheme: light;
-  }
-
   /* Pre-React Loading Spinner */
   #app-loader {
-    @apply fixed top-0 right-0 bottom-0 left-0 z-[100] flex items-center justify-center bg-gray-900;
+    @apply fixed top-0 right-0 bottom-0 left-0 z-[100] flex items-center justify-center bg-wall;
   }
 
   /* Modern, theme-aware scrollbar — Firefox */
   * {
-    scrollbar-color: var(--scrollbar-thumb-color, #06b6d4) transparent;
+    scrollbar-color: var(--scrollbar-thumb-color) transparent;
     scrollbar-width: thin;
   }
 
@@ -57,19 +49,16 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-gray-100 dark:bg-gray-900;
-  }
-  html.sepia ::-webkit-scrollbar-track {
-    background-color: #faf0dc;
+    @apply bg-page;
   }
   ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb-color, #06b6d4);
+    background-color: var(--scrollbar-thumb-color);
     border-radius: 10px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scrollbar-thumb-hover-color, #0891b2);
+    filter: brightness(0.8);
   }
 
   /*
@@ -78,7 +67,7 @@
    */
   a:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--color-accent-500, #06b6d4);
+    outline: 3px solid rgb(var(--board));
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -90,105 +79,6 @@
 }
 
 @layer utilities {
-  /* Glassmorphism */
-  .glass {
-    @apply backdrop-blur-md bg-white/10 border border-white/20;
-  }
-  .glass-dark {
-    @apply backdrop-blur-md bg-black/20 border border-white/10;
-  }
-  .glass-sepia {
-    @apply backdrop-blur-md border;
-    background: rgba(253, 248, 240, 0.7);
-    border-color: rgba(157, 96, 36, 0.2);
-  }
-
-  /* ── IA-Retro-Glassmorphism extras ─────────────────────────────────────── */
-
-  /* Heavy-blur glass panel — used by ui/Card (glass variant) and ui/Modal */
-  .glass-xl {
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  }
-  .dark .glass-xl {
-    background: rgba(15, 15, 20, 0.55);
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-  .sepia .glass-xl {
-    background: rgba(253, 248, 240, 0.72);
-    border-color: rgba(157, 96, 36, 0.22);
-  }
-
-  /* Retro CRT scanlines overlay — applied via ::after on .retro-scanlines */
-  .retro-scanlines {
-    position: relative;
-    overflow: hidden;
-  }
-  .retro-scanlines::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0, 0, 0, 0.15) 2px,
-      rgba(0, 0, 0, 0.15) 4px
-    );
-    animation: scanline-flicker 8s steps(1) infinite;
-  }
-  @keyframes scanline-flicker {
-    0%,
-    94% {
-      opacity: 1;
-    }
-    95% {
-      opacity: 0.85;
-    }
-    96% {
-      opacity: 1;
-    }
-    97% {
-      opacity: 0.9;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
-  /* Neon orange border glow — used by retro card variant */
-  .neon-border-orange {
-    box-shadow:
-      0 0 0 1px rgba(249, 115, 22, 0.6),
-      0 0 12px rgba(249, 115, 22, 0.35),
-      0 0 30px rgba(249, 115, 22, 0.18);
-  }
-
-  /* Sepia theme — tinting for ui/Card sepia variant */
-  .sepia .card-sepia {
-    background: rgba(253, 248, 240, 0.92);
-    border-color: rgba(157, 96, 36, 0.3);
-  }
-
-  /* Neon glow utilities */
-  .neon-cyan {
-    box-shadow:
-      0 0 20px rgba(6, 182, 212, 0.4),
-      0 0 40px rgba(6, 182, 212, 0.2);
-  }
-  .neon-orange {
-    box-shadow:
-      0 0 20px rgba(249, 115, 22, 0.4),
-      0 0 40px rgba(249, 115, 22, 0.2);
-  }
-
   /* Card variants */
   .card-classic {
     @apply rounded-xl bg-white dark:bg-gray-800 shadow-md border border-gray-200 dark:border-gray-700;
@@ -200,11 +90,6 @@
   .card-vhs {
     @apply rounded-none bg-gray-900 border-2 border-gray-600 shadow-lg;
     font-family: "Courier New", monospace;
-  }
-
-  /* Sepia theme card */
-  .sepia .card-classic {
-    @apply bg-sepia-50 border-sepia-200;
   }
 
   /* Animate utilities */
@@ -228,12 +113,11 @@
     box-sizing: border-box;
   }
 
-  /** WCAG 2.2 — enhanced focus ring for glass / retro surfaces */
+  /** WCAG 2.2: a focus ring that stays visible on pictures and on the petrol wall */
   .ia-focus-visible-enhanced:focus-visible {
-    outline: none;
-    box-shadow:
-      0 0 0 2px var(--color-accent-400, #22d3ee),
-      0 0 0 5px color-mix(in srgb, var(--color-accent-400, #22d3ee) 35%, transparent);
+    outline: 3px solid rgb(var(--board));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px rgb(var(--page));
   }
 }
 
@@ -295,49 +179,14 @@
     background-position: 200% 0;
   }
 }
-@keyframes neonPulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-
-/*
- * Windows High Contrast / forced-colors — keep glass readable without breaking layout intent.
- */
+/* Windows High Contrast / forced colors */
 @media (forced-colors: active) {
-  .glass,
-  .glass-dark,
-  .glass-sepia,
-  .glass-xl {
-    background: Canvas !important;
-    color: CanvasText !important;
-    border: 1px solid CanvasText !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    box-shadow: none !important;
-  }
-
-  .neon-border-orange,
-  .neon-cyan,
-  .neon-orange {
-    box-shadow: none !important;
-    border: 2px solid CanvasText !important;
-  }
-
   .card-classic,
   .card-polaroid,
   .card-vhs {
     border: 2px solid CanvasText !important;
     box-shadow: none !important;
     filter: none !important;
-  }
-
-  .retro-scanlines::after {
-    display: none !important;
   }
 
   .ia-focus-visible-enhanced:focus-visible {
@@ -369,29 +218,6 @@
   }
 
   #app-loader {
-    display: none !important;
-  }
-
-  .glass,
-  .glass-dark,
-  .glass-sepia,
-  .glass-xl {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    background: #fff !important;
-    border: 1px solid #999 !important;
-    box-shadow: none !important;
-    color: #000 !important;
-  }
-
-  .neon-border-orange,
-  .neon-cyan,
-  .neon-orange {
-    box-shadow: none !important;
-    border: 1px solid #333 !important;
-  }
-
-  .retro-scanlines::after {
     display: none !important;
   }
 

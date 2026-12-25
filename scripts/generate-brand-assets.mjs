@@ -71,16 +71,15 @@ const tile = (padding, cornerRadius) =>
       `<g transform="translate(${padding} ${padding}) scale(${(64 - 2 * padding) / 64})">${mark(ON_DARK)}</g>`,
   );
 
-const FONT = readFileSync(
-  join(root, 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),
-).toString('base64');
+const font = (name, file) =>
+  `@font-face{font-family:${name};src:url(data:font/woff2;base64,${readFileSync(join(root, 'assets/fonts', file)).toString('base64')});font-weight:200 800}`;
 
 const socialPreview = `<style>
-@font-face{font-family:Inter;src:url(data:font/woff2;base64,${FONT});font-weight:100 900}
-body{width:1200px;height:630px;background:${TILE};color:${EYE};font-family:Inter;display:flex;align-items:center;gap:64px;padding:0 80px;box-sizing:border-box}
-svg{width:360px;flex:none}h1{font-size:76px;line-height:1.05;letter-spacing:-.03em;margin:0 0 28px}
-p{font-size:31px;line-height:1.4;margin:0}p+p{font-size:22px;margin-top:36px;color:#A9D8D2}
-</style>${svg(mark(ON_DARK))}<div><h1>Internet Archive Explorer</h1>
+${font('Title', 'archive-title-basic.woff2')}${font('Text', 'archive-text-basic.woff2')}
+body{width:1200px;height:630px;background:${TILE};color:${EYE};font-family:Text;display:flex;align-items:center;gap:64px;padding:0 80px;box-sizing:border-box}
+svg{width:360px;flex:none}h1{font:750 80px/1.05 Title;letter-spacing:-.01em;margin:0 0 28px}
+p{font-size:32px;line-height:1.4;margin:0}p+p{font-size:23px;margin-top:36px;color:#A9D8D2}
+</style>${svg(mark(ON_DARK))}<div><h1>Archive Explorer</h1>
 <p>Films, music, books and classic games from the Internet Archive.</p>
 <p>Independent and not affiliated with the Internet Archive.</p></div>`;
 

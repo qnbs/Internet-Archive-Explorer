@@ -1,11 +1,13 @@
 import { atom } from 'jotai';
 import { selectAtom } from 'jotai/utils';
 import type { AppSettings, Theme } from '@/types';
-import { safeAtomWithStorage } from './safeStorage';
+import { logger } from '@/utils/logger';
+import { safeAtomWithStorage, safeJotaiSyncStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
   settings: 'app-settings-v2',
   theme: 'app-theme',
+  colorsAdopted: 'app-colors-adopted',
 };
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
@@ -43,7 +45,7 @@ export const defaultSettings: AppSettings = {
   // Appearance
   layoutDensity: 'comfortable',
   disableAnimations: false,
-  accentColor: 'cyan',
+  accentColor: 'petrol',
 
   // Content & Hubs
   defaultView: 'explore',
@@ -64,8 +66,31 @@ export const defaultSettings: AppSettings = {
   highContrastMode: false,
   underlineLinks: false,
   fontSize: 'base',
-  scrollbarColor: '#22d3ee', // Corresponds to Tailwind's cyan-400
+  scrollbarColor: '#3db5ac',
 };
+
+/**
+ * Cyan was the default until the app got its own colors. Stored settings contain every
+ * default, so the old one is replaced once; whoever picks cyan afterwards keeps it.
+ */
+export const adoptNewDefaultColors = (): void => {
+  const stored = safeJotaiSyncStorage.getItem(STORAGE_KEYS.settings, null);
+  if (localStorage.getItem(STORAGE_KEYS.colorsAdopted)) return;
+  localStorage.setItem(STORAGE_KEYS.colorsAdopted, 'true');
+  if (!stored || typeof stored !== 'object') return;
+  const { accentColor, scrollbarColor } = stored as Partial<AppSettings>;
+  safeJotaiSyncStorage.setItem(STORAGE_KEYS.settings, {
+    ...stored,
+    ...(accentColor === 'cyan' && { accentColor: defaultSettings.accentColor }),
+    ...(scrollbarColor === '#22d3ee' && { scrollbarColor: defaultSettings.scrollbarColor }),
+  });
+};
+
+try {
+  adoptNewDefaultColors();
+} catch (error) {
+  logger.warn('[Settings] Could not adopt the new default colors.', error);
+}
 
 export const settingsAtom = safeAtomWithStorage<AppSettings>(
   STORAGE_KEYS.settings,

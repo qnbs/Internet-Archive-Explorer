@@ -34,6 +34,13 @@
     },
     "accentColor": "Accent Color",
     "accentColorDesc": "Customize the primary color used for highlights, links, and active elements across the app.",
+    "accents": {
+      "petrol": "Petrol",
+      "cyan": "Cyan",
+      "emerald": "Green",
+      "rose": "Red",
+      "violet": "Violet"
+    },
     "scrollbarColor": "Scrollbar Color",
     "scrollbarColorDesc": "Customize the color of the scrollbar thumb to match your preference.",
     "theme": "Theme",
@@ -182,7 +189,7 @@
     "cacheCleared": "Offline cache cleared.",
     "cacheClearError": "Could not clear offline cache.",
     "installApp": "Install App",
-    "installAppDesc": "Install the Internet Archive Explorer as a standalone application on your device for a better offline experience and easy access.",
+    "installAppDesc": "Install Archive Explorer as a standalone application on your device for a better offline experience and easy access.",
     "installButton": "Install",
     "installedButton": "App Installed",
     "resetAppTitle": "Reset App",

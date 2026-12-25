@@ -89,7 +89,7 @@ export const AudioPlayer: React.FC = () => {
 
   return (
     <div className="fixed bottom-16 md:bottom-0 left-0 md:left-64 right-0 z-30 animate-fade-in">
-      <div className="bg-gray-800/80 backdrop-blur-md border-t border-gray-700/50 p-3 shadow-t-lg flex items-center gap-4">
+      <div className="bg-gray-800 border-t border-gray-700/50 p-3 flex items-center gap-4">
         <img
           src={getArchiveThumbnailUrl(currentTrack.identifier)}
           alt=""

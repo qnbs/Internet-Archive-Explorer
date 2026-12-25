@@ -33,7 +33,7 @@ export const PlaylistPanel: React.FC<PlaylistPanelProps> = ({ onClose }) => {
   return (
     <div
       ref={panelRef}
-      className="absolute bottom-full right-4 mb-2 w-80 bg-gray-900/80 backdrop-blur-lg border border-gray-700 rounded-xl shadow-2xl flex flex-col max-h-[50vh] animate-fade-in-left"
+      className="absolute bottom-full right-4 mb-2 w-80 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl flex flex-col max-h-[50vh] animate-fade-in-left"
     >
       <header className="flex justify-between items-center p-3 border-b border-gray-700 flex-shrink-0">
         <h3 className="font-bold text-white">{t('audiothek:player.playlist')}</h3>
