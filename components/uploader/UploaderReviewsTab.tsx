@@ -1,111 +1,48 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
+import type React from 'react';
+import { ReviewCard } from '@/components/ReviewCard';
+import { Spinner } from '@/components/Spinner';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useLanguage } from '@/hooks/useLanguage';
+import { usePagedList } from '@/hooks/usePagedList';
 import { getReviewsByUploader } from '@/services/archiveService';
-import type { ArchiveItemSummary, Profile } from '@/types';
-import { ReviewCard } from '../ReviewCard';
-import { Spinner } from '../Spinner';
+import type { Profile } from '@/types';
 
-interface UploaderReviewsTabProps {
-  profile: Profile;
-}
+const PAGE_SIZE = 10;
 
-const REVIEWS_PAGE_SIZE = 10;
+const Waiting: React.FC = () => (
+  <div className="flex justify-center py-10">
+    <Spinner size="lg" />
+  </div>
+);
 
-export const UploaderReviewsTab: React.FC<UploaderReviewsTabProps> = ({ profile }) => {
+export const UploaderReviewsTab: React.FC<{ profile: Profile }> = ({ profile }) => {
   const { t } = useLanguage();
-  const [reviews, setReviews] = useState<ArchiveItemSummary[]>([]);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchReviews = useCallback(
-    async (pageNum: number) => {
-      if (profile.type !== 'uploader') {
-        setIsLoading(false);
-        return;
-      }
-
-      if (pageNum === 1) setIsLoading(true);
-      else setIsLoadingMore(true);
-      setError(null);
-
-      try {
-        const data = await getReviewsByUploader(
-          profile.searchIdentifier,
-          pageNum,
-          REVIEWS_PAGE_SIZE,
-        );
-        if (data?.response) {
-          setTotal(data.response.numFound);
-          setReviews((prev) =>
-            pageNum === 1 ? data.response.docs : [...prev, ...data.response.docs],
-          );
-        }
-      } catch {
-        setError(t('common:error'));
-      } finally {
-        setIsLoading(false);
-        setIsLoadingMore(false);
-      }
-    },
-    [profile.searchIdentifier, profile.type, t],
-  );
-
-  useEffect(() => {
-    setPage(1);
-    setReviews([]);
-    fetchReviews(1);
-  }, [fetchReviews]);
-
-  const handleLoadMore = useCallback(() => {
-    const nextPage = page + 1;
-    setPage(nextPage);
-    fetchReviews(nextPage);
-  }, [page, fetchReviews]);
-
-  const hasMore = !isLoading && reviews.length < total;
-  const lastElementRef = useInfiniteScroll({
-    isLoading: isLoadingMore,
-    hasMore,
-    onLoadMore: handleLoadMore,
+  const { results, isLoading, isLoadingMore, error, lastElementRef, onRetry } = usePagedList({
+    queryKey: ['profileReviews', profile.searchIdentifier],
+    pageSize: PAGE_SIZE,
+    loadPage: (page) => getReviewsByUploader(profile.searchIdentifier, page, PAGE_SIZE),
+    isEnabled: profile.type === 'uploader',
   });
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <Spinner size="lg" />
-      </div>
-    );
+  if (isLoading) return <Waiting />;
+  const failure = error && (
+    <LoadFailed message={error} isRetrying={isLoadingMore} onRetry={onRetry} />
+  );
+  if (results.length === 0) {
+    return failure || <EmptyState title={t('common:noResultsFound')} />;
   }
-
-  if (error) {
-    return <div className="text-center py-10 text-red-400">{error}</div>;
-  }
-
-  if (reviews.length === 0) {
-    return <div className="text-center py-10 text-gray-500">{t('common:noResultsFound')}</div>;
-  }
-
   return (
-    <div className="space-y-4 animate-fade-in">
-      <div className="space-y-4">
-        {reviews.map((review, index) => (
-          <div
-            key={`${review.identifier}-${review.reviewdate}-${index}`}
-            ref={index === reviews.length - 1 ? lastElementRef : null}
-          >
+    <>
+      <ul className="space-y-4">
+        {results.map((review, index) => (
+          <li key={review.identifier} ref={index === results.length - 1 ? lastElementRef : null}>
             <ReviewCard review={review} />
-          </div>
+          </li>
         ))}
-      </div>
-      {isLoadingMore && (
-        <div className="flex justify-center mt-10" aria-live="polite">
-          <Spinner />
-        </div>
-      )}
-    </div>
+      </ul>
+      {isLoadingMore && <Waiting />}
+      {failure}
+    </>
   );
 };

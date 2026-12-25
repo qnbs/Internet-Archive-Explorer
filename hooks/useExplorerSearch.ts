@@ -27,56 +27,64 @@ export const useExplorerSearch = () => {
   const queryString = buildArchiveQuery({ text: debouncedQuery, facets });
   const sorts = buildArchiveSort(facets.sort, debouncedQuery);
 
-  const { data, isLoading, isFetchingNextPage, error, fetchNextPage, hasNextPage, refetch } =
-    useInfiniteQuery({
-      queryKey: ['explorerSearch', queryString, sorts],
-      queryFn: async ({ pageParam, signal }) => {
-        const finalQuery = queryString || 'featured';
-        const page = pageParam as number;
-        const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts);
+  const {
+    data,
+    isLoading,
+    isFetchingNextPage,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    refetch,
+    isFetchNextPageError,
+  } = useInfiniteQuery({
+    queryKey: ['explorerSearch', queryString, sorts],
+    queryFn: async ({ pageParam, signal }) => {
+      const finalQuery = queryString || 'featured';
+      const page = pageParam as number;
+      const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts);
 
-        const cachedEntry = await getCachedSearchEntry(cacheKey);
-        if (cachedEntry) {
-          jotaiStore.set(lastCacheAgeAtom, cachedEntry.cachedAt);
-          if (typeof navigator !== 'undefined' && navigator.onLine) {
-            searchArchive(finalQuery, page, sorts, undefined, undefined, { signal })
-              .then((fresh) => {
-                setCachedSearchResult(cacheKey, fresh);
-                queryClient.setQueryData<InfiniteData<ArchiveSearchResponse>>(
-                  ['explorerSearch', queryString, sorts],
-                  (old) => {
-                    if (!old) return old;
-                    const pageIndex = old.pageParams.indexOf(page);
-                    if (pageIndex === -1) return old;
-                    const newPages = [...old.pages];
-                    newPages[pageIndex] = fresh;
-                    return { ...old, pages: newPages };
-                  },
-                );
-              })
-              .catch(() => undefined);
-          }
-          return cachedEntry.data;
+      const cachedEntry = await getCachedSearchEntry(cacheKey);
+      if (cachedEntry) {
+        jotaiStore.set(lastCacheAgeAtom, cachedEntry.cachedAt);
+        if (typeof navigator !== 'undefined' && navigator.onLine) {
+          searchArchive(finalQuery, page, sorts, undefined, undefined, { signal })
+            .then((fresh) => {
+              setCachedSearchResult(cacheKey, fresh);
+              queryClient.setQueryData<InfiniteData<ArchiveSearchResponse>>(
+                ['explorerSearch', queryString, sorts],
+                (old) => {
+                  if (!old) return old;
+                  const pageIndex = old.pageParams.indexOf(page);
+                  if (pageIndex === -1) return old;
+                  const newPages = [...old.pages];
+                  newPages[pageIndex] = fresh;
+                  return { ...old, pages: newPages };
+                },
+              );
+            })
+            .catch(() => undefined);
         }
+        return cachedEntry.data;
+      }
 
-        if (typeof navigator !== 'undefined' && !navigator.onLine) {
-          throw new Error(t('common:offline.message'));
-        }
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        throw new Error(t('common:offline.message'));
+      }
 
-        const result = await searchArchive(finalQuery, page, sorts, undefined, undefined, {
-          signal,
-        });
-        await setCachedSearchResult(cacheKey, result);
-        jotaiStore.set(lastCacheAgeAtom, Date.now());
-        return result;
-      },
-      initialPageParam: 1,
-      getNextPageParam: (lastPage, allPages) => {
-        const total = lastPage?.response?.numFound ?? 0;
-        const loaded = allPages.reduce((acc, p) => acc + (p?.response?.docs?.length ?? 0), 0);
-        return loaded < total ? allPages.length + 1 : undefined;
-      },
-    });
+      const result = await searchArchive(finalQuery, page, sorts, undefined, undefined, {
+        signal,
+      });
+      await setCachedSearchResult(cacheKey, result);
+      jotaiStore.set(lastCacheAgeAtom, Date.now());
+      return result;
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, allPages) => {
+      const total = lastPage?.response?.numFound ?? 0;
+      const loaded = allPages.reduce((acc, p) => acc + (p?.response?.docs?.length ?? 0), 0);
+      return loaded < total ? allPages.length + 1 : undefined;
+    },
+  });
 
   const allDocs = data?.pages.flatMap((p) => p?.response?.docs ?? []) ?? [];
   const seen = new Set<string>();
@@ -94,9 +102,10 @@ export const useExplorerSearch = () => {
     if (!isFetchingNextPage && hasNextPage) fetchNextPage();
   }, [isFetchingNextPage, hasNextPage, fetchNextPage]);
 
-  const handleRetry = useCallback(() => {
-    refetch();
-  }, [refetch]);
+  const handleRetry = useCallback(
+    () => void (isFetchNextPageError ? fetchNextPage() : refetch()),
+    [isFetchNextPageError, fetchNextPage, refetch],
+  );
 
   const lastElementRef = useInfiniteScroll({
     isLoading: isFetchingNextPage,

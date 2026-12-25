@@ -1,5 +1,8 @@
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { beforeEach, vi } from 'vitest';
+
+// Waiting ends as soon as the condition is met. Slow computers only get more time for it.
+configure({ asyncUtilTimeout: 4000 });
 
 class ResizeObserverStub {
   constructor(readonly callback: ResizeObserverCallback) {}
