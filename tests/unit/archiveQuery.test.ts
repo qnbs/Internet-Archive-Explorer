@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Profile } from '@/types';
+import { MediaType } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { buildMyArchiveVerificationQuery, getProfileApiQuery } from '@/utils/profileUtils';
 import { buildArchiveQuery } from '@/utils/queryBuilder';
@@ -34,6 +35,15 @@ describe('Archive query literals', () => {
 
     expect(buildArchiveQuery({ facets: { collection: value, language: value } })).toBe(
       String.raw`collection:("archive\\collection\" OR mediatype:*") AND language:("archive\\collection\" OR mediatype:*")`,
+    );
+  });
+});
+
+describe('buildArchiveQuery', () => {
+  it('finds live concerts among the audio', () => {
+    const mediaType = new Set([MediaType.Audio, MediaType.Texts]);
+    expect(buildArchiveQuery({ facets: { mediaType } })).toBe(
+      'mediatype:(audio OR etree OR texts)',
     );
   });
 });
