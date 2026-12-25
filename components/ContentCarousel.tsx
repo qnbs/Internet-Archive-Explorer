@@ -10,6 +10,8 @@ import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface ContentCarouselProps {
   title: string;
+  /** One line below the label. */
+  note?: string;
   items: ArchiveItemSummary[];
   isLoading: boolean;
   error: string | null;
@@ -58,6 +60,7 @@ const LoadError: React.FC<{ message: string; onRetry?: () => void }> = ({ messag
 /** A shelf: a labelled row of finds that scrolls sideways. */
 export const ContentCarousel: React.FC<ContentCarouselProps> = ({
   title,
+  note,
   items,
   isLoading,
   error,
@@ -134,6 +137,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
           </div>
         </div>
       )}
+      {note && <p className="-mt-1 mb-3 max-w-[72ch] text-soft">{note}</p>}
       {renderRow()}
     </section>
   );

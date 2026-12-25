@@ -1,31 +1,27 @@
 {
-  "title": "The Audiothek",
-  "description": "From live concerts and old-time radio shows to audiobooks and poetry readings, tune in to the vast audio collection of the archive.",
-  "heroButton": "Explore the Live Music Archive",
-  "categories": {
-    "music": "Music",
-    "audiobooks": "Audiobooks & Poetry",
-    "radio": "Old Time Radio",
-    "podcasts": "Podcasts"
-  },
+  "daily": "Audiobook of the day",
+  "listen": "Listen",
+  "playItem": "Listen to {{title}}",
+  "pauseItem": "Pause {{title}}",
+  "queueItem": "Add {{title}} to the queue",
   "shelves": {
-    "otr": "Old-Time Radio",
-    "librivox": "LibriVox Audiobooks",
+    "concerts": "Live concerts",
+    "librivox": "Audiobooks",
+    "otr": "Old-time radio",
+    "78rpm": "Shellac records",
     "grateful_dead": "Grateful Dead",
-    "78rpm": "The Great 78 Project"
-  },
-  "collections": {
+    "podcasts": "Podcasts",
     "archiveOfContemporaryMusic": "Archive of Contemporary Music",
-    "hipHopMixtapes": "Hip Hop Mixtapes",
-    "radioWithASR": "Radio with ASR",
-    "blackieBeats": "Blackie Beats Archive",
+    "hipHopMixtapes": "Hip-hop mixtapes",
     "vaporwave": "Vaporwave",
-    "airchecks": "Airchecks (Recordings of Radio)"
+    "radioWithASR": "Radio recordings",
+    "airchecks": "Radio airchecks",
+    "blackieBeats": "Blackie Beats Archive"
   },
   "aiInsight": {
-    "title": "Radio Archivist's Feature",
-    "description": "Let our AI DJ find a thematic thread through the audio collection and spin up a concept for a fictional radio show.",
-    "button": "Create Radio Show Concept"
+    "title": "Radio show with AI",
+    "description": "An idea for a show made of these recordings.",
+    "button": "Make up a show"
   },
   "player": {
     "nowPlaying": "Now Playing",

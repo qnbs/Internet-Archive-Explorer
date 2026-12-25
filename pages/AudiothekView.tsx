@@ -1,81 +1,55 @@
-import React from 'react';
+import { useSetAtom } from 'jotai';
+import type React from 'react';
 import { AIInsightPanel } from '@/components/AIInsightPanel';
-import { AudioCarousel } from '@/components/audiothek/AudioCarousel';
-import { AudiothekHero } from '@/components/audiothek/AudiothekHero';
-import { CategoryGrid } from '@/components/audiothek/CategoryGrid';
+import { AudioFind } from '@/components/audiothek/AudioFind';
+import { AiCorner } from '@/components/hub/AiCorner';
+import { DailyFind } from '@/components/hub/DailyFind';
+import { Shelf } from '@/components/shelf/Shelf';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
 import { generateRadioShowConcept } from '@/services/aiService';
-import { AIGenerationType } from '@/types';
-
-const getShelves = (t: (key: string) => string) => [
-  { key: 'librivox', title: t('audiothek:shelves.librivox'), query: 'collection:librivoxaudio' },
-  { key: 'otr', title: t('audiothek:shelves.otr'), query: 'collection:oldtimeradio' },
-  {
-    key: 'grateful_dead',
-    title: t('audiothek:shelves.grateful_dead'),
-    query: 'collection:GratefulDead',
-  },
-  { key: '78rpm', title: t('audiothek:shelves.78rpm'), query: 'collection:georgeblood' },
-];
-
-const getAdditionalAudioCollections = (t: (key: string) => string) => [
-  {
-    key: 'archiveOfContemporaryMusic',
-    title: t('audiothek:collections.archiveOfContemporaryMusic'),
-    query: 'collection:archive_of_contemporary_music',
-  },
-  {
-    key: 'hipHopMixtapes',
-    title: t('audiothek:collections.hipHopMixtapes'),
-    query: 'collection:hiphopmixtapes',
-  },
-  {
-    key: 'radioWithASR',
-    title: t('audiothek:collections.radioWithASR'),
-    query: 'collection:radioprograms',
-  },
-  {
-    key: 'blackieBeats',
-    title: t('audiothek:collections.blackieBeats'),
-    query: 'collection:blackie-beats-archive',
-  },
-  { key: 'vaporwave', title: t('audiothek:collections.vaporwave'), query: 'collection:vaporwave' },
-  { key: 'airchecks', title: t('audiothek:collections.airchecks'), query: 'collection:airchecks' },
-];
+import { playItemAtom } from '@/store/audioPlayer';
+import { AIGenerationType, MediaType } from '@/types';
+import { AUDIO_SHELVES, AUDIOBOOKS } from '@/utils/shelves';
 
 const AudiothekView: React.FC = () => {
   const { t } = useLanguage();
-  const shelves = getShelves(t);
-  const additionalAudioCollections = getAdditionalAudioCollections(t);
-  const { items: librivoxItems } = useArchivalItems(shelves[0].query);
-
+  const play = useSetAtom(playItemAtom);
+  const { items } = useArchivalItems(AUDIOBOOKS.query);
   return (
-    <div
-      className="space-y-12 animate-page-fade-in"
-      role="region"
-      aria-label={t('sideMenu:audiothek')}
-    >
-      <AudiothekHero />
-      <CategoryGrid />
-
-      <AIInsightPanel
-        title={t('audiothek:aiInsight.title')}
-        description={t('audiothek:aiInsight.description')}
-        buttonLabel={t('audiothek:aiInsight.button')}
-        items={librivoxItems}
-        generationFn={generateRadioShowConcept}
-        generationType={AIGenerationType.AudioInsight}
-      />
-
-      {shelves.map((shelf) => (
-        <AudioCarousel key={shelf.key} title={shelf.title} query={shelf.query} />
-      ))}
-      <div className="border-t border-gray-700"></div>
-      {additionalAudioCollections.map((collection) => (
-        <AudioCarousel key={collection.key} title={collection.title} query={collection.query} />
-      ))}
-    </div>
+    <>
+      <h1 className="sr-only">{t('sideMenu:audiothek')}</h1>
+      <div className="space-y-8 pt-2">
+        <DailyFind
+          source={AUDIOBOOKS}
+          reason={t('audiothek:daily')}
+          actionLabel={t('audiothek:listen')}
+          hasPlayIcon
+          onAction={(item) => void play(item)}
+          shape="square"
+        />
+        {AUDIO_SHELVES.map((source) => (
+          <Shelf
+            key={source.key}
+            title={t(`audiothek:shelves.${source.key}`)}
+            source={source}
+            mediaType={MediaType.Audio}
+            renderItem={(item) => <AudioFind item={item} />}
+          />
+        ))}
+        <AiCorner
+          title={t('audiothek:aiInsight.title')}
+          text={t('audiothek:aiInsight.description')}
+        >
+          <AIInsightPanel
+            buttonLabel={t('audiothek:aiInsight.button')}
+            items={items}
+            generationFn={generateRadioShowConcept}
+            generationType={AIGenerationType.AudioInsight}
+          />
+        </AiCorner>
+      </div>
+    </>
   );
 };
 

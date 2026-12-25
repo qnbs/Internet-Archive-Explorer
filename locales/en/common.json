@@ -106,7 +106,8 @@
     "retry": "Load again"
   },
   "geminiKeyPrompt": {
-    "openSettings": "Open AI Settings"
+    "text": "This uses AI and needs your own key. Everything else works without one.",
+    "openSettings": "Set up AI"
   },
   "cacheAge": {
     "cached": "Cached",
@@ -121,5 +122,9 @@
   "scrollOn": "Scroll on",
   "clearSearch": "Clear search",
   "allFinds": "All finds",
-  "loadFailed": "The finds could not be loaded"
+  "loadFailed": "The finds could not be loaded",
+  "shelf": {
+    "showAll": "Show all",
+    "showAllCount": "Show all {{formattedCount}}"
+  }
 }

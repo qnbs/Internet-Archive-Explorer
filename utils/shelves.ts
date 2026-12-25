@@ -1,0 +1,84 @@
+import type { ArchiveItemSummary } from '@/types';
+
+export interface ShelfSource {
+  /** Part of the translation key. */
+  key: string;
+  query: string;
+  /** The collection of the archive behind "Show all". Its spelling matters, also upper case. */
+  collection?: string;
+  sorts?: string[];
+}
+
+const shelf = (key: string, collection: string, kind: string, extra = ''): ShelfSource => ({
+  key,
+  collection,
+  query: `collection:${collection} AND ${kind}${extra}`,
+});
+
+const FILMS = 'mediatype:movies';
+export const FILM_NOIR = shelf('film_noir', 'Film_Noir', FILMS);
+// Educational films and trailers without a genre stay out of the two rows with a genre.
+export const FILM_SHELVES: readonly ShelfSource[] = [
+  {
+    key: 'newly_added',
+    query: `collection:(feature_films OR short_films OR prelinger) AND ${FILMS}`,
+    sorts: ['-publicdate'],
+  },
+  FILM_NOIR,
+  shelf('sci_fi', 'SciFi_Horror', FILMS, ' AND subject:(sci-fi OR "science fiction" OR horror)'),
+  shelf('comedy', 'Comedy_Films', FILMS, ' AND subject:comedy'),
+  shelf('silent_films', 'silent_films', FILMS),
+  shelf('animation', 'animationandcartoons', FILMS),
+  shelf('prelinger', 'prelinger', FILMS),
+];
+
+const SOUND = 'mediatype:audio';
+export const AUDIOBOOKS = shelf('librivox', 'librivoxaudio', SOUND);
+export const AUDIO_SHELVES: readonly ShelfSource[] = [
+  // Concerts have a media type of their own.
+  shelf('concerts', 'etree', 'mediatype:etree'),
+  AUDIOBOOKS,
+  shelf('otr', 'oldtimeradio', SOUND),
+  shelf('78rpm', 'georgeblood', SOUND),
+  shelf('grateful_dead', 'GratefulDead', 'mediatype:etree'),
+  shelf('podcasts', 'podcasts', SOUND),
+  shelf('archiveOfContemporaryMusic', 'archiveofcontemporarymusic', SOUND),
+  shelf('hipHopMixtapes', 'hiphopmixtapes', SOUND),
+  shelf('vaporwave', 'vaporwave', SOUND),
+  shelf('radioWithASR', 'radioprograms', SOUND),
+  shelf('airchecks', 'airchecks', SOUND),
+  // Empty at the archive since at least December 2026. Shows up again as soon as it is filled.
+  shelf('blackieBeats', 'blackie-beats-archive', SOUND),
+];
+
+const PICTURES = 'mediatype:image';
+export const MET_MUSEUM = shelf(
+  'met',
+  'metropolitanmuseumofart-gallery',
+  PICTURES,
+  // Sorted by views, nudes would fill the entrance of the area. "Show all" leaves out nothing.
+  ' AND -title:(nude OR nudes OR erotic OR hermaphrodite)',
+);
+/**
+ * The picture of the day greets everybody. The archive has no key words for nudity, so this
+ * chooses by what the painting shows instead of leaving things out.
+ */
+export const PAINTINGS = shelf(
+  'met',
+  'metropolitanmuseumofart-gallery',
+  PICTURES,
+  ' AND subject:Paintings AND title:(landscape OR river OR garden OR sea OR moon OR harbor OR winter OR snow OR birds OR ships OR flowers OR sunflowers OR village OR bridge OR wheat) AND -title:bacchante',
+);
+export const IMAGE_SHELVES: readonly ShelfSource[] = [
+  MET_MUSEUM,
+  // Without a year there are mostly logos and page banners.
+  shelf('nasa', 'nasa', PICTURES, ' AND year:*'),
+  shelf('brooklyn', 'brooklynmuseum', PICTURES, ' AND -title:(nude OR nudes)'),
+  shelf('flickr', 'flickrcommons', PICTURES),
+];
+
+const DAY_IN_MS = 24 * 60 * 60 * 1000;
+
+/** Another find each day, the same one all day long. */
+export const findOfTheDay = (items: ArchiveItemSummary[]): ArchiveItemSummary | undefined =>
+  items[Math.floor(Date.now() / DAY_IN_MS) % items.length];
