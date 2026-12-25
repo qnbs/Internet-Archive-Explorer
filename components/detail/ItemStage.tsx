@@ -12,10 +12,13 @@ const FRAME = 'aspect-video max-h-[46dvh] w-full rounded-lg bg-brand-ink';
 export const ItemStage: React.FC = () => {
   const { item, playableMedia, mediaRef, isPlaying, handlePlayPause, mediaEventListeners } =
     useItemDetailContext();
-  const [hasStarted, setHasStarted] = useState(false);
+  // Remembers the file, because the next one has not started yet.
+  const [startedUrl, setStartedUrl] = useState<string | null>(null);
+  const url = playableMedia?.url;
   useEffect(() => {
-    if (isPlaying) setHasStarted(true);
-  }, [isPlaying]);
+    if (isPlaying && url) setStartedUrl(url);
+  }, [isPlaying, url]);
+  const hasStarted = !!url && startedUrl === url;
 
   const cover = <Cover item={item} isWhole className={FRAME} />;
   if (!playableMedia) return cover;

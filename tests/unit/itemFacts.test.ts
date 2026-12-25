@@ -6,7 +6,8 @@ describe('facts of a find', () => {
   it('knows the year of the work', () => {
     expect(yearOfWork({ year: '1902' })).toBe('1902');
     expect(yearOfWork({ date: '1959-02-17' })).toBe('1959');
-    expect(yearOfWork({ date: 'unknown' })).toBeUndefined();
+    expect(yearOfWork({ year: '', date: '1959-02-17' })).toBe('1959');
+    expect(yearOfWork({ year: 'unknown' })).toBeUndefined();
     expect(yearOfWork({})).toBeUndefined();
   });
 
@@ -15,6 +16,8 @@ describe('facts of a find', () => {
     ['http://creativecommons.org/licenses/publicdomain/', null],
     ['https://creativecommons.org/publicdomain/mark/1.0/', null],
     ['https://example.com/terms', undefined],
+    ['https://example.com/creativecommons.org/licenses/by/4.0/', undefined],
+    ['no address', undefined],
   ])('names the license %s', (url, expected) => {
     expect(licenseName(url)).toBe(expected);
   });
