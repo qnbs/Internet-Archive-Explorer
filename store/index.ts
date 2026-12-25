@@ -129,6 +129,7 @@ export {
   rememberSortAtom,
   resetSettingsAtom,
   resolvedThemeAtom,
+  resolveGeminiModel,
   resultsPerPageAtom,
   scrollbarColorAtom,
   setSettingAtom,

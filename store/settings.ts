@@ -22,6 +22,15 @@ export const normalizeGeminiModelId = (value: string): string => value.trim().to
 export const isValidGeminiModelId = (value: string): boolean =>
   /^[a-z0-9][a-z0-9._-]{1,80}$/.test(value);
 
+/**
+ * The model that is really used for a stored setting. Imported backups may hold any
+ * JSON value here, so settings and requests must both resolve it through this function.
+ */
+export const resolveGeminiModel = (stored: unknown): string => {
+  const modelId = typeof stored === 'string' ? normalizeGeminiModelId(stored) : '';
+  return isValidGeminiModelId(modelId) ? modelId : DEFAULT_GEMINI_MODEL;
+};
+
 // --- Settings ---
 export const defaultSettings: AppSettings = {
   // Search & Discovery
@@ -100,10 +109,7 @@ export const autoplayMediaAtom = selectAtom(settingsAtom, (s) => s.autoplayMedia
 
 export const enableAiFeaturesAtom = selectAtom(settingsAtom, (s) => s.enableAiFeatures);
 export const autoArchiveAIAtom = selectAtom(settingsAtom, (s) => s.autoArchiveAI);
-export const geminiModelAtom = selectAtom(
-  settingsAtom,
-  (s) => s.geminiModel || DEFAULT_GEMINI_MODEL,
-);
+export const geminiModelAtom = selectAtom(settingsAtom, (s) => resolveGeminiModel(s.geminiModel));
 export const defaultAiTabAtom = selectAtom(settingsAtom, (s) => s.defaultAiTab);
 export const autoRunEntityExtractionAtom = selectAtom(
   settingsAtom,

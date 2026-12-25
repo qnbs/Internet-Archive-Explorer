@@ -70,4 +70,18 @@ describe('GeminiModelSelector', () => {
     await userEvent.selectOptions(screen.getByRole('combobox'), '__custom__');
     expect(screen.getByRole('button').className).toContain('focus-visible:ring-2');
   });
+
+  it.each([42, 'bad id'])(
+    'shows the model that is really used for the stored value %j',
+    (stored) => {
+      render(
+        <GeminiModelSelector
+          value={stored as unknown as string}
+          onChange={vi.fn()}
+          ariaProps={ariaProps}
+        />,
+      );
+      expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('gemini-3.8-flash');
+    },
+  );
 });

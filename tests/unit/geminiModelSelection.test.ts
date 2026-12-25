@@ -78,4 +78,18 @@ describe('Gemini model selection (1e)', () => {
 
     expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-3.8-flash');
   });
+
+  it.each([42, null, {}, 'bad id'])(
+    'falls back to the default for the stored value %j',
+    async (stored) => {
+      getDefaultStore().set(settingsAtom, {
+        ...defaultSettings,
+        geminiModel: stored as unknown as string,
+      });
+
+      await getSummary('Historical letter', 'de', 'detailed');
+
+      expect(generateContentMock.mock.calls[0]?.[0]?.model).toBe('gemini-3.8-flash');
+    },
+  );
 });

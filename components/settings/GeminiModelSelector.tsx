@@ -2,10 +2,10 @@ import type React from 'react';
 import { useId, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
-  DEFAULT_GEMINI_MODEL,
   GEMINI_MODEL_PRESETS,
   isValidGeminiModelId,
   normalizeGeminiModelId,
+  resolveGeminiModel,
 } from '@/store/settings';
 
 const CUSTOM_OPTION = '__custom__';
@@ -78,7 +78,7 @@ export const GeminiModelSelector: React.FC<GeminiModelSelectorProps> = ({
   ariaProps,
 }) => {
   const { t } = useLanguage();
-  const effectiveModel = normalizeGeminiModelId(value ?? '') || DEFAULT_GEMINI_MODEL;
+  const effectiveModel = resolveGeminiModel(value);
   const isPreset = PRESET_IDS.has(effectiveModel);
   const [useCustom, setUseCustom] = useState(!isPreset);
 
