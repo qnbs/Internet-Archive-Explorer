@@ -65,7 +65,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 │   ├── ui/                 # Base primitives: Button, Card, Modal, ThemeToggle
 │   ├── videothek/          # HeroSection, CollectionCarousel
 │   ├── audiothek/          # AudioPlayer, PlaylistPanel, AudioCard, AudioCarousel, etc.
-│   ├── recroom/            # RecRoomHero, RecRoomCarousel, GameFinder
+│   ├── games/              # Rec Room: Cartridge, GameShelf, GameFilterBar, GameResults
 │   ├── scriptorium/        # 11 components: workspace, document reader, analysis, etc.
 │   ├── library/            # 15 components: dashboard, drag-to-reorder, AI recommendations
 │   ├── ai-archive/         # Detail modal, list, sidebar, cards

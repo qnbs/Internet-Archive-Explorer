@@ -18,19 +18,36 @@ const PLAY_LABELS: Readonly<Partial<Record<FindKind, string>>> = {
   game: 'modals:details.playGame',
 };
 
-const MainAction: React.FC<{ onEmulate: (item: ArchiveItemSummary) => void }> = ({ onEmulate }) => {
-  const { t } = useLanguage();
+type Emulate = (item: ArchiveItemSummary) => void;
+
+/** What the orange button does. `undefined` as long as nothing can be started. */
+const useMainAction = (onEmulate: Emulate): (() => void) | undefined => {
   const setModal = useSetAtom(modalAtom);
-  const { item, isLoading, playableMedia, isPlaying, handlePlayPause } = useItemDetailContext();
+  const { item, metadata, playableMedia, handlePlayPause } = useItemDetailContext();
+  switch (kindOf(item)) {
+    case 'book':
+      return () => setModal({ type: 'bookReader', item });
+    case 'game':
+      // The archive has many programs without a machine that could run them.
+      return metadata?.metadata.emulator ? () => onEmulate(item) : undefined;
+    default:
+      return playableMedia ? handlePlayPause : undefined;
+  }
+};
+
+const MainAction: React.FC<{ onEmulate: Emulate }> = ({ onEmulate }) => {
+  const { t } = useLanguage();
+  const { item, metadata, isLoading, isPlaying } = useItemDetailContext();
+  const action = useMainAction(onEmulate);
   const kind = kindOf(item);
   const label = PLAY_LABELS[kind];
-  const directActions: Readonly<Partial<Record<FindKind, () => void>>> = {
-    book: () => setModal({ type: 'bookReader', item }),
-    game: () => onEmulate(item),
-  };
-  const action = directActions[kind] ?? (playableMedia ? handlePlayPause : undefined);
-  const isPossible = !!action || isLoading;
-  if (!label || !isPossible) return null;
+  if (!label) return null;
+  if (!action && !isLoading) {
+    // A restricted item has its own note about borrowing.
+    const isKnownToFail =
+      kind === 'game' && !!metadata && metadata.metadata['access-restricted-item'] !== 'true';
+    return isKnownToFail ? <p className="w-full">{t('modals:details.notPlayable')}</p> : null;
+  }
 
   return (
     <button

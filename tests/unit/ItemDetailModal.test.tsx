@@ -54,12 +54,12 @@ const mockMetadata: ArchiveMetadata = {
   ],
 };
 
-function renderModal(onClose = vi.fn()) {
+function renderModal(onClose = vi.fn(), item = sampleItem) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const props = {
-    item: sampleItem,
+    item,
     onClose,
     onCreatorSelect: vi.fn(),
     onUploaderSelect: vi.fn(),
@@ -188,4 +188,23 @@ describe('ItemDetailModal', () => {
     expect(writeText.mock.calls[0][0]).toMatch(/\?modal=itemDetail&id=audio-sample$/);
     expect(addToast).toHaveBeenCalledWith('modals:details.linkCopied', 'success');
   });
+
+  it.each([
+    ['dosbox', 'modals:details.playGame', true],
+    [undefined, 'modals:details.notPlayable', false],
+  ])(
+    'offers a program with the machine %s only if it starts here',
+    async (emulator, text, isButton) => {
+      const program = { ...sampleItem, mediatype: MediaType.Software };
+      vi.mocked(getItemMetadata).mockResolvedValue({
+        ...mockMetadata,
+        metadata: { ...mockMetadata.metadata, mediatype: MediaType.Software, emulator },
+      });
+      renderModal(vi.fn(), program);
+      await waitFor(() => {
+        const shown = screen.getByText(text).closest('button');
+        expect(!!shown && !shown.disabled).toBe(isButton);
+      });
+    },
+  );
 });

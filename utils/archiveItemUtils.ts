@@ -1,4 +1,5 @@
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import { yearOfWork } from './itemFacts';
 
 /**
  * Converts full archive metadata into the lightweight summary shape used by
@@ -13,6 +14,8 @@ export function toArchiveItemSummary(metadata: ArchiveMetadata): ArchiveItemSumm
     creator: meta.creator,
     uploader: meta.uploader,
     publicdate: meta.publicdate,
+    year: yearOfWork(meta),
+    emulator: meta.emulator,
     mediatype: meta.mediatype,
     'access-restricted-item': meta['access-restricted-item'],
   };

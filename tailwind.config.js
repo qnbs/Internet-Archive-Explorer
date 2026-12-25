@@ -42,6 +42,10 @@ export default {
           stripe: '#f0713c',
           ink: '#0b2e31',
           eye: '#fffbef',
+          // Plastics of old computers, for cartridges.
+          sand: '#e0d2a8',
+          clay: '#b79e76',
+          rust: '#c8502a',
         },
       },
       // White surfaces are cream in sepia; white text stays white.

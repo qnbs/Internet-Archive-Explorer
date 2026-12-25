@@ -174,6 +174,7 @@ export const searchArchive = async (
     'week',
     'downloads',
     'avg_rating',
+    'emulator',
   ],
   limit: number = SEARCH_PAGE_SIZE,
   options?: ArchiveRequestOptions,

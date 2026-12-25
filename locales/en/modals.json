@@ -1,11 +1,20 @@
 {
   "emulator": {
-    "close": "Close Emulator",
-    "providedBy": "Emulator provided by The Internet Archive.",
-    "escToExit": "Press ESC to exit fullscreen.",
-    "loading": "Loading Emulation...",
-    "reset": "Reset Emulator",
-    "fullscreen": "Enter Fullscreen"
+    "close": "Leave the game",
+    "reset": "Restart the game",
+    "originalSize": "Original picture size",
+    "fitSize": "Fit picture to window",
+    "fullscreen": "Full screen",
+    "leaveFullscreen": "Leave full screen",
+    "frame": "Game: {{title}}",
+    "details": "About this game",
+    "hint": "Click the game so that it gets your keys. The game runs at the Internet Archive.",
+    "loading": "The game is loading",
+    "beforeStart": "Before you play",
+    "needsKeyboard": "This game needs a keyboard. By touch alone it usually cannot be played. A Bluetooth keyboard works.",
+    "unchecked": "Arcade and console games want a gamepad or a keyboard. Nobody has checked yet how well this one works by touch.",
+    "turnPhone": "Turn your phone sideways, then the picture is bigger.",
+    "startAnyway": "Start anyway"
   },
   "details": {
     "searchByCreator": "Search for more by {{creator}}",
@@ -35,7 +44,8 @@
     "source": "Source",
     "publicDomain": "Public domain",
     "allFiles": "Show all {{count}} files",
-    "loadFailed": "This find could not be loaded"
+    "loadFailed": "This find could not be loaded",
+    "notPlayable": "This program does not run in the browser. You can download it under Files."
   },
   "theaterModeOn": "Large view",
   "theaterModeOff": "Normal view"

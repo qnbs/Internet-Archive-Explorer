@@ -1,11 +1,20 @@
 {
   "emulator": {
-    "close": "Emulator schließen",
-    "providedBy": "Emulator bereitgestellt von The Internet Archive.",
-    "escToExit": "Drücken Sie ESC, um den Vollbildmodus zu verlassen.",
-    "loading": "Emulation wird geladen...",
-    "reset": "Emulator zurücksetzen",
-    "fullscreen": "Vollbildmodus"
+    "close": "Spiel verlassen",
+    "reset": "Spiel neu starten",
+    "originalSize": "Bild in Originalgröße",
+    "fitSize": "Bild ans Fenster anpassen",
+    "fullscreen": "Vollbild",
+    "leaveFullscreen": "Vollbild verlassen",
+    "frame": "Spiel: {{title}}",
+    "details": "Zu diesem Spiel",
+    "hint": "Klick ins Spiel, damit es deine Tasten bekommt. Das Spiel läuft beim Internet Archive.",
+    "loading": "Das Spiel wird geladen",
+    "beforeStart": "Bevor du spielst",
+    "needsKeyboard": "Dieses Spiel braucht eine Tastatur. Nur mit Tippen lässt es sich meist nicht spielen. Mit einer Bluetooth-Tastatur geht es.",
+    "unchecked": "Spiele aus der Spielhalle und für Konsolen wollen ein Gamepad oder eine Tastatur. Wie gut dieses nur mit Tippen geht, hat noch niemand geprüft.",
+    "turnPhone": "Halt dein Handy quer, dann ist das Bild größer.",
+    "startAnyway": "Trotzdem starten"
   },
   "details": {
     "searchByCreator": "Suche nach mehr von {{creator}}",
@@ -35,7 +44,8 @@
     "source": "Quelle",
     "publicDomain": "Gemeinfrei",
     "allFiles": "Alle {{count}} Dateien zeigen",
-    "loadFailed": "Das Fundstück ließ sich nicht laden"
+    "loadFailed": "Das Fundstück ließ sich nicht laden",
+    "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen."
   },
   "theaterModeOn": "Große Ansicht",
   "theaterModeOff": "Normale Ansicht"

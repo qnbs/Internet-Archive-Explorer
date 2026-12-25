@@ -100,3 +100,18 @@ html.dark {
   --gray-900: 12 29 31;
   --gray-950: 6 21 23;
 }
+
+/* The Rec Room is a dark game room in every theme. Has to stand after the themes. */
+html.game-room {
+  color-scheme: dark;
+  --page: 10 51 54;
+  --raised: 15 65 69;
+  --field: 11 46 49;
+  --ink: 255 241 207;
+  --soft: 169 207 201;
+  --line: 44 98 102;
+  --edge: 107 156 152;
+  --board: var(--stripe);
+  --link: 142 221 213;
+  --paper: 255 255 255;
+}
