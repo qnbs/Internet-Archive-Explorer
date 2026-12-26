@@ -11,7 +11,7 @@ async function mockProvider(page: Page) {
     pricing: { prompt: '0', completion: '0' },
     architecture: { input_modalities: ['text'], output_modalities: ['text'] },
     context_length: 32000,
-    supported_parameters: [],
+    supported_parameters: ['max_tokens'],
   };
   await page.route(/https:\/\/(?:[^/]+\.googleapis\.com|openrouter\.ai)\//, async (route) => {
     const req = route.request();
@@ -83,4 +83,48 @@ test('OpenRouter only: check key, pick a free model, summarize and find the sour
     '/api/v1/models',
     '/api/v1/chat/completions',
   ]);
+});
+
+test('can forget a verified key even while AI is disabled', async ({ page }) => {
+  await seedStorage(page);
+  await mockArchive(page);
+  const calls = await mockProvider(page);
+  await page.goto('./?view=settings');
+  await page.getByRole('button', { name: 'KI-Funktionen', exact: true }).click();
+  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#openrouter-key').fill('sk-or-v1-' + '0'.repeat(64));
+  await page.getByRole('button', { name: 'Prüfen und verbinden' }).click();
+  await expect(page.getByText(/Schlüssel geprüft/)).toBeVisible();
+  const enabled = page.getByRole('checkbox', { name: 'KI-Funktionen aktivieren' });
+  await enabled.press('Space');
+  await expect(enabled).not.toBeChecked();
+  const forget = page.getByRole('button', { name: 'Schlüssel hier vergessen' });
+  await forget.click();
+  await enabled.press('Space');
+  await expect(enabled).toBeChecked();
+  await expect(forget).toHaveCount(0);
+  await expect(page.getByText(/Schlüssel geprüft/)).toHaveCount(0);
+  expect(calls).toEqual(['/api/v1/key']);
+});
+
+test('keeps long document text and the AI controls inside the landscape reading pane', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await seedStorage(page);
+  await mockArchive(page);
+  const calls = await mockProvider(page);
+  await page.goto('./?view=scriptorium');
+  await page.getByRole('button', { name: /Test workset/ }).click();
+  await page
+    .getByRole('button', { name: new RegExp(LONG_TITLE) })
+    .first()
+    .click();
+  const text = page.getByText(/^Full text Pneumonoultra/);
+  await expect(text).toBeVisible();
+  expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.getByRole('button', { name: 'KI-Zusammenfassung' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Notizen', exact: true }).click();
+  await expect(text).not.toBeVisible();
+  expect(calls).toEqual([]);
 });

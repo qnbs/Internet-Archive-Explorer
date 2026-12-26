@@ -63,13 +63,7 @@ const ErrorDisplay: React.FC<{ error: string | null; onRetry: () => void }> = ({
   );
 };
 
-export const AIToolsTab: React.FC<AIToolsTabProps> = ({
-  item,
-  textContent,
-  isLoadingText,
-  textError,
-  onClose,
-}) => {
+function useTextAnalysis({ item, textContent }: Pick<AIToolsTabProps, 'item' | 'textContent'>) {
   const [summary, setSummary] = useState<string>('');
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -78,7 +72,6 @@ export const AIToolsTab: React.FC<AIToolsTabProps> = ({
   const [isExtracting, setIsExtracting] = useState(false);
   const [entityError, setEntityError] = useState<string | null>(null);
 
-  const searchAndGo = useSearchAndGo();
   const { t, language } = useLanguage();
 
   const summaryTone = useAtomValue(summaryToneAtom);
@@ -183,6 +176,88 @@ export const AIToolsTab: React.FC<AIToolsTabProps> = ({
     handleExtractEntities,
   );
 
+  return {
+    ready,
+    summary,
+    isSummarizing,
+    summaryError,
+    handleGenerateSummary,
+    entities,
+    isExtracting,
+    entityError,
+    handleExtractEntities,
+  };
+}
+export const AIToolsTab: React.FC<AIToolsTabProps> = ({
+  item,
+  textContent,
+  isLoadingText,
+  textError,
+  onClose,
+}) => {
+  const { t } = useLanguage();
+  const {
+    ready,
+    summary,
+    isSummarizing,
+    summaryError,
+    handleGenerateSummary,
+    entities,
+    isExtracting,
+    entityError,
+    handleExtractEntities,
+  } = useTextAnalysis({ item, textContent });
+  if (!ready) {
+    return <GeminiKeyPrompt className="my-4" />;
+  }
+
+  if (isLoadingText) {
+    return (
+      <div className="flex justify-center items-center h-40">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (textError || !textContent) {
+    return (
+      <div className="flex items-center justify-center h-40 text-center text-ink">
+        <p>{textError || t('common:error')}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Summary
+        text={summary}
+        loading={isSummarizing}
+        error={summaryError}
+        generate={handleGenerateSummary}
+      />
+      <Entities
+        entities={entities}
+        isExtracting={isExtracting}
+        entityError={entityError}
+        handleExtractEntities={handleExtractEntities}
+        onClose={onClose}
+      />
+    </div>
+  );
+};
+
+function Entities({
+  entities,
+  isExtracting,
+  entityError,
+  handleExtractEntities,
+  onClose,
+}: Pick<
+  ReturnType<typeof useTextAnalysis>,
+  'entities' | 'isExtracting' | 'entityError' | 'handleExtractEntities'
+> & { onClose: () => void }) {
+  const { t } = useLanguage();
+  const searchAndGo = useSearchAndGo();
   const handleEntityClick = (entity: string) => {
     searchAndGo(`"${entity}"`);
     onClose();
@@ -208,79 +283,73 @@ export const AIToolsTab: React.FC<AIToolsTabProps> = ({
     );
   };
 
-  if (!ready) {
-    return <GeminiKeyPrompt className="my-4" />;
-  }
-
-  if (isLoadingText) {
-    return (
-      <div className="flex justify-center items-center h-40">
-        <Spinner />
-      </div>
-    );
-  }
-
-  if (textError || !textContent) {
-    return (
-      <div className="flex items-center justify-center h-40 text-center text-ink">
-        <p>{textError || t('common:error')}</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="flex items-center flex-wrap gap-2 justify-between mb-2">
-          <h3 className="text-lg font-semibold text-ink flex items-center">
-            <SparklesIcon className="w-5 h-5 mr-2" /> {t('aiTools:summaryTitle')}
-          </h3>
-          <button
-            onClick={handleGenerateSummary}
-            disabled={isSummarizing || !textContent}
-            className={SECONDARY_ACTION}
-          >
-            <span>{isSummarizing ? t('aiTools:generating') : t('aiTools:generate')}</span>
-          </button>
-        </div>
-        <div className="bg-page rounded-lg p-4 border border-line min-h-[100px]">
-          {isSummarizing && <AILoadingIndicator type="summary" />}
-          <ErrorDisplay error={summaryError} onRetry={handleGenerateSummary} />
-          {summary && <p className="text-ink text-sm leading-relaxed">{summary}</p>}
-          {!isSummarizing && !summaryError && !summary && (
-            <p className="text-soft text-sm">{t('aiTools:generatePrompt')}</p>
-          )}
-        </div>
+    <div>
+      <div className="flex items-center flex-wrap gap-2 justify-between mb-3">
+        <h3 className="text-lg font-semibold text-ink flex items-center">
+          <TagIcon className="h-5 w-5 mr-2" /> {t('aiTools:entityAnalysisTitle')}
+        </h3>
+        <button
+          onClick={handleExtractEntities}
+          disabled={isExtracting}
+          className={SECONDARY_ACTION}
+        >
+          <span>{isExtracting ? t('aiTools:extracting') : t('aiTools:extract')}</span>
+        </button>
       </div>
-      <div>
-        <div className="flex items-center flex-wrap gap-2 justify-between mb-3">
-          <h3 className="text-lg font-semibold text-ink flex items-center">
-            <TagIcon className="h-5 w-5 mr-2" /> {t('aiTools:entityAnalysisTitle')}
-          </h3>
-          <button
-            onClick={handleExtractEntities}
-            disabled={isExtracting || !textContent}
-            className={SECONDARY_ACTION}
-          >
-            <span>{isExtracting ? t('aiTools:extracting') : t('aiTools:extract')}</span>
-          </button>
-        </div>
-        <div className="bg-page rounded-lg p-3 border border-line min-h-[100px] space-y-4">
-          {isExtracting && <AILoadingIndicator type="entities" />}
-          <ErrorDisplay error={entityError} onRetry={handleExtractEntities} />
-          {entities && (
-            <>
-              <EntitySection title={t('common:people')} items={entities.people} />
-              <EntitySection title={t('common:places')} items={entities.places} />
-              <EntitySection title={t('common:organizations')} items={entities.organizations} />
-              <EntitySection title={t('common:dates')} items={entities.dates} />
-            </>
-          )}
-          {!isExtracting && !entityError && !entities && (
-            <p className="text-soft text-sm">{t('aiTools:extractPrompt')}</p>
-          )}
-        </div>
+      <div className="bg-page rounded-lg p-3 border border-line min-h-[100px] space-y-4">
+        {isExtracting && <AILoadingIndicator type="entities" />}
+        <ErrorDisplay error={entityError} onRetry={handleExtractEntities} />
+        {entities && (
+          <>
+            <EntitySection title={t('common:people')} items={entities.people} />
+            <EntitySection title={t('common:places')} items={entities.places} />
+            <EntitySection title={t('common:organizations')} items={entities.organizations} />
+            <EntitySection title={t('common:dates')} items={entities.dates} />
+          </>
+        )}
+        {!isExtracting && !entityError && !entities && (
+          <p className="text-soft text-sm">{t('aiTools:extractPrompt')}</p>
+        )}
       </div>
     </div>
   );
-};
+}
+
+function Summary({
+  text: summary,
+  loading: isSummarizing,
+  error: summaryError,
+  generate: handleGenerateSummary,
+}: {
+  text: string;
+  loading: boolean;
+  error: string | null;
+  generate: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div>
+      <div className="flex items-center flex-wrap gap-2 justify-between mb-2">
+        <h3 className="text-lg font-semibold text-ink flex items-center">
+          <SparklesIcon className="w-5 h-5 mr-2" /> {t('aiTools:summaryTitle')}
+        </h3>
+        <button
+          onClick={handleGenerateSummary}
+          disabled={isSummarizing}
+          className={SECONDARY_ACTION}
+        >
+          <span>{isSummarizing ? t('aiTools:generating') : t('aiTools:generate')}</span>
+        </button>
+      </div>
+      <div className="bg-page rounded-lg p-4 border border-line min-h-[100px]">
+        {isSummarizing && <AILoadingIndicator type="summary" />}
+        <ErrorDisplay error={summaryError} onRetry={handleGenerateSummary} />
+        {summary && <p className="text-ink text-sm leading-relaxed">{summary}</p>}
+        {!isSummarizing && !summaryError && !summary && (
+          <p className="text-soft text-sm">{t('aiTools:generatePrompt')}</p>
+        )}
+      </div>
+    </div>
+  );
+}

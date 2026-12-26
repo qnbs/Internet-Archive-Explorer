@@ -26,7 +26,7 @@ const model = {
   pricing: { prompt: '0', completion: '0' },
   architecture: { input_modalities: ['text', 'image'], output_modalities: ['text'] },
   context_length: 32000,
-  supported_parameters: ['structured_outputs'],
+  supported_parameters: ['max_tokens', 'structured_outputs'],
 };
 const key = () => 'sk-or-v1-' + '0'.repeat(64);
 const reply = (content: string) => ({
@@ -120,7 +120,7 @@ it('does not send content after a price change', async () => {
   expect(send.mock.calls.length).toBe(2);
 });
 it('rejects incompatible structured tasks before sending any image', async () => {
-  chat({}, { ...model, supported_parameters: [] });
+  chat({}, { ...model, supported_parameters: ['max_tokens'] });
   await expect(analyzeImage('AAAA', 'image/png', 'en')).rejects.toMatchObject({
     code: 'CAPABILITY',
   });
@@ -151,4 +151,26 @@ it('cancels a pending connection when AI is switched off', async () => {
   store.set(settingsAtom, (prev) => ({ ...prev, enableAiFeatures: false }));
   resolve(response({ data: { usage: 0, limit: null } }));
   await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+});
+
+it('cancels immediately while an older service worker is silent', async () => {
+  const postMessage = vi.fn();
+  vi.stubGlobal('navigator', { serviceWorker: { controller: { postMessage } } });
+  const scope = new AbortController();
+  const pending = connect(key(), scope.signal);
+  expect(postMessage).toHaveBeenCalledOnce();
+  scope.abort();
+  await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+  expect(send).toHaveBeenCalledOnce();
+}, 1000);
+
+it('accepts a current alias but excludes tool-only models lacking the output limit', async () => {
+  const { parseCatalog } = await import('@/services/ai/openrouter/catalog');
+  const list = parseCatalog({
+    data: [
+      { ...model, id: '~lab/latest:free', supported_parameters: ['max_tokens'] },
+      { ...model, id: 'studio/tool:free', supported_parameters: ['tools'] },
+    ],
+  });
+  expect(list.map((m) => m.id)).toEqual(['~lab/latest:free']);
 });

@@ -5,12 +5,12 @@ import { readPersistedRaw, writePersistedRaw } from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
 import { STORAGE_KEYS as SETTINGS_KEYS } from '@/store/settings';
-import type { AppSettings, LibraryItem, UserCollection, Workset } from '@/types';
+import type { LibraryItem } from '@/types';
 import {
   BACKUP_CURRENT_VERSION,
+  exportPreferences,
   type ParsedBackupV2,
   parseBackupJson,
-  settingsSchema,
 } from '@/types/backupSchemas';
 import { logger } from '@/utils/logger';
 
@@ -51,14 +51,21 @@ const libraryArrayToRecord = (items: LibraryItem[]): Record<string, LibraryItem>
   return record;
 };
 
-const commitBackup = (data: ParsedBackupV2): void => {
-  if (data.settings) {
-    writePersistedRaw(
-      SETTINGS_KEYS.settings,
-      JSON.stringify(data.settings as unknown as AppSettings),
-    );
+function restorePreferences(data: ParsedBackupV2) {
+  if (!data.settings) {
+    const current = JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}');
+    if (current?.autoRunEntityExtraction === true) {
+      writePersistedRaw(
+        SETTINGS_KEYS.settings,
+        JSON.stringify({ ...current, autoRunEntityExtraction: false }),
+      );
+    }
+  } else {
+    writePersistedRaw(SETTINGS_KEYS.settings, JSON.stringify(data.settings));
   }
-
+}
+const commitBackup = (data: ParsedBackupV2): void => {
+  restorePreferences(data);
   if (Array.isArray(data.libraryItems)) {
     writePersistedRaw(
       FAVORITES_KEYS.libraryItems,
@@ -66,27 +73,15 @@ const commitBackup = (data: ParsedBackupV2): void => {
     );
   }
 
-  if (data.uploaderFavorites) {
-    writePersistedRaw(FAVORITES_KEYS.uploaderFavorites, JSON.stringify(data.uploaderFavorites));
-  }
-
-  if (data.userCollections) {
-    writePersistedRaw(
-      FAVORITES_KEYS.userCollections,
-      JSON.stringify(data.userCollections as UserCollection[]),
-    );
-  }
-
-  if (data.scriptoriumWorksets) {
-    writePersistedRaw(SCRIPTORIUM_KEY, JSON.stringify(data.scriptoriumWorksets as Workset[]));
-  }
-
-  if (data.searchHistory) {
-    writePersistedRaw(SEARCH_KEYS.searchHistory, JSON.stringify(data.searchHistory));
-  }
-
-  if (data.aiArchive) {
-    writePersistedRaw(AI_ARCHIVE_KEY, JSON.stringify(data.aiArchive));
+  const lists = [
+    [FAVORITES_KEYS.uploaderFavorites, data.uploaderFavorites],
+    [FAVORITES_KEYS.userCollections, data.userCollections],
+    [SCRIPTORIUM_KEY, data.scriptoriumWorksets],
+    [SEARCH_KEYS.searchHistory, data.searchHistory],
+    [AI_ARCHIVE_KEY, data.aiArchive],
+  ] as const;
+  for (const [key, items] of lists) {
+    if (items !== undefined) writePersistedRaw(key, JSON.stringify(items));
   }
 
   if (data.language) {
@@ -104,9 +99,7 @@ export const exportAllData = (): string => {
   };
 
   try {
-    data.settings = settingsSchema.parse(
-      JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}'),
-    );
+    data.settings = exportPreferences(JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}'));
     data.libraryItems = Object.values(
       JSON.parse(readPersistedRaw(FAVORITES_KEYS.libraryItems) || '{}') as Record<
         string,

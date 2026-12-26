@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { expect, it, vi } from 'vitest';
 import { MagicOrganizeModal } from '@/components/library/MagicOrganizeModal';
@@ -32,8 +32,11 @@ it('requires an explicit action and does not resend on re-render or language cha
   const page = render(view());
   expect(organizeLibraryItems).not.toHaveBeenCalled();
   const ask = screen.getByRole('button', { name: 'settings:provider.suggest' });
-  fireEvent.click(ask);
-  fireEvent.click(ask);
+  act(() => {
+    fireEvent.click(ask);
+    expect(ask.isConnected).toBe(true);
+    fireEvent.click(ask);
+  });
   user.language = 'de';
   page.rerender(view());
   expect(organizeLibraryItems).toHaveBeenCalledTimes(1);

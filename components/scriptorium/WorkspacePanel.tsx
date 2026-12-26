@@ -25,10 +25,10 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   return (
-    <div className="relative h-full overflow-hidden md:flex md:gap-6">
+    <div className="relative h-full overflow-hidden lg:flex lg:gap-6">
       {/* Document List Panel */}
       <div
-        className={`absolute inset-0 transition-transform motion-reduce:transition-none duration-200 ease-in-out md:relative md:w-1/3 lg:w-1/4 flex flex-col bg-raised rounded-lg p-4 overflow-hidden ${selectedDocument ? '-translate-x-full md:translate-x-0' : 'translate-x-0'}`}
+        className={`h-full min-w-0 flex-col bg-raised rounded-lg p-4 overflow-hidden lg:flex lg:w-1/4 ${selectedDocument ? 'hidden' : 'flex'}`}
       >
         <header className="flex-shrink-0">
           <button
@@ -42,7 +42,7 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
             <h2 className="text-xl font-bold text-ink truncate pr-2">{workset.name}</h2>
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center bg-page hover:bg-raised rounded-md text-link flex-shrink-0"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-page hover:bg-raised rounded-md text-link flex-shrink-0"
               aria-label={t('scriptorium:addDocument')}
             >
               <PlusIcon className="w-5 h-5" />
@@ -72,12 +72,16 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
       </div>
       {/* Document Reader Panel */}
       <div
-        className={`absolute inset-0 transition-transform motion-reduce:transition-none duration-200 ease-in-out md:relative md:w-2/3 lg:w-3/4 flex flex-col bg-raised rounded-lg overflow-hidden ${selectedDocument ? 'translate-x-0' : 'translate-x-full md:translate-x-0'}`}
+        className={`h-full min-w-0 flex-col bg-raised rounded-lg overflow-hidden lg:flex lg:flex-1 ${selectedDocument ? 'flex' : 'hidden'}`}
       >
         {selectedDocument ? (
-          <DocumentReader document={selectedDocument} onBack={() => onSelectDocument(null)} />
+          <DocumentReader
+            key={JSON.stringify([selectedDocument.worksetId, selectedDocument.identifier])}
+            document={selectedDocument}
+            onBack={() => onSelectDocument(null)}
+          />
         ) : (
-          <div className="hidden md:flex items-center justify-center h-full">
+          <div className="hidden lg:flex items-center justify-center h-full">
             <p className="text-soft">{t('scriptorium:selectDocument')}</p>
           </div>
         )}

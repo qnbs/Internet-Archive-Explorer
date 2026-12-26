@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftIcon } from '@/components/Icons';
 import { LoadFailed } from '@/components/ui/LoadFailed';
-import { useDebounce } from '@/hooks/useDebounce';
+
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWorksets } from '@/hooks/useWorksets';
 import { getItemPlainText } from '@/services/archiveService';
@@ -29,7 +29,7 @@ const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text,
           <mark
             key={`${segment.start}-${segment.text}`}
             data-match-index={segment.start}
-            className="bg-yellow-400 text-black"
+            className="bg-label text-label-ink"
           >
             {segment.text}
           </mark>
@@ -41,18 +41,44 @@ const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text,
   );
 };
 
+function useDocumentNotes(document: WorksetDocument) {
+  const { updateDocumentNotes } = useWorksets();
+  const [notes, setNotes] = useState(document.notes);
+  const draft = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    if (draft.current === null) return;
+    const pending = draft.current;
+    draft.current = null;
+    updateDocumentNotes({
+      worksetId: document.worksetId,
+      documentId: document.identifier,
+      notes: pending,
+    });
+  }, [document.worksetId, document.identifier, updateDocumentNotes]);
+  useEffect(() => flush, [flush]);
+  useEffect(() => {
+    if (draft.current === null) setNotes(document.notes);
+  }, [document.notes]);
+  function edit(value: string) {
+    setNotes(value);
+    draft.current = value;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, 1000);
+  }
+  return { notes, edit };
+}
+
 export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack }) => {
   const { t } = useLanguage();
-  const { updateDocumentNotes } = useWorksets();
 
   const [textContent, setTextContent] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [notes, setNotes] = useState(document.notes || '');
-  const debouncedNotes = useDebounce(notes, 1000);
-
+  const { notes, edit } = useDocumentNotes(document);
   const loadText = useCallback(() => {
     setIsLoading(true);
     getItemPlainText(document.identifier)
@@ -67,26 +93,6 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
     setError(null);
     loadText();
   }, [loadText]);
-
-  useEffect(() => {
-    setNotes(document.notes || '');
-  }, [document.notes]);
-
-  useEffect(() => {
-    if (debouncedNotes !== document.notes) {
-      updateDocumentNotes({
-        worksetId: document.worksetId,
-        documentId: document.identifier,
-        notes: debouncedNotes,
-      });
-    }
-  }, [
-    debouncedNotes,
-    document.identifier,
-    document.notes,
-    document.worksetId,
-    updateDocumentNotes,
-  ]);
 
   const renderContent = () => {
     if (isLoading && !error)
@@ -107,7 +113,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
     if (textContent) {
       return (
         <div className="h-full flex flex-col">
-          <div className="flex-grow p-4 overflow-y-auto prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
+          <div className="flex-grow p-4 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
             <HighlightedPlainText text={textContent} query={searchQuery} />
           </div>
           <DocumentSearchBar text={textContent} onSearch={setSearchQuery} />
@@ -119,13 +125,13 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
 
   const readerPanel = (
     <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
-      <header className="flex-shrink-0 flex items-center justify-between p-3 border-b border-line">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="flex-shrink-0 flex items-center justify-between flex-wrap gap-y-1 px-2 py-1 border-b border-line">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBack}
             aria-label={t('scriptorium:reader.backToDocumentList')}
-            className="md:hidden shrink-0 min-w-11 min-h-11 p-1 text-link touch-target-min"
+            className="lg:hidden shrink-0 min-w-11 min-h-11 p-1 text-link touch-target-min"
           >
             <ArrowLeftIcon className="w-4 h-4" />
           </button>
@@ -150,7 +156,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
       </header>
       <RichTextEditor
         value={notes}
-        onChange={setNotes}
+        onChange={edit}
         placeholder={t('scriptorium:reader.notesPlaceholder')}
         label={t('scriptorium:reader.notes')}
       />

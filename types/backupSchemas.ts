@@ -69,7 +69,7 @@ export const worksetSchema = z.object({
 const modelId = z
   .string()
   .max(200)
-  .regex(/^[a-zA-Z0-9._:/-]*$/)
+  .regex(/^[a-zA-Z0-9._~:/-]*$/)
   .refine((value) => !/^sk-|^AIza/.test(value));
 export const settingsSchema = z
   .object({
@@ -124,6 +124,19 @@ export const settingsSchema = z
     scrollbarColor: z.string().regex(/^#[0-9a-f]{6}$/i),
   })
   .partial();
+
+// A damaged optional preference should not prevent a library export.
+export function exportPreferences(value: unknown) {
+  if (!value || typeof value !== 'object') return {};
+  const fields: Record<string, unknown> = {};
+  for (const [key, schema] of Object.entries(settingsSchema.shape)) {
+    if (!Object.hasOwn(value, key)) continue;
+    const parsed = schema.safeParse(Reflect.get(value, key));
+    if (parsed.success) fields[key] = parsed.data;
+    else if (key === 'aiProvider' || key === 'geminiModel') fields.aiProvider = 'unavailable';
+  }
+  return fields;
+}
 
 export const backupSchemaV1 = z.object({
   version: z.literal(BACKUP_VERSION_V1),

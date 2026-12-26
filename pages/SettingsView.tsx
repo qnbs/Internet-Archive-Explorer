@@ -184,7 +184,10 @@ const NumberInput = ({
   <input
     type="number"
     value={value}
-    onChange={(e) => onChange(Number(e.target.value))}
+    onChange={(e) => {
+      if (e.currentTarget.validity.valid && e.currentTarget.value)
+        onChange(e.currentTarget.valueAsNumber);
+    }}
     min={1}
     max={100}
     className="w-20 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md p-2 text-sm focus:ring-accent-500 focus:border-accent-500"
@@ -524,7 +527,7 @@ const AISettingsPanel: React.FC = () => {
           </option>
         )}
       </select>
-      {provider === 'openrouter' && settings.enableAiFeatures && <OpenRouterSettings />}
+      {provider === 'openrouter' && <OpenRouterSettings />}
       {provider === 'gemini' && (
         <>
           <div className="py-4 border-b border-line">

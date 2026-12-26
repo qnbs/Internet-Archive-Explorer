@@ -30,3 +30,24 @@ it('restores a model choice without granting consent or accepting private settin
     autoRunEntityExtraction: false,
   });
 });
+
+it('publishes the new OAuth-only readiness after sign-in and sign-out', async () => {
+  const { getDefaultStore } = await import('jotai');
+  const { aiReadyAtom } = await import('@/store/aiAccess');
+  const { clearStoredOAuthToken, setStoredOAuthToken } = await import(
+    '@/services/geminiAuthStorage'
+  );
+  const store = getDefaultStore();
+  store.set(settingsAtom, defaultSettings);
+  const stop = store.sub(aiReadyAtom, () => undefined);
+  try {
+    expect(store.get(aiReadyAtom)).toBe(false);
+    setStoredOAuthToken('mock', 3600, 'test');
+    expect(store.get(aiReadyAtom)).toBe(true);
+    clearStoredOAuthToken();
+    expect(store.get(aiReadyAtom)).toBe(false);
+  } finally {
+    stop();
+    clearStoredOAuthToken();
+  }
+});

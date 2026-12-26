@@ -3,6 +3,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { useToast } from '@/contexts/ToastContext';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { organizeLibraryItems } from '@/services/aiService';
@@ -38,7 +39,7 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = ({
   onToggle,
 }) => (
   <div>
-    <h3 className="mb-2 font-semibold text-gray-700 dark:text-gray-300">{title}</h3>
+    <h3 className="mb-2 font-semibold text-ink">{title}</h3>
     <div className="flex flex-wrap gap-2">
       {suggestions.map((suggestion) => (
         <button
@@ -46,7 +47,7 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = ({
           key={suggestion}
           onClick={() => onToggle(suggestion)}
           aria-pressed={selected.has(suggestion)}
-          className={`min-h-9 rounded-full border-2 px-3 py-1 text-sm transition-colors ${selected.has(suggestion) ? 'border-accent-600 bg-accent-500/20 text-accent-800 dark:border-accent-500 dark:text-accent-100' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-gray-600 dark:text-gray-300'}`}
+          className="min-h-11 rounded-md border-2 border-edge text-ink px-3 py-1 text-sm hover:border-board aria-pressed:bg-label aria-pressed:text-label-ink focus-visible:outline focus-visible:outline-board"
         >
           {suggestion}
         </button>
@@ -73,32 +74,38 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   const ready = useAtomValue(aiReadyAtom);
 
   const [suggestions, setSuggestions] = useState<MagicOrganizeResult | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const { pending: isLoading, run } = useAiOperation();
   const [error, setError] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [selectedCollections, setSelectedCollections] = useState<Set<string>>(new Set());
 
   const ask = () => {
     if (isLoading || !ready) return;
-    setIsLoading(true);
+
     setError(null);
     const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
 
     if (itemsToOrganize.length === 0) {
       setError(t('settings:provider.empty'));
-      setIsLoading(false);
+
       return;
     }
 
     let origin: AiOrigin | undefined;
-    organizeLibraryItems(
-      itemsToOrganize.map((item) => ({ title: item.title, description: item.creator?.toString() })),
-      language,
-      (info) => {
-        origin = info;
-      },
-    )
-      .then((res) => {
+    void run(
+      (signal) =>
+        organizeLibraryItems(
+          itemsToOrganize.map((item) => ({
+            title: item.title,
+            description: item.creator?.toString(),
+          })),
+          language,
+          (info) => {
+            origin = info;
+          },
+          signal,
+        ),
+      (res) => {
         setSuggestions(res);
         setSelectedTags(new Set(res.tags));
         setSelectedCollections(new Set(res.collections));
@@ -116,9 +123,9 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
           addAIEntry,
           autoArchive,
         );
-      })
-      .catch((err) => setError(formatAiError(err, t)))
-      .finally(() => setIsLoading(false));
+      },
+      (err) => setError(formatAiError(err, t)),
+    );
   };
 
   const toggleSelection = (set: Set<string>, item: string) => {

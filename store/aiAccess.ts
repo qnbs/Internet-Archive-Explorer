@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { credentialRevisionAtom } from '@/services/ai/credentials';
-import { limitsAtom } from '@/services/ai/openrouter/connection';
+import { connectionAtom } from '@/services/ai/openrouter/connection';
 import { selection } from '@/services/ai/registry';
 import { getValidAccessToken } from '@/services/geminiAuthStorage';
 import { hasGeminiApiKeyAtom } from './geminiApiKey';
@@ -12,6 +12,6 @@ export const aiReadyAtom = atom((get) => {
   if (!get(settingsAtom).enableAiFeatures) return false;
   const route = get(aiSelectionAtom);
   if (!route?.model) return false;
-  if (route.provider === 'openrouter') return !!get(limitsAtom);
+  if (route.provider === 'openrouter') return !!get(connectionAtom);
   return get(hasGeminiApiKeyAtom) || !!getValidAccessToken();
 });

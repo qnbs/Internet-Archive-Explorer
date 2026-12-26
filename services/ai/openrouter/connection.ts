@@ -11,35 +11,41 @@ const limits = z.object({
   limit_remaining: z.number().nonnegative().nullable().optional(),
   limit_reset: z.string().nullable().optional(),
 });
-export const limitsAtom = atom<z.infer<typeof limits> | null>(null);
+export type KeyLimits = z.infer<typeof limits>;
+export const connectionAtom = atom<number | null>(null);
+let sequence = 0;
 let activeKey = '';
 let check: AbortController | undefined;
 
 /** A previous worker may still control this tab after an update. Do not send a key to it. */
-async function checkWorker() {
+async function checkWorker(signal: AbortSignal) {
   const worker = navigator.serviceWorker?.controller;
   if (!worker) return;
   const channel = new MessageChannel();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancel: () => void = () => undefined;
   try {
     await new Promise<void>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new AiError('UNAVAILABLE')), 2000);
+      cancel = () => reject(new AiError('CANCELLED'));
+      timer = setTimeout(() => reject(new AiError('UNAVAILABLE')), 2000);
+      signal.addEventListener('abort', cancel, { once: true });
       channel.port1.onmessage = (event) => {
-        if (event.data !== 'PRIVATE_FETCH_BYPASS') return;
-        clearTimeout(timer);
-        resolve();
+        if (event.data === 'PRIVATE_FETCH_BYPASS') resolve();
       };
       worker.postMessage({ type: 'CHECK_PRIVATE_FETCH' }, [channel.port2]);
     });
     if (worker !== navigator.serviceWorker.controller) throw new AiError('UNAVAILABLE');
   } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', cancel);
     channel.port1.close();
   }
 }
 
-function replaceKey(value: string, info: z.infer<typeof limits> | null) {
-  invalidateAiSession();
+function replaceKey(value: string, session: number | null) {
   activeKey = value;
-  getDefaultStore().set(limitsAtom, info);
+  getDefaultStore().set(connectionAtom, session);
+  invalidateAiSession();
 }
 export function disconnect() {
   check?.abort();
@@ -79,7 +85,9 @@ export async function connect(value: string, caller: AbortSignal) {
   try {
     const info = await verifyKey(key, controller.signal);
     if (controller.signal.aborted) throw new AiError('CANCELLED');
-    replaceKey(key, info);
+    const session = ++sequence;
+    replaceKey(key, session);
+    return { session, info };
   } finally {
     unsubscribe();
     caller.removeEventListener('abort', cancel);
@@ -88,7 +96,7 @@ export async function connect(value: string, caller: AbortSignal) {
 }
 
 async function verifyKey(key: string, signal: AbortSignal) {
-  await checkWorker();
+  await checkWorker(signal);
   if (signal.aborted) throw new AiError('CANCELLED');
   const answer = await requestJson('https://openrouter.ai/api/v1/key', {
     method: 'GET',

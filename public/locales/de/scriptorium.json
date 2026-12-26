@@ -15,8 +15,9 @@
   "searchPlaceholder": "Nach Texten zum Hinzufügen suchen...",
   "startTyping": "Beginnen Sie zu tippen, um nach Dokumenten zu suchen.",
   "reader": {
+    "width": "Breite des Lesebereichs",
     "notes": "Meine Notizen",
-    "notesPlaceholder": "Geben Sie hier Ihre Notizen ein...",
+    "notesPlaceholder": "Schreib hier deine Notizen …",
     "tabReader": "Reader",
     "tabNotes": "Notizen",
     "entityAnalysis": "Entitätenanalyse",

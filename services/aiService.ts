@@ -132,11 +132,12 @@ export const analyzeImage = (
   base64Data: string,
   mimeType: string,
   language: Language,
-  onReply?: ReplyHandler,
+  { onReply, signal }: { onReply?: ReplyHandler; signal?: AbortSignal } = {},
 ): Promise<ImageAnalysisResult> =>
   generateJson(
     {
       onReply,
+      signal,
       system: `Analyze the image and provide a one-sentence description and a list of relevant tags. Respond only with a valid JSON object with the keys "description" (a string) and "tags" (a list of strings). The response must be in ${language}.`,
       prompt: 'Describe this image and provide relevant tags.',
       image: { data: base64Data, mimeType },
@@ -158,10 +159,11 @@ export const askAboutImage = (
   image: AiImage,
   question: string,
   language: Language,
-  onReply?: ReplyHandler,
+  { onReply, signal }: { onReply?: ReplyHandler; signal?: AbortSignal } = {},
 ): Promise<string> =>
   generateText({
     onReply,
+    signal,
     system: `You are a helpful assistant answering questions about an image. Respond in ${language}.`,
     prompt: question,
     image,
@@ -171,6 +173,7 @@ export const organizeLibraryItems = (
   items: { title: string; description?: string }[],
   language: Language,
   onReply?: ReplyHandler,
+  signal?: AbortSignal,
 ): Promise<MagicOrganizeResult> => {
   const itemList = items
     .map((item) => `- ${item.title}${item.description ? ` (${item.description})` : ''}`)
@@ -179,6 +182,7 @@ export const organizeLibraryItems = (
   return generateJson(
     {
       onReply,
+      signal,
       system: `You are a library organization expert. Based on the list of item titles and descriptions, suggest relevant tags and collection names. Provide a maximum of 5 tags and 3 collections. Respond only with a valid JSON object with the keys "tags" and "collections", each a list of strings. The response must be in ${language}.`,
       prompt: `Organize these items:\n${itemList}`,
       schema: {

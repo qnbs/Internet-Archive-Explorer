@@ -1,9 +1,10 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { SparklesIcon, TagIcon } from '@/components/Icons';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { extractEntities, getSummary } from '@/services/aiService';
@@ -40,7 +41,7 @@ async function analyze(
 
 export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, textContent }) => {
   const { t, language } = useLanguage();
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { pending: isAnalyzing, run, cancel } = useAiOperation();
   const [analysis, setAnalysis] = useState<{
     type: 'summary' | 'entities';
     data: string | ExtractedEntities;
@@ -48,31 +49,19 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
   const [isAskModalOpen, setIsAskModalOpen] = useState(false);
   const { addToast } = useToast();
 
-  const running = useRef<AbortController | null>(null);
-  useEffect(() => () => running.current?.abort(), []);
   const ready = useAtomValue(aiReadyAtom);
   const [setup, setSetup] = useState(false);
   const archive = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const handleAnalyze = useCallback(
-    async (type: 'summary' | 'entities') => {
-      if (running.current) return;
-      if (!ready) {
-        setSetup(true);
-        return;
-      }
-      const controller = new AbortController();
-      running.current = controller;
-      setIsAnalyzing(true);
-      setAnalysis(null);
-      try {
-        const { summary, origin, data } = await analyze(
-          type,
-          textContent,
-          language,
-          controller.signal,
-        );
-        if (controller.signal.aborted) return;
+  function handleAnalyze(type: 'summary' | 'entities') {
+    if (!ready) {
+      setSetup(true);
+      return;
+    }
+    setAnalysis(null);
+    void run(
+      (signal) => analyze(type, textContent, language, signal),
+      ({ summary, origin, data }) => {
         setAnalysis({ type, data });
         archiveAIGeneration(
           {
@@ -86,19 +75,10 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
           archive,
           autoArchive,
         );
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        addToast(
-          error instanceof Error ? formatAiError(error, t) : t('scriptorium:toast.analysisError'),
-          'error',
-        );
-      } finally {
-        running.current = null;
-        setIsAnalyzing(false);
-      }
-    },
-    [ready, document, archive, autoArchive, textContent, language, addToast, t],
-  );
+      },
+      (error) => addToast(formatAiError(error, t), 'error'),
+    );
+  }
 
   return (
     <>
@@ -119,7 +99,7 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
         </button>
         <button
           onClick={() => setIsAskModalOpen(true)}
-          className="min-h-11 px-2 font-semibold rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
+          className="min-h-11 min-w-11 px-2 font-semibold rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
           title={t('aiTools:ask')}
         >
           {t('aiTools:ask')}
@@ -135,9 +115,8 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
           analysis={analysis}
           isAnalyzing={isAnalyzing}
           onClose={() => {
-            running.current?.abort();
+            cancel();
             setAnalysis(null);
-            setIsAnalyzing(false);
           }}
         />
       )}

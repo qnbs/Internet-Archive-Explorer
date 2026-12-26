@@ -7,7 +7,7 @@ const entry = z.object({
   id: z
     .string()
     .max(200)
-    .regex(/^[\w.-]+\/[\w.:-]+$/),
+    .regex(/^~?[\w.-]+\/[\w.:-]+$/),
   name: z.string().trim().min(1).max(400),
   context_length: z.number().int().positive(),
   expiration_date: z.iso.date().nullish(),
@@ -50,6 +50,7 @@ export function parseCatalog(payload: unknown, now = Date.now()) {
   return models;
 }
 function usable(model: z.infer<typeof entry>, now: number) {
+  if (!model.supported_parameters.includes('max_tokens')) return false;
   if (model.id.startsWith('openrouter/') && model.id !== 'openrouter/free') return false;
   if (model.expiration_date && Date.parse(model.expiration_date) <= now) return false;
   return (

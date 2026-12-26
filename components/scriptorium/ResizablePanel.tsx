@@ -1,80 +1,87 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { BookIcon, PencilAltIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 
 interface ResizablePanelProps {
-  panelA: React.ReactNode; // Reader
-  panelB: React.ReactNode; // Notes
+  panelA: React.ReactNode;
+  panelB: React.ReactNode;
+}
+
+const TAB =
+  'min-h-11 flex-1 flex items-center justify-center gap-2 text-sm font-bold text-soft aria-pressed:bg-label aria-pressed:text-label-ink focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-board';
+
+function ResizeHandle({ resize }: { resize: (width: number) => void }) {
+  function drag(event: React.PointerEvent<HTMLDivElement>) {
+    const element = event.currentTarget;
+    const container = element.parentElement;
+    if (!container || !element.hasPointerCapture(event.pointerId)) return;
+    const bounds = container.getBoundingClientRect();
+    const width = Math.round(((event.clientX - bounds.left) / bounds.width) * 100);
+    resize(Math.max(20, Math.min(80, width)));
+  }
+  // The native range above the panes provides the same action without dragging.
+  return (
+    <div
+      aria-hidden="true"
+      className="hidden xl:block shrink-0 w-2 touch-none cursor-col-resize hover:bg-board"
+      onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+      onPointerMove={drag}
+    />
+  );
 }
 
 export const ResizablePanel: React.FC<ResizablePanelProps> = ({ panelA, panelB }) => {
   const { t } = useLanguage();
-  const [panelASize, setPanelASize] = useState(50); // Initial size in percentage
-  const isResizing = useRef(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [mobileTab, setMobileTab] = useState<'reader' | 'notes'>('reader');
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    isResizing.current = true;
-    e.preventDefault();
-  };
-
-  const handleMouseUp = useCallback(() => {
-    isResizing.current = false;
-  }, []);
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!isResizing.current || !containerRef.current) return;
-
-    const parent = containerRef.current;
-    const rect = parent.getBoundingClientRect();
-    const newSize = ((e.clientX - rect.left) / rect.width) * 100;
-    if (newSize > 20 && newSize < 80) {
-      // Constrain size
-      setPanelASize(newSize);
-    }
-  }, []);
-
-  useEffect(() => {
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [handleMouseMove, handleMouseUp]);
-
+  const [size, setSize] = useState(50);
+  const [reading, setReading] = useState(true);
   return (
-    <div ref={containerRef} className="flex-grow flex flex-col min-h-0">
-      {/* Mobile View: Tab-based interface */}
-      <div className="md:hidden flex flex-col h-full">
-        <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-700 flex">
-          <button
-            onClick={() => setMobileTab('reader')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'reader' ? 'text-accent-700 dark:text-accent-400 border-b-2 border-accent-400' : 'text-gray-600 dark:text-gray-400'}`}
-          >
-            <BookIcon className="w-4 h-4" /> {t('scriptorium:reader.tabReader')}
-          </button>
-          <button
-            onClick={() => setMobileTab('notes')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium ${mobileTab === 'notes' ? 'text-accent-700 dark:text-accent-400 border-b-2 border-accent-400' : 'text-gray-600 dark:text-gray-400'}`}
-          >
-            <PencilAltIcon className="w-4 h-4" /> {t('scriptorium:reader.tabNotes')}
-          </button>
-        </div>
-        <div className="flex-grow overflow-hidden">{mobileTab === 'reader' ? panelA : panelB}</div>
+    <div className="flex-1 flex flex-col min-h-0 min-w-0">
+      <div className="flex xl:hidden shrink-0 border-b border-line">
+        <button
+          type="button"
+          className={TAB}
+          aria-pressed={reading}
+          onClick={() => setReading(true)}
+        >
+          <BookIcon className="w-4 h-4" />
+          {t('scriptorium:reader.tabReader')}
+        </button>
+        <button
+          type="button"
+          className={TAB}
+          aria-pressed={!reading}
+          onClick={() => setReading(false)}
+        >
+          <PencilAltIcon className="w-4 h-4" />
+          {t('scriptorium:reader.tabNotes')}
+        </button>
       </div>
-
-      {/* Desktop View: Resizable Panels */}
-      <div className="hidden md:flex w-full h-full">
-        <div className="h-full" style={{ width: `${panelASize}%` }}>
+      <div className="hidden xl:flex items-center gap-3 px-4 text-sm text-soft border-b border-line">
+        <span>{t('scriptorium:reader.tabNotes')}</span>
+        <input
+          type="range"
+          min={20}
+          max={80}
+          value={size}
+          onChange={(e) => setSize(e.currentTarget.valueAsNumber)}
+          aria-label={t('scriptorium:reader.width')}
+          aria-valuetext={size + '%'}
+          className="h-11 flex-1 accent-board focus-visible:outline-board"
+        />
+        <span>{t('scriptorium:reader.tabReader')}</span>
+      </div>
+      <div className="flex flex-1 min-h-0 bg-line">
+        <div
+          className={`min-w-0 w-full xl:block ${reading ? 'block' : 'hidden'}`}
+          style={{ flexGrow: size, flexBasis: 0 }}
+        >
           {panelA}
         </div>
+        <ResizeHandle resize={setSize} />
         <div
-          className="w-1.5 h-full cursor-col-resize bg-gray-100 dark:bg-gray-700 hover:bg-accent-500 transition-colors flex-shrink-0"
-          onMouseDown={handleMouseDown}
-        />
-        <div className="h-full flex-grow" style={{ width: `${100 - panelASize}%` }}>
+          className={`min-w-0 w-full xl:block ${reading ? 'hidden' : 'block'}`}
+          style={{ flexGrow: 100 - size, flexBasis: 0 }}
+        >
           {panelB}
         </div>
       </div>
