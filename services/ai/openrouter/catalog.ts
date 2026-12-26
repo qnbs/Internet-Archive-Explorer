@@ -3,11 +3,13 @@ import { AiError } from '../errors';
 import { requestJson } from '../http';
 import { priceClass } from './pricing';
 
-const entry = z.object({
+const identity = z.object({
   id: z
     .string()
     .max(200)
     .regex(/^~?[\w.-]+\/[\w.:-]+$/),
+});
+const entry = identity.extend({
   name: z.string().trim().min(1).max(400),
   context_length: z.number().int().positive(),
   expiration_date: z.iso.date().nullish(),
@@ -18,23 +20,29 @@ const entry = z.object({
   supported_parameters: z.array(z.string()),
   pricing: z.record(z.string(), z.unknown()),
 });
-const response = z.object({ data: z.array(z.unknown()).max(5000) });
+const response = z.object({ data: z.array(z.unknown()).max(5000), error: z.null().optional() });
 
-function rows(payload: unknown) {
+function* uniqueRows(payload: unknown) {
   const parsed = response.safeParse(payload);
   if (!parsed.success) throw new AiError('INVALID_FORMAT');
-  return parsed.data.data;
+  const seen = new Set<string>();
+  for (const raw of parsed.data.data) {
+    // Even an incomplete row can contradict another row for the same model.
+    const identified = identity.safeParse(raw);
+    if (!identified.success) continue;
+    const { id } = identified.data;
+    if (seen.has(id)) throw new AiError('INVALID_FORMAT');
+    seen.add(id);
+    yield raw;
+  }
 }
 
 export function parseCatalog(payload: unknown, now = Date.now()) {
-  const seen = new Set<string>();
   const models = [];
-  for (const raw of rows(payload)) {
+  for (const raw of uniqueRows(payload)) {
     const parsed = entry.safeParse(raw);
     if (!parsed.success) continue;
     const model = parsed.data;
-    if (seen.has(model.id)) throw new AiError('INVALID_FORMAT');
-    seen.add(model.id);
     if (!usable(model, now)) continue;
     models.push({
       id: model.id,

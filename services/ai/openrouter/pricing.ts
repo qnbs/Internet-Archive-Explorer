@@ -6,9 +6,15 @@ const fields = new Set([
   'completion',
   'request',
   'image',
+  'image_token',
+  'image_output',
+  'audio',
+  'audio_output',
   'internal_reasoning',
   'input_cache_read',
   'input_cache_write',
+  'input_cache_write_1h',
+  'input_audio_cache',
   'web_search',
 ]);
 const conditions = new Set([

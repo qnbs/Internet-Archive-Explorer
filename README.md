@@ -25,7 +25,7 @@ An independent, client-side application for discovering, exploring, and organizi
 - Save favorites, tags, collections, and notes in a personal library; organize items with bulk actions.
 - Gather documents into Scriptorium worksets for reading, research, and note-taking.
 - Keep generated summaries, insights, and stories together in AI Archive.
-- Optionally use Gemini-powered features with your own Google API key.
+- Optionally use AI features with your own Gemini or OpenRouter key.
 - Install the PWA and revisit the app shell and previously cached content offline.
 - Use the interface in English or German.
 
@@ -39,7 +39,7 @@ An independent, client-side application for discovering, exploring, and organizi
 | Archive access | Services call public `archive.org` and `web.archive.org` endpoints, validate responses, and apply retry/concurrency controls |
 | Browser storage | Preferences and personal data stay in browser storage; IndexedDB and local-storage recovery support persistence, with no project backend or cloud sync |
 | Caching | IndexedDB caches selected Archive responses; the service worker caches the app shell, configured API responses, images, and static assets |
-| Optional AI | Gemini requests go directly from the browser to Google's API when an AI feature is used |
+| Optional AI | The browser connects directly to the selected provider, Gemini or OpenRouter |
 | Localization | Namespace-based English and German translations |
 
 The app is a single-page application. API data is managed through TanStack Query rather than copied into persistent state atoms. User data is stored locally in the browser; exporting a backup is the user's responsibility.
@@ -66,7 +66,8 @@ Copy `.env.example` to `.env.local` only if you need optional local configuratio
 
 - `VITE_GOOGLE_CLIENT_ID` enables the optional Google sign-in flow.
 - `VITE_RECROOM_OPEN_ON_ARCHIVE` controls whether Rec Room games open on Archive.org.
-- Gemini BYOK is configured in **Settings → AI Features → Gemini API Key**. The key is kept in browser `sessionStorage`; no key is required to use the rest of the app.
+- AI is optional. Configure it in **Settings → AI Features**. Gemini API keys use browser `sessionStorage`.
+- To use OpenRouter, select it as the provider, enter your key, and select **Check and connect**. Select **Choose a model**, then **Load public catalog**, and pick a free model that supports your task. The app remembers your model choice, and you will need to reconnect the key after reloading. The app checks catalog rates and model capabilities again before sending a prompt.
 - The `VITE_ALLOW_BUILD_TIME_GEMINI_KEY` / `VITE_API_KEY` fallback is restricted to explicitly enabled development builds. Do not use it for production builds.
 
 ## Validate changes
@@ -107,8 +108,8 @@ The project targets WCAG 2.2 AA. CI includes automated axe scans and Lighthouse 
 ## Privacy and security
 
 - The application has no project backend, user account, or cloud library sync. Personal library data and preferences are stored in the browser and can be lost if site data is cleared; use the app's export feature for a backup.
-- Archive searches and item requests go to Archive.org services. If you choose a Gemini feature, the relevant prompt or item content is sent to Google's Gemini API for processing.
-- Gemini keys and Google OAuth tokens are held in `sessionStorage`, not encrypted storage. This limits persistence but does not protect them from malicious code running in the same page origin.
+- Archive searches and item requests go to Archive.org services. When you invoke an AI feature, the selected provider receives the prompt and the relevant item content for processing.
+- Gemini keys and Google OAuth tokens are held in browser `sessionStorage`. OpenRouter keys stay in memory until the app reloads or you forget the key. These credentials are accessible to code running in the app origin.
 - The app uses a Content Security Policy meta tag, DOMPurify for external HTML, and runtime validation for API responses. These controls reduce risk but do not make untrusted content or browser storage inherently safe.
 
 For responsible vulnerability reporting, follow [`.github/SECURITY.md`](.github/SECURITY.md).

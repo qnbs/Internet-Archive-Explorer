@@ -2,12 +2,26 @@ import { expect, it } from 'vitest';
 import { priceClass } from '@/services/ai/openrouter/pricing';
 
 const zero = { prompt: '0', completion: '0.00' };
-it.each(['request', 'image', 'internal_reasoning', 'input_cache_read', 'input_cache_write'])(
-  'accounts for %s fees',
-  (field) => {
-    expect(priceClass({ ...zero, [field]: '0.00000000001' })).toBe('paid');
-  },
-);
+it.each([
+  'request',
+  'image',
+  'image_token',
+  'image_output',
+  'audio',
+  'audio_output',
+  'input_audio_cache',
+  'internal_reasoning',
+  'input_cache_read',
+  'input_cache_write',
+  'input_cache_write_1h',
+  'web_search',
+])('accounts for %s fees in base rates and tiers', (field) => {
+  expect(priceClass({ ...zero, [field]: '0.00000000001' })).toBe('paid');
+  expect(priceClass({ ...zero, [field]: '0' })).toBe('free');
+  expect(priceClass({ ...zero, overrides: [{ min_prompt_tokens: 1000, [field]: '0.01' }] })).toBe(
+    'paid',
+  );
+});
 it.each(['', ' ', '-1', false, null, undefined, NaN, '0x0', '1e-999'])(
   'never treats %j as free',
   (prompt) => {
