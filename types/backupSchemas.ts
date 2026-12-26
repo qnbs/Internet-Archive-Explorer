@@ -125,16 +125,25 @@ export const settingsSchema = z
   })
   .partial();
 
+function missingSelectedModel(fields: Record<string, unknown>, own: Set<string>) {
+  const provider = fields.aiProvider ?? 'gemini';
+  if (provider !== 'gemini' && provider !== 'openrouter') return false;
+  const modelKey = provider === 'openrouter' ? 'openRouterModel' : 'geminiModel';
+  return own.has(modelKey) && fields[modelKey] === undefined;
+}
+
 // A damaged optional preference should not prevent a library export.
 export function exportPreferences(value: unknown) {
   if (!value || typeof value !== 'object') return {};
   const fields: Record<string, unknown> = {};
+  const own = new Set(Object.keys(value));
   for (const [key, schema] of Object.entries(settingsSchema.shape)) {
-    if (!Object.hasOwn(value, key)) continue;
+    if (!own.has(key)) continue;
     const parsed = schema.safeParse(Reflect.get(value, key));
     if (parsed.success) fields[key] = parsed.data;
-    else if (key === 'aiProvider' || key === 'geminiModel') fields.aiProvider = 'unavailable';
+    else if (key === 'aiProvider') fields.aiProvider = 'unavailable';
   }
+  if (missingSelectedModel(fields, own)) fields.aiProvider = 'unavailable';
   return fields;
 }
 

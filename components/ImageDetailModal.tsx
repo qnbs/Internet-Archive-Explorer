@@ -57,7 +57,7 @@ interface Conversation {
 interface AnalysisPanelProps {
   initialAnalysis: ImageAnalysisResult | null;
   isInitiallyAnalyzing: boolean;
-  onAskFollowUp: (question: string) => Promise<string | null>;
+  onAskFollowUp: (question: string, signal: AbortSignal) => Promise<string | null>;
   onCloseModal: () => void;
 }
 const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
@@ -69,28 +69,20 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
   const { t } = useLanguage();
   const [question, setQuestion] = useState('');
   const [conversation, setConversation] = useState<Conversation[]>([]);
-  const [isAnswering, setIsAnswering] = useState(false);
-
-  const handleAsk = async (e: React.FormEvent) => {
+  const { pending: isAnswering, run } = useAiOperation();
+  const busy = isInitiallyAnalyzing || isAnswering;
+  const canAsk = !busy && !!question.trim();
+  const handleAsk = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!question.trim()) return;
-    setIsAnswering(true);
-    const answer = await onAskFollowUp(question);
-
-    if (!answer) {
-      setIsAnswering(false);
-      return;
-    }
-    setConversation((prev) => [
-      ...prev,
-      {
-        q: question,
-        a: answer,
+    if (!canAsk) return;
+    void run(
+      (signal) => onAskFollowUp(question, signal),
+      (answer) => {
+        if (!answer) return;
+        setConversation((prev) => [...prev, { q: question, a: answer }]);
+        setQuestion('');
       },
-    ]);
-
-    setQuestion('');
-    setIsAnswering(false);
+    );
   };
 
   return (
@@ -126,11 +118,11 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
           placeholder={t('aiTools:image.askPlaceholder')}
           aria-label={t('aiTools:image.askPlaceholder')}
           className={FIELD}
-          disabled={isAnswering}
+          disabled={busy}
         />
         <button
           type="submit"
-          disabled={isAnswering || !question.trim()}
+          disabled={!canAsk}
           aria-label={t('aiTools:ask')}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge text-ink disabled:opacity-50"
         >
@@ -152,7 +144,9 @@ async function imageRequest<T>(
   try {
     const image = await urlToBase64(url, item.identifier);
     request.signal.throwIfAborted();
-    return await send(image, request.signal);
+    const answer = await send(image, request.signal);
+    request.signal.throwIfAborted();
+    return answer;
   } finally {
     request.release();
   }
@@ -172,7 +166,7 @@ function ImageAnalysis({
   const archive = useAtomValue(aiArchiveAtom);
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const { run, pending: isAnalyzing } = useAiOperation();
+  const { run, cancel, pending: isAnalyzing } = useAiOperation();
   const cached = findArchivedItemAnalysis<ImageAnalysisResult>(archive, {
     identifier: item.identifier,
     language,
@@ -215,16 +209,20 @@ function ImageAnalysis({
       },
     );
   }
-  const handleAskFollowUp = async (question: string) => {
+  const handleAskFollowUp = async (question: string, caller: AbortSignal) => {
     try {
       let origin: AiOrigin | undefined;
-      const answer = await imageRequest(item, imageUrl, ({ base64, mimeType }, signal) =>
-        askAboutImage({ data: base64, mimeType }, question, language, {
-          onReply: (info) => {
-            origin = info;
-          },
-          signal: signal,
-        }),
+      const answer = await imageRequest(
+        item,
+        imageUrl,
+        ({ base64, mimeType }, signal) =>
+          askAboutImage({ data: base64, mimeType }, question, language, {
+            onReply: (info) => {
+              origin = info;
+            },
+            signal,
+          }),
+        caller,
       );
       archiveAIGeneration(
         {
@@ -240,7 +238,7 @@ function ImageAnalysis({
       );
       return answer;
     } catch (err) {
-      report(err);
+      if (!caller.aborted) report(err);
       return null;
     }
   };
@@ -250,7 +248,8 @@ function ImageAnalysis({
         type="button"
         aria-expanded={isAiPanelOpen}
         onClick={() => {
-          if (!isAiPanelOpen) void handleAnalyze();
+          if (isAiPanelOpen) cancel();
+          else handleAnalyze();
           setIsAiPanelOpen((open) => !open);
         }}
         className="flex min-h-12 w-full items-center justify-between px-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board text-left"

@@ -1,7 +1,7 @@
 import { createStore } from 'jotai';
 import { expect, it } from 'vitest';
 import { defaultSettings, setSettingAtom, settingsAtom } from '@/store/settings';
-import { parseBackupJson } from '@/types/backupSchemas';
+import { exportPreferences, parseBackupJson } from '@/types/backupSchemas';
 
 it.each(['aiProvider', 'openRouterModel', 'geminiModel'] as const)(
   'does not transfer automatic analysis consent after changing %s',
@@ -50,4 +50,10 @@ it('publishes the new OAuth-only readiness after sign-in and sign-out', async ()
     stop();
     clearStoredOAuthToken();
   }
+});
+
+it('does not replace the active OpenRouter selection when a dormant Gemini field is malformed', () => {
+  const route = { aiProvider: 'openrouter', openRouterModel: 'lab/Text:free' };
+  expect(exportPreferences({ ...route, geminiModel: {} })).toEqual(route);
+  expect(exportPreferences({ geminiModel: {} })).toEqual({ aiProvider: 'unavailable' });
 });

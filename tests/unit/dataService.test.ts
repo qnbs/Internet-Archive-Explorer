@@ -123,3 +123,12 @@ it('resets consent even when restoring a library alone', () => {
     autoRunEntityExtraction: false,
   });
 });
+
+it('restores a library with AI disabled if existing preference JSON is unreadable', () => {
+  persistStorage.writePersistedRaw(SETTINGS_KEYS.settings, '{');
+  importData(JSON.stringify({ version: 2, libraryItems: [sampleLibraryItem] }));
+  expect(JSON.parse(persistStorage.readPersistedRaw(SETTINGS_KEYS.settings) || '{}')).toMatchObject(
+    { autoRunEntityExtraction: false, enableAiFeatures: false },
+  );
+  expect(persistStorage.readPersistedRaw(FAVORITES_KEYS.libraryItems)).toContain('good-item');
+});

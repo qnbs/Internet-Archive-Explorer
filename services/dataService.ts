@@ -4,7 +4,7 @@ import { STORAGE_KEYS as I18N_KEYS } from '@/store/i18n';
 import { readPersistedRaw, writePersistedRaw } from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
-import { STORAGE_KEYS as SETTINGS_KEYS } from '@/store/settings';
+import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS } from '@/store/settings';
 import type { LibraryItem } from '@/types';
 import {
   BACKUP_CURRENT_VERSION,
@@ -51,18 +51,28 @@ const libraryArrayToRecord = (items: LibraryItem[]): Record<string, LibraryItem>
   return record;
 };
 
-function restorePreferences(data: ParsedBackupV2) {
-  if (!data.settings) {
-    const current = JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}');
-    if (current?.autoRunEntityExtraction === true) {
-      writePersistedRaw(
-        SETTINGS_KEYS.settings,
-        JSON.stringify({ ...current, autoRunEntityExtraction: false }),
-      );
-    }
-  } else {
-    writePersistedRaw(SETTINGS_KEYS.settings, JSON.stringify(data.settings));
+function readPreferences() {
+  const raw = readPersistedRaw(SETTINGS_KEYS.settings);
+  if (raw === null) return null;
+  try {
+    const value = JSON.parse(raw);
+    if (value && Object.getPrototypeOf(value) === Object.prototype) return value;
+  } catch {
+    // Corrupt local preferences must not block restoring or exporting the library.
   }
+  return {
+    ...defaultSettings,
+    enableAiFeatures: false,
+    autoRunEntityExtraction: false,
+    aiProvider: 'unavailable',
+  };
+}
+
+function restorePreferences(data: ParsedBackupV2) {
+  const settings = data.settings ?? readPreferences();
+  if (settings === null) return;
+  const restored = data.settings ?? { ...settings, autoRunEntityExtraction: false };
+  writePersistedRaw(SETTINGS_KEYS.settings, JSON.stringify(restored));
 }
 const commitBackup = (data: ParsedBackupV2): void => {
   restorePreferences(data);
@@ -89,6 +99,10 @@ const commitBackup = (data: ParsedBackupV2): void => {
   }
 };
 
+function readList(key: string) {
+  return JSON.parse(readPersistedRaw(key) || '[]');
+}
+
 /**
  * Gathers managed user data from persistent storage for export (no session secrets).
  */
@@ -99,18 +113,18 @@ export const exportAllData = (): string => {
   };
 
   try {
-    data.settings = exportPreferences(JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}'));
+    data.settings = exportPreferences(readPreferences());
     data.libraryItems = Object.values(
       JSON.parse(readPersistedRaw(FAVORITES_KEYS.libraryItems) || '{}') as Record<
         string,
         LibraryItem
       >,
     );
-    data.uploaderFavorites = JSON.parse(readPersistedRaw(FAVORITES_KEYS.uploaderFavorites) || '[]');
-    data.userCollections = JSON.parse(readPersistedRaw(FAVORITES_KEYS.userCollections) || '[]');
-    data.scriptoriumWorksets = JSON.parse(readPersistedRaw(SCRIPTORIUM_KEY) || '[]');
-    data.searchHistory = JSON.parse(readPersistedRaw(SEARCH_KEYS.searchHistory) || '[]');
-    data.aiArchive = JSON.parse(readPersistedRaw(AI_ARCHIVE_KEY) || '[]');
+    data.uploaderFavorites = readList(FAVORITES_KEYS.uploaderFavorites);
+    data.userCollections = readList(FAVORITES_KEYS.userCollections);
+    data.scriptoriumWorksets = readList(SCRIPTORIUM_KEY);
+    data.searchHistory = readList(SEARCH_KEYS.searchHistory);
+    data.aiArchive = readList(AI_ARCHIVE_KEY);
     const lang = readPersistedRaw(I18N_KEYS.language);
     if (lang === 'en' || lang === 'de') {
       data.language = lang;
