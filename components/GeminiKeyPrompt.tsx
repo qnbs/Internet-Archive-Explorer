@@ -4,7 +4,7 @@ import React from 'react';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { settingsFocusSectionAtom } from '@/store/settingsNavigation';
 
 interface GeminiKeyPromptProps {
@@ -22,7 +22,7 @@ export const GeminiKeyPrompt: React.FC<GeminiKeyPromptProps> = ({
 }) => {
   const { t } = useLanguage();
   const { navigateTo } = useNavigation();
-  const hasKey = useAtomValue(hasGeminiApiKeyAtom);
+  const hasKey = useAtomValue(aiReadyAtom);
   const setFocusSection = useSetAtom(settingsFocusSectionAtom);
 
   if (hasKey && !forceShow) return null;

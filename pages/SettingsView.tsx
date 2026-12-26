@@ -14,8 +14,10 @@ import {
 } from '@/components/Icons';
 import { CacheManager } from '@/components/settings/CacheManager';
 import { GeminiModelSelector } from '@/components/settings/GeminiModelSelector';
+import { OpenRouterSettings } from '@/components/settings/OpenRouterSettings';
 import { PWAInstallManager } from '@/components/settings/PWAInstallManager';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
+import { FIELD } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { exportAllData, importData } from '@/services/dataService';
@@ -72,17 +74,17 @@ const SettingRow = <K extends keyof AppSettings>({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row justify-between sm:items-start py-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0">
+    <div className="flex flex-col lg:flex-row gap-3 justify-between lg:items-start py-4 border-b border-line last:border-b-0">
       <div className="mb-2 sm:mb-0 max-w-md">
-        <h4 id={labelId} className="font-semibold text-gray-900 dark:text-gray-200">
+        <h4 id={labelId} className="font-semibold text-ink">
           {label}
         </h4>
-        <p id={descriptionId} className="text-sm text-gray-500 dark:text-gray-400">
+        <p id={descriptionId} className="text-sm text-soft">
           {description}
         </p>
       </div>
       {/* FIX: Using 'renderControl' prop instead of 'children'. */}
-      <div className="flex-shrink-0 mt-2 sm:mt-0">
+      <div className="min-w-0 max-w-full mt-2 sm:mt-0">
         {renderControl(value, handleChange, {
           'aria-labelledby': labelId,
           'aria-describedby': descriptionId,
@@ -182,7 +184,10 @@ const NumberInput = ({
   <input
     type="number"
     value={value}
-    onChange={(e) => onChange(Number(e.target.value))}
+    onChange={(e) => {
+      if (e.currentTarget.validity.valid && e.currentTarget.value)
+        onChange(e.currentTarget.valueAsNumber);
+    }}
     min={1}
     max={100}
     className="w-20 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md p-2 text-sm focus:ring-accent-500 focus:border-accent-500"
@@ -294,23 +299,21 @@ const UISettingsPanel: React.FC = () => {
           <ColorPicker value={value} onChange={onChange} ariaProps={ariaProps} />
         )}
       />
-      <div className="flex flex-col sm:flex-row justify-between sm:items-start py-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex flex-col lg:flex-row gap-3 justify-between lg:items-start py-4 border-b border-line">
         <div className="mb-2 sm:mb-0 max-w-md">
-          <h4 id="theme-label" className="font-semibold text-gray-900 dark:text-gray-200">
+          <h4 id="theme-label" className="font-semibold text-ink">
             {t('settings:ui.theme')}
           </h4>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings:ui.themeDesc')}</p>
+          <p className="text-sm text-soft">{t('settings:ui.themeDesc')}</p>
         </div>
         <ThemeSelector ariaProps={{ 'aria-labelledby': 'theme-label' }} />
       </div>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center py-4">
         <div className="mb-2 sm:mb-0 max-w-md">
-          <h4 id="lang-label" className="font-semibold text-gray-900 dark:text-gray-200">
+          <h4 id="lang-label" className="font-semibold text-ink">
             {t('settings:ui.language')}
           </h4>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {t('settings:ui.languageDesc')}
-          </p>
+          <p className="text-sm text-soft">{t('settings:ui.languageDesc')}</p>
         </div>
         <LanguageSelector ariaProps={{ 'aria-labelledby': 'lang-label' }} />
       </div>
@@ -502,27 +505,59 @@ const ContentSettingsPanel: React.FC = () => {
 
 const AISettingsPanel: React.FC = () => {
   const { t } = useLanguage();
+  const settings = useAtomValue(settingsAtom);
+  const choose = useSetAtom(setSettingAtom);
+  const provider = settings.aiProvider === undefined ? 'gemini' : String(settings.aiProvider);
   return (
-    <div className="space-y-2">
-      <div className="py-4 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-200">
-          {t('settings:apiKey.title')}
-        </h3>
-        <p className="mt-1 mb-3 text-sm text-gray-500 dark:text-gray-400">
-          {t('settings:apiKey.description')}
-        </p>
-        <ApiKeyInput />
-      </div>
-
-      <SettingRow
-        settingKey="geminiModel"
-        label={t('settings:ai.geminiModel')}
-        description={t('settings:ai.geminiModelDesc')}
-        renderControl={(value, onChange, ariaProps) => (
-          <GeminiModelSelector value={value} onChange={onChange} ariaProps={ariaProps} />
+    <div className="space-y-3">
+      <label className="block font-bold" htmlFor="ai-provider">
+        {t('settings:provider.label')}
+      </label>
+      <select
+        id="ai-provider"
+        className={FIELD}
+        value={provider}
+        onChange={(event) => choose({ key: 'aiProvider', value: event.target.value })}
+      >
+        <option value="gemini">Google Gemini</option>
+        <option value="openrouter">OpenRouter</option>
+        {!['openrouter', 'gemini'].includes(provider) && (
+          <option value={provider} disabled>
+            {t('settings:provider.unsupported')}
+          </option>
         )}
-      />
+      </select>
+      {provider === 'openrouter' && <OpenRouterSettings />}
+      {provider === 'gemini' && (
+        <>
+          <div className="py-4 border-b border-line">
+            <h3 className="text-sm font-semibold text-ink">{t('settings:apiKey.title')}</h3>
+            <p className="mt-1 mb-3 text-sm text-soft">{t('settings:apiKey.description')}</p>
+            <ApiKeyInput />
+          </div>
 
+          <SettingRow
+            settingKey="geminiModel"
+            label={t('settings:ai.geminiModel')}
+            description={t('settings:ai.geminiModelDesc')}
+            renderControl={(value, onChange, ariaProps) => (
+              <GeminiModelSelector value={value} onChange={onChange} ariaProps={ariaProps} />
+            )}
+          />
+
+          <div className="pt-4 border-t border-line">
+            <details className="rounded-lg border border-line bg-page p-3">
+              <summary className="cursor-pointer text-sm font-semibold text-ink">
+                {t('settings:provider.google')}
+              </summary>
+              <p className="mt-2 text-sm text-soft">{t('settings:provider.googleHint')}</p>
+              <div className="mt-3">
+                <GoogleLoginButton />
+              </div>
+            </details>
+          </div>
+        </>
+      )}
       <SettingRow
         settingKey="enableAiFeatures"
         label={t('settings:ai.enableAiFeatures')}
@@ -580,20 +615,6 @@ const AISettingsPanel: React.FC = () => {
           />
         )}
       />
-
-      <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-        <details className="rounded-lg border border-gray-200 bg-gray-50/60 p-3 dark:border-gray-700 dark:bg-gray-800/40">
-          <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-gray-200">
-            Optional: Google OAuth (Gemini)
-          </summary>
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-            Nur nötig, wenn statt API-Key ein Google OAuth-Login verwendet werden soll.
-          </p>
-          <div className="mt-3">
-            <GoogleLoginButton />
-          </div>
-        </details>
-      </div>
     </div>
   );
 };
@@ -770,13 +791,9 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
         <h3 className="text-lg font-semibold text-gray-900 dark:text-white pt-2">
           {t('settings:data.backupAndRestore')}
         </h3>
-        <div className="py-4 border-b border-gray-200 dark:border-gray-700">
-          <h4 className="font-semibold text-gray-900 dark:text-gray-200 mb-2">
-            {t('settings:data.exportAll')}
-          </h4>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            {t('settings:data.exportAllDesc')}
-          </p>
+        <div className="py-4 border-b border-line">
+          <h4 className="font-semibold text-ink mb-2">{t('settings:data.exportAll')}</h4>
+          <p className="text-sm text-soft mb-4">{t('settings:data.exportAllDesc')}</p>
           <button
             onClick={handleExport}
             className="flex items-center space-x-2 px-4 py-2 text-sm font-semibold bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors"
@@ -786,12 +803,8 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
           </button>
         </div>
         <div className="py-4">
-          <h4 className="font-semibold text-gray-900 dark:text-gray-200 mb-2">
-            {t('settings:data.importAll')}
-          </h4>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-            {t('settings:data.importAllDesc')}
-          </p>
+          <h4 className="font-semibold text-ink mb-2">{t('settings:data.importAll')}</h4>
+          <p className="text-sm text-soft mb-4">{t('settings:data.importAllDesc')}</p>
           <label className="flex items-center space-x-2 px-4 py-2 text-sm font-semibold bg-accent-600 text-white rounded-md hover:bg-accent-700 transition-colors cursor-pointer">
             <UploadIcon />
             <span>{t('settings:data.importButton')}</span>
@@ -827,10 +840,8 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
               className="flex flex-col sm:flex-row items-start sm:items-center justify-between"
             >
               <div>
-                <h4 className="font-semibold text-gray-900 dark:text-gray-200">{action.name}</h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md">
-                  {t(action.descriptionKey)}
-                </p>
+                <h4 className="font-semibold text-ink">{action.name}</h4>
+                <p className="text-sm text-soft max-w-md">{t(action.descriptionKey)}</p>
               </div>
               <button
                 onClick={action.handler}
@@ -900,23 +911,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({ showConfirmation }) => {
   return (
     <div className="space-y-8 animate-page-fade-in">
       <header className="text-center">
-        <h1 className="text-4xl font-bold text-accent-600 dark:text-accent-400">
-          {t('settings:title')}
-        </h1>
-        <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">{t('settings:subtitle')}</p>
+        <h1 className="font-title text-3xl font-bold text-ink">{t('settings:title')}</h1>
+        <p className="mt-2 text-lg text-soft">{t('settings:subtitle')}</p>
       </header>
       <div className="flex flex-col md:flex-row gap-8">
         <aside className="md:w-1/4">
-          <nav className="space-y-2">
+          <nav className="grid gap-1 sm:grid-cols-2 md:grid-cols-1">
             {sections.map((section) => (
               <button
                 key={section.id}
+                aria-current={activeSection === section.id ? 'page' : undefined}
                 onClick={() => setActiveSection(section.id as SettingsSectionId)}
-                className={`w-full flex items-center space-x-3 p-3 rounded-lg text-left transition-colors ${
-                  activeSection === section.id
-                    ? 'bg-accent-700 text-white dark:bg-accent-600/40 dark:text-white'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50'
-                }`}
+                className="w-full flex items-center space-x-3 p-3 rounded-lg text-left text-ink hover:bg-raised aria-[current=page]:bg-label aria-[current=page]:text-label-ink aria-[current=page]:border-b-4 aria-[current=page]:border-stripe"
               >
                 {section.icon}
                 <span className="font-medium">{section.label}</span>
@@ -924,7 +930,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ showConfirmation }) => {
             ))}
           </nav>
         </aside>
-        <main className="flex-1 p-6 bg-white dark:bg-gray-800/60 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700/50">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 bg-raised rounded-lg border border-line">
           {renderSectionContent()}
         </main>
       </div>

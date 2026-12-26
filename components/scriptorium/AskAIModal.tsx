@@ -6,10 +6,11 @@ import { SparklesIcon } from '@/components/Icons';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { answerFromText } from '@/services/aiService';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import { AIGenerationType, type WorksetDocument } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { Spinner } from '../Spinner';
 import { FIELD, PRIMARY_ACTION } from '../ui/formStyles';
@@ -28,7 +29,7 @@ export const AskAIModal: React.FC<AskAIModalProps> = ({ textContent, document, o
   const [isLoading, setIsLoading] = useState(false);
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const hasGeminiKey = useAtomValue(hasGeminiApiKeyAtom);
+  const ready = useAtomValue(aiReadyAtom);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,10 +37,14 @@ export const AskAIModal: React.FC<AskAIModalProps> = ({ textContent, document, o
     setIsLoading(true);
     setAnswer('');
     try {
-      const result = await answerFromText(question, textContent, language);
+      let origin: AiOrigin | undefined;
+      const result = await answerFromText(question, textContent, language, (info) => {
+        origin = info;
+      });
       setAnswer(result);
       archiveAIGeneration(
         {
+          origin,
           type: AIGenerationType.Answer,
           content: result,
           language,
@@ -58,7 +63,7 @@ export const AskAIModal: React.FC<AskAIModalProps> = ({ textContent, document, o
 
   return (
     <Modal title={t('aiTools:askAboutText')} onClose={onClose}>
-      {!hasGeminiKey ? (
+      {!ready ? (
         <GeminiKeyPrompt onNavigate={onClose} />
       ) : (
         <div className="space-y-4">

@@ -13,8 +13,8 @@ const labels = {
   explore: /Entdecken|Explore/i,
   scriptorium: /Scriptorium/i,
   aiSection: /KI-Funktionen|AI Features/i,
-  save: /Validieren & Speichern|Validate & Save/i,
-  apiKeySaved: /Schlüssel gespeichert|Key saved/i,
+  save: /Format prüfen und speichern|Check format and save/i,
+  apiKeySaved: /^(Schlüssel gespeichert|Key saved)$/i,
   oauthOptional: /Optional:\s*Google OAuth/i,
   oauthLogin: /Mit Google anmelden|Sign in with Google/i,
 };
@@ -36,7 +36,7 @@ test('@smoke API-Key kann gespeichert werden', async ({ page }) => {
 
   const aiSectionButton = page.getByRole('button', { name: labels.aiSection });
   await aiSectionButton.click();
-  await expect(aiSectionButton).toHaveClass(/bg-accent-700|bg-accent-50|bg-accent-500\/20/);
+  await expect(aiSectionButton).toHaveAttribute('aria-current', 'page');
 
   const apiInput = page.locator('#gemini-api-key-input');
   const keyValue = 'AIzaSySmokeTestKey_1234567890';
@@ -51,11 +51,9 @@ test('@smoke API-Key kann gespeichert werden', async ({ page }) => {
   await page.reload();
   await openSettings(page);
   const aiSectionButtonAfterReload = page.getByRole('button', { name: labels.aiSection });
-  await expect(aiSectionButtonAfterReload).not.toHaveClass(/bg-accent-700/);
+  await expect(aiSectionButtonAfterReload).not.toHaveAttribute('aria-current', 'page');
   await aiSectionButtonAfterReload.click();
-  await expect(aiSectionButtonAfterReload).toHaveClass(
-    /bg-accent-700|bg-accent-50|bg-accent-500\/20/,
-  );
+  await expect(aiSectionButtonAfterReload).toHaveAttribute('aria-current', 'page');
   await expect(page.getByText(labels.apiKeySaved)).toBeVisible();
 });
 

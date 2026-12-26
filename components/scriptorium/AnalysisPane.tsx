@@ -1,5 +1,5 @@
 import React from 'react';
-import { CloseIcon } from '@/components/Icons';
+import { Modal } from '@/components/ui/Modal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import type { ExtractedEntities } from '@/types';
@@ -7,6 +7,7 @@ import { AILoadingIndicator } from '../AILoadingIndicator';
 
 interface AnalysisPaneProps {
   analysis: { type: 'summary' | 'entities'; data: string | ExtractedEntities } | null;
+  kind: 'summary' | 'entities';
   isAnalyzing: boolean;
   onClose: () => void;
 }
@@ -16,13 +17,13 @@ const EntitySection: React.FC<{ title: string; items: string[] }> = ({ title, it
   if (!items || items.length === 0) return null;
   return (
     <div>
-      <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">{title}</h4>
+      <h4 className="font-semibold text-ink mb-2">{title}</h4>
       <div className="flex flex-wrap gap-2">
         {items.map((e, i) => (
           <button
             key={`${title}-${i}`}
             onClick={() => searchAndGo(`"${e}"`)}
-            className="bg-gray-100 dark:bg-gray-700 hover:bg-accent-600 text-gray-800 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white text-xs font-medium px-2 py-1 rounded-full transition-colors"
+            className="min-h-11 bg-raised text-link text-sm font-medium px-3 py-2 rounded-md focus-visible:outline focus-visible:outline-board"
           >
             {e}
           </button>
@@ -32,22 +33,23 @@ const EntitySection: React.FC<{ title: string; items: string[] }> = ({ title, it
   );
 };
 
-export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzing, onClose }) => {
+export const AnalysisPane: React.FC<AnalysisPaneProps> = ({
+  analysis,
+  kind,
+  isAnalyzing,
+  onClose,
+}) => {
   const { t } = useLanguage();
 
   const renderContent = () => {
     if (isAnalyzing) {
-      return <AILoadingIndicator type="summary" />;
+      return <AILoadingIndicator type={kind} />;
     }
 
     if (!analysis) return null;
 
     if (analysis.type === 'summary') {
-      return (
-        <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
-          {analysis.data as string}
-        </p>
-      );
+      return <p className="text-ink text-sm leading-relaxed">{analysis.data as string}</p>;
     }
 
     if (analysis.type === 'entities') {
@@ -64,23 +66,13 @@ export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzin
   };
 
   return (
-    <div className="absolute inset-0 bg-raised z-10 p-4 animate-fade-in flex flex-col">
-      <div className="flex justify-between items-center mb-4 flex-shrink-0">
-        <h3 className="text-lg font-semibold text-accent-700 dark:text-accent-400">
-          {analysis?.type === 'summary'
-            ? t('aiTools:summary')
-            : t('scriptorium:reader.entityAnalysis')}
-        </h3>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('common:close')}
-          className="p-2.5 rounded-full text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700"
-        >
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="flex-grow overflow-y-auto pr-2">{renderContent()}</div>
-    </div>
+    <Modal
+      title={
+        kind === 'entities' ? t('scriptorium:reader.entityAnalysis') : t('aiTools:summaryTitle')
+      }
+      onClose={onClose}
+    >
+      <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">{renderContent()}</div>
+    </Modal>
   );
 };

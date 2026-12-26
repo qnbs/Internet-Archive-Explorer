@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DocumentReader } from '@/components/scriptorium/DocumentReader';
+import { WorkspacePanel } from '@/components/scriptorium/WorkspacePanel';
 import { getItemPlainText } from '@/services/archiveService';
 import { MediaType } from '@/types';
 
@@ -8,9 +9,10 @@ vi.mock('@/services/archiveService', () => ({
   getItemPlainText: vi.fn().mockResolvedValue('<script>alert(1)</script> plain'),
 }));
 
+const saveNote = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useWorksets', () => ({
   useWorksets: () => ({
-    updateDocumentNotes: vi.fn(),
+    updateDocumentNotes: saveNote,
   }),
 }));
 
@@ -21,7 +23,9 @@ vi.mock('@/hooks/useLanguage', () => ({
 }));
 
 vi.mock('@/components/scriptorium/AnalysisToolbar', () => ({
-  AnalysisToolbar: () => null,
+  AnalysisToolbar: ({ textContent }: { textContent: string }) => (
+    <button type="button">Analyze {textContent === 'First' ? 'First' : 'document'}</button>
+  ),
 }));
 
 vi.mock('@/components/scriptorium/DocumentSearchBar', () => ({
@@ -29,11 +33,20 @@ vi.mock('@/components/scriptorium/DocumentSearchBar', () => ({
 }));
 
 vi.mock('@/components/scriptorium/ResizablePanel', () => ({
-  ResizablePanel: ({ panelA }: { panelA: React.ReactNode }) => <div>{panelA}</div>,
+  ResizablePanel: ({ panelA, panelB }: { panelA: React.ReactNode; panelB: React.ReactNode }) => (
+    <div>
+      {panelA}
+      {panelB}
+    </div>
+  ),
 }));
 
 vi.mock('@/components/RichTextEditor', () => ({
-  RichTextEditor: () => null,
+  RichTextEditor: ({ onChange }: { onChange: (text: string) => void }) => (
+    <button type="button" onClick={() => onChange('Draft')}>
+      Edit note
+    </button>
+  ),
 }));
 
 describe('DocumentReader', () => {
@@ -65,4 +78,34 @@ it('offers another try when the text cannot be loaded', async () => {
   );
   fireEvent.click(await screen.findByRole('button', { name: 'common:retry' }));
   expect(await screen.findByText(/plain/)).toBeTruthy();
+});
+
+it('never offers the previous text to AI while the next document loads', async () => {
+  const book = {
+    identifier: 'a',
+    title: 'Doc',
+    publicdate: '2020',
+    mediatype: MediaType.Texts,
+    worksetId: 'w',
+    notes: '',
+  };
+  const next = { ...book, identifier: 'b' };
+  const workset = { id: 'w', name: 'Test', documents: [book, next] };
+  const view = (selectedDocument: typeof book) => (
+    <WorkspacePanel
+      workset={workset}
+      selectedDocument={selectedDocument}
+      onSelectDocument={vi.fn()}
+      onBack={vi.fn()}
+    />
+  );
+  vi.mocked(getItemPlainText)
+    .mockResolvedValueOnce('First')
+    .mockReturnValueOnce(new Promise(() => undefined));
+  const page = render(view(book));
+  expect(await screen.findByText('Analyze First')).toBeTruthy();
+  fireEvent.click(screen.getByText('Edit note'));
+  page.rerender(view(next));
+  expect(screen.queryByText('Analyze First')).toBeNull();
+  expect(saveNote).toHaveBeenCalledWith({ worksetId: 'w', documentId: 'a', notes: 'Draft' });
 });

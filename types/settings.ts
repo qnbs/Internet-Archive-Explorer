@@ -25,6 +25,8 @@ export interface AppSettings {
 
   enableAiFeatures: boolean;
   autoArchiveAI: boolean;
+  aiProvider?: string;
+  openRouterModel?: string;
   geminiModel: string;
   defaultAiTab: 'description' | 'ai';
   autoRunEntityExtraction: boolean;

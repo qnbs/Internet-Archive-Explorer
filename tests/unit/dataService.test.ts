@@ -99,3 +99,36 @@ describe('dataService import/export', () => {
     }
   });
 });
+
+it('does not export private or invalid preferences and preserves valid choices', () => {
+  persistStorage.writePersistedRaw(
+    SETTINGS_KEYS.settings,
+    JSON.stringify({
+      resultsPerPage: 0,
+      endpoint: 'https://example.invalid',
+      apiKey: 'private',
+      openRouterModel: '~lab/latest:free',
+    }),
+  );
+  expect(JSON.parse(exportAllData()).settings).toEqual({ openRouterModel: '~lab/latest:free' });
+});
+it('resets consent even when restoring a library alone', () => {
+  persistStorage.writePersistedRaw(
+    SETTINGS_KEYS.settings,
+    JSON.stringify({ resultsPerPage: 12, autoRunEntityExtraction: true }),
+  );
+  importData(JSON.stringify({ version: 2, libraryItems: [] }));
+  expect(JSON.parse(persistStorage.readPersistedRaw(SETTINGS_KEYS.settings) || '{}')).toEqual({
+    resultsPerPage: 12,
+    autoRunEntityExtraction: false,
+  });
+});
+
+it('restores a library with AI disabled if existing preference JSON is unreadable', () => {
+  persistStorage.writePersistedRaw(SETTINGS_KEYS.settings, '{');
+  importData(JSON.stringify({ version: 2, libraryItems: [sampleLibraryItem] }));
+  expect(JSON.parse(persistStorage.readPersistedRaw(SETTINGS_KEYS.settings) || '{}')).toMatchObject(
+    { autoRunEntityExtraction: false, enableAiFeatures: false },
+  );
+  expect(persistStorage.readPersistedRaw(FAVORITES_KEYS.libraryItems)).toContain('good-item');
+});

@@ -130,7 +130,7 @@
   "qRecRoom": "Was ist der Rec Room?",
   "aRecRoom": "Der Rec Room ist ein Hub für abspielbare Software aus den Archiven. Er konzentriert sich auf die umfangreiche Sammlung emulierter MS-DOS-Spiele, die Sie direkt in Ihrem Browser ohne Downloads spielen können.",
   "qStoryteller": "Was ist der Geschichtenerzähler?",
-  "aStoryteller": "Dies ist eine experimentelle Funktion, die von Gemini AI unterstützt wird. Sie können ein Thema oder eine kreative Anregung geben, und die KI generiert eine kurze, originelle Geschichte, die vom Geist des Internet Archive inspiriert ist.",
+  "aStoryteller": "Gib ein Thema oder eine Idee ein. Wenn du die Geschichte startest, sendet die App deinen Text an den ausgewählten KI-Anbieter.",
 
   "qLibrary": "Was ist 'Meine Bibliothek'?",
   "aLibrary": "<strong>Meine Bibliothek</strong> ist Ihr persönlicher Bereich zur Kuratierung von Inhalten. Wenn Sie einen Eintrag favorisieren (indem Sie auf das Sternsymbol klicken), wird er hier hinzugefügt. Die Bibliothek verwendet auf größeren Bildschirmen ein Drei-Fenster-Layout: eine Seitenleiste zum Filtern nach Ihren Sammlungen und Tags, eine zentrale Liste Ihrer Einträge und ein Detailfenster zum Anzeigen von Notizen und Metadaten.",
@@ -144,7 +144,7 @@
   "qWorksets": "Wie verwende ich Worksets?",
   "aWorksets": "Vom Scriptorium-Hub aus können Sie neue Worksets erstellen (z. B. 'Meine Romanrecherche'). Sobald Sie ein Workset öffnen, können Sie Textdokumente durch Durchsuchen des Archivs hinzufügen. Alle Ihre Worksets und deren Inhalte werden lokal in Ihrem Browser gespeichert.",
   "qReaderAi": "Was sind die KI-Werkzeuge im Dokumentenleser?",
-  "aReaderAi": "Wenn Sie ein Dokument in einem Workset öffnen, haben Sie Zugriff auf Werkzeuge, die von Googles Gemini-KI unterstützt werden. Sie können:<ul><li><strong>Zusammenfassen:</strong> Eine prägnante Zusammenfassung des Textes erstellen.</li><li><strong>Entitäten extrahieren:</strong> Wichtige Personen, Orte und Organisationen identifizieren.</li><li><strong>Frage stellen:</strong> Eine Frage zum Text stellen und eine auf dem Inhalt basierende Antwort erhalten.</li></ul>Der Dokumentenleser verfügt außerdem über eine anpassbare Zwei-Fenster-Ansicht mit einem einfachen Texteditor zum Erstellen von dauerhaften Notizen.",
+  "aReaderAi": "Im Reader kannst du Notizen schreiben und den Text durchsuchen. Für eine Zusammenfassung, eine Frage zum Text oder eine Liste von Personen und Orten wählst du in den Einstellungen Gemini oder OpenRouter. Eine Analyse sendet Text an den gewählten Anbieter. Für die Liste braucht dein Modell strukturierte Ausgaben. Auf kleinen Bildschirmen wechselst du zwischen Text und Notizen.",
 
   "qUploaderProfile": "Was sind die Profilseiten von Mitwirkenden?",
   "aUploaderProfile": "Jeder Uploader und Ersteller hat eine detaillierte Profilseite. Der Inhalt ist in Tabs organisiert: 'Uploads' zeigt alle Beiträge mit leistungsstarken Filter- und Sortiersteuerungen. Andere Tabs wie 'Bewertungen', 'Sammlungen' und 'Favoriten' erscheinen dynamisch, wenn der Mitwirkende diese Art von Inhalt hat, und bieten eine umfassende Ansicht seiner Aktivitäten.",

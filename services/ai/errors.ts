@@ -1,4 +1,7 @@
 export type AiErrorCode =
+  | 'CAPABILITY'
+  | 'PRICE'
+  | 'CONTEXT'
   | 'DISABLED'
   | 'CANCELLED'
   | 'NO_API_KEY'

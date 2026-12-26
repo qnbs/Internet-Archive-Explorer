@@ -107,7 +107,14 @@ export const setSettingAtom = atom(
   null,
   (get, set, { key, value }: { key: keyof AppSettings; value: AppSettings[keyof AppSettings] }) => {
     const currentSettings = get(settingsAtom);
-    set(settingsAtom, { ...currentSettings, [key]: value });
+    const update = { ...currentSettings, [key]: value };
+    if (
+      ['aiProvider', 'geminiModel', 'openRouterModel'].includes(key) &&
+      value !== currentSettings[key]
+    ) {
+      update.autoRunEntityExtraction = false;
+    }
+    set(settingsAtom, update);
   },
 );
 

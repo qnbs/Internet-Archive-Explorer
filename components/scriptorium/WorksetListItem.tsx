@@ -69,7 +69,7 @@ export const WorksetListItem: React.FC<WorksetListItemProps> = ({
           </p>
         )}
         <p className="text-sm text-gray-400">
-          {t('scriptorium.documentCount', { count: workset.documents.length })}
+          {t('scriptorium:documentCount', { count: workset.documents.length })}
         </p>
       </div>
       <div className="flex items-center space-x-1">

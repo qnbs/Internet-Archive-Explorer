@@ -36,11 +36,14 @@ export const setStoredOAuthToken = (
     scope,
     secure: true,
   };
-  invalidateAiSession();
   inMemoryToken = token;
-  const session = getSessionStorage();
-  session?.setItem(GEMINI_OAUTH_STORAGE_KEY, JSON.stringify(token));
-  getLocalStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
+  try {
+    const session = getSessionStorage();
+    session?.setItem(GEMINI_OAUTH_STORAGE_KEY, JSON.stringify(token));
+    getLocalStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
+  } finally {
+    invalidateAiSession();
+  }
 };
 
 export const getStoredOAuthTokenMeta = (): StoredOAuthToken | null => {
@@ -76,8 +79,11 @@ export const getValidAccessToken = (): string | null =>
   getStoredOAuthTokenMeta()?.accessToken ?? null;
 
 export const clearStoredOAuthToken = () => {
-  invalidateAiSession();
   inMemoryToken = null;
-  getSessionStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
-  getLocalStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
+  try {
+    getSessionStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
+    getLocalStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
+  } finally {
+    invalidateAiSession();
+  }
 };

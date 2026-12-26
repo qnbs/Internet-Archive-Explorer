@@ -1,11 +1,13 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { useToast } from '@/contexts/ToastContext';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { organizeLibraryItems } from '@/services/aiService';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import {
   addItemsToCollectionAtom,
@@ -14,10 +16,10 @@ import {
   libraryItemsAtom,
   userCollectionsAtom,
 } from '@/store/favorites';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { MagicOrganizeResult } from '@/types';
 import { AIGenerationType as AIGenEnum } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { AILoadingIndicator } from '../AILoadingIndicator';
 import { PRIMARY_ACTION } from '../ui/formStyles';
@@ -37,7 +39,7 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = ({
   onToggle,
 }) => (
   <div>
-    <h3 className="mb-2 font-semibold text-gray-700 dark:text-gray-300">{title}</h3>
+    <h3 className="mb-2 font-semibold text-ink">{title}</h3>
     <div className="flex flex-wrap gap-2">
       {suggestions.map((suggestion) => (
         <button
@@ -45,7 +47,7 @@ const SuggestionGroup: React.FC<SuggestionGroupProps> = ({
           key={suggestion}
           onClick={() => onToggle(suggestion)}
           aria-pressed={selected.has(suggestion)}
-          className={`min-h-9 rounded-full border-2 px-3 py-1 text-sm transition-colors ${selected.has(suggestion) ? 'border-accent-600 bg-accent-500/20 text-accent-800 dark:border-accent-500 dark:text-accent-100' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-gray-600 dark:text-gray-300'}`}
+          className="min-h-11 rounded-md border-2 border-edge text-ink px-3 py-1 text-sm hover:border-board aria-pressed:bg-label aria-pressed:text-label-ink focus-visible:outline focus-visible:outline-board"
         >
           {suggestion}
         </button>
@@ -69,33 +71,41 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   const { addToast } = useToast();
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const hasGeminiKey = useAtomValue(hasGeminiApiKeyAtom);
+  const ready = useAtomValue(aiReadyAtom);
 
   const [suggestions, setSuggestions] = useState<MagicOrganizeResult | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { pending: isLoading, run } = useAiOperation();
   const [error, setError] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [selectedCollections, setSelectedCollections] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const ask = () => {
+    if (isLoading || !ready) return;
+
+    setError(null);
     const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
 
     if (itemsToOrganize.length === 0) {
-      setError('No items selected for organization.');
-      setIsLoading(false);
+      setError(t('settings:provider.empty'));
+
       return;
     }
 
-    if (!hasGeminiKey) {
-      setIsLoading(false);
-      return;
-    }
-
-    organizeLibraryItems(
-      itemsToOrganize.map((item) => ({ title: item.title, description: item.creator?.toString() })),
-      language,
-    )
-      .then((res) => {
+    let origin: AiOrigin | undefined;
+    void run(
+      (signal) =>
+        organizeLibraryItems(
+          itemsToOrganize.map((item) => ({
+            title: item.title,
+            description: item.creator?.toString(),
+          })),
+          language,
+          (info) => {
+            origin = info;
+          },
+          signal,
+        ),
+      (res) => {
         setSuggestions(res);
         setSelectedTags(new Set(res.tags));
         setSelectedCollections(new Set(res.collections));
@@ -103,6 +113,7 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
         // Archive the generation
         archiveAIGeneration(
           {
+            origin,
             type: AIGenEnum.MagicOrganize,
             content: res,
             language,
@@ -112,10 +123,10 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
           addAIEntry,
           autoArchive,
         );
-      })
-      .catch((err) => setError(formatAiError(err, t)))
-      .finally(() => setIsLoading(false));
-  }, [itemIds, allLibraryItems, language, t, addAIEntry, autoArchive, hasGeminiKey]);
+      },
+      (err) => setError(formatAiError(err, t)),
+    );
+  };
 
   const toggleSelection = (set: Set<string>, item: string) => {
     const newSet = new Set(set);
@@ -170,9 +181,26 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
       }
     >
       <div className="space-y-4">
-        {!hasGeminiKey && <GeminiKeyPrompt onNavigate={onClose} />}
-        {hasGeminiKey && isLoading && <AILoadingIndicator type="summary" />}
-        {error && <p className="text-center text-red-600 dark:text-red-400">{error}</p>}
+        {!ready && <GeminiKeyPrompt onNavigate={onClose} />}
+        {ready && !suggestions && (
+          <div className="space-y-3">
+            <p>{t('settings:provider.share')}</p>
+            <button
+              type="button"
+              className={PRIMARY_ACTION + ' aria-disabled:opacity-60'}
+              aria-disabled={isLoading}
+              onClick={ask}
+            >
+              {t('settings:provider.suggest')}
+            </button>
+          </div>
+        )}
+        {ready && isLoading && <AILoadingIndicator type="summary" />}
+        {error && (
+          <p role="alert" className="text-ink">
+            {error}
+          </p>
+        )}
         {suggestions && (
           <>
             <SuggestionGroup

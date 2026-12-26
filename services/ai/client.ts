@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { AiError } from './errors';
 import { parseJsonAnswer, stripReasoning } from './parse';
-import { geminiProvider } from './providers/gemini';
+import { adapters } from './registry';
 import { bindRequest } from './session';
 import type { AiJsonSchema, AiReply, AiRequest } from './types';
 
@@ -48,9 +48,16 @@ const send = async (request: AiRequest): Promise<AiReply> => {
   try {
     await waitForTurn(job.signal);
     if (job.signal.aborted) throw new AiError('CANCELLED');
-    const reply = await geminiProvider.send({ ...request, signal: job.signal }, job.model);
+    const reply = await adapters[job.provider].send({ ...request, signal: job.signal }, job.model);
     if (job.signal.aborted) throw new AiError('CANCELLED');
-    return validateReply(reply);
+    const result = validateReply(reply);
+    request.onReply?.({
+      provider: job.provider,
+      model: job.model,
+      actualModel: result.actualModel,
+      cost: result.cost,
+    });
+    return result;
   } finally {
     job.release();
   }

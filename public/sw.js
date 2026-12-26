@@ -394,6 +394,9 @@ self.addEventListener('sync', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  if (event.origin === self.location.origin && event.data?.type === 'CHECK_PRIVATE_FETCH') {
+    event.ports[0]?.postMessage('PRIVATE_FETCH_BYPASS');
+  }
   if (event.origin === self.location.origin && event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }

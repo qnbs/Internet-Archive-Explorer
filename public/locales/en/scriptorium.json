@@ -15,6 +15,7 @@
   "searchPlaceholder": "Search for texts to add...",
   "startTyping": "Start typing to search for documents.",
   "reader": {
+    "width": "Reading pane width",
     "notes": "My Notes",
     "notesPlaceholder": "Type your notes here...",
     "tabReader": "Reader",

@@ -91,6 +91,15 @@ export const AIArchiveDetailContent: React.FC<AIArchiveDetailContentProps> = ({
             timeStyle: 'short',
           })}
         </p>
+        {entry.origin && (
+          <p className="text-sm text-soft [overflow-wrap:anywhere]">
+            {entry.origin.provider} · {entry.origin.model}
+            {entry.origin.actualModel && entry.origin.actualModel !== entry.origin.model
+              ? ' → ' + entry.origin.actualModel
+              : ''}
+            {typeof entry.origin.cost === 'number' ? ' · ' + entry.origin.cost + ' USD' : ''}
+          </p>
+        )}
       </header>
       <Content entry={entry} />
       <Sources entry={entry} />

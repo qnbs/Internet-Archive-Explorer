@@ -1,11 +1,19 @@
-import React, { useCallback, useState } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
+import React, { useState } from 'react';
+import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { SparklesIcon, TagIcon } from '@/components/Icons';
+import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
+import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { extractEntities, getSummary } from '@/services/aiService';
-import type { ExtractedEntities, WorksetDocument } from '@/types';
+import { aiReadyAtom } from '@/store/aiAccess';
+import { addAIArchiveEntryAtom } from '@/store/aiArchive';
+import { autoArchiveAIAtom } from '@/store/settings';
+import type { ExtractedEntities, Language, WorksetDocument } from '@/types';
+import { AIGenerationType, type AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
-import { logger } from '@/utils/logger';
 import { AnalysisPane } from './AnalysisPane';
 import { AskAIModal } from './AskAIModal';
 
@@ -14,9 +22,27 @@ interface AnalysisToolbarProps {
   textContent: string;
 }
 
+async function analyze(
+  type: 'summary' | 'entities',
+  textContent: string,
+  language: Language,
+  signal: AbortSignal,
+) {
+  let origin: AiOrigin | undefined;
+  const received = (info: AiOrigin) => {
+    origin = info;
+  };
+  const summary = type === 'summary';
+  const data = summary
+    ? await getSummary(textContent, language, 'detailed', received, signal)
+    : await extractEntities(textContent, language, received, signal);
+  return { summary, origin, data };
+}
+
 export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, textContent }) => {
   const { t, language } = useLanguage();
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { pending: isAnalyzing, run, cancel } = useAiOperation();
+  const [kind, setKind] = useState<'summary' | 'entities'>('summary');
   const [analysis, setAnalysis] = useState<{
     type: 'summary' | 'entities';
     data: string | ExtractedEntities;
@@ -24,61 +50,77 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
   const [isAskModalOpen, setIsAskModalOpen] = useState(false);
   const { addToast } = useToast();
 
-  const handleAnalyze = useCallback(
-    async (type: 'summary' | 'entities') => {
-      setIsAnalyzing(true);
-      setAnalysis(null);
-      try {
-        if (type === 'summary') {
-          const result = await getSummary(textContent, language, 'detailed');
-          setAnalysis({ type: 'summary', data: result });
-        } else {
-          const result = await extractEntities(textContent, language);
-          setAnalysis({ type: 'entities', data: result });
-        }
-      } catch (error) {
-        logger.error(error);
-        addToast(
-          error instanceof Error ? formatAiError(error, t) : t('scriptorium:toast.analysisError'),
-          'error',
+  const ready = useAtomValue(aiReadyAtom);
+  const [setup, setSetup] = useState(false);
+  const archive = useSetAtom(addAIArchiveEntryAtom);
+  const autoArchive = useAtomValue(autoArchiveAIAtom);
+  function handleAnalyze(type: 'summary' | 'entities') {
+    if (!ready) {
+      setSetup(true);
+      return;
+    }
+    setKind(type);
+    setAnalysis(null);
+    void run(
+      (signal) => analyze(type, textContent, language, signal),
+      ({ summary, origin, data }) => {
+        setAnalysis({ type, data });
+        archiveAIGeneration(
+          {
+            type: summary ? AIGenerationType.Summary : AIGenerationType.Entities,
+            language,
+            source: document,
+            content: data,
+            origin,
+            prompt: summary ? JSON.stringify({ tone: 'detailed' }) : undefined,
+          },
+          archive,
+          autoArchive,
         );
-      } finally {
-        setIsAnalyzing(false);
-      }
-    },
-    [textContent, language, addToast, t],
-  );
+      },
+      (error) => addToast(formatAiError(error, t), 'error'),
+    );
+  }
 
   return (
     <>
-      <div className="flex items-center space-x-1">
+      <div className="flex shrink-0 items-center gap-1" aria-busy={isAnalyzing}>
         <button
           onClick={() => handleAnalyze('summary')}
-          className="p-2 rounded-full text-gray-600 dark:text-gray-400 hover:text-accent-400 hover:bg-accent-500/10"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
           title={t('aiTools:summaryTitle')}
         >
           <SparklesIcon className="w-5 h-5" />
         </button>
         <button
           onClick={() => handleAnalyze('entities')}
-          className="p-2 rounded-full text-gray-600 dark:text-gray-400 hover:text-accent-400 hover:bg-accent-500/10"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
           title={t('aiTools:entityAnalysisTitle')}
         >
           <TagIcon className="w-5 h-5" />
         </button>
         <button
           onClick={() => setIsAskModalOpen(true)}
-          className="px-3 py-1.5 text-sm font-semibold rounded-full text-accent-700 dark:text-accent-400 hover:bg-accent-500/10"
+          className="min-h-11 min-w-11 px-2 font-semibold rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
           title={t('aiTools:ask')}
         >
           {t('aiTools:ask')}
         </button>
       </div>
-      {analysis && (
+      {setup && (
+        <Modal title={t('settings:provider.label')} onClose={() => setSetup(false)}>
+          <GeminiKeyPrompt onNavigate={() => setSetup(false)} />
+        </Modal>
+      )}
+      {(analysis || isAnalyzing) && (
         <AnalysisPane
           analysis={analysis}
+          kind={kind}
           isAnalyzing={isAnalyzing}
-          onClose={() => setAnalysis(null)}
+          onClose={() => {
+            cancel();
+            setAnalysis(null);
+          }}
         />
       )}
       {isAskModalOpen && (

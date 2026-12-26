@@ -72,7 +72,11 @@ describe('DailyInsight', () => {
     expect(generateDailyHistoricalEvent).not.toHaveBeenCalled();
     fireEvent.click(ask() as HTMLElement);
     expect(await screen.findByText('All of them travel.')).toBeTruthy();
-    expect(generateDailyHistoricalEvent).toHaveBeenCalledWith(['A Trip to the Moon'], 'en');
+    expect(generateDailyHistoricalEvent).toHaveBeenCalledWith(
+      ['A Trip to the Moon'],
+      'en',
+      expect.any(Function),
+    );
   });
 
   it('keeps the focus while waiting, and then moves it to the answer', async () => {
