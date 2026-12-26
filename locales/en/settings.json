@@ -222,8 +222,8 @@
     "installButton": "Install",
     "installedButton": "App Installed",
     "resetAppTitle": "Reset App",
-    "resetAppDesc": "Clears the service worker cache and reloads the app from scratch. Use this to fix update or loading issues after a new version has been deployed.",
+    "resetAppDesc": "Reloads the app and clears its offline caches. Use this to recover from update or loading issues.",
     "resetAppButton": "Reset & Reload",
-    "resetAppConfirm": "This will unregister the service worker and clear all cached data. The page will reload immediately. Continue?"
+    "resetAppConfirm": "Remove this app’s service worker and offline caches, then reload the page?"
   }
 }

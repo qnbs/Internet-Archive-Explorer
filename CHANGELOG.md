@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - OpenRouter rechecks catalog pricing before generation and stops when the catalog reports an error or lists a model ID more than once (#119).
+- Resetting the app and updating its service worker preserve unrelated apps’ offline caches on the shared Pages origin (#41).
 
 ### Security
 

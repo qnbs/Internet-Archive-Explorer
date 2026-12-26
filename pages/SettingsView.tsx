@@ -24,6 +24,7 @@ import { exportAllData, importData } from '@/services/dataService';
 import type { AccentColor, AppSettings, ConfirmationOptions, Language, View } from '@/types';
 import { ACCENT_COLORS } from '@/utils/accentColors';
 import { logger } from '@/utils/logger';
+import { resetAppOfflineCache } from '@/utils/pwaReset';
 import {
   clearAIArchiveAtom,
   clearLibraryAtom,
@@ -638,29 +639,7 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
       confirmClass: 'bg-orange-600 hover:bg-orange-700 focus:ring-orange-500',
       onConfirm: async () => {
         try {
-          if ('serviceWorker' in navigator) {
-            const reg = await navigator.serviceWorker.getRegistration();
-            if (reg) {
-              // Ask the active SW to clear caches and unregister itself
-              const sw = reg.active || reg.waiting || reg.installing;
-              if (sw) {
-                await new Promise<void>((resolve) => {
-                  const channel = new MessageChannel();
-                  channel.port1.onmessage = () => resolve();
-                  sw.postMessage({ type: 'RESET_APP' }, [channel.port2]);
-                  // Fallback: resolve after 2s even if no reply
-                  setTimeout(resolve, 2000);
-                });
-              } else {
-                await reg.unregister();
-              }
-            }
-          }
-          // Clear any remaining caches from this thread as well
-          if ('caches' in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
+          await resetAppOfflineCache();
         } catch (err) {
           logger.error('[ResetApp]', err);
         } finally {
