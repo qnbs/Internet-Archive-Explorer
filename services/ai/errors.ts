@@ -1,4 +1,6 @@
 export type AiErrorCode =
+  | 'DISABLED'
+  | 'CANCELLED'
   | 'NO_API_KEY'
   | 'INVALID_KEY'
   | 'NO_ACCESS'
@@ -18,7 +20,11 @@ export type AiErrorCode =
 export class AiError extends Error {
   readonly code: AiErrorCode;
 
-  constructor(code: AiErrorCode, detail = code as string) {
+  constructor(
+    code: AiErrorCode,
+    detail = code as string,
+    readonly retryAfterMs: number | null = null,
+  ) {
     super(detail);
     this.name = 'AiError';
     this.code = code;

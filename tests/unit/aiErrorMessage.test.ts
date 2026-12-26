@@ -4,6 +4,8 @@ import { AiError, type AiErrorCode } from '@/services/ai/errors';
 import { formatAiError } from '@/utils/aiErrorMessage';
 
 const CODES: AiErrorCode[] = [
+  'DISABLED',
+  'CANCELLED',
   'NO_API_KEY',
   'INVALID_KEY',
   'NO_ACCESS',

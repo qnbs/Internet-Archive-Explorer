@@ -3,7 +3,7 @@
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
  * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
-const CACHE_VERSION = 'v17';
+const CACHE_VERSION = 'v18';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
 const CACHE_API = `ia-explorer-api-${CACHE_VERSION}`;
 const CACHE_IMAGES = `ia-explorer-images-${CACHE_VERSION}`;
@@ -352,13 +352,26 @@ const routeFetch = (event, request, url) => {
   return handleStaticStaleWhileRevalidate(event, request);
 };
 
+// Keep credentials, provider metadata and OAuth callbacks out of every cache strategy.
+const PRIVATE_ORIGINS = new Set([
+  'https://openrouter.ai',
+  'https://generativelanguage.googleapis.com',
+  'https://oauth2.googleapis.com',
+  'https://accounts.google.com',
+]);
+
+const isPrivateRequest = (request, url) =>
+  request.cache === 'no-store' ||
+  PRIVATE_ORIGINS.has(url.origin) ||
+  ['authorization', 'x-goog-api-key', 'x-api-key'].some((name) => request.headers?.has(name)) ||
+  ['code', 'state', 'error', 'access_token'].some((name) => url.searchParams.has(name));
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  if (request.method !== 'GET' || url.protocol.startsWith('chrome-extension')) {
-    return;
-  }
+  if (request.method !== 'GET' || url.protocol.startsWith('chrome-extension')) return;
+  if (isPrivateRequest(request, url)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(handleNavigate(event, request));

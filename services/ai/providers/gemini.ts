@@ -85,6 +85,12 @@ const authHeaders = (token: string | null): Record<string, string> => {
   return { 'x-goog-api-key': key };
 };
 
+function forgetRejectedToken(error: unknown, token: string | null) {
+  if (!token || !(error instanceof AiError)) return;
+  if (!['INVALID_KEY', 'NO_ACCESS'].includes(error.code)) return;
+  if (token === getValidAccessToken()) clearStoredOAuthToken();
+}
+
 export const geminiProvider: AiProvider = {
   send: async (request, model) => {
     const token = getValidAccessToken();
@@ -93,14 +99,13 @@ export const geminiProvider: AiProvider = {
       return toReply(
         await requestJson(`${API_BASE}/models/${encodeURIComponent(model)}:generateContent`, {
           method: 'POST',
+          signal: request.signal,
           headers,
           body: JSON.stringify(toBody(request)),
         }),
       );
     } catch (error) {
-      if (token && error instanceof AiError && ['INVALID_KEY', 'NO_ACCESS'].includes(error.code)) {
-        clearStoredOAuthToken();
-      }
+      if (!request.signal?.aborted) forgetRejectedToken(error, token);
       throw error;
     }
   },

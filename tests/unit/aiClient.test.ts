@@ -44,6 +44,12 @@ describe('request', () => {
     const { url, init } = sentRequest();
     expect(url).toMatch(/^https:\/\/generativelanguage\.googleapis\.com\//);
     expect(url).not.toContain(KEY);
+    expect([init?.cache, init?.redirect, init?.credentials, init?.referrerPolicy]).toEqual([
+      'no-store',
+      'error',
+      'omit',
+      'no-referrer',
+    ]);
     expect(init?.headers).toMatchObject({ 'x-goog-api-key': KEY });
   });
 
@@ -155,10 +161,10 @@ describe('failures', () => {
     await expect(story()).rejects.toMatchObject({ code: 'NETWORK' });
   });
 
-  it('repeats once if the service names a short waiting time', async () => {
+  it('never replays a generation even after a short Retry-After', async () => {
     fetchMock.mockImplementationOnce(async () => failure(429, '', { 'Retry-After': '0' }));
-    await expect(story()).resolves.toBe('Once upon a time');
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(story()).rejects.toMatchObject({ code: 'RATE_LIMIT' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('does not wait for a long time', async () => {
@@ -166,4 +172,37 @@ describe('failures', () => {
     await expect(story()).rejects.toMatchObject({ code: 'RATE_LIMIT' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+});
+
+it('does not send when AI is disabled', async () => {
+  getDefaultStore().set(settingsAtom, { ...defaultSettings, enableAiFeatures: false });
+  await expect(story()).rejects.toMatchObject({ code: 'DISABLED' });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+it('does not let parseable but truncated JSON change the library', async () => {
+  fetchMock.mockResolvedValue(answer('{"recommendations":["a"]}', 'MAX_TOKENS'));
+  await expect(recommendGames('space', [{ identifier: 'a', title: 'A' }])).rejects.toMatchObject({
+    code: 'TRUNCATED',
+  });
+});
+
+it('cancels a queued job even if the original model is restored', async () => {
+  const pending = story();
+  useModel('gemini-9-other');
+  useModel(defaultSettings.geminiModel);
+  await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('ignores a body that arrives after sign-out', async () => {
+  const { clearGeminiApiKey } = await import('@/services/geminiApiKeyStorage');
+  const response = answer('late');
+  const original = response.text.bind(response);
+  vi.spyOn(response, 'text').mockImplementation(async () => {
+    clearGeminiApiKey();
+    return original();
+  });
+  fetchMock.mockResolvedValue(response);
+  await expect(story()).rejects.toMatchObject({ code: 'CANCELLED' });
+  expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
 });

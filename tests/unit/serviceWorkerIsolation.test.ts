@@ -22,6 +22,7 @@ describe('service worker origin isolation', () => {
       'ia-explorer-api-v13',
       'ia-explorer-images-v13',
       'ia-explorer-static-v13',
+      'ia-explorer-static-v17',
       `ia-explorer-shell-${currentVersion}`,
       `ia-explorer-api-${currentVersion}`,
       `ia-explorer-images-${currentVersion}`,
@@ -62,6 +63,7 @@ describe('service worker origin isolation', () => {
       'ia-explorer-images-v13',
       'ia-explorer-shell-v13',
       'ia-explorer-static-v13',
+      'ia-explorer-static-v17',
     ]);
   });
 

@@ -84,6 +84,8 @@
     "archiveNoText": "There is no readable text for this find."
   },
   "aiErrors": {
+    "disabled": "AI is off. You can turn it on in settings.",
+    "cancelled": "The request was cancelled.",
     "invalidKey": "The AI service did not accept your key. Check it in the settings.",
     "noAccess": "Your key may not use this model. Choose another model in the settings.",
     "modelNotFound": "The chosen model no longer exists. Choose another one in the settings.",
