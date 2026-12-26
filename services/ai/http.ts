@@ -2,9 +2,6 @@ import { AiError, type AiErrorCode } from './errors';
 
 /** Reasoning models can think for a while before the first character arrives. */
 const TIMEOUT_MS = 90_000;
-const MAX_WAIT_MS = 15_000;
-const REPEATABLE: ReadonlySet<number> = new Set([429, 502, 503]);
-
 const CODES: Readonly<Record<number, AiErrorCode>> = {
   401: 'INVALID_KEY',
   402: 'QUOTA',
@@ -37,21 +34,45 @@ const parseRetryAfter = (value: string | null): number | null => {
   return Number.isNaN(ms) ? null : Math.max(0, ms);
 };
 
-/** The time limit covers the whole answer: some services send headers early and the text much later. */
-const fetchAnswer = async (url: string, init: RequestInit): Promise<HttpAnswer> => {
+function requestDeadline(signal?: AbortSignal | null) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const cancel = () => controller.abort();
+  if (signal?.aborted) throw new AiError('CANCELLED');
+  signal?.addEventListener('abort', cancel, { once: true });
+  const timer = setTimeout(cancel, TIMEOUT_MS);
+  return {
+    signal: controller.signal,
+    release() {
+      signal?.removeEventListener('abort', cancel);
+      clearTimeout(timer);
+    },
+  };
+}
+
+/** The deadline covers the body as well as the headers. */
+const fetchAnswer = async (url: string, init: RequestInit): Promise<HttpAnswer> => {
+  const deadline = requestDeadline(init.signal);
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal });
+    const response = await fetch(url, {
+      ...init,
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+      signal: deadline.signal,
+    });
+    const body = parseBody(await response.text());
+    deadline.signal.throwIfAborted();
     return {
       status: response.status,
       retryAfterMs: parseRetryAfter(response.headers.get('Retry-After')),
-      body: parseBody(await response.text()),
+      body,
     };
   } catch {
-    throw new AiError(controller.signal.aborted ? 'TIMEOUT' : 'NETWORK');
+    if (init.signal?.aborted) throw new AiError('CANCELLED');
+    throw new AiError(deadline.signal.aborted ? 'TIMEOUT' : 'NETWORK');
   } finally {
-    clearTimeout(timer);
+    deadline.release();
   }
 };
 
@@ -68,26 +89,12 @@ const codeFor = (status: number, message: string): AiErrorCode => {
   return CODES[status] ?? (status >= 500 ? 'UNAVAILABLE' : 'UNKNOWN');
 };
 
-const toError = ({ status, body }: HttpAnswer): AiError =>
-  new AiError(codeFor(status, messageOf(body)), `HTTP ${status}`);
+const toError = ({ status, body, retryAfterMs }: HttpAnswer): AiError =>
+  new AiError(codeFor(status, messageOf(body)), `HTTP ${status}`, retryAfterMs);
 
-/** How long to wait before the one repetition, or null if there should be none. */
-const repeatDelay = ({ status, retryAfterMs }: HttpAnswer): number | null =>
-  REPEATABLE.has(status) && retryAfterMs !== null && retryAfterMs <= MAX_WAIT_MS
-    ? retryAfterMs
-    : null;
-
-/**
- * Sends a request and returns the parsed answer. It repeats once, and only if the
- * service itself names a short waiting time.
- */
+/** Never replay an inference or single-use code. The caller decides when to try again. */
 export const requestJson = async (url: string, init: RequestInit): Promise<unknown> => {
-  let answer = await fetchAnswer(url, init);
-  const delay = repeatDelay(answer);
-  if (delay !== null) {
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    answer = await fetchAnswer(url, init);
-  }
+  const answer = await fetchAnswer(url, init);
   if (answer.status < 200 || answer.status >= 300) throw toError(answer);
   return answer.body;
 };

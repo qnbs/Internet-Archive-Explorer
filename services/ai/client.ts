@@ -1,30 +1,59 @@
-import { getDefaultStore } from 'jotai';
 import type { z } from 'zod';
-import { resolveGeminiModel, settingsAtom } from '@/store/settings';
 import { AiError } from './errors';
 import { parseJsonAnswer, stripReasoning } from './parse';
 import { geminiProvider } from './providers/gemini';
+import { bindRequest } from './session';
 import type { AiJsonSchema, AiReply, AiRequest } from './types';
 
 const MIN_INTERVAL_MS = 300;
-let nextStart = 0;
+let lastStart = 0;
 
-/** Keeps a short distance between requests, also when several start at once. */
-const waitForTurn = async (): Promise<void> => {
-  const start = Math.max(Date.now(), nextStart);
-  nextStart = start + MIN_INTERVAL_MS;
-  const delay = start - Date.now();
-  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
-};
+function pause(delay: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const cancel = () => {
+      clearTimeout(timer);
+      reject(new AiError('CANCELLED'));
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    }, delay);
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
 
-const send = async (request: AiRequest): Promise<AiReply> => {
-  await waitForTurn();
-  const model = resolveGeminiModel(getDefaultStore().get(settingsAtom)?.geminiModel);
-  const reply = await geminiProvider.send(request, model);
+/** Cancelled jobs leave no reserved slots behind. */
+async function waitForTurn(signal: AbortSignal) {
+  while (!signal.aborted) {
+    const now = Date.now();
+    const delay = MIN_INTERVAL_MS - (now - lastStart);
+    if (delay <= 0 || delay > MIN_INTERVAL_MS) {
+      lastStart = now;
+      return;
+    }
+    await pause(delay, signal);
+  }
+  throw new AiError('CANCELLED');
+}
+
+function validateReply(reply: AiReply): AiReply {
   if (reply.finish === 'blocked') throw new AiError('BLOCKED');
   const text = stripReasoning(reply.text);
   if (!text) throw new AiError(reply.finish === 'truncated' ? 'TRUNCATED' : 'EMPTY');
   return { ...reply, text };
+}
+
+const send = async (request: AiRequest): Promise<AiReply> => {
+  const job = bindRequest(request.signal);
+  try {
+    await waitForTurn(job.signal);
+    if (job.signal.aborted) throw new AiError('CANCELLED');
+    const reply = await geminiProvider.send({ ...request, signal: job.signal }, job.model);
+    if (job.signal.aborted) throw new AiError('CANCELLED');
+    return validateReply(reply);
+  } finally {
+    job.release();
+  }
 };
 
 /** Asks the chosen model for text. An answer that was cut off ends with an ellipsis. */
@@ -39,9 +68,6 @@ export const generateJson = async <T>(
   expected: z.ZodType<T>,
 ): Promise<T> => {
   const { text, finish } = await send(request);
-  try {
-    return parseJsonAnswer(text, expected);
-  } catch (error) {
-    throw finish === 'truncated' ? new AiError('TRUNCATED') : error;
-  }
+  if (finish === 'truncated') throw new AiError('TRUNCATED');
+  return parseJsonAnswer(text, expected);
 };

@@ -3,6 +3,8 @@ import { AiError, type AiErrorCode } from '@/services/ai/errors';
 type TranslateFn = (key: string, params?: Record<string, string | number>) => string;
 
 const TEXT_KEYS: Readonly<Record<AiErrorCode, string>> = {
+  DISABLED: 'common:aiErrors.disabled',
+  CANCELLED: 'common:aiErrors.cancelled',
   NO_API_KEY: 'settings:apiKey.noKeyConfigured',
   INVALID_KEY: 'common:aiErrors.invalidKey',
   NO_ACCESS: 'common:aiErrors.noAccess',

@@ -1,3 +1,5 @@
+import { invalidateAiSession } from './ai/credentials';
+
 type StoredOAuthToken = {
   accessToken: string;
   expiresAt: number;
@@ -34,6 +36,7 @@ export const setStoredOAuthToken = (
     scope,
     secure: true,
   };
+  invalidateAiSession();
   inMemoryToken = token;
   const session = getSessionStorage();
   session?.setItem(GEMINI_OAUTH_STORAGE_KEY, JSON.stringify(token));
@@ -73,6 +76,7 @@ export const getValidAccessToken = (): string | null =>
   getStoredOAuthTokenMeta()?.accessToken ?? null;
 
 export const clearStoredOAuthToken = () => {
+  invalidateAiSession();
   inMemoryToken = null;
   getSessionStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);
   getLocalStorage()?.removeItem(GEMINI_OAUTH_STORAGE_KEY);

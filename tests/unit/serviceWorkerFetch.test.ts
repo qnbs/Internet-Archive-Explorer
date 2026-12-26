@@ -5,7 +5,12 @@ import { expect, it, vi } from 'vitest';
 const URL_OF_TEXT = 'https://archive.org/cors/book/book_djvu.txt';
 
 /** Sends one request through the real service worker. */
-const askWorker = async (answer: () => Promise<Response>, put = async () => undefined) => {
+const askWorker = async (
+  answer: () => Promise<Response>,
+  put = async () => undefined,
+  request: Partial<Request> = {},
+  open = vi.fn(),
+) => {
   const listeners = new Map<string, (event: object) => void>();
   const cache = { match: async () => undefined, keys: async () => [], delete: vi.fn(), put };
   runInNewContext(readFileSync('public/sw.js', 'utf8'), {
@@ -17,7 +22,12 @@ const askWorker = async (answer: () => Promise<Response>, put = async () => unde
     clearTimeout,
     console: { warn: vi.fn(), error: vi.fn() },
     fetch: answer,
-    caches: { open: async () => cache },
+    caches: {
+      open: async () => {
+        open();
+        return cache;
+      },
+    },
     self: {
       location: { origin: 'https://app.example' },
       registration: { scope: 'https://app.example/' },
@@ -28,7 +38,7 @@ const askWorker = async (answer: () => Promise<Response>, put = async () => unde
   let response: Promise<Response> | undefined;
   const background: Promise<unknown>[] = [];
   listeners.get('fetch')?.({
-    request: { url: URL_OF_TEXT, method: 'GET', mode: 'cors', destination: '' },
+    request: { url: URL_OF_TEXT, method: 'GET', mode: 'cors', destination: '', ...request },
     respondWith: (promise: Promise<Response>) => (response = promise),
     waitUntil: (promise: Promise<unknown>) => background.push(promise),
   });
@@ -55,4 +65,28 @@ it('says so when there is no connection', async () => {
   const response = await askWorker(() => Promise.reject(new TypeError('Failed to fetch')));
   expect(response?.status).toBe(503);
   expect(await response?.json()).toMatchObject({ error: 'offline' });
+});
+
+it.each([
+  'https://openrouter.ai/api/v1/key',
+  'https://openrouter.ai/api/v1/models',
+  'https://generativelanguage.googleapis.com/v1beta/models',
+  'https://oauth2.googleapis.com/token',
+  'https://app.example/?code=synthetic&state=test',
+])('leaves private requests entirely outside cache storage: %s', async (url) => {
+  const open = vi.fn();
+  const network = vi.fn(async () => new Response('{}'));
+  const response = await askWorker(network, undefined, { url }, open);
+  expect(open).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
+  expect(response).toBeUndefined();
+});
+
+it('never reuses authenticated responses across accounts or offline', async () => {
+  const open = vi.fn();
+  for (const identity of ['first', 'second', 'offline']) {
+    const headers = new Headers({ Authorization: identity });
+    await askWorker(async () => new Response('{}'), undefined, { headers }, open);
+  }
+  expect(open).not.toHaveBeenCalled();
 });

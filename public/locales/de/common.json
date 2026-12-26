@@ -84,6 +84,8 @@
     "archiveNoText": "Zu diesem Fund gibt es keinen lesbaren Text."
   },
   "aiErrors": {
+    "disabled": "KI ist ausgeschaltet. Du kannst sie in den Einstellungen aktivieren.",
+    "cancelled": "Die Anfrage wurde abgebrochen.",
     "invalidKey": "Der KI-Dienst hat deinen Schlüssel nicht angenommen. Prüfe ihn in den Einstellungen.",
     "noAccess": "Dein Schlüssel darf dieses Modell nicht nutzen. Wähle in den Einstellungen ein anderes.",
     "modelNotFound": "Das gewählte Modell gibt es nicht mehr. Wähle in den Einstellungen ein anderes.",

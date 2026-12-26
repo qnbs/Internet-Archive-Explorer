@@ -13,6 +13,7 @@ export interface AiImage {
 export interface AiRequest {
   /** What the model is and how it should answer. */
   system: string;
+  signal?: AbortSignal;
   prompt: string;
   image?: AiImage;
   /** Asks for JSON in this form. */
