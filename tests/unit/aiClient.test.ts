@@ -206,3 +206,29 @@ it('ignores a body that arrives after sign-out', async () => {
   await expect(story()).rejects.toMatchObject({ code: 'CANCELLED' });
   expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
 });
+
+it.each(['expired', 'broken'])(
+  'uses the key on the first request with stored token state %s',
+  async (state) => {
+    sessionStorage.setItem(
+      'gemini_oauth_token_v1',
+      state === 'expired' ? JSON.stringify({ expiresAt: 1 }) : '{',
+    );
+    await expect(story()).resolves.toBe('Once upon a time');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(new Headers(sentRequest().init?.headers).has('x-goog-api-key')).toBe(true);
+    expect(sessionStorage.getItem('gemini_oauth_token_v1')).toBeNull();
+  },
+);
+
+it('does not silently switch credentials if OAuth expires while waiting', async () => {
+  const { setStoredOAuthToken } = await import('@/services/geminiAuthStorage');
+  vi.useFakeTimers();
+  setStoredOAuthToken('synthetic', 120, 'test');
+  const pending = story();
+  vi.setSystemTime(Date.now() + 65000);
+  const check = expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+  await vi.advanceTimersByTimeAsync(500);
+  await check;
+  expect(fetchMock).not.toHaveBeenCalled();
+});

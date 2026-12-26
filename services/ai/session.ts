@@ -1,5 +1,6 @@
 import { getDefaultStore } from 'jotai';
 import { onGeminiApiKeyChange } from '@/services/geminiApiKeyStorage';
+import { getStoredOAuthTokenMeta } from '@/services/geminiAuthStorage';
 import { resolveGeminiModel, settingsAtom } from '@/store/settings';
 import { generation, invalidateAiSession } from './credentials';
 import { AiError } from './errors';
@@ -22,6 +23,8 @@ export function bindRequest(caller?: AbortSignal) {
   const model = resolveGeminiModel(settings.geminiModel);
   const controller = new AbortController();
   const cancel = () => controller.abort();
+  // Resolve expired or malformed OAuth storage before binding the credential generation.
+  getStoredOAuthTokenMeta();
   const session = generation.signal;
   if (caller?.aborted) throw new AiError('CANCELLED');
   session.addEventListener('abort', cancel, { once: true });
