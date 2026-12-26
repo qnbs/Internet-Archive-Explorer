@@ -84,6 +84,9 @@
     "archiveNoText": "Zu diesem Fund gibt es keinen lesbaren Text."
   },
   "aiErrors": {
+    "capability": "Dieses Modell unterstützt die Aufgabe nicht. Wähle ein anderes Modell.",
+    "context": "Der Inhalt ist für dieses Modell zu lang.",
+    "price": "Ein kostenloser Abruf ist nicht gesichert. Prüfe die Modellwahl.",
     "disabled": "KI ist ausgeschaltet. Du kannst sie in den Einstellungen aktivieren.",
     "cancelled": "Die Anfrage wurde abgebrochen.",
     "invalidKey": "Der KI-Dienst hat deinen Schlüssel nicht angenommen. Prüfe ihn in den Einstellungen.",

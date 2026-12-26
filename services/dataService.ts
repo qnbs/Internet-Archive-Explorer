@@ -10,6 +10,7 @@ import {
   BACKUP_CURRENT_VERSION,
   type ParsedBackupV2,
   parseBackupJson,
+  settingsSchema,
 } from '@/types/backupSchemas';
 import { logger } from '@/utils/logger';
 
@@ -103,7 +104,9 @@ export const exportAllData = (): string => {
   };
 
   try {
-    data.settings = JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}');
+    data.settings = settingsSchema.parse(
+      JSON.parse(readPersistedRaw(SETTINGS_KEYS.settings) || '{}'),
+    );
     data.libraryItems = Object.values(
       JSON.parse(readPersistedRaw(FAVORITES_KEYS.libraryItems) || '{}') as Record<
         string,

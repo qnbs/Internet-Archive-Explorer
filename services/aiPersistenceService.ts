@@ -1,4 +1,7 @@
+import { getDefaultStore } from 'jotai';
 import { v4 as uuidv4 } from 'uuid';
+import { aiSelectionAtom } from '@/store/aiAccess';
+import { autoArchiveAIAtom } from '@/store/settings';
 import type {
   AIArchiveEntry,
   AIGenerationType,
@@ -9,6 +12,13 @@ import type {
 
 // This service is now the single source of truth for retrieving and persisting AI generations.
 // It reads from and writes to the global `aiArchiveAtom` via arguments passed from components.
+
+export function matchesRoute(entry: AIArchiveEntry) {
+  const current = getDefaultStore().get(aiSelectionAtom);
+  if (!current) return false;
+  if (!entry.origin) return current.provider === 'gemini' && entry.type === 'dailyInsight';
+  return current.model === entry.origin.model && current.provider === entry.origin.provider;
+}
 
 // --- Read operations (used as a cache) ---
 
@@ -26,45 +36,41 @@ export const findArchivedDailyInsight = (
   const found = archive.find(
     (entry) =>
       entry.type === 'dailyInsight' &&
+      matchesRoute(entry) &&
       entry.language === language &&
       new Date(entry.timestamp).toDateString() === today,
   );
   return (found?.content as string) || null;
 };
 
-/**
- * Finds a previously generated analysis for a specific Internet Archive item.
- * @param identifier The item identifier.
- * @param type The type of analysis (e.g., 'summary', 'entities').
- * @param archive The full AI archive array.
- * @param options Additional options to match, like the summary tone.
- * @returns The found analysis data, or null.
- */
-export const findArchivedItemAnalysis = <T>(
-  identifier: string,
-  type: AIGenerationType,
-  archive: AIArchiveEntry[],
-  options?: Record<string, unknown>,
-): T | null => {
-  const found = archive.find((entry) => {
-    if (entry.type !== type || entry.source?.identifier !== identifier) {
-      return false;
-    }
-    // If options are provided, check if the prompt matches.
-    // This is a simple way to check for things like summary tone.
-    if (options) {
-      try {
-        const promptData = JSON.parse(entry.prompt || '{}') as Record<string, unknown>;
-        return Object.entries(options).every(([key, value]) => promptData[key] === value);
-      } catch {
-        return false;
-      }
-    }
-    return true;
-  });
+interface AnalysisQuery {
+  identifier: string;
+  type: AIGenerationType;
+  language: Language;
+  options?: Record<string, unknown>;
+}
 
+function matchingOptions(entry: AIArchiveEntry, options: AnalysisQuery['options']) {
+  if (!options) return true;
+  try {
+    const recorded = JSON.parse(entry.prompt ?? '{}');
+    return Object.entries(options).every(([key, value]) => recorded[key] === value);
+  } catch {
+    return false;
+  }
+}
+
+export function findArchivedItemAnalysis<T>(
+  archive: AIArchiveEntry[],
+  query: AnalysisQuery,
+): T | null {
+  const found = archive.find((entry) => {
+    if (entry.language !== query.language || entry.type !== query.type) return false;
+    if (entry.source?.identifier !== query.identifier) return false;
+    return matchesRoute(entry) && matchingOptions(entry, query.options);
+  });
   return (found?.content as T) || null;
-};
+}
 
 // --- Write operations (archiving new generations) ---
 
@@ -80,7 +86,7 @@ export const archiveAIGeneration = (
   addEntry: (entry: AIArchiveEntry) => void,
   autoArchive: boolean,
 ): void => {
-  if (!autoArchive) return;
+  if (!autoArchive || !getDefaultStore().get(autoArchiveAIAtom)) return;
 
   const newEntry: AIArchiveEntry = {
     ...data,
@@ -94,23 +100,26 @@ export const archiveAIGeneration = (
     newEntry.tags.push(data.source.mediatype);
   }
 
+  addContentTags(newEntry);
+  newEntry.tags = [...new Set(newEntry.tags)];
+  addEntry(newEntry);
+};
+
+function addContentTags(data: AIArchiveEntry) {
+  if (typeof data.content !== 'object' || !data.content) return;
   // For entities, auto-add the first few entities as tags
-  if (data.type === 'entities' && typeof data.content === 'object' && data.content) {
+  if (data.type === 'entities') {
     const entities = data.content as ExtractedEntities;
     const entityTags = [...entities.people, ...entities.organizations, ...entities.places]
       .slice(0, 3) // Take the first 3 prominent entities
       .map((e) => e.toLowerCase());
-    newEntry.tags.push(...entityTags);
+    data.tags.push(...entityTags);
   }
 
   // For Magic Organize, auto-add the suggested tags as entry tags
-  if (data.type === 'magicOrganize' && typeof data.content === 'object' && data.content) {
+  if (data.type === 'magicOrganize') {
     const suggestions = data.content as MagicOrganizeResult;
     const suggestionTags = suggestions.tags.slice(0, 5).map((t) => t.toLowerCase());
-    newEntry.tags.push(...suggestionTags);
+    data.tags.push(...suggestionTags);
   }
-
-  newEntry.tags = [...new Set(newEntry.tags)]; // Ensure unique tags
-
-  addEntry(newEntry);
-};
+}

@@ -17,6 +17,7 @@ import {
   type ImageAnalysisResult,
   MediaType,
 } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { findBestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { logger } from '@/utils/logger';
@@ -196,17 +197,17 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   useEffect(() => {
     if (!metadata || !enableAiFeatures || hasCheckedCache) return;
 
-    const archivedAnalysis = findArchivedItemAnalysis<ImageAnalysisResult>(
-      item.identifier,
-      AIGenerationType.ImageAnalysis,
-      aiArchive,
-    );
+    const archivedAnalysis = findArchivedItemAnalysis<ImageAnalysisResult>(aiArchive, {
+      identifier: item.identifier,
+      type: AIGenerationType.ImageAnalysis,
+      language,
+    });
     if (archivedAnalysis) {
       setAnalysisResult(archivedAnalysis);
       setIsAiPanelOpen(true);
     }
     setHasCheckedCache(true);
-  }, [metadata, item.identifier, aiArchive, enableAiFeatures, hasCheckedCache]);
+  }, [metadata, item.identifier, aiArchive, language, enableAiFeatures, hasCheckedCache]);
 
   const handleAnalyze = async () => {
     if (isAnalyzing || analysisResult) return;
@@ -216,15 +217,13 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
 
     try {
       const { base64, mimeType } = await urlToBase64(imageUrl, item.identifier);
-      const result = await analyzeImage(base64, mimeType, language);
+      let origin: AiOrigin | undefined;
+      const result = await analyzeImage(base64, mimeType, language, (info) => {
+        origin = info;
+      });
       setAnalysisResult(result);
       archiveAIGeneration(
-        {
-          type: AIGenerationType.ImageAnalysis,
-          content: result,
-          language,
-          source: item,
-        },
+        { origin, type: AIGenerationType.ImageAnalysis, content: result, language, source: item },
         addAIEntry,
         autoArchive,
       );
@@ -240,10 +239,14 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   const handleAskFollowUp = async (question: string): Promise<string | null> => {
     try {
       const { base64, mimeType } = await urlToBase64(imageUrl, item.identifier);
-      const answer = await askAboutImage(base64, mimeType, question, language);
+      let origin: AiOrigin | undefined;
+      const answer = await askAboutImage({ data: base64, mimeType }, question, language, (info) => {
+        origin = info;
+      });
 
       archiveAIGeneration(
         {
+          origin,
           type: AIGenerationType.Answer,
           content: answer,
           language,

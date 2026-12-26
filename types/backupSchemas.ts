@@ -65,7 +65,65 @@ export const worksetSchema = z.object({
   documents: z.array(worksetDocumentSchema).max(500),
 });
 
-const settingsSchema = z.record(z.string(), z.unknown());
+// Backups can restore preferences, never credentials, endpoints or permission to send text.
+const modelId = z
+  .string()
+  .max(200)
+  .regex(/^[a-zA-Z0-9._:/-]*$/)
+  .refine((value) => !/^sk-|^AIza/.test(value));
+export const settingsSchema = z
+  .object({
+    resultsPerPage: z.number().int().positive().max(1000),
+    showExplorerHub: z.boolean(),
+    defaultSort: z.enum(['downloads', 'week', 'publicdate']),
+    rememberFilters: z.boolean(),
+    rememberSort: z.boolean(),
+    layoutDensity: z.enum(['comfortable', 'compact']),
+    disableAnimations: z.boolean(),
+    accentColor: z.enum(['petrol', 'cyan', 'emerald', 'rose', 'violet']),
+    defaultView: z.enum([
+      'explore',
+      'forYou',
+      'library',
+      'myArchive',
+      'uploaderHub',
+      'uploaderDetail',
+      'scriptorium',
+      'movies',
+      'audio',
+      'image',
+      'recroom',
+      'settings',
+      'help',
+      'storyteller',
+      'aiArchive',
+      'webArchive',
+    ]),
+    defaultUploaderDetailTab: z.enum([
+      'uploads',
+      'collections',
+      'favorites',
+      'reviews',
+      'posts',
+      'webArchive',
+    ]),
+    defaultDetailTabAll: z.enum(['description', 'files', 'related']),
+    openLinksInNewTab: z.boolean(),
+    autoplayMedia: z.boolean(),
+    enableAiFeatures: z.boolean(),
+    autoArchiveAI: z.boolean(),
+    aiProvider: modelId,
+    openRouterModel: modelId,
+    geminiModel: modelId,
+    defaultAiTab: z.enum(['description', 'ai']),
+    autoRunEntityExtraction: z.boolean().transform(() => false),
+    summaryTone: z.enum(['simple', 'detailed', 'academic']),
+    highContrastMode: z.boolean(),
+    underlineLinks: z.boolean(),
+    fontSize: z.enum(['sm', 'base', 'lg']),
+    scrollbarColor: z.string().regex(/^#[0-9a-f]{6}$/i),
+  })
+  .partial();
 
 export const backupSchemaV1 = z.object({
   version: z.literal(BACKUP_VERSION_V1),

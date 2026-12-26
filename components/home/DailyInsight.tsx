@@ -8,11 +8,11 @@ import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration, findArchivedDailyInsight } from '@/services/aiPersistenceService';
 import { generateDailyHistoricalEvent } from '@/services/aiService';
-import { getValidAccessToken } from '@/services/geminiAuthStorage';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom, enableAiFeaturesAtom } from '@/store/settings';
 import { AIGenerationType, type ArchiveItemSummary } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 
@@ -20,7 +20,7 @@ import { logger } from '@/utils/logger';
 export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items }) => {
   const { t, language } = useLanguage();
   const { addToast } = useToast();
-  const hasKey = useAtomValue(hasGeminiApiKeyAtom);
+  const hasKey = useAtomValue(aiReadyAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
   const archivedText = findArchivedDailyInsight(language, useAtomValue(aiArchiveAtom));
   const addEntry = useSetAtom(addAIArchiveEntryAtom);
@@ -30,7 +30,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
 
   const text = fresh?.language === language ? fresh.text : archivedText;
   const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
-  const hasAccess = hasKey || getValidAccessToken() !== null;
+  const hasAccess = hasKey;
   const canAsk = hasAccess && items.length > 0;
   if (!isAiEnabled || !(text || canAsk)) return null;
 
@@ -40,11 +40,15 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
     setError(null);
     try {
       const titles = items.map((item) => item.title);
-      const content = await generateDailyHistoricalEvent(titles, language);
+      let origin: AiOrigin | undefined;
+      const content = await generateDailyHistoricalEvent(titles, language, (info) => {
+        origin = info;
+      });
       setFresh({ language, text: content });
       if (autoArchive) {
         archiveAIGeneration(
           {
+            origin,
             type: AIGenerationType.DailyInsight,
             content,
             language,

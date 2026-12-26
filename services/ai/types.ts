@@ -1,3 +1,5 @@
+import type { AiOrigin } from '@/types/ai';
+export type ReplyHandler = (origin: AiOrigin) => void;
 /** The part of JSON Schema that every provider understands. All listed fields are required. */
 export type AiJsonSchema =
   | { type: 'string'; description?: string }
@@ -14,6 +16,7 @@ export interface AiRequest {
   /** What the model is and how it should answer. */
   system: string;
   signal?: AbortSignal;
+  onReply?: ReplyHandler;
   prompt: string;
   image?: AiImage;
   /** Asks for JSON in this form. */
@@ -21,6 +24,8 @@ export interface AiRequest {
 }
 
 export interface AiReply {
+  actualModel?: string;
+  cost?: number;
   text: string;
   /** `truncated`: the length limit was reached. `blocked`: the provider refused to answer. */
   finish: 'complete' | 'truncated' | 'blocked';

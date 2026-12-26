@@ -11,7 +11,7 @@ import {
   magicOrganizeResultSchema,
 } from '@/types/archiveSchemas';
 import { generateJson, generateText } from './ai/client';
-import type { AiJsonSchema } from './ai/types';
+import type { AiImage, AiJsonSchema, ReplyHandler } from './ai/types';
 
 /** All AI features of the app. They describe the task; `services/ai` talks to the provider. */
 
@@ -31,8 +31,12 @@ export const getSummary = (
   textContent: string,
   language: Language,
   tone: keyof typeof SUMMARY_TONES,
+  onReply?: ReplyHandler,
+  signal?: AbortSignal,
 ): Promise<string> =>
   generateText({
+    onReply,
+    signal,
     system: `You are a helpful assistant that summarizes text. The user will provide a block of text. ${SUMMARY_TONES[tone]} The summary should be in ${language}.`,
     prompt: textContent,
   });
@@ -40,9 +44,13 @@ export const getSummary = (
 export const extractEntities = (
   textContent: string,
   language: Language,
+  onReply?: ReplyHandler,
+  signal?: AbortSignal,
 ): Promise<ExtractedEntities> =>
   generateJson(
     {
+      onReply,
+      signal,
       system: `You are an entity extraction expert. Analyze the text and identify key people, places, organizations, and dates. Respond only with a valid JSON object with the keys "people", "places", "organizations" and "dates", each a list of strings. The response must be in ${language}.`,
       prompt: textContent,
       schema: {
@@ -62,84 +70,73 @@ export const answerFromText = (
   question: string,
   context: string,
   language: Language,
+  onReply?: ReplyHandler,
 ): Promise<string> =>
   generateText({
+    onReply,
     system: `You are a helpful assistant. Answer the user's question based *only* on the provided text context. If the answer is not in the text, say so. Respond in ${language}.`,
     prompt: `CONTEXT:\n---\n${context}\n---\n\nQUESTION: ${question}`,
   });
 
-export const generateStory = (prompt: string, language: Language): Promise<string> =>
+export const generateStory = (
+  prompt: string,
+  language: Language,
+  onReply?: ReplyHandler,
+): Promise<string> =>
   generateText({
+    onReply,
     system: `You are a creative storyteller. Write a short story based on the user's prompt. The story should be in ${language}.`,
     prompt,
   });
 
-const generateInsightFromTitles = (
-  titles: string[],
-  language: Language,
-  topic: string,
-  instruction: string,
-): Promise<string> =>
-  generateText({
-    system: `You are an expert in ${topic}. Based on the following list of titles, generate ${instruction}. The response should be a single, concise paragraph in ${language}.`,
-    prompt: `TITLES:\n- ${titles.join('\n- ')}`,
-  });
+function insightTask(topic: string, instruction: string) {
+  return (titles: string[], language: Language, onReply?: ReplyHandler): Promise<string> =>
+    generateText({
+      onReply,
+      system: `You are an expert in ${topic}. Based on the following list of titles, generate ${instruction}. The response should be a single, concise paragraph in ${language}.`,
+      prompt: `TITLES:\n- ${titles.join('\n- ')}`,
+    });
+}
 
-export const generateDailyHistoricalEvent = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'history',
-    'a plausible historical event or trend that connects some of these items for "On This Day in History"',
-  );
+export const generateDailyHistoricalEvent = insightTask(
+  'history',
+  'a plausible historical event or trend that connects some of these items for "On This Day in History"',
+);
 
-export const generateRetroGamingNote = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'retro gaming',
-    'a compelling note about the significance or shared history of some of these classic games',
-  );
+export const generateRetroGamingNote = insightTask(
+  'retro gaming',
+  'a compelling note about the significance or shared history of some of these classic games',
+);
 
-export const generateMuseumExhibitConcept = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'museum curation',
-    'a creative concept for a museum exhibit that connects some of these images or artworks',
-  );
+export const generateMuseumExhibitConcept = insightTask(
+  'museum curation',
+  'a creative concept for a museum exhibit that connects some of these images or artworks',
+);
 
-export const generateFilmDoubleFeatureConcept = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'film history',
-    'an interesting "double feature" pairing from these films and explain the thematic connection',
-  );
+export const generateFilmDoubleFeatureConcept = insightTask(
+  'film history',
+  'an interesting "double feature" pairing from these films and explain the thematic connection',
+);
 
-export const generateRadioShowConcept = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'radio programming',
-    'a concept for a radio show block or segment that incorporates some of these audio titles',
-  );
+export const generateRadioShowConcept = insightTask(
+  'radio programming',
+  'a concept for a radio show block or segment that incorporates some of these audio titles',
+);
 
-export const findLibraryConnections = (titles: string[], language: Language) =>
-  generateInsightFromTitles(
-    titles,
-    language,
-    'archives and libraries',
-    'two or three titles from this personal library that belong together although it is not obvious, and explain the connection',
-  );
+export const findLibraryConnections = insightTask(
+  'archives and libraries',
+  'two or three titles from this personal library that belong together although it is not obvious, and explain the connection',
+);
 
 export const analyzeImage = (
   base64Data: string,
   mimeType: string,
   language: Language,
+  onReply?: ReplyHandler,
 ): Promise<ImageAnalysisResult> =>
   generateJson(
     {
+      onReply,
       system: `Analyze the image and provide a one-sentence description and a list of relevant tags. Respond only with a valid JSON object with the keys "description" (a string) and "tags" (a list of strings). The response must be in ${language}.`,
       prompt: 'Describe this image and provide relevant tags.',
       image: { data: base64Data, mimeType },
@@ -158,20 +155,22 @@ export const analyzeImage = (
   );
 
 export const askAboutImage = (
-  base64Data: string,
-  mimeType: string,
+  image: AiImage,
   question: string,
   language: Language,
+  onReply?: ReplyHandler,
 ): Promise<string> =>
   generateText({
+    onReply,
     system: `You are a helpful assistant answering questions about an image. Respond in ${language}.`,
     prompt: question,
-    image: { data: base64Data, mimeType },
+    image,
   });
 
 export const organizeLibraryItems = (
   items: { title: string; description?: string }[],
   language: Language,
+  onReply?: ReplyHandler,
 ): Promise<MagicOrganizeResult> => {
   const itemList = items
     .map((item) => `- ${item.title}${item.description ? ` (${item.description})` : ''}`)
@@ -179,6 +178,7 @@ export const organizeLibraryItems = (
 
   return generateJson(
     {
+      onReply,
       system: `You are a library organization expert. Based on the list of item titles and descriptions, suggest relevant tags and collection names. Provide a maximum of 5 tags and 3 collections. Respond only with a valid JSON object with the keys "tags" and "collections", each a list of strings. The response must be in ${language}.`,
       prompt: `Organize these items:\n${itemList}`,
       schema: {

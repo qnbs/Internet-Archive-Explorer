@@ -33,7 +33,15 @@ export enum AIGenerationType {
   LibraryInsight = 'libraryInsight',
 }
 
+export interface AiOrigin {
+  provider: string;
+  model: string;
+  actualModel?: string;
+  cost?: number;
+}
+
 export interface AIArchiveEntry {
+  origin?: AiOrigin;
   id: string;
   timestamp: number;
   type: AIGenerationType;

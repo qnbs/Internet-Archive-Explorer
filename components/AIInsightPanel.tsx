@@ -3,11 +3,12 @@ import type React from 'react';
 import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { useLanguage } from '@/hooks/useLanguage';
-import { archiveAIGeneration } from '@/services/aiPersistenceService';
+import { archiveAIGeneration, matchesRoute } from '@/services/aiPersistenceService';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { AIArchiveEntry, AIGenerationType, ArchiveItemSummary, Language } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { logger } from '@/utils/logger';
 import { AILoadingIndicator } from './AILoadingIndicator';
@@ -16,7 +17,11 @@ import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface InsightSource {
   items: ArchiveItemSummary[];
-  generationFn: (titles: string[], language: Language) => Promise<string>;
+  generationFn: (
+    titles: string[],
+    language: Language,
+    onReply?: (origin: AiOrigin) => void,
+  ) => Promise<string>;
   generationType: AIGenerationType;
 }
 
@@ -27,6 +32,7 @@ const findToday = (entries: AIArchiveEntry[], type: AIGenerationType, language: 
   const today = dayOf(Date.now());
   const entry = entries.find(
     (candidate) =>
+      matchesRoute(candidate) &&
       candidate.type === type &&
       candidate.language === language &&
       dayOf(candidate.timestamp) === today,
@@ -51,10 +57,14 @@ const useInsight = ({ items, generationFn, generationType }: InsightSource) => {
     setError(null);
     try {
       const titles = items.map(({ title }) => title);
-      const text = await generationFn(titles, language);
+      let origin: AiOrigin | undefined;
+      const text = await generationFn(titles, language, (info) => {
+        origin = info;
+      });
       setFresh({ key: keyOfToday(), text });
       archiveAIGeneration(
         {
+          origin,
           type: generationType,
           content: text,
           language,
@@ -118,7 +128,7 @@ export const AIInsightPanel: React.FC<InsightSource & { buttonLabel: string }> =
   buttonLabel,
   ...source
 }) => {
-  const hasKey = useAtomValue(hasGeminiApiKeyAtom);
+  const hasKey = useAtomValue(aiReadyAtom);
   const { text, isFresh, ...request } = useInsight(source);
 
   return (

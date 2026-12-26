@@ -39,13 +39,13 @@ export const AddDocumentModal: React.FC<AddDocumentModalProps> = ({ workset, onA
 
   return (
     <Modal
-      title={t('scriptorium.addDocumentTo', { worksetName: workset.name })}
+      title={t('scriptorium:addDocumentTo', { worksetName: workset.name })}
       onClose={onClose}
       bodyClassName="px-4 pb-4 sm:px-6"
     >
       <div className="sticky top-0 bg-white py-4 dark:bg-gray-800">
         <label htmlFor="doc-search-input" className="sr-only">
-          {t('scriptorium.searchPlaceholder')}
+          {t('scriptorium:searchPlaceholder')}
         </label>
         <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
         <input
@@ -53,7 +53,7 @@ export const AddDocumentModal: React.FC<AddDocumentModalProps> = ({ workset, onA
           data-autofocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('scriptorium.searchPlaceholder')}
+          placeholder={t('scriptorium:searchPlaceholder')}
           className={`${FIELD} pl-10`}
         />
       </div>
@@ -64,8 +64,8 @@ export const AddDocumentModal: React.FC<AddDocumentModalProps> = ({ workset, onA
           </div>
         )}
         {!isLoading && results.length === 0 && (
-          <p className="py-8 text-center text-gray-600 dark:text-gray-400">
-            {debouncedQuery ? t('common:noResultsFound') : t('scriptorium.startTyping')}
+          <p className="py-8 text-center text-soft">
+            {debouncedQuery ? t('common:noResultsFound') : t('scriptorium:startTyping')}
           </p>
         )}
         {results.map((item) => (
@@ -75,7 +75,7 @@ export const AddDocumentModal: React.FC<AddDocumentModalProps> = ({ workset, onA
           >
             <div className="min-w-0">
               <p className="break-words font-semibold">{item.title}</p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">
+              <p className="text-xs text-soft">
                 {Array.isArray(item.creator) ? item.creator.join(', ') : item.creator}
               </p>
             </div>

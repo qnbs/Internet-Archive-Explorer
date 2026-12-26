@@ -84,6 +84,9 @@
     "archiveNoText": "There is no readable text for this find."
   },
   "aiErrors": {
+    "capability": "This model does not support this task. Choose another model.",
+    "context": "The content is too long for this model.",
+    "price": "A free request cannot be guaranteed. Check your model choice.",
     "disabled": "AI is off. You can turn it on in settings.",
     "cancelled": "The request was cancelled.",
     "invalidKey": "The AI service did not accept your key. Check it in the settings.",

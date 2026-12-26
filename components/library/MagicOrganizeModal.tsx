@@ -1,11 +1,12 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { organizeLibraryItems } from '@/services/aiService';
+import { aiReadyAtom } from '@/store/aiAccess';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import {
   addItemsToCollectionAtom,
@@ -14,10 +15,10 @@ import {
   libraryItemsAtom,
   userCollectionsAtom,
 } from '@/store/favorites';
-import { hasGeminiApiKeyAtom } from '@/store/geminiApiKey';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { MagicOrganizeResult } from '@/types';
 import { AIGenerationType as AIGenEnum } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { AILoadingIndicator } from '../AILoadingIndicator';
 import { PRIMARY_ACTION } from '../ui/formStyles';
@@ -69,31 +70,33 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   const { addToast } = useToast();
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
-  const hasGeminiKey = useAtomValue(hasGeminiApiKeyAtom);
+  const ready = useAtomValue(aiReadyAtom);
 
   const [suggestions, setSuggestions] = useState<MagicOrganizeResult | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [selectedCollections, setSelectedCollections] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
+  const ask = () => {
+    if (isLoading || !ready) return;
+    setIsLoading(true);
+    setError(null);
     const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
 
     if (itemsToOrganize.length === 0) {
-      setError('No items selected for organization.');
+      setError(t('settings:provider.empty'));
       setIsLoading(false);
       return;
     }
 
-    if (!hasGeminiKey) {
-      setIsLoading(false);
-      return;
-    }
-
+    let origin: AiOrigin | undefined;
     organizeLibraryItems(
       itemsToOrganize.map((item) => ({ title: item.title, description: item.creator?.toString() })),
       language,
+      (info) => {
+        origin = info;
+      },
     )
       .then((res) => {
         setSuggestions(res);
@@ -103,6 +106,7 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
         // Archive the generation
         archiveAIGeneration(
           {
+            origin,
             type: AIGenEnum.MagicOrganize,
             content: res,
             language,
@@ -115,7 +119,7 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
       })
       .catch((err) => setError(formatAiError(err, t)))
       .finally(() => setIsLoading(false));
-  }, [itemIds, allLibraryItems, language, t, addAIEntry, autoArchive, hasGeminiKey]);
+  };
 
   const toggleSelection = (set: Set<string>, item: string) => {
     const newSet = new Set(set);
@@ -170,9 +174,21 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
       }
     >
       <div className="space-y-4">
-        {!hasGeminiKey && <GeminiKeyPrompt onNavigate={onClose} />}
-        {hasGeminiKey && isLoading && <AILoadingIndicator type="summary" />}
-        {error && <p className="text-center text-red-600 dark:text-red-400">{error}</p>}
+        {!ready && <GeminiKeyPrompt onNavigate={onClose} />}
+        {ready && !isLoading && !suggestions && (
+          <div className="space-y-3">
+            <p>{t('settings:provider.share')}</p>
+            <button type="button" className={PRIMARY_ACTION} onClick={ask}>
+              {t('settings:provider.suggest')}
+            </button>
+          </div>
+        )}
+        {ready && isLoading && <AILoadingIndicator type="summary" />}
+        {error && (
+          <p role="alert" className="text-ink">
+            {error}
+          </p>
+        )}
         {suggestions && (
           <>
             <SuggestionGroup

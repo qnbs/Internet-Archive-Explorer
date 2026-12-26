@@ -8,6 +8,7 @@ import { generateStory } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import { autoArchiveAIAtom } from '@/store/settings';
 import { AIGenerationType } from '@/types';
+import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { sanitizeHtml } from '@/utils/sanitizer';
 
@@ -29,15 +30,13 @@ const StorytellerView: React.FC = () => {
     setStory('');
 
     try {
-      const result = await generateStory(prompt, language);
+      let origin: AiOrigin | undefined;
+      const result = await generateStory(prompt, language, (info) => {
+        origin = info;
+      });
       setStory(result);
       archiveAIGeneration(
-        {
-          type: AIGenerationType.Story,
-          content: result,
-          language,
-          prompt: prompt,
-        },
+        { origin, type: AIGenerationType.Story, content: result, language, prompt: prompt },
         addAIEntry,
         autoArchive,
       );

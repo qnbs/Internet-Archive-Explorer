@@ -118,33 +118,35 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
   };
 
   const readerPanel = (
-    <div className="h-full flex flex-col bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
-      <header className="flex-shrink-0 flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
+    <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
+      <header className="flex-shrink-0 flex items-center justify-between p-3 border-b border-line">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onBack}
             aria-label={t('scriptorium:reader.backToDocumentList')}
-            className="md:hidden p-1 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white touch-target-min"
+            className="md:hidden shrink-0 min-w-11 min-h-11 p-1 text-link touch-target-min"
           >
             <ArrowLeftIcon className="w-4 h-4" />
           </button>
-          <h3 className="text-md font-bold text-gray-900 dark:text-white truncate">
-            {document.title}
-          </h3>
+          <h3 className="text-md font-bold text-ink truncate">{document.title}</h3>
         </div>
-        {textContent && <AnalysisToolbar document={document} textContent={textContent} />}
+        {textContent && (
+          <AnalysisToolbar
+            key={document.identifier}
+            document={document}
+            textContent={textContent}
+          />
+        )}
       </header>
       {renderContent()}
     </div>
   );
 
   const notesPanel = (
-    <div className="h-full flex flex-col bg-white dark:bg-gray-900 rounded-lg overflow-hidden">
-      <header className="flex-shrink-0 p-3 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="text-md font-bold text-gray-900 dark:text-white">
-          {t('scriptorium:reader.notes')}
-        </h3>
+    <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
+      <header className="flex-shrink-0 p-3 border-b border-line">
+        <h3 className="text-md font-bold text-ink">{t('scriptorium:reader.notes')}</h3>
       </header>
       <RichTextEditor
         value={notes}
