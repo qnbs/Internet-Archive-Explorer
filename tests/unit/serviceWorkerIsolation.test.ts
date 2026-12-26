@@ -18,6 +18,7 @@ describe('service worker origin isolation', () => {
   it('only removes obsolete caches owned by this app', async () => {
     const listeners = new Map<string, (event: ActivationEvent) => void>();
     const cacheNames = [
+      'internet-archive-explorer-v5',
       'ia-explorer-shell-v13',
       'ia-explorer-api-v13',
       'ia-explorer-images-v13',
@@ -28,6 +29,7 @@ describe('service worker origin isolation', () => {
       `ia-explorer-images-${currentVersion}`,
       `ia-explorer-static-${currentVersion}`,
       'sibling-app-cache',
+      'ia-explorer-sibling-v1',
       'unrelated-cache',
     ];
     const deleteCache = vi.fn(async (name: string) => cacheNames.includes(name));
@@ -64,6 +66,7 @@ describe('service worker origin isolation', () => {
       'ia-explorer-shell-v13',
       'ia-explorer-static-v13',
       'ia-explorer-static-v17',
+      'internet-archive-explorer-v5',
     ]);
   });
 
