@@ -67,7 +67,7 @@ Copy `.env.example` to `.env.local` only if you need optional local configuratio
 - `VITE_GOOGLE_CLIENT_ID` enables the optional Google sign-in flow.
 - `VITE_RECROOM_OPEN_ON_ARCHIVE` controls whether Rec Room games open on Archive.org.
 - AI is optional. Configure it in **Settings → AI Features**. Gemini API keys use browser `sessionStorage`.
-- To use OpenRouter, select it as the provider, enter your key, and select **Verify and connect**. Open the public catalog and choose a free model that supports your task. The app remembers your model choice, and you will need to reconnect the key after reloading. The app checks catalog rates and model capabilities again before sending a prompt.
+- To use OpenRouter, select it as the provider, enter your key, and select **Check and connect**. Select **Choose a model**, then **Load public catalog**, and pick a free model that supports your task. The app remembers your model choice, and you will need to reconnect the key after reloading. The app checks catalog rates and model capabilities again before sending a prompt.
 - The `VITE_ALLOW_BUILD_TIME_GEMINI_KEY` / `VITE_API_KEY` fallback is restricted to explicitly enabled development builds. Do not use it for production builds.
 
 ## Validate changes
