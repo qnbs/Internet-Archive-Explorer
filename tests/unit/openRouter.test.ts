@@ -174,3 +174,11 @@ it('accepts a current alias but excludes tool-only models lacking the output lim
   });
   expect(list.map((m) => m.id)).toEqual(['~lab/latest:free']);
 });
+
+it('reserves context for visual tokens before submitting any image', async () => {
+  chat(reply('Text'), { ...model, context_length: 3000 });
+  await expect(
+    askAboutImage({ data: 'AAAA', mimeType: 'image/png' }, 'Question', 'en'),
+  ).rejects.toMatchObject({ code: 'CONTEXT' });
+  expect(send).toHaveBeenCalledTimes(2);
+});

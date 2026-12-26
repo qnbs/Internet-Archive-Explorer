@@ -2,10 +2,7 @@ import { useAtom } from 'jotai';
 import { ClipboardPaste, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
-import {
-  GEMINI_API_KEY_STORAGE_KEY,
-  isPlausibleGeminiApiKey,
-} from '@/services/geminiApiKeyStorage';
+import { isPlausibleGeminiApiKey } from '@/services/geminiApiKeyStorage';
 import { geminiApiKeyAtom } from '@/store/geminiApiKey';
 
 const AI_STUDIO_KEY_URL = 'https://aistudio.google.com/app/apikey';
@@ -127,9 +124,7 @@ export const ApiKeyInput: React.FC = () => {
         {t('settings:apiKey.getKey')}
         <ExternalLink size={14} aria-hidden />
       </a>
-      <p className="text-xs text-soft">
-        {t('settings:apiKey.storageNote', { key: GEMINI_API_KEY_STORAGE_KEY })}
-      </p>
+      <p className="text-xs text-soft">{t('settings:apiKey.storageNote')}</p>
     </div>
   );
 };

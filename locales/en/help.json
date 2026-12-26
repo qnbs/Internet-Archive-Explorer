@@ -130,7 +130,7 @@
   "qRecRoom": "What is the Rec Room?",
   "aRecRoom": "The Rec Room is a hub for playable software from the archives. It focuses on the extensive collection of emulated MS-DOS games, which you can play directly in your browser without any downloads.",
   "qStoryteller": "What is the Storyteller?",
-  "aStoryteller": "This is an experimental feature powered by Gemini AI. You can provide a topic or a creative prompt, and the AI will generate a short, original story inspired by the spirit of the Internet Archive.",
+  "aStoryteller": "Enter a topic or an idea. Starting the story sends your text to the AI provider you selected.",
 
   "qLibrary": "What is 'My Library'?",
   "aLibrary": "<strong>My Library</strong> is your personal space for curating content. When you favorite an item (by clicking the star icon), it gets added here. The library uses a three-pane layout on larger screens: a sidebar for filtering by your collections and tags, a central list of your items, and a detail pane for viewing notes and metadata.",
@@ -144,7 +144,7 @@
   "qWorksets": "How do I use worksets?",
   "aWorksets": "From the Scriptorium hub, you can create new worksets (e.g., 'My Novel Research'). Once you open a workset, you can add text documents by searching the archive. All your worksets and their contents are saved locally in your browser.",
   "qReaderAi": "What are the AI tools in the document reader?",
-  "aReaderAi": "When you open a document in a workset, you have access to tools powered by Google's Gemini AI. You can:<ul><li><strong>Summarize:</strong> Generate a concise summary of the text.</li><li><strong>Extract Entities:</strong> Identify key people, places, and organizations.</li><li><strong>Ask a Question:</strong> Ask a question about the text and get an answer based on its content.</li></ul>The document reader also features a resizable two-panel view with a simple text editor for taking persistent notes.",
+  "aReaderAi": "Read, search and take notes without AI. To summarize, ask about a text or identify people and places, choose Gemini or OpenRouter in settings. Analysis sends text to that provider. Entity extraction requires a model that supports structured output. On small screens you can switch between reading and notes.",
 
   "qUploaderProfile": "What are Contributor Profile pages?",
   "aUploaderProfile": "Every uploader and creator has a detailed profile page. The content is organized into tabs: 'Uploads' shows all their contributions with powerful filtering and sorting controls. Other tabs like 'Reviews', 'Collections', and 'Favorites' appear dynamically if the contributor has that type of content, providing a comprehensive view of their activity.",

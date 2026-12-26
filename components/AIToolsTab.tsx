@@ -30,6 +30,7 @@ function useAutomaticExtraction(
   idle: boolean,
   extract: () => Promise<void>,
 ) {
+  // A language change alone must not retry a potentially billable request.
   const attempted = useRef<string | null>(null);
   const enabled = useAtomValue(autoRunEntityExtractionAtom);
   useEffect(() => {

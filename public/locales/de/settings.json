@@ -115,7 +115,7 @@
   "ai": {
     "title": "KI-Funktionen",
     "geminiModel": "Gemini-Modell",
-    "geminiModelDesc": "Wählen Sie das aktive Google-Gemini-Modell für Zusammenfassungen, Entitätenextraktion, Geschichten und Bildanalyse.",
+    "geminiModelDesc": "Wähle das Modell für Texte, Geschichten und Bilder.",
     "geminiModels": {
       "flash": "Gemini 3.8 Flash (Empfohlen)",
       "flashLite": "Gemini 3.5 Flash-Lite (Schnell)",
@@ -128,13 +128,13 @@
     "enableAiFeatures": "KI-Funktionen aktivieren",
     "enableAiFeaturesDesc": "Aktiviere KI für Zusammenfassungen, Fragen und weitere Aufgaben.",
     "autoArchiveAI": "KI-Generierungen automatisch speichern",
-    "autoArchiveAIDesc": "Speichert automatisch alle Ihre KI-generierten Inhalte zur späteren Verwendung im KI-Archiv.",
-    "defaultAiTab": "Standard-Detailansicht-Tab (für Texte)",
-    "defaultAiTabDesc": "Wählen Sie, ob zuerst die Standardbeschreibung oder die KI-Tools angezeigt werden sollen, wenn Sie einen textbasierten Eintrag öffnen.",
+    "autoArchiveAIDesc": "Speichere Antworten und ihre Quellen in deinem lokalen KI-Archiv.",
+    "defaultAiTab": "Erster Tab bei Texten",
+    "defaultAiTabDesc": "Öffne zuerst die Beschreibung oder die KI-Werkzeuge.",
     "autoRunEntityExtraction": "Entitätenextraktion automatisch ausführen",
-    "autoRunEntityExtractionDesc": "Führt automatisch eine Entitätenanalyse durch, wenn Sie ein Textdokument im Scriptorium oder in der Detailansicht öffnen.",
+    "autoRunEntityExtractionDesc": "Wenn du die KI-Werkzeuge eines Textes öffnest, darf die App den Text automatisch an deinen Anbieter senden. Dabei können Kosten entstehen. Ein Modell- oder Anbieterwechsel setzt diese Erlaubnis zurück.",
     "summaryTone": "Ton der KI-Zusammenfassung",
-    "summaryToneDesc": "Legen Sie den stilistischen Ton für KI-generierte Zusammenfassungen fest, um Ihren Anforderungen besser gerecht zu werden.",
+    "summaryToneDesc": "Wähle, wie ausführlich und in welchem Stil du Zusammenfassungen erhalten möchtest.",
     "tones": {
       "simple": "Einfach",
       "detailed": "Detailliert",
@@ -155,15 +155,15 @@
   },
   "apiKey": {
     "title": "Gemini-API-Schlüssel (Bring Your Own Key)",
-    "description": "Fügen Sie Ihren persönlichen Gemini-API-Schlüssel hinzu, um KI-Zusammenfassungen, Entitätenextraktion und andere optionale Funktionen freizuschalten.",
+    "description": "Mit deinem Schlüssel kannst du beispielsweise Texte zusammenfassen und Fragen zu Bildern stellen.",
     "label": "Gemini-API-Schlüssel",
     "placeholder": "AIza...",
-    "save": "Validieren & Speichern",
+    "save": "Format prüfen und speichern",
     "clear": "Schlüssel löschen",
-    "saved": "Schlüssel gespeichert — KI-Funktionen aktiviert",
-    "notSaved": "Kein Schlüssel gespeichert — fügen Sie Ihren hinzu, um KI-Funktionen freizuschalten",
-    "privacy": "Ihr Schlüssel wird nur in Ihrem Browser (sessionStorage) gespeichert. Er verlässt Ihr Gerät nie und wird nie an unsere Server gesendet.",
-    "getKey": "Kostenlosen Gemini-API-Schlüssel holen",
+    "saved": "Schlüssel gespeichert",
+    "notSaved": "Kein Schlüssel gespeichert",
+    "privacy": "Bei einer Anfrage sendet dein Browser den Schlüssel und die ausgewählten Inhalte direkt an Google. Eine aktive Google-Anmeldung hat Vorrang. Beim Speichern prüft die App nur das Format.",
+    "getKey": "Gemini-Schlüssel bei Google anfordern",
     "showKey": "Schlüssel anzeigen",
     "hideKey": "Schlüssel verbergen",
     "paste": "Aus Zwischenablage einfügen",
@@ -171,7 +171,7 @@
     "clearConfirm": "Gespeicherten Gemini-API-Schlüssel entfernen?",
     "invalidFormat": "Das sieht nicht wie ein gültiger Gemini-API-Schlüssel aus (erwartetes Format: AIza...).",
     "noKeyConfigured": "Richte deinen KI-Zugang in den Einstellungen ein.",
-    "storageNote": "Gespeichert unter Session-Schlüssel „{{key}}“ für diesen Browser-Tab."
+    "storageNote": "Der Schlüssel bleibt für die Dauer dieses Tabs im Sitzungsspeicher. Andere Skripte derselben Webadresse können darauf zugreifen."
   },
   "data": {
     "dataAndPrivacyTitle": "Daten & Datenschutz",

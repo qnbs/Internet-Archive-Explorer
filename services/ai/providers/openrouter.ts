@@ -72,9 +72,18 @@ function validate(request: AiRequest, model: Model) {
   validateContext(request, model.context);
 }
 
+const OUTPUT_TOKENS = 2048;
+// Visual tokenization varies by model. Reserve room for image tiles and framing.
+// This is an admission margin, not a usage or cost estimate.
+const IMAGE_RESERVE = 8192;
+
 function validateContext(request: AiRequest, context: number) {
   const bytes = new TextEncoder().encode(request.system + request.prompt).length;
-  if (bytes + 2048 > context) throw new AiError('CONTEXT');
+  const schemaBytes = request.schema
+    ? new TextEncoder().encode(JSON.stringify(strictSchema(request.schema))).length
+    : 0;
+  const imageAllowance = request.image ? IMAGE_RESERVE : 0;
+  if (bytes + schemaBytes + imageAllowance + OUTPUT_TOKENS > context) throw new AiError('CONTEXT');
 }
 
 function payload({ prompt, system, image, schema }: AiRequest, model: string) {
@@ -90,7 +99,7 @@ function payload({ prompt, system, image, schema }: AiRequest, model: string) {
   return {
     model,
     stream: false,
-    max_tokens: 2048,
+    max_tokens: OUTPUT_TOKENS,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content },
