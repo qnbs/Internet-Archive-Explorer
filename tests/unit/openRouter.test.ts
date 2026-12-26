@@ -119,6 +119,20 @@ it('does not send content after a price change', async () => {
   await expect(generateStory('text', 'en')).rejects.toMatchObject({ code: 'PRICE' });
   expect(send.mock.calls.length).toBe(2);
 });
+it.each([
+  { data: [model], error: { message: 'Incomplete catalog' } },
+  { data: [model, { id, pricing: { ...model.pricing, prompt: '1' } }] },
+  { data: [{ id, pricing: { ...model.pricing, prompt: '1' } }, model] },
+])('does not send content with an ambiguous public catalog %#', async (catalog) => {
+  send.mockResolvedValueOnce(response(catalog));
+  send.mockResolvedValueOnce(response(reply('Text')));
+  await expect(generateStory('text', 'en')).rejects.toMatchObject({ code: 'INVALID_FORMAT' });
+  expect(send.mock.calls.map(([url]) => url)).toEqual([
+    'https://openrouter.ai/api/v1/key',
+    'https://openrouter.ai/api/v1/models',
+  ]);
+});
+
 it('rejects incompatible structured tasks before sending any image', async () => {
   chat({}, { ...model, supported_parameters: ['max_tokens'] });
   await expect(analyzeImage('AAAA', 'image/png', 'en')).rejects.toMatchObject({

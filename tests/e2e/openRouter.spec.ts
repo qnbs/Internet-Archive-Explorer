@@ -83,6 +83,15 @@ test('OpenRouter only: check key, pick a free model, summarize and find the sour
     '/api/v1/models',
     '/api/v1/chat/completions',
   ]);
+
+  // A fresh page keeps the model preference but has to reconnect the in-memory key.
+  await page.goto('./?view=settings');
+  await button('KI-Funktionen').click();
+  await expect(page.getByText(id, { exact: true })).toBeVisible();
+  await expect(page.locator('#openrouter-key')).toHaveValue('');
+  await expect(button('Prüfen und verbinden')).toBeDisabled();
+  await expect(page.getByText(/Schlüssel geprüft/)).toHaveCount(0);
+  expect(calls).toHaveLength(4);
 });
 
 test('can forget a verified key even while AI is disabled', async ({ page }) => {

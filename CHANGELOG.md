@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Connect a manual OpenRouter key in AI settings, verify access, and explicitly select an eligible free model. The AI Archive records the selected and reported model when available (#127).
+
+### Fixed
+
+- OpenRouter rechecks catalog pricing before generation and stops when the catalog reports an error or lists a model ID more than once (#119).
+
+### Security
+
+- Keep private AI requests and OAuth callbacks out of service-worker caches, cancel stale AI requests, and avoid automatic inference retries (#126).
+
 ## [1.4.0] - 2026-12-26
 
 The app has its own identity now: a lovingly sorted crate of finds, with the curious cassette as its
@@ -408,7 +420,7 @@ logo. Most areas are rebuilt, and the classics in the Rec Room run right in the 
 - Session-scoped token storage with expiration validation
 - No hardcoded secrets in source code
 
-[Unreleased]: https://github.com/qnbs/Internet-Archive-Explorer/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/qnbs/Internet-Archive-Explorer/compare/v1.4.0...HEAD
 [1.3.0]: https://github.com/qnbs/Internet-Archive-Explorer/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/qnbs/Internet-Archive-Explorer/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/qnbs/Internet-Archive-Explorer/compare/v1.0.2...v1.1.0
