@@ -57,7 +57,7 @@ export const ResizablePanel: React.FC<ResizablePanelProps> = ({ panelA, panelB }
         </button>
       </div>
       <div className="hidden xl:flex items-center gap-3 px-4 text-sm text-soft border-b border-line">
-        <span>{t('scriptorium:reader.tabNotes')}</span>
+        <span>{t('scriptorium:reader.tabReader')}</span>
         <input
           type="range"
           min={20}
@@ -68,7 +68,7 @@ export const ResizablePanel: React.FC<ResizablePanelProps> = ({ panelA, panelB }
           aria-valuetext={size + '%'}
           className="h-11 flex-1 accent-board focus-visible:outline-board"
         />
-        <span>{t('scriptorium:reader.tabReader')}</span>
+        <span>{t('scriptorium:reader.tabNotes')}</span>
       </div>
       <div className="flex flex-1 min-h-0 bg-line">
         <div

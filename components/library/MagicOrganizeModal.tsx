@@ -182,10 +182,15 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
     >
       <div className="space-y-4">
         {!ready && <GeminiKeyPrompt onNavigate={onClose} />}
-        {ready && !isLoading && !suggestions && (
+        {ready && !suggestions && (
           <div className="space-y-3">
             <p>{t('settings:provider.share')}</p>
-            <button type="button" className={PRIMARY_ACTION} onClick={ask}>
+            <button
+              type="button"
+              className={PRIMARY_ACTION + ' aria-disabled:opacity-60'}
+              aria-disabled={isLoading}
+              onClick={ask}
+            >
               {t('settings:provider.suggest')}
             </button>
           </div>

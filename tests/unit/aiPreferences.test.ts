@@ -57,3 +57,11 @@ it('does not replace the active OpenRouter selection when a dormant Gemini field
   expect(exportPreferences({ ...route, geminiModel: {} })).toEqual(route);
   expect(exportPreferences({ geminiModel: {} })).toEqual({ aiProvider: 'unavailable' });
 });
+
+it.each([
+  { aiProvider: '' },
+  { aiProvider: 'openrouter', openRouterModel: '' },
+  { geminiModel: '' },
+])('marks empty route fields as unavailable on export %#', (fields) => {
+  expect(exportPreferences(fields)).toEqual({ aiProvider: 'unavailable' });
+});

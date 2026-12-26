@@ -42,6 +42,7 @@ async function analyze(
 export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, textContent }) => {
   const { t, language } = useLanguage();
   const { pending: isAnalyzing, run, cancel } = useAiOperation();
+  const [kind, setKind] = useState<'summary' | 'entities'>('summary');
   const [analysis, setAnalysis] = useState<{
     type: 'summary' | 'entities';
     data: string | ExtractedEntities;
@@ -58,6 +59,7 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
       setSetup(true);
       return;
     }
+    setKind(type);
     setAnalysis(null);
     void run(
       (signal) => analyze(type, textContent, language, signal),
@@ -113,6 +115,7 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
       {(analysis || isAnalyzing) && (
         <AnalysisPane
           analysis={analysis}
+          kind={kind}
           isAnalyzing={isAnalyzing}
           onClose={() => {
             cancel();

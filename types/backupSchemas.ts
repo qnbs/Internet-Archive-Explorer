@@ -68,6 +68,7 @@ export const worksetSchema = z.object({
 // Backups can restore preferences, never credentials, endpoints or permission to send text.
 const modelId = z
   .string()
+  .min(1)
   .max(200)
   .regex(/^[a-zA-Z0-9._~:/-]*$/)
   .refine((value) => !/^sk-|^AIza/.test(value));

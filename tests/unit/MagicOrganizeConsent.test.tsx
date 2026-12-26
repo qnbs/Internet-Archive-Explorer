@@ -37,6 +37,8 @@ it('requires an explicit action and does not resend on re-render or language cha
     expect(ask.isConnected).toBe(true);
     fireEvent.click(ask);
   });
+  expect(ask.isConnected).toBe(true);
+  expect(ask.getAttribute('aria-disabled')).toBe('true');
   user.language = 'de';
   page.rerender(view());
   expect(organizeLibraryItems).toHaveBeenCalledTimes(1);

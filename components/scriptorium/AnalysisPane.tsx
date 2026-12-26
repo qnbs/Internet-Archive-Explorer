@@ -7,6 +7,7 @@ import { AILoadingIndicator } from '../AILoadingIndicator';
 
 interface AnalysisPaneProps {
   analysis: { type: 'summary' | 'entities'; data: string | ExtractedEntities } | null;
+  kind: 'summary' | 'entities';
   isAnalyzing: boolean;
   onClose: () => void;
 }
@@ -32,12 +33,17 @@ const EntitySection: React.FC<{ title: string; items: string[] }> = ({ title, it
   );
 };
 
-export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzing, onClose }) => {
+export const AnalysisPane: React.FC<AnalysisPaneProps> = ({
+  analysis,
+  kind,
+  isAnalyzing,
+  onClose,
+}) => {
   const { t } = useLanguage();
 
   const renderContent = () => {
     if (isAnalyzing) {
-      return <AILoadingIndicator type="summary" />;
+      return <AILoadingIndicator type={kind} />;
     }
 
     if (!analysis) return null;
@@ -62,9 +68,7 @@ export const AnalysisPane: React.FC<AnalysisPaneProps> = ({ analysis, isAnalyzin
   return (
     <Modal
       title={
-        analysis?.type === 'entities'
-          ? t('scriptorium:reader.entityAnalysis')
-          : t('aiTools:summaryTitle')
+        kind === 'entities' ? t('scriptorium:reader.entityAnalysis') : t('aiTools:summaryTitle')
       }
       onClose={onClose}
     >
