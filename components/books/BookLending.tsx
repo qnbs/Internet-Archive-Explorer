@@ -16,8 +16,7 @@ export const BooksLendingLinks: React.FC = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-sm">
-      <p className="text-soft">{t('books:lending.barNote')}</p>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={OPEN_LIBRARY_LOANS_URL}
@@ -38,6 +37,7 @@ export const BooksLendingLinks: React.FC = () => {
           <ExternalLink className="h-4 w-4 shrink-0 text-soft" aria-hidden="true" />
         </a>
       </div>
+      <p className="text-soft">{t('books:lending.barNote')}</p>
     </div>
   );
 };

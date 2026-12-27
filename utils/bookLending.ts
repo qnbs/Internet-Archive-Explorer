@@ -20,11 +20,18 @@ const ENCRYPTED_NAME = /(?:_encrypted\.(?:pdf|epub)|_daisy\.zip)$/i;
 const ENCRYPTED_FORMAT = /\b(?:encrypted|lcp|lcpdf|lcpl|adobe|acsm|protected daisy)\b/i;
 const RESTRICTED_BOOK_CONTENT_EXT = /\.(?:txt|pdf|epub|djvu|mobi|azw3|cbz|cbr)$/i;
 const RESTRICTED_BOOK_ARCHIVE_NAME = /(?:_jp2\.zip|_scandata\.xml|_abbyy\.gz|_hocr\.html)$/i;
+const RESTRICTED_BOOK_FORMATS = ['pdf', 'epub', 'djvu', 'daisy', 'text', 'ocr'] as const;
 
 export const buildArchiveDetailsUrl = (identifier: string): string | null => {
   const trimmed = identifier.trim();
-  if (!trimmed || !VALID_IDENTIFIER.test(trimmed)) return null;
+  if (!VALID_IDENTIFIER.test(trimmed)) return null;
   return `${ARCHIVE_DETAILS_BASE}${encodeURIComponent(trimmed)}`;
+};
+
+const singleStringValue = (raw: string | readonly string[] | undefined): string | null => {
+  if (typeof raw === 'string') return raw;
+  if (!Array.isArray(raw) || raw.length !== 1) return null;
+  return typeof raw[0] === 'string' ? raw[0] : null;
 };
 
 /**
@@ -34,17 +41,8 @@ export const buildArchiveDetailsUrl = (identifier: string): string | null => {
 export const extractOpenLibraryEditionId = (
   raw: string | readonly string[] | undefined,
 ): string | null => {
-  let candidate: string | undefined;
-  if (typeof raw === 'string') {
-    candidate = raw;
-  } else if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === 'string') {
-    candidate = raw[0];
-  } else {
-    return null;
-  }
-
-  const trimmed = candidate.trim();
-  return VALID_OPEN_LIBRARY_EDITION.test(trimmed) ? trimmed : null;
+  const candidate = singleStringValue(raw)?.trim();
+  return candidate && VALID_OPEN_LIBRARY_EDITION.test(candidate) ? candidate : null;
 };
 
 export const buildOpenLibraryEditionUrl = (
@@ -60,6 +58,11 @@ export const isInLendingCollection = (collection?: string | readonly string[]): 
   return list.some((entry) => entry.trim().toLowerCase() === LENDING_COLLECTION);
 };
 
+const hasBrowserEmulator = (
+  item?: Pick<ArchiveItemSummary, 'emulator'> | null,
+  metadata?: ArchiveMetadata | null,
+): boolean => Boolean(metadata?.metadata.emulator || item?.emulator);
+
 /**
  * Determines whether an item is currently marked access-restricted for borrowing.
  * Fresh fetched metadata (`'true'` or `'false'`) overrides stale local summary flags so
@@ -69,10 +72,9 @@ export const isItemRestricted = (
   item?: Pick<ArchiveItemSummary, 'access-restricted-item' | 'emulator'> | null,
   metadata?: ArchiveMetadata | null,
 ): boolean => {
-  if (metadata?.metadata.emulator || item?.emulator) return false;
+  if (hasBrowserEmulator(item, metadata)) return false;
   const freshFlag = metadata?.metadata['access-restricted-item'];
-  if (freshFlag === 'true') return true;
-  if (freshFlag === 'false') return false;
+  if (freshFlag !== undefined) return freshFlag === 'true';
   return item?.['access-restricted-item'] === 'true';
 };
 
@@ -89,6 +91,15 @@ export const isEncryptedOrLicenseFile = (file: Pick<ArchiveFile, 'name' | 'forma
   );
 };
 
+const isBookContentFile = (file: Pick<ArchiveFile, 'name' | 'format'>): boolean => {
+  const name = file.name.trim();
+  if (RESTRICTED_BOOK_CONTENT_EXT.test(name) || RESTRICTED_BOOK_ARCHIVE_NAME.test(name)) {
+    return true;
+  }
+  const format = (file.format ?? '').toLowerCase();
+  return RESTRICTED_BOOK_FORMATS.some((keyword) => format.includes(keyword));
+};
+
 /**
  * Excludes private, encrypted, license, or restricted book-content files from direct or
  * background downloads while preserving public files on non-restricted items.
@@ -98,21 +109,13 @@ export const isRestrictedBookFile = (
   itemRestricted: boolean,
 ): boolean => {
   if (isPrivateArchiveFile(file) || isEncryptedOrLicenseFile(file)) return true;
-  if (!itemRestricted) return false;
-  const name = file.name.trim();
-  const format = (file.format ?? '').toLowerCase();
-  if (RESTRICTED_BOOK_CONTENT_EXT.test(name) || RESTRICTED_BOOK_ARCHIVE_NAME.test(name)) {
-    return true;
-  }
-  return (
-    format.includes('pdf') ||
-    format.includes('epub') ||
-    format.includes('djvu') ||
-    format.includes('daisy') ||
-    format.includes('text') ||
-    format.includes('ocr')
-  );
+  return itemRestricted && isBookContentFile(file);
 };
+
+const metadataForIdentifier = (
+  identifier: string,
+  metadata?: ArchiveMetadata | null,
+): ArchiveMetadata | null => (metadata?.metadata.identifier === identifier ? metadata : null);
 
 export const resolveBookLendingInfo = (
   item: Pick<
@@ -121,15 +124,13 @@ export const resolveBookLendingInfo = (
   >,
   metadata?: ArchiveMetadata | null,
 ): BookLendingInfo => {
-  const matchingMetadata =
-    metadata && metadata.metadata.identifier === item.identifier ? metadata : null;
+  const matching = metadataForIdentifier(item.identifier, metadata);
   const isBook = item.mediatype === MediaType.Texts;
-  const isRestricted = isItemRestricted(item, matchingMetadata);
+  const isRestricted = isItemRestricted(item, matching);
   const inLendingCollection =
-    isInLendingCollection(matchingMetadata?.metadata.collection) ||
-    isInLendingCollection(item.collection);
+    isInLendingCollection(matching?.metadata.collection) || isInLendingCollection(item.collection);
   const openLibraryEditionId = isBook
-    ? extractOpenLibraryEditionId(matchingMetadata?.metadata.openlibrary_edition)
+    ? extractOpenLibraryEditionId(matching?.metadata.openlibrary_edition)
     : null;
 
   return {
