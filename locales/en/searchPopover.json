@@ -1,4 +1,13 @@
 {
+  "picker": {
+    "title": "Choose an option",
+    "languageSearch": "Language, local name or code",
+    "search": "Search options",
+    "clear": "Clear input",
+    "empty": "No matches. Try a different term.",
+    "count": "Options · {{count}}",
+    "raw": "Search this archive value"
+  },
   "mediaType": "Kind of find",
   "yearRange": "Year of the work",
   "from": "From",

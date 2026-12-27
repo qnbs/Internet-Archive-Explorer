@@ -9,7 +9,11 @@ import { buildArchiveQuery } from '@/utils/queryBuilder';
 import { useDebounce } from './useDebounce';
 import { usePagedList } from './usePagedList';
 
-export const useUploaderUploads = (profile: Profile, mediaTypeFilter: MediaType | 'all') => {
+export const useUploaderUploads = (
+  profile: Profile,
+  mediaTypeFilter: MediaType | 'all',
+  language?: string,
+) => {
   const resultsPerPage = useAtomValue(resultsPerPageAtom);
   const searchQuery = useAtomValue(profileSearchQueryAtom);
   const debouncedSearchQuery = useDebounce(searchQuery, 400);
@@ -21,6 +25,7 @@ export const useUploaderUploads = (profile: Profile, mediaTypeFilter: MediaType 
 
   const baseQuery = getProfileApiQuery(profile);
   const facets: Partial<Facets> = {
+    language,
     mediaType: mediaTypeFilter === 'all' ? new Set() : new Set([mediaTypeFilter]),
   };
   const queryString = buildArchiveQuery({ base: baseQuery, text: debouncedSearchQuery, facets });

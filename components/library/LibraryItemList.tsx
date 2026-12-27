@@ -1,10 +1,12 @@
 import type React from 'react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { LanguageField } from '@/components/ui/ChoiceField';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { LibraryFilter, LibraryItem } from '@/types';
+import { hasItemLanguage } from '@/utils/itemLanguages';
 import { searchLibrary } from '@/utils/library';
 import { LibraryItemCard } from './LibraryItemCard';
 import { SelectionBar } from './SelectionBar';
@@ -15,6 +17,46 @@ interface LibraryItemListProps {
   openId: string | null;
   onOpen: (id: string) => void;
 }
+
+const filterByLanguage = (items: LibraryItem[], language?: string): LibraryItem[] =>
+  language ? items.filter((item) => hasItemLanguage(item.language, language)) : items;
+
+const LibraryLanguageFilter: React.FC<{
+  value?: string;
+  onChange: (next?: string) => void;
+}> = ({ value, onChange }) => {
+  const { t } = useLanguage();
+  const languageId = useId();
+  return (
+    <div className="max-w-sm">
+      <label htmlFor={languageId} className="block text-sm font-bold text-ink">
+        {t('searchPopover:language')}
+      </label>
+      <LanguageField id={languageId} value={value} onPick={onChange} />
+    </div>
+  );
+};
+
+const SelectionControls: React.FC<{
+  selectButtonRef: React.RefObject<HTMLButtonElement | null>;
+  isSelecting: boolean;
+  onToggle: () => void;
+  onSelectAll: () => void;
+}> = ({ selectButtonRef, isSelecting, onToggle, onSelectAll }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button ref={selectButtonRef} type="button" onClick={onToggle} className={SECONDARY_ACTION}>
+        {t(isSelecting ? 'favorites:library.stopSelecting' : 'favorites:library.select')}
+      </button>
+      {isSelecting && (
+        <button type="button" onClick={onSelectAll} className={SECONDARY_ACTION}>
+          {t('common:selectAll')}
+        </button>
+      )}
+    </div>
+  );
+};
 
 /** The finds of a shelf, with a search and a way to pick several of them. */
 export const LibraryItemList: React.FC<LibraryItemListProps> = ({
@@ -27,7 +69,8 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
   const [text, setText] = useState('');
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
   const isSelecting = picked !== null;
-  const found = searchLibrary(items, text);
+  const [language, setLanguage] = useState<string>();
+  const found = searchLibrary(filterByLanguage(items, language), text);
   // Finds that were taken away meanwhile do not count any more.
   const selectedIds = items
     .map(({ identifier }) => identifier)
@@ -50,6 +93,16 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
     selectButtonRef.current?.focus();
   };
 
+  const handleLanguageChange = useCallback((next?: string) => {
+    setLanguage((prev) => {
+      if (next !== prev) setPicked(null);
+      return next;
+    });
+  }, []);
+
+  const selectAllFound = () => setPicked(new Set(found.map(({ identifier }) => identifier)));
+  const toggleSelecting = () => setPicked(isSelecting ? null : new Set());
+
   return (
     <div className="space-y-3">
       <div className="relative">
@@ -66,25 +119,13 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
           className={`${FIELD} pl-10`}
         />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          ref={selectButtonRef}
-          type="button"
-          onClick={() => setPicked(isSelecting ? null : new Set())}
-          className={SECONDARY_ACTION}
-        >
-          {t(isSelecting ? 'favorites:library.stopSelecting' : 'favorites:library.select')}
-        </button>
-        {isSelecting && (
-          <button
-            type="button"
-            onClick={() => setPicked(new Set(found.map(({ identifier }) => identifier)))}
-            className={SECONDARY_ACTION}
-          >
-            {t('common:selectAll')}
-          </button>
-        )}
-      </div>
+      <LibraryLanguageFilter value={language} onChange={handleLanguageChange} />
+      <SelectionControls
+        selectButtonRef={selectButtonRef}
+        isSelecting={isSelecting}
+        onToggle={toggleSelecting}
+        onSelectAll={selectAllFound}
+      />
       {isSelecting && (
         <SelectionBar selectedIds={selectedIds} filter={filter} onDone={stopSelecting} />
       )}

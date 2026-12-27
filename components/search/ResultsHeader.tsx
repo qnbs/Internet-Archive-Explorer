@@ -3,7 +3,7 @@ import type React from 'react';
 import { useId } from 'react';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
-import { FIELD } from '@/components/ui/formStyles';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { useLanguage } from '@/hooks/useLanguage';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
@@ -33,20 +33,16 @@ export const ResultsHeader: React.FC = () => {
           <label htmlFor={sortId} className="sr-only">
             {t('searchPopover:sort')}
           </label>
-          <select
+          <ChoiceField
+            compact
             id={sortId}
             value={facets.sort ?? 'relevance'}
-            onChange={(event) =>
-              setFacets((old) => ({ ...old, sort: event.target.value as SearchSort }))
-            }
-            className={`!w-auto !px-2 ${FIELD}`}
-          >
-            {SORT_OPTIONS.map((sort) => (
-              <option key={sort} value={sort}>
-                {t(`searchPopover:sorts.${sort}`)}
-              </option>
-            ))}
-          </select>
+            onPick={(next) => setFacets((old) => ({ ...old, sort: next as SearchSort }))}
+            options={SORT_OPTIONS.map((value) => ({
+              value,
+              label: t('searchPopover:sorts.' + value),
+            }))}
+          />
         </div>
       </div>
       <ActiveFilters />

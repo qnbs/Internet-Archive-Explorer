@@ -14,7 +14,11 @@ const FOCUSABLE =
 const openDialogs: symbol[] = [];
 
 const getFocusable = (root: HTMLElement | null): HTMLElement[] =>
-  root ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)] : [];
+  root
+    ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (element) => !root.closest('[data-choice-layer]') || element.tabIndex >= 0,
+      )
+    : [];
 
 const keepFocusInside = (event: KeyboardEvent, root: HTMLElement | null) => {
   const focusable = getFocusable(root);
@@ -47,6 +51,7 @@ const pushDialog = (id: symbol): (() => void) => {
     if (openDialogs.length === 0) document.body.style.overflow = '';
     setTimeout(() => {
       if (!previousFocus?.isConnected) return;
+      if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
       // With another dialog still open, only an element inside a dialog may take the focus.
       if (openDialogs.length === 0 || previousFocus.closest('[aria-modal="true"]')) {
         previousFocus.focus();
@@ -74,7 +79,7 @@ export const useModalFocusTrap = ({ modalRef, isOpen, onClose }: UseModalFocusTr
     const removeDialog = pushDialog(id);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (openDialogs[openDialogs.length - 1] !== id) return;
+      if (event.isComposing || openDialogs[openDialogs.length - 1] !== id) return;
       if (event.key === 'Escape') onCloseRef.current();
       if (event.key === 'Tab') keepFocusInside(event, modalRef.current);
     };
