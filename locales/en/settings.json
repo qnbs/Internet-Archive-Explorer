@@ -89,7 +89,12 @@
       "system": "System"
     },
     "language": "Language",
-    "languageDesc": "Select the display language for the entire user interface."
+    "languageSystem": "System ({{language}})",
+    "languages": {
+      "de": "Deutsch",
+      "en": "English"
+    },
+    "languageDesc": "Choose the display language — follow your system language automatically or pin English or German."
   },
   "accessibility": {
     "title": "Accessibility",

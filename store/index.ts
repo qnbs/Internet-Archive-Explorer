@@ -79,7 +79,12 @@ export {
   userCollectionsAtom,
 } from './favorites';
 export { geminiApiKeyAtom, hasGeminiApiKeyAtom } from './geminiApiKey';
-export { languageAtom, loadableTranslationsAtom } from './i18n';
+export {
+  browserLanguageAtom,
+  languageAtom,
+  languagePreferenceAtom,
+  loadableTranslationsAtom,
+} from './i18n';
 export { deferredPromptAtom, isAppInstalledAtom, waitingWorkerAtom } from './pwa';
 export {
   addDocumentToWorksetAtom,

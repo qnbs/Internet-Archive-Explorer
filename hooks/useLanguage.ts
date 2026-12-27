@@ -1,12 +1,12 @@
 import { useAtom, useAtomValue } from 'jotai';
 import { useCallback, useEffect } from 'react';
 import { languageAtom, loadableTranslationsAtom } from '@/store/i18n';
-import type { Language } from '@/types';
+import type { Language, LanguagePreference } from '@/types';
 import { logger } from '@/utils/logger';
 
 interface LanguageHook {
   language: Language;
-  setLanguage: (update: Language) => void;
+  setLanguage: (update: LanguagePreference) => void;
   t: (key: string, replacements?: Record<string, string | number>) => string;
   isLoading: boolean;
 }

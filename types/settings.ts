@@ -3,6 +3,7 @@ import type { UploaderTab } from './uploader';
 
 export type Theme = 'light' | 'dark' | 'sepia' | 'system';
 export type Language = 'en' | 'de';
+export type LanguagePreference = Language | 'system';
 
 export type AccentColor = 'petrol' | 'cyan' | 'emerald' | 'rose' | 'violet';
 

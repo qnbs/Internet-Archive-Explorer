@@ -99,10 +99,24 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
   }
 
   if (data.language) {
-    writePersistedRaw(I18N_KEYS.language, data.language);
+    writePersistedRaw(I18N_KEYS.language, JSON.stringify(data.language));
   }
   return restoredSettings;
 };
+
+const EXPORTABLE_LANGUAGES = new Set(['en', 'de', 'system']);
+
+function readStoredLanguage(): string | undefined {
+  const raw = readPersistedRaw(I18N_KEYS.language);
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'string' && EXPORTABLE_LANGUAGES.has(parsed)) return parsed;
+  } catch {
+    if (EXPORTABLE_LANGUAGES.has(raw)) return raw;
+  }
+  return undefined;
+}
 
 function readList(key: string) {
   return JSON.parse(readPersistedRaw(key) || '[]');
@@ -130,8 +144,8 @@ export const exportAllData = (): string => {
     data.scriptoriumWorksets = readList(SCRIPTORIUM_KEY);
     data.searchHistory = readList(SEARCH_KEYS.searchHistory);
     data.aiArchive = readList(AI_ARCHIVE_KEY);
-    const lang = readPersistedRaw(I18N_KEYS.language);
-    if (lang === 'en' || lang === 'de') {
+    const lang = readStoredLanguage();
+    if (lang) {
       data.language = lang;
     }
 
