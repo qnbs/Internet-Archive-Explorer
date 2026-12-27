@@ -174,6 +174,41 @@ describe('audioPlayer store', () => {
     expect(store.get(currentTrackIndexAtom)).toBe(-1);
   });
 
+  it('allows re-queuing the same item after clearPlaylistAtom while an earlier fetch is still pending', async () => {
+    let resolveFirst!: (meta: ArchiveMetadata) => void;
+    let resolveSecond!: (meta: ArchiveMetadata) => void;
+    let calls = 0;
+    vi.mocked(getItemMetadata).mockImplementation(() => {
+      calls += 1;
+      return new Promise((resolve) => {
+        if (calls === 1) resolveFirst = resolve;
+        else resolveSecond = resolve;
+      });
+    });
+
+    const store = createStore();
+    const item = makeItem('requeue-album', 'Requeue Album');
+    const staleQueue = store.set(addToQueueAtom, item);
+    store.set(clearPlaylistAtom);
+    const freshQueue = store.set(addToQueueAtom, item);
+
+    resolveFirst(
+      makeMetadata('requeue-album', [
+        { name: '01-old.mp3', source: 'derivative', format: 'VBR MP3', title: 'Old' },
+      ]),
+    );
+    await staleQueue;
+    expect(store.get(playlistAtom)).toEqual([]);
+
+    resolveSecond(
+      makeMetadata('requeue-album', [
+        { name: '01-new.mp3', source: 'derivative', format: 'VBR MP3', title: 'New' },
+      ]),
+    );
+    await freshQueue;
+    expect(store.get(playlistAtom).map((track) => track.trackTitle)).toEqual(['New']);
+  });
+
   it('preserves pending playItemAtom requests when a track auto-advances and stops at album end', async () => {
     let resolveNextAlbum!: (meta: ArchiveMetadata) => void;
     vi.mocked(getItemMetadata).mockImplementation((id) => {

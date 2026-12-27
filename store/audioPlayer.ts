@@ -91,14 +91,15 @@ export const playItemAtom = atom(null, async (get, set, item: ArchiveItemSummary
 export const addToQueueAtom = atom(
   null,
   async (get, set, item: ArchiveItemSummary): Promise<void> => {
+    const generation = playlistGeneration;
+    const queueKey = `${generation}:${item.identifier}`;
     const hasItem = get(playlistAtom).some((track) => track.identifier === item.identifier);
-    if (hasItem || inFlightQueueIds.has(item.identifier)) {
+    if (hasItem || inFlightQueueIds.has(queueKey)) {
       set(toastAtom, { type: 'info', i18nKey: 'audiothek:toast.alreadyInPlaylist' });
       return;
     }
 
-    const generation = playlistGeneration;
-    inFlightQueueIds.add(item.identifier);
+    inFlightQueueIds.add(queueKey);
     try {
       const newTracks = await findAndPrepareTracks(item);
       if (generation !== playlistGeneration) return;
@@ -125,7 +126,7 @@ export const addToQueueAtom = atom(
         set(toastAtom, { type: 'success', i18nKey: 'audiothek:toast.addedToQueue' });
       }
     } finally {
-      inFlightQueueIds.delete(item.identifier);
+      inFlightQueueIds.delete(queueKey);
     }
   },
 );
