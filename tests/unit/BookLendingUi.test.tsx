@@ -61,6 +61,12 @@ describe('BookLending UI and useItemDetail restricted AI guard (#143)', () => {
       </>,
     );
 
+    const panel = screen.getByRole('region', { name: 'books:lending.panelHeading' });
+    expect(panel).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'books:lending.panelHeading' }),
+    ).toBeTruthy();
+
     const archiveLink = screen.getByRole('link', { name: 'books:lending.checkOnArchive' });
     expect(archiveLink.getAttribute('href')).toBe(
       'https://archive.org/details/sample_lending_book_01',
@@ -118,5 +124,33 @@ describe('BookLending UI and useItemDetail restricted AI guard (#143)', () => {
     expect(result.current.isRestricted).toBe(true);
     expect(result.current.plainText).toBeNull();
     expect(getItemPlainText).not.toHaveBeenCalled();
+  });
+
+  it('falls back to description tab for partial stored settings and surfaces failed forced refresh without stale fallback', async () => {
+    vi.mocked(getItemMetadata).mockReset();
+    vi.mocked(getItemMetadata)
+      .mockResolvedValueOnce(baseMetadata)
+      .mockRejectedValueOnce(new Error('offline'));
+
+    const store = createStore();
+    store.set(settingsAtom, { enableAiFeatures: true } as typeof defaultSettings);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <Provider store={store}>{children}</Provider>
+      </QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useItemDetail(baseBook), { wrapper });
+    expect(result.current.activeTab).toBe('description');
+    await waitFor(() => expect(result.current.metadata).not.toBeNull());
+
+    await act(async () => {
+      await result.current.refreshMetadata();
+    });
+
+    expect(getItemMetadata).toHaveBeenCalledTimes(2);
+    expect(getItemMetadata).toHaveBeenLastCalledWith(baseBook.identifier, { forceRefresh: true });
+    expect(result.current.error).toBeTruthy();
   });
 });

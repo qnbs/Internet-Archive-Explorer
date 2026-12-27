@@ -36,7 +36,7 @@
     "noMatches": "No matches",
     "backToDocumentList": "Back to document list",
     "restrictedTitle": "Saved as reference — restricted book",
-    "restrictedDescription": "This book has restricted access on archive.org, so Explorer does not load its OCR text. Your own notes on the right remain editable and saved locally."
+    "restrictedDescription": "This book has restricted access on archive.org, so Explorer does not load its OCR text. Your own notes remain editable and saved locally."
   },
   "dashboard": {
     "title": "Workspace Dashboard",

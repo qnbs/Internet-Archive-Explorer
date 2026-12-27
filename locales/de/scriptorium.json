@@ -36,7 +36,7 @@
     "noMatches": "Keine Treffer",
     "backToDocumentList": "Zurück zur Dokumentenliste",
     "restrictedTitle": "Als Verweis gespeichert — eingeschränktes Buch",
-    "restrictedDescription": "Dieses Buch hat auf archive.org eingeschränkten Zugriff, daher lädt Explorer keinen OCR-Text. Deine eigenen Notizen rechts bleiben vollständig bearbeitbar und lokal gespeichert."
+    "restrictedDescription": "Dieses Buch hat auf archive.org eingeschränkten Zugriff, daher lädt Explorer keinen OCR-Text. Deine eigenen Notizen bleiben vollständig bearbeitbar und lokal gespeichert."
   },
   "dashboard": {
     "title": "Arbeitsbereich-Dashboard",

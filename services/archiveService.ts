@@ -83,6 +83,11 @@ const handleFetchError = (error: unknown, context: string): never => {
   );
 };
 
+const buildRequestInit = (options?: ArchiveRequestOptions): RequestInit => ({
+  signal: options?.signal,
+  ...(options?.forceRefresh ? { cache: 'no-store' } : {}),
+});
+
 const fetchRawJson = (
   url: string,
   context: string,
@@ -92,7 +97,7 @@ const fetchRawJson = (
     try {
       const response = await fetchWithRetry(
         url,
-        { signal: options?.signal },
+        buildRequestInit(options),
         2,
         1000,
         REQUEST_TIMEOUT_MS,
@@ -245,7 +250,7 @@ const readTextFile = async (
 ): Promise<string> => {
   const response = await fetchWithRetry(
     url,
-    { signal: options?.signal },
+    buildRequestInit(options),
     2,
     1000,
     REQUEST_TIMEOUT_MS,

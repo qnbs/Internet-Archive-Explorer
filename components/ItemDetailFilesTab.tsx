@@ -13,6 +13,7 @@ interface ItemDetailFilesTabProps {
   files: ArchiveFile[];
   itemIdentifier: string;
   isRestricted?: boolean;
+  isBook?: boolean;
   detailsUrl?: string | null;
 }
 
@@ -67,18 +68,18 @@ function RestrictedFileRow({ file, detailsUrl }: { file: ArchiveFile; detailsUrl
 function FileRow({
   file,
   itemIdentifier,
-  isRestricted,
+  isRestrictedBook,
   detailsUrl,
   onStart,
 }: {
   file: ArchiveFile;
   itemIdentifier: string;
-  isRestricted: boolean;
+  isRestrictedBook: boolean;
   detailsUrl: string | null;
   onStart: (identifier: string, name: string, bytes: number) => void;
 }) {
   const { t } = useLanguage();
-  if (isRestrictedBookFile(file, isRestricted)) {
+  if (isRestrictedBookFile(file, isRestrictedBook)) {
     return <RestrictedFileRow file={file} detailsUrl={detailsUrl} />;
   }
   const { name, format, size } = file;
@@ -129,6 +130,7 @@ export const ItemDetailFilesTab: React.FC<ItemDetailFilesTabProps> = ({
   files,
   itemIdentifier,
   isRestricted = false,
+  isBook = true,
   detailsUrl,
 }) => {
   const { t } = useLanguage();
@@ -137,10 +139,13 @@ export const ItemDetailFilesTab: React.FC<ItemDetailFilesTabProps> = ({
   const resolvedDetailsUrl = detailsUrl ?? buildArchiveDetailsUrl(itemIdentifier);
   const listed = files.filter(({ format }) => format !== 'Metadata' && format !== 'Item Image');
   const shown = showsAll ? listed : listed.slice(0, SHOWN_AT_FIRST);
+  const isRestrictedBook = isRestricted && isBook;
+  const showRestrictedBanner =
+    isRestrictedBook || listed.some((file) => isRestrictedBookFile(file, false));
 
   return (
     <div className="space-y-4">
-      {isRestricted && (
+      {showRestrictedBanner && (
         <p className="rounded-md border border-edge border-l-4 border-l-stripe bg-page p-3 text-sm text-ink">
           {t('downloads:restrictedListNote')}
         </p>
@@ -151,7 +156,7 @@ export const ItemDetailFilesTab: React.FC<ItemDetailFilesTabProps> = ({
             key={file.name}
             file={file}
             itemIdentifier={itemIdentifier}
-            isRestricted={isRestricted}
+            isRestrictedBook={isRestrictedBook}
             detailsUrl={resolvedDetailsUrl}
             onStart={(id, name, bytes) => void startDownload(id, name, bytes)}
           />

@@ -1,5 +1,6 @@
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import type React from 'react';
+import { useId } from 'react';
 import { PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { BookLendingInfo } from '@/types';
@@ -58,15 +59,18 @@ export const BookLendingPanel: React.FC<BookLendingPanelProps> = ({
   onRefreshMetadata,
 }) => {
   const { t } = useLanguage();
+  const headingId = useId();
   if (!lending.showLendingPanel) return null;
 
   return (
     <section
-      aria-label={t('books:lending.panelHeading')}
+      aria-labelledby={headingId}
       className="space-y-3 rounded-[10px] border-2 border-edge border-l-[6px] border-l-stripe bg-raised p-4 text-sm text-ink"
     >
       <div className="space-y-1">
-        <h2 className="text-base font-bold text-ink">{t('books:lending.panelHeading')}</h2>
+        <h3 id={headingId} className="text-base font-bold text-ink">
+          {t('books:lending.panelHeading')}
+        </h3>
         <p className="text-soft">
           {lending.isRestricted
             ? t('books:lending.restrictedSummary')

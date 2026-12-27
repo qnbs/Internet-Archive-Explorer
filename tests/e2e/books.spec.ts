@@ -185,7 +185,7 @@ async function mockLendingRoutes(page: Page) {
 test('books lending: filters inlibrary, validates single OL edition, blocks restricted files/AI, and persists Scriptorium reference (#143)', async ({
   page,
 }) => {
-  await seedStorage(page, { 'app-language': 'de', 'app-settings-v2': { enableAiFeatures: true } });
+  await seedStorage(page, { 'app-language': 'de' });
   await mockArchive(page);
   const { queries, corsRequests } = await mockLendingRoutes(page);
 

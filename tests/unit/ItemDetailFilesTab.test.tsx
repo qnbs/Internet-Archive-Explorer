@@ -265,3 +265,32 @@ it('excludes private, encrypted, license, and restricted book files from direct 
   }
   expect(fetchFile).not.toHaveBeenCalled();
 });
+
+it('keeps public companion files downloadable on restricted non-books while still blocking private files', () => {
+  const files: ArchiveFile[] = [
+    { name: 'readme.txt', format: 'Text', size: '50', source: 'original' },
+    {
+      name: 'public_daisy.zip',
+      format: 'Daisy',
+      size: '500',
+      source: 'derivative',
+      private: false,
+    },
+    { name: 'secret.txt', format: 'Text', size: '50', source: 'original', private: 'true' },
+  ];
+
+  render(
+    <Provider>
+      <ItemDetailFilesTab
+        files={files}
+        itemIdentifier="restricted-film-1"
+        isRestricted
+        isBook={false}
+      />
+    </Provider>,
+  );
+
+  expect(screen.getByRole('button', { name: /readme.txt/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /public_daisy.zip/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /secret.txt/ })).toBeNull();
+});

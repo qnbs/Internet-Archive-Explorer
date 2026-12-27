@@ -30,9 +30,10 @@ interface ItemDetailLayoutProps {
 const DetailTabs: React.FC<{
   metadata: ArchiveMetadata;
   isRestricted: boolean;
+  isBook: boolean;
   detailsUrl: string | null;
   onClose: () => void;
-}> = ({ metadata, isRestricted, detailsUrl, onClose }) => {
+}> = ({ metadata, isRestricted, isBook, detailsUrl, onClose }) => {
   const { t } = useLanguage();
   const { item, activeTab, setActiveTab, plainText, isLoadingText, textError } =
     useItemDetailContext();
@@ -55,6 +56,7 @@ const DetailTabs: React.FC<{
         files={metadata.files}
         itemIdentifier={item.identifier}
         isRestricted={isRestricted}
+        isBook={isBook}
         detailsUrl={detailsUrl}
       />
     ),
@@ -167,6 +169,7 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
           <DetailTabs
             metadata={metadata}
             isRestricted={isRestricted}
+            isBook={lending.isBook}
             detailsUrl={lending.detailsUrl}
             onClose={onClose}
           />

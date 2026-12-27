@@ -90,11 +90,10 @@ const initialTextState = (restricted: boolean): DocumentTextState => ({
   isRestrictedNotice: restricted,
 });
 
-const toLoadingState = (prev: DocumentTextState, forceRefresh: boolean): DocumentTextState => ({
+const toLoadingState = (prev: DocumentTextState): DocumentTextState => ({
   ...prev,
   isLoading: true,
   error: null,
-  isRestrictedNotice: forceRefresh ? false : prev.isRestrictedNotice,
 });
 
 const toErrorState = (err: unknown): DocumentTextState => {
@@ -139,7 +138,7 @@ function useDocumentText(document: WorksetDocument) {
   const loadText = useCallback(
     (forceRefresh = false) => {
       const { signal, isCurrent } = beginAbortableRequest(abortRef, seqRef);
-      setState((prev) => toLoadingState(prev, forceRefresh));
+      setState(toLoadingState);
 
       getItemPlainText(document.identifier, { signal, forceRefresh })
         .then((text) => {
@@ -218,12 +217,6 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
   const { textContent, isLoading, error, isRestrictedNotice, loadText } = useDocumentText(document);
 
   const renderContent = () => {
-    if (isLoading && !error)
-      return (
-        <div className="flex justify-center items-center h-full">
-          <Spinner />
-        </div>
-      );
     if (isRestrictedNotice) {
       return (
         <RestrictedDocumentNotice
@@ -233,6 +226,12 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
         />
       );
     }
+    if (isLoading && !error)
+      return (
+        <div className="flex justify-center items-center h-full">
+          <Spinner />
+        </div>
+      );
     if (error) {
       return (
         <LoadFailed

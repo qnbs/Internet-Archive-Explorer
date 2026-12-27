@@ -33,25 +33,28 @@ const AvailabilityFieldset: React.FC<{
     <fieldset aria-describedby={availabilityHintId}>
       <legend className={FIELD_LABEL}>{t('searchPopover:availability')}</legend>
       <div className="flex flex-wrap gap-2">
-        {AVAILABILITY_OPTIONS.map((availability) => (
-          <label
-            key={availability}
-            title={t(`searchPopover:availabilityTooltips.${availability}`)}
-            className={optionClass(value === availability)}
-          >
-            <input
-              type="radio"
-              name="availability"
-              className="sr-only"
-              checked={value === availability}
-              onChange={() => onChange(availability)}
-            />
-            {t(`searchPopover:availabilities.${availability}`)}
-          </label>
-        ))}
+        {AVAILABILITY_OPTIONS.map((availability) => {
+          const descId = `${availabilityHintId}-${availability}`;
+          return (
+            <label key={availability} className={optionClass(value === availability)}>
+              <input
+                type="radio"
+                name="availability"
+                className="sr-only"
+                checked={value === availability}
+                aria-describedby={descId}
+                onChange={() => onChange(availability)}
+              />
+              <span>{t(`searchPopover:availabilities.${availability}`)}</span>
+              <span id={descId} className="sr-only">
+                {t(`searchPopover:availabilityTooltips.${availability}`)}
+              </span>
+            </label>
+          );
+        })}
       </div>
       <p id={availabilityHintId} className="mt-1.5 text-xs text-soft">
-        {t('searchPopover:availabilityHint')}
+        {t(`searchPopover:availabilityTooltips.${value}`)}
       </p>
     </fieldset>
   );

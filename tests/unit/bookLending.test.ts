@@ -46,6 +46,8 @@ describe('bookLending utilities (#143)', () => {
       'https://archive.org/details/sample_book-1.0',
     );
     expect(buildArchiveDetailsUrl('')).toBeNull();
+    expect(buildArchiveDetailsUrl('.')).toBeNull();
+    expect(buildArchiveDetailsUrl('..')).toBeNull();
     expect(buildArchiveDetailsUrl('../evil')).toBeNull();
     expect(buildArchiveDetailsUrl('has spaces')).toBeNull();
   });
@@ -133,8 +135,30 @@ describe('bookLending utilities (#143)', () => {
     expect(
       isRestrictedBookFile({ name: 'notes.txt', format: 'Text', private: 'true' }, false),
     ).toBe(true);
+    expect(isRestrictedBookFile({ name: 'book_daisy.zip', format: 'Protected DAISY' }, false)).toBe(
+      true,
+    );
+    expect(
+      isRestrictedBookFile({ name: 'book_daisy.zip', format: 'Daisy', private: false }, false),
+    ).toBe(false);
     expect(isRestrictedBookFile({ name: 'book_djvu.txt', format: 'DjVuTXT' }, true)).toBe(true);
     expect(isRestrictedBookFile({ name: 'book_djvu.txt', format: 'DjVuTXT' }, false)).toBe(false);
+  });
+
+  it('preserves public unencrypted DAISY files in assessBookSource', () => {
+    const publicDaisyMeta: ArchiveMetadata = {
+      metadata: {
+        identifier: 'public_daisy_book',
+        title: 'Public DAISY Book',
+        publicdate: '2020-01-01',
+        mediatype: MediaType.Texts,
+        'access-restricted-item': 'false',
+      },
+      files: [{ name: 'public_daisy.zip', source: 'derivative', format: 'DAISY', private: false }],
+    };
+    const assessed = assessBookSource('public_daisy_book', publicDaisyMeta);
+    expect(assessed.status).toBe('filesOnly');
+    expect(assessed.ebookFormats).toEqual(['DAISY']);
   });
 
   it('composes lendingOnly filter without adding the public shelf collection clause', () => {

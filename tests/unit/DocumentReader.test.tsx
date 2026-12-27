@@ -153,9 +153,15 @@ it('aborts in-flight OCR requests on document switch and discards stale response
   expect(screen.queryByText('Stale text from Doc A')).toBeNull();
 });
 
-it('keeps restricted book references editable without auto-fetching OCR and supports explicit recheck', async () => {
+it('keeps restricted book references editable without auto-fetching OCR and keeps recheck button mounted while checking', async () => {
   vi.mocked(getItemPlainText).mockClear();
-  vi.mocked(getItemPlainText).mockResolvedValueOnce('Now public text');
+  let resolveRecheck: (text: string) => void = () => undefined;
+  vi.mocked(getItemPlainText).mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        resolveRecheck = resolve;
+      }),
+  );
 
   const restrictedDoc = {
     identifier: 'restricted-ref',
@@ -174,11 +180,17 @@ it('keeps restricted book references editable without auto-fetching OCR and supp
   // Notes remain editable
   fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
 
-  // Explicit recheck refreshes metadata and loads text if now public
-  fireEvent.click(screen.getByRole('button', { name: 'books:lending.refreshMetadata' }));
-  expect(await screen.findByText('Now public text')).toBeTruthy();
+  // Explicit recheck keeps notice and button mounted with disabled checking state
+  const recheckButton = screen.getByRole('button', { name: 'books:lending.refreshMetadata' });
+  recheckButton.focus();
+  fireEvent.click(recheckButton);
+  expect(screen.getByText('scriptorium:reader.restrictedTitle')).toBeTruthy();
+  expect((recheckButton as HTMLButtonElement).disabled).toBe(true);
   expect(getItemPlainText).toHaveBeenCalledWith(
     'restricted-ref',
     expect.objectContaining({ forceRefresh: true }),
   );
+
+  resolveRecheck('Now public text');
+  expect(await screen.findByText('Now public text')).toBeTruthy();
 });

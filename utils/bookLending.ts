@@ -14,9 +14,10 @@ export const ARCHIVE_LENDING_HELP_URL =
 export const LENDING_COLLECTION = 'inlibrary';
 
 const VALID_IDENTIFIER = /^[A-Za-z0-9._-]+$/;
+const HAS_ALPHANUMERIC = /[A-Za-z0-9]/;
 const VALID_OPEN_LIBRARY_EDITION = /^OL[1-9]\d*M$/;
 const LICENSE_OR_ENCRYPTED_EXT = /\.(?:lcpl|lcpdf|acsm)$/i;
-const ENCRYPTED_NAME = /(?:_encrypted\.(?:pdf|epub)|_daisy\.zip)$/i;
+const ENCRYPTED_NAME = /_encrypted\.(?:pdf|epub)$/i;
 const ENCRYPTED_FORMAT = /\b(?:encrypted|lcp|lcpdf|lcpl|adobe|acsm|protected daisy)\b/i;
 const RESTRICTED_BOOK_CONTENT_EXT = /\.(?:txt|pdf|epub|djvu|mobi|azw3|cbz|cbr)$/i;
 const RESTRICTED_BOOK_ARCHIVE_NAME = /(?:_jp2\.zip|_scandata\.xml|_abbyy\.gz|_hocr\.html)$/i;
@@ -24,7 +25,7 @@ const RESTRICTED_BOOK_FORMATS = ['pdf', 'epub', 'djvu', 'daisy', 'text', 'ocr'] 
 
 export const buildArchiveDetailsUrl = (identifier: string): string | null => {
   const trimmed = identifier.trim();
-  if (!VALID_IDENTIFIER.test(trimmed)) return null;
+  if (!VALID_IDENTIFIER.test(trimmed) || !HAS_ALPHANUMERIC.test(trimmed)) return null;
   return `${ARCHIVE_DETAILS_BASE}${encodeURIComponent(trimmed)}`;
 };
 

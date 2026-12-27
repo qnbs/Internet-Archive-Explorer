@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { getItemPlainText } from '@/services/archiveService';
+import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
 
 vi.mock('@/services/cacheService', () => ({ metadataCache: { get: vi.fn(), set: vi.fn() } }));
 
@@ -67,6 +67,15 @@ it('refuses to fetch OCR plain text for access-restricted books even if a txt fi
   expect(request).toHaveBeenCalledTimes(1);
 });
 
+it('passes cache no-store when forceRefresh is requested so the service worker cache is bypassed', async () => {
+  const request = answerWith(metadataWith('book_djvu.txt'));
+  await getItemMetadata('book', { forceRefresh: true });
+  expect(request).toHaveBeenCalledWith(
+    'https://archive.org/metadata/book',
+    expect.objectContaining({ cache: 'no-store' }),
+  );
+});
+
 it('ignores private txt files when selecting public plain text', async () => {
   const privateOnlyMeta = {
     metadata: {
@@ -87,4 +96,13 @@ it('ignores private txt files when selecting public plain text', async () => {
     retryable: false,
   });
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('passes cache no-store when forceRefresh is requested so the service worker cache is bypassed', async () => {
+  const request = answerWith(metadataWith('book_djvu.txt'));
+  await getItemMetadata('book', { forceRefresh: true });
+  expect(request).toHaveBeenCalledWith(
+    'https://archive.org/metadata/book',
+    expect.objectContaining({ cache: 'no-store' }),
+  );
 });

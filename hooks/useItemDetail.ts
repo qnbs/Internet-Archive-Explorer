@@ -15,10 +15,10 @@ export type ItemDetailTab = 'description' | 'ai' | 'files' | 'related';
 const resolveInitialTab = (
   mediatype: ArchiveItemSummary['mediatype'],
   enableAiFeatures: boolean,
-  defaultTab: ItemDetailTab,
+  defaultTab?: ItemDetailTab,
 ): ItemDetailTab => {
   if (mediatype !== 'texts' || !enableAiFeatures) return 'description';
-  return defaultTab === 'files' || defaultTab === 'related' ? 'description' : defaultTab;
+  return defaultTab === 'ai' ? 'ai' : 'description';
 };
 
 const resolvePlayableMedia = (
@@ -85,24 +85,30 @@ const useDetailMediaPlayback = (
   return { isPlaying, playableMedia, mediaRef, handlePlayPause, mediaEventListeners };
 };
 
-const useMetadataRefresh = (identifier: string, fetchMetadata: () => Promise<unknown>) => {
+const useMetadataRefresh = (identifier: string) => {
   const queryClient = useQueryClient();
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorState, setErrorState] = useState<{ id: string; error: unknown }>({
+    id: identifier,
+    error: null,
+  });
 
   const refreshMetadata = useCallback(async () => {
     setIsRefreshing(true);
+    setErrorState({ id: identifier, error: null });
     try {
       const fresh = await getItemMetadata(identifier, { forceRefresh: true });
       queryClient.setQueryData(['metadata', identifier], fresh);
     } catch (err) {
       logger.error('Metadata refresh failed:', err);
-      await fetchMetadata();
+      setErrorState({ id: identifier, error: err });
     } finally {
       setIsRefreshing(false);
     }
-  }, [identifier, queryClient, fetchMetadata]);
+  }, [identifier, queryClient]);
 
-  return { isRefreshing, refreshMetadata };
+  const refreshError = errorState.id === identifier ? errorState.error : null;
+  return { isRefreshing, refreshError, refreshMetadata };
 };
 
 export const useItemDetail = (item: ArchiveItemSummary) => {
@@ -126,7 +132,7 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   });
 
   const isRestricted = isItemRestricted(item, metadata ?? null);
-  const { isRefreshing, refreshMetadata } = useMetadataRefresh(item.identifier, fetchMetadata);
+  const { isRefreshing, refreshError, refreshMetadata } = useMetadataRefresh(item.identifier);
 
   // Plain text query — lazy: only fetched after metadata confirms the text is not restricted
   const {
@@ -140,7 +146,8 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   });
 
   const playback = useDetailMediaPlayback(item, metadata, autoplayMedia);
-  const error = metaError ? formatArchiveError(metaError, t) : null;
+  const combinedMetaError = refreshError ?? metaError;
+  const error = combinedMetaError ? formatArchiveError(combinedMetaError, t) : null;
   const textError = textQueryError ? formatArchiveError(textQueryError, t) : null;
 
   return {
