@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { getDefaultStore, useAtomValue } from 'jotai';
-import { useEffect } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { MemoryRouter, useNavigate, useSearchParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useUrlSync } from '@/hooks/useUrlSync';
@@ -50,6 +50,20 @@ describe('useUrlSync', () => {
     await waitFor(() => {
       expect(screen.getByTestId('view').textContent).toBe('library');
       expect(screen.getByTestId('params').textContent).toBe('view=library');
+    });
+  });
+
+  it('keeps restored view and other parameters through Strict Mode initialization', async () => {
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/?view=settings&return-marker=fixture']}>
+          <TestComponent />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('view').textContent).toBe('settings');
+      expect(screen.getByTestId('params').textContent).toBe('view=settings&return-marker=fixture');
     });
   });
 

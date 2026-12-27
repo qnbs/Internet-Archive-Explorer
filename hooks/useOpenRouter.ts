@@ -8,6 +8,7 @@ import {
   connectionAtom,
   disconnect,
   type KeyLimits,
+  openRouterUsageKey,
 } from '@/services/ai/openrouter/connection';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { useAiOperation } from './useAiOperation';
@@ -45,20 +46,19 @@ export function useOpenRouterCatalog() {
   };
 }
 
-const usageKey = ['openrouter', 'usage'] as const;
 export function useOpenRouterAccess() {
   const client = useQueryClient();
-  const session = useAtomValue(connectionAtom);
+  const connection = useAtomValue(connectionAtom);
   const usage = useQuery<KeyLimits>({
-    queryKey: [...usageKey, session],
+    queryKey: [...openRouterUsageKey, connection?.session ?? null],
     queryFn: skipToken,
     gcTime: 0,
   });
   function forget() {
     disconnect();
-    client.removeQueries({ queryKey: usageKey });
+    client.removeQueries({ queryKey: openRouterUsageKey });
   }
-  return { connected: session !== null, limits: usage.data, forget };
+  return { connected: connection !== null, method: connection?.method, limits: usage.data, forget };
 }
 
 export function useVerifyOpenRouter() {
@@ -77,8 +77,8 @@ export function useVerifyOpenRouter() {
         }
       },
       ({ session, info }) => {
-        client.removeQueries({ queryKey: usageKey, type: 'inactive' });
-        client.setQueryData([...usageKey, session], info);
+        client.removeQueries({ queryKey: openRouterUsageKey, type: 'inactive' });
+        client.setQueryData([...openRouterUsageKey, session], info);
         clear();
       },
     );

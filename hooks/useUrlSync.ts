@@ -35,6 +35,8 @@ export function useUrlSync(): void {
       if (currentUrlView !== null && isValidView(viewFromUrl)) {
         if (viewFromUrl !== activeView) {
           getDefaultStore().set(activeViewAtom, viewFromUrl);
+          // Strict Mode can repeat this effect before the atom update reaches this render.
+          return;
         }
         lastSynced.current = { view: viewFromUrl, urlView: currentUrlView, initialized: true };
         return;

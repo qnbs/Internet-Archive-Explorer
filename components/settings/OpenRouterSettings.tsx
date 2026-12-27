@@ -1,15 +1,22 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Eye, EyeOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FIELD, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   useOpenRouterAccess,
   useOpenRouterCatalog,
   useVerifyOpenRouter,
 } from '@/hooks/useOpenRouter';
+import { AiError } from '@/services/ai/errors';
 import type { Model } from '@/services/ai/openrouter/catalog';
+import {
+  canSignInWithOpenRouter,
+  discardOpenRouterAttempt,
+  prepareOpenRouterSignIn,
+} from '@/services/ai/openrouter/signIn';
 
 import { setSettingAtom, settingsAtom } from '@/store/settings';
 import { formatAiError } from '@/utils/aiErrorMessage';
@@ -167,11 +174,12 @@ function Catalog({ selected, onClose }: { selected: string; onClose: () => void 
 
 function Usage() {
   const { t } = useLanguage();
-  const { limits } = useOpenRouterAccess();
+  const { method, limits } = useOpenRouterAccess();
   const amount = (value?: number | null) =>
     value === null ? t('settings:provider.unlimited') : value === undefined ? '—' : value + ' USD';
   return (
     <>
+      {method === 'sign-in' && <p role="status">{t('settings:provider.signInConnected')}</p>}
       {limits && (
         <p role="status">
           {t('settings:provider.checked', {
@@ -199,7 +207,15 @@ function ForgetKey({ onClear }: { onClear?: () => void }) {
   );
 }
 
-function KeyField({ draft, change }: { draft: string; change: (value: string) => void }) {
+function KeyField({
+  draft,
+  change,
+  descriptionId,
+}: {
+  draft: string;
+  change: (value: string) => void;
+  descriptionId: string;
+}) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -215,6 +231,7 @@ function KeyField({ draft, change }: { draft: string; change: (value: string) =>
       <div className="flex gap-2">
         <input
           id="openrouter-key"
+          aria-describedby={descriptionId}
           className={FIELD + ' min-w-0'}
           type={visible ? 'text' : 'password'}
           autoComplete="off"
@@ -238,19 +255,72 @@ function KeyField({ draft, change }: { draft: string; change: (value: string) =>
   );
 }
 
+function navigateToOpenRouter(url: URL) {
+  const resetOnBack = (event: PageTransitionEvent) => {
+    if (event.persisted) discardOpenRouterAttempt();
+  };
+  window.addEventListener('pageshow', resetOnBack, { once: true });
+  try {
+    window.location.assign(url.href);
+  } catch {
+    window.removeEventListener('pageshow', resetOnBack);
+    discardOpenRouterAttempt();
+    throw new AiError('UNAVAILABLE');
+  }
+}
+
+function SignInAction({
+  disabled,
+  signIn,
+}: {
+  disabled: boolean;
+  signIn: ReturnType<typeof useAiOperation>;
+}) {
+  const { t } = useLanguage();
+  const hintId = useId();
+  if (!canSignInWithOpenRouter()) {
+    return (
+      <p className="max-w-prose text-sm text-soft">{t('settings:provider.signInUnavailable')}</p>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        className={SECONDARY_ACTION}
+        disabled={disabled || signIn.pending}
+        aria-describedby={hintId}
+        onClick={() => void signIn.run(prepareOpenRouterSignIn, navigateToOpenRouter)}
+      >
+        {t(signIn.pending ? 'settings:provider.loading' : 'settings:provider.signInAction')}
+      </button>
+      <p id={hintId} className="max-w-prose text-sm text-soft">
+        {t('settings:provider.signInHint')}
+      </p>
+      {signIn.failure != null && <p role="alert">{formatAiError(signIn.failure, t)}</p>}
+    </div>
+  );
+}
+
 function KeyForm() {
   const { t } = useLanguage();
   const [draft, setDraft] = useState('');
+  const keyPrivacyId = useId();
 
   const { pending, verify, failure, cancel } = useVerifyOpenRouter();
+  const signIn = useAiOperation();
   const clear = () => {
     setDraft('');
   };
   return (
     <div className="space-y-4 py-4">
-      <p className="max-w-prose text-soft">{t('settings:provider.privacy')}</p>
+      <SignInAction disabled={pending} signIn={signIn} />
+      <p id={keyPrivacyId} className="max-w-prose text-sm text-soft">
+        {t('settings:provider.keyPrivacy')}
+      </p>
       <KeyField
         draft={draft}
+        descriptionId={keyPrivacyId}
         change={(value) => {
           cancel();
           setDraft(value);
@@ -260,7 +330,7 @@ function KeyForm() {
         <button
           type="button"
           className={PRIMARY_ACTION}
-          disabled={!draft.trim() || pending}
+          disabled={!draft.trim() || pending || signIn.pending}
           onClick={() => void verify(draft, clear)}
         >
           {t(pending ? 'settings:provider.loading' : 'settings:provider.connect')}
@@ -268,12 +338,15 @@ function KeyForm() {
         <ForgetKey
           onClear={() => {
             cancel();
+            signIn.cancel();
+            discardOpenRouterAttempt();
             clear();
           }}
         />
       </div>
       {failure != null && <p role="alert">{formatAiError(failure, t)}</p>}
       <Usage />
+      <p className="max-w-prose text-sm text-soft">{t('settings:provider.privacy')}</p>
     </div>
   );
 }

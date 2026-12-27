@@ -3,7 +3,7 @@
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
  * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
-const CACHE_VERSION = 'v19';
+const CACHE_VERSION = 'v20';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
 const CACHE_API = `ia-explorer-api-${CACHE_VERSION}`;
 const CACHE_IMAGES = `ia-explorer-images-${CACHE_VERSION}`;
@@ -366,7 +366,9 @@ const isPrivateRequest = (request, url) =>
   request.cache === 'no-store' ||
   PRIVATE_ORIGINS.has(url.origin) ||
   ['authorization', 'x-goog-api-key', 'x-api-key'].some((name) => request.headers?.has(name)) ||
-  ['code', 'state', 'error', 'access_token'].some((name) => url.searchParams.has(name));
+  ['code', 'state', 'error', 'access_token', 'openrouter_callback'].some((name) =>
+    url.searchParams.has(name),
+  );
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

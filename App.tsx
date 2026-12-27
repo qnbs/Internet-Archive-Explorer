@@ -1,4 +1,4 @@
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -77,16 +77,17 @@ const ToastBridge: React.FC = () => {
   const { addToast } = useToast();
   const { t } = useLanguage();
   const [toast, setToast] = useAtom(toastAtom);
+  const store = useStore();
 
   useEffect(() => {
-    if (toast) {
+    if (toast && store.get(toastAtom) === toast) {
       const message = resolveToastMessage(toast, t);
       if (message) {
         addToast(message, toast.type, toast.duration);
       }
       setToast(null);
     }
-  }, [toast, addToast, setToast, t]);
+  }, [toast, addToast, setToast, store, t]);
 
   return null;
 };

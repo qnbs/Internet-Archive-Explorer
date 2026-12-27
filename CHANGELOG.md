@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Connect a manual OpenRouter key in AI settings, verify access, and explicitly select an eligible free model. The AI Archive records the selected and reported model when available (#127).
+- Sign in with an OpenRouter account and return to the previous app view. The authorized access key is checked separately and stays in memory (#119).
 
 ### Fixed
 

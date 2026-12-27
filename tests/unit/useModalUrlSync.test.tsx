@@ -27,12 +27,13 @@ function TestComponent() {
   );
 }
 
-function renderWithRouter(initialEntries?: string[]) {
+function renderWithRouter(initialEntries?: string[], reactStrictMode = false) {
   const testId = initialEntries?.[0] ?? 'default';
   return render(
     <MemoryRouter initialEntries={initialEntries}>
       <TestComponent key={testId} />
     </MemoryRouter>,
+    { reactStrictMode },
   );
 }
 
@@ -68,6 +69,31 @@ describe('useModalUrlSync', () => {
       const modalText = screen.getByTestId('modal').textContent ?? '';
       expect(modalText).toContain('itemDetail');
       expect(modalText).toContain('foo-id');
+    });
+  });
+
+  it('keeps restored simple modal parameters through Strict Mode initialization', async () => {
+    renderWithRouter(['/?view=settings&modal=commandPalette'], true);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal').textContent).toContain('commandPalette');
+      expect(screen.getByTestId('params').textContent).toBe('view=settings&modal=commandPalette');
+    });
+  });
+
+  it('restores item metadata after Strict Mode cancels the first effect', async () => {
+    vi.mocked(getItemMetadata).mockImplementation(async (_id, options) => {
+      await Promise.resolve();
+      options?.signal?.throwIfAborted();
+      return mockMetadata;
+    });
+    renderWithRouter(['/?view=settings&modal=itemDetail&id=foo-id'], true);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('modal').textContent).toContain('foo-id');
+      expect(screen.getByTestId('params').textContent).toBe(
+        'view=settings&modal=itemDetail&id=foo-id',
+      );
     });
   });
 
