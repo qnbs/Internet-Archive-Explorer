@@ -37,7 +37,10 @@ const openBulkAction = (title: RegExp) => async (page: Page) => {
 
 const openScriptorium = async (page: Page) => {
   await page.goto('./?view=scriptorium');
-  await page.getByRole('button', { name: /Test workset/ }).click();
+  await page
+    .getByRole('button', { name: /Test workset/ })
+    .first()
+    .click();
 };
 
 const DIALOGS: Record<string, (page: Page) => Promise<void>> = {

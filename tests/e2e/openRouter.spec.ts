@@ -65,7 +65,10 @@ test('OpenRouter only: check key, pick a free model, summarize and find the sour
   await page.getByRole('button', { name: /Free reading/ }).press('Enter');
   await expect(button('Modell auswählen')).toBeFocused();
   await button('Scriptorium').click();
-  await page.getByRole('button', { name: /Test workset/ }).click();
+  await page
+    .getByRole('button', { name: /Test workset/ })
+    .first()
+    .click();
   await expect(button('Dokument hinzufügen')).toBeVisible();
   await page
     .getByRole('button', { name: new RegExp(LONG_TITLE) })
@@ -124,7 +127,10 @@ test('keeps long document text and the AI controls inside the landscape reading 
   await mockArchive(page);
   const calls = await mockProvider(page);
   await page.goto('./?view=scriptorium');
-  await page.getByRole('button', { name: /Test workset/ }).click();
+  await page
+    .getByRole('button', { name: /Test workset/ })
+    .first()
+    .click();
   await page
     .getByRole('button', { name: new RegExp(LONG_TITLE) })
     .first()
