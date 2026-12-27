@@ -45,11 +45,14 @@ test('books: opens daily pick and reader with archive.org fallback while keeping
   await expect(detailDialog).toBeVisible();
 
   await detailDialog.getByRole('button', { name: 'Lesen' }).click();
-  await expect(page.locator(`iframe[title="Buchansicht: ${LONG_TITLE}"]`)).toBeVisible();
+  const readerFrame = page.locator(`iframe[title="Buchansicht: ${LONG_TITLE}"]`);
+  await expect(readerFrame).toBeVisible();
   const originalLink = page.getByRole('link', { name: 'Auf archive.org öffnen' });
   await expect(originalLink).toHaveAttribute('href', 'https://archive.org/details/fixture-text');
 
   await page.keyboard.press('Escape');
+  await expect(readerFrame).toBeHidden();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('region', { name: 'Buch des Tages' })).toBeVisible();
 
   const storedWorksets = await page.evaluate(() => localStorage.getItem('scriptorium-worksets-v2'));

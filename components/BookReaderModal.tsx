@@ -28,7 +28,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({ item, onClose 
       closeLabel={t('common:closeReader')}
       bodyClassName="relative"
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-on-wall-soft">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-on-wall-soft">
           <p className="min-w-0 flex-1">{t('modals:bookReader.hint')}</p>
           <a
             href={detailsUrl}
@@ -45,7 +45,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({ item, onClose 
       {isLoading && (
         <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4">
           <Spinner size="lg" />
-          <p className="text-on-wall-soft">{t('common:loading')}</p>
+          <p className="text-white/80">{t('common:loading')}</p>
         </div>
       )}
       <iframe

@@ -98,11 +98,20 @@ describe('Books view, registries, and BookReaderModal (#128)', () => {
     });
     expect(store.get(worksetsAtom)).toEqual([]);
 
-    const [showAll] = await screen.findAllByRole('button', { name: 'common:shelf.showAllCount' });
-    fireEvent.click(showAll);
+    const showAllButtons = await screen.findAllByRole('button', {
+      name: 'common:shelf.showAllCount',
+    });
+    fireEvent.click(showAllButtons[0]);
     expect(store.get(facetsAtom).collection).toBe('gutenberg');
     expect(store.get(facetsAtom).mediaType.has(MediaType.Texts)).toBe(true);
+    expect(store.get(facetsAtom).language).toBeUndefined();
     expect(store.get(activeViewAtom)).toBe('explore');
+
+    // German-language discoveries shelf preserves its language restriction in "Show all"
+    fireEvent.click(showAllButtons[showAllButtons.length - 1]);
+    expect(store.get(facetsAtom).collection).toBe('europeanlibraries');
+    expect(store.get(facetsAtom).mediaType.has(MediaType.Texts)).toBe(true);
+    expect(store.get(facetsAtom).language).toBe('German');
   });
 
   it('localizes the BookReaderModal iframe title and provides a safe direct link to archive.org', () => {

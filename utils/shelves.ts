@@ -6,6 +6,8 @@ export interface ShelfSource {
   query: string;
   /** The collection of the archive behind "Show all". Its spelling matters, also upper case. */
   collection?: string;
+  /** Optional Archive.org language facet preserved when clicking "Show all". */
+  language?: string;
   sorts?: string[];
 }
 
@@ -84,7 +86,10 @@ export const BOOK_SHELVES: readonly ShelfSource[] = [
   shelf('biodiversity', 'biodiversity', BOOKS),
   shelf('libraryOfCongress', 'library_of_congress', BOOKS),
   shelf('iacl', 'iacl', BOOKS),
-  shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND language:(German OR ger OR deu)'),
+  {
+    ...shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND language:("German")'),
+    language: 'German',
+  },
 ];
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;

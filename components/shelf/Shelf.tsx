@@ -28,7 +28,7 @@ const LoadedShelf: React.FC<ShelfProps> = ({ title, source, mediaType, note, ren
   // The archive renames and empties collections. A shelf without finds helps nobody.
   if (numFound === 0) return null;
 
-  const { collection } = source;
+  const { collection, language: shelfLanguage } = source;
   return (
     <ContentCarousel
       title={title}
@@ -39,7 +39,12 @@ const LoadedShelf: React.FC<ShelfProps> = ({ title, source, mediaType, note, ren
       onRetry={() => void refetch()}
       viewMoreAction={
         collection
-          ? () => searchAndGo('', { collection, mediaType: new Set([mediaType]) })
+          ? () =>
+              searchAndGo('', {
+                collection,
+                mediaType: new Set([mediaType]),
+                ...(shelfLanguage ? { language: shelfLanguage } : {}),
+              })
           : undefined
       }
       viewMoreLabel={

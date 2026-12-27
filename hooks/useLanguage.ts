@@ -80,7 +80,7 @@ export const useLanguage = (): LanguageHook => {
       if (replacements) {
         Object.entries(replacements).forEach(([placeholder, value]) => {
           const regex = new RegExp(`{{${placeholder}}}`, 'g');
-          result = result.replace(regex, String(value));
+          result = result.replace(regex, () => String(value));
         });
       }
       return result;

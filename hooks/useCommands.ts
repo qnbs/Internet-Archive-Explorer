@@ -2,7 +2,6 @@ import { useAtom, useAtomValue } from 'jotai';
 import React, { useMemo } from 'react';
 import {
   AudioIcon,
-  BookIcon,
   BrainIcon,
   CheckIcon,
   CompassIcon,
@@ -16,31 +15,18 @@ import {
   SettingsIcon,
   StarIcon,
   SunIcon,
-  WebIcon,
 } from '@/components/Icons';
+import { Icon } from '@/components/icons/Icon';
 import { languageAtom } from '@/store/i18n';
 import { deferredPromptAtom, isAppInstalledAtom } from '@/store/pwa';
 import { resolvedThemeAtom, themeAtom } from '@/store/settings';
-import type { Command, View } from '@/types';
+import type { Command, CommandTranslateFn, NavCommandSpec, View } from '@/types';
 import { useLanguage } from './useLanguage';
 
 interface CommandActions {
   navigateTo: (view: View) => void;
   globalSearch: (query: string) => void;
   onClosePalette: () => void;
-}
-
-type TranslateFn = ReturnType<typeof useLanguage>['t'];
-type IconComponent = React.ComponentType<{ className?: string }>;
-
-interface NavCommandSpec {
-  id: string;
-  labelKey: string;
-  descKey: string;
-  icon: IconComponent;
-  view?: View;
-  externalUrl?: string;
-  keywords: string;
 }
 
 const ICON_CLASS = 'w-5 h-5 text-gray-400';
@@ -66,7 +52,7 @@ const NAV_COMMAND_SPECS: readonly NavCommandSpec[] = [
     id: 'nav-books',
     labelKey: 'sideMenu:books',
     descKey: 'commandPalette:nav.booksDesc',
-    icon: BookIcon,
+    areaIcon: 'books',
     view: 'books',
     keywords: 'books texts literature reading bücher lesen',
   },
@@ -74,7 +60,7 @@ const NAV_COMMAND_SPECS: readonly NavCommandSpec[] = [
     id: 'nav-scriptorium',
     labelKey: 'sideMenu:scriptorium',
     descKey: 'commandPalette:nav.scriptoriumDesc',
-    icon: BookIcon,
+    areaIcon: 'scriptorium',
     view: 'scriptorium',
     keywords: 'scriptorium workspace worksets notes research',
   },
@@ -122,7 +108,7 @@ const NAV_COMMAND_SPECS: readonly NavCommandSpec[] = [
     id: 'nav-webarchive',
     labelKey: 'sideMenu:webArchive',
     descKey: 'commandPalette:nav.webArchiveDesc',
-    icon: WebIcon,
+    areaIcon: 'web',
     externalUrl: 'https://web.archive.org/',
     keywords: 'wayback machine websites history',
   },
@@ -144,17 +130,27 @@ const NAV_COMMAND_SPECS: readonly NavCommandSpec[] = [
   },
 ];
 
-const buildNavigationCommands = (t: TranslateFn, navigateTo: (view: View) => void): Command[] => {
+const renderNavIcon = (spec: NavCommandSpec): React.ReactNode => {
+  if (spec.areaIcon) {
+    return React.createElement(Icon, { name: spec.areaIcon, className: ICON_CLASS });
+  }
+  return spec.icon ? React.createElement(spec.icon, { className: ICON_CLASS }) : undefined;
+};
+
+const buildNavigationCommands = (
+  t: CommandTranslateFn,
+  navigateTo: (view: View) => void,
+): Command[] => {
   const section = t('commandPalette:sections.navigation');
   return NAV_COMMAND_SPECS.map((spec) => ({
     id: spec.id,
     section,
     label: t(spec.labelKey),
     description: t(spec.descKey),
-    icon: React.createElement(spec.icon, { className: ICON_CLASS }),
+    icon: renderNavIcon(spec),
     action: () => {
       if (spec.externalUrl) {
-        window.open(spec.externalUrl, '_blank');
+        window.open(spec.externalUrl, '_blank', 'noopener,noreferrer');
       } else if (spec.view) {
         navigateTo(spec.view);
       }

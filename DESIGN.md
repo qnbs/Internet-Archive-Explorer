@@ -51,7 +51,7 @@ The app is called **Archive Explorer** everywhere, set in the title font. Reposi
 
 ## Icons
 
-Every area shows its medium, built like the logo: a solid shape with the details cut out. Film reel for films, cassette for audio, cartridge for games, book spines for Scriptorium, slide for images, browser window for web pages, crate for the library.
+Every area shows its medium, built like the logo: a solid shape with the details cut out. Film reel for films, cassette for audio, cartridge for games, book spines for Books, a manuscript page for Scriptorium, slide for images, browser window for web pages, crate for the library.
 
 ## Covers
 
