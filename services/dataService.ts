@@ -149,7 +149,7 @@ export const importData = (jsonString: string): void => {
   const parsed = parseBackupJson(jsonString);
   const snapshot = snapshotManagedStorage();
 
-  let restoredSettings: Record<string, unknown> | null = null;
+  let restoredSettings: Record<string, unknown> | null;
   try {
     restoredSettings = commitBackup(parsed);
   } catch (error) {
