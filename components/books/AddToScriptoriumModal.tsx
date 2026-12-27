@@ -1,17 +1,30 @@
-import { useSetAtom } from 'jotai';
+import { useAtom, useSetAtom } from 'jotai';
 import { Check, ExternalLink, Plus } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useId, useMemo, useState } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/icons/Icon';
 import { creditLine } from '@/components/shelf/finds';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
+import { useBookMetadata } from '@/hooks/useBookMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useWorksets } from '@/hooks/useWorksets';
-import { getItemMetadata } from '@/services/archiveService';
 import { activeViewAtom } from '@/store/app';
-import { selectedDocumentIdAtom, selectedWorksetIdAtom } from '@/store/scriptorium';
-import type { ArchiveItemSummary, ArchiveMetadata, BookSourceAssessment, Workset } from '@/types';
+import { commitIndexedDbPersistKey } from '@/store/persistStorage';
+import {
+  STORAGE_KEY as SCRIPTORIUM_STORAGE_KEY,
+  selectedDocumentIdAtom,
+  selectedWorksetIdAtom,
+  worksetsAtom,
+} from '@/store/scriptorium';
+import { toastAtom } from '@/store/toast';
+import type {
+  ArchiveItemSummary,
+  ArchiveMetadata,
+  BookSourceAssessment,
+  Workset,
+  WorksetDocument,
+} from '@/types';
 import { assessBookSource } from '@/utils/bookAvailability';
 
 interface AddToScriptoriumModalProps {
@@ -93,6 +106,7 @@ interface HandoffFormProps {
   selectedId: string;
   newWorksetName: string;
   isDuplicate: boolean;
+  isSaving: boolean;
   errorMessage: string | null;
   onSelectWorkset: (id: string) => void;
   onNewNameChange: (value: string) => void;
@@ -105,6 +119,7 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
   selectedId,
   newWorksetName,
   isDuplicate,
+  isSaving,
   errorMessage,
   onSelectWorkset,
   onNewNameChange,
@@ -126,6 +141,7 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
         <select
           id={selectId}
           value={selectedId}
+          disabled={isSaving}
           onChange={(event) => onSelectWorkset(event.target.value)}
           className={FIELD}
         >
@@ -146,6 +162,7 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
           <input
             id={newNameId}
             type="text"
+            disabled={isSaving}
             value={newWorksetName}
             onChange={(event) => onNewNameChange(event.target.value)}
             placeholder={t('books:handoff.newWorksetPlaceholder')}
@@ -169,12 +186,12 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
       <p className="text-xs text-soft">{t('books:handoff.noAutoAiNote')}</p>
 
       <div className="flex flex-wrap justify-end gap-3">
-        <button type="button" onClick={onCancel} className={SECONDARY_ACTION}>
+        <button type="button" onClick={onCancel} disabled={isSaving} className={SECONDARY_ACTION}>
           {t('common:cancel')}
         </button>
         <button
           type="submit"
-          disabled={isDuplicate || (isCreatingNew && !trimmedNewName)}
+          disabled={isSaving || isDuplicate || (isCreatingNew && !trimmedNewName)}
           className={`${PRIMARY_ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
@@ -185,39 +202,33 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
   );
 };
 
-const useBookMetadata = (identifier: string, initialMetadata?: ArchiveMetadata | null) => {
-  const [metadata, setMetadata] = useState<ArchiveMetadata | null>(initialMetadata ?? null);
-  const [isLoading, setIsLoading] = useState(!initialMetadata);
+interface PlannedHandoff {
+  nextWorksets: Workset[];
+  worksetId: string;
+  worksetName: string;
+}
 
-  useEffect(() => {
-    if (initialMetadata) {
-      setMetadata(initialMetadata);
-      setIsLoading(false);
-      return;
-    }
-    const controller = new AbortController();
-    setIsLoading(true);
-    getItemMetadata(identifier, { signal: controller.signal })
-      .then((fetched) => setMetadata(fetched))
-      .catch(() => {
-        if (!controller.signal.aborted) setMetadata(null);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
-    return () => controller.abort();
-  }, [identifier, initialMetadata]);
-
-  return { metadata, isLoading };
-};
-
-const rollbackCreatedWorkset = (id: string | null, deleteWorkset: (id: string) => void): void => {
-  if (!id) return;
-  try {
-    deleteWorkset(id);
-  } catch {
-    // Best-effort rollback if storage itself threw
+const buildNextWorksets = (
+  worksets: readonly Workset[],
+  selectedId: string,
+  newName: string,
+  item: ArchiveItemSummary,
+): PlannedHandoff | null => {
+  if (selectedId === CREATE_NEW_VALUE) {
+    const id = uuidv4();
+    const doc: WorksetDocument = { ...item, notes: '', worksetId: id };
+    const created: Workset = { id, name: newName, documents: [doc] };
+    return { nextWorksets: [...worksets, created], worksetId: id, worksetName: newName };
   }
+  const existing = worksets.find((ws) => ws.id === selectedId);
+  if (!existing || existing.documents.some((doc) => doc.identifier === item.identifier)) {
+    return null;
+  }
+  const doc: WorksetDocument = { ...item, notes: '', worksetId: existing.id };
+  const nextWorksets = worksets.map((ws) =>
+    ws.id === existing.id ? { ...ws, documents: [...ws.documents, doc] } : ws,
+  );
+  return { nextWorksets, worksetId: existing.id, worksetName: existing.name };
 };
 
 export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
@@ -226,7 +237,8 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
-  const { worksets, createWorkset, deleteWorkset, addDocumentToWorkset } = useWorksets();
+  const [worksets, setWorksets] = useAtom(worksetsAtom);
+  const setToast = useSetAtom(toastAtom);
   const setActiveView = useSetAtom(activeViewAtom);
   const setSelectedWorksetId = useSetAtom(selectedWorksetIdAtom);
   const setSelectedDocumentId = useSetAtom(selectedDocumentIdAtom);
@@ -236,6 +248,7 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
     worksets.length > 0 ? worksets[0].id : CREATE_NEW_VALUE,
   );
   const [newWorksetName, setNewWorksetName] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [completed, setCompleted] = useState<CompletedState | null>(null);
 
@@ -257,33 +270,28 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
     chosenWorkset?.documents.some((doc) => doc.identifier === item.identifier),
   );
 
-  const resolveTargetWorkset = (): { target: Workset; createdId: string | null } | null => {
-    if (selectedId === CREATE_NEW_VALUE) {
-      const trimmedName = newWorksetName.trim();
-      if (!trimmedName) {
-        setErrorMessage(t('books:handoff.nameRequired'));
-        return null;
-      }
-      const created = createWorkset(trimmedName);
-      return { target: created, createdId: created.id };
-    }
-    if (!chosenWorkset || isDuplicate) return null;
-    return { target: chosenWorkset, createdId: null };
-  };
-
-  const handleConfirm = (event: React.FormEvent) => {
+  const handleConfirm = async (event: React.FormEvent) => {
     event.preventDefault();
     setErrorMessage(null);
-    let createdWorksetId: string | null = null;
+    const trimmedName = newWorksetName.trim();
+    if (selectedId === CREATE_NEW_VALUE && !trimmedName) {
+      setErrorMessage(t('books:handoff.nameRequired'));
+      return;
+    }
+
+    const plan = buildNextWorksets(worksets, selectedId, trimmedName, item);
+    if (!plan) return;
+
+    setIsSaving(true);
     try {
-      const resolved = resolveTargetWorkset();
-      if (!resolved) return;
-      createdWorksetId = resolved.createdId;
-      addDocumentToWorkset({ worksetId: resolved.target.id, item });
-      setCompleted({ worksetId: resolved.target.id, worksetName: resolved.target.name });
+      await commitIndexedDbPersistKey(SCRIPTORIUM_STORAGE_KEY, plan.nextWorksets);
+      setWorksets(plan.nextWorksets);
+      setToast({ type: 'success', i18nKey: 'scriptorium:toast.documentAdded' });
+      setCompleted({ worksetId: plan.worksetId, worksetName: plan.worksetName });
     } catch {
-      rollbackCreatedWorkset(createdWorksetId, deleteWorkset);
       setErrorMessage(t('books:handoff.storageFailed'));
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -321,6 +329,7 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
             selectedId={selectedId}
             newWorksetName={newWorksetName}
             isDuplicate={isDuplicate}
+            isSaving={isSaving}
             errorMessage={errorMessage}
             onSelectWorkset={(id) => {
               setSelectedId(id);
@@ -331,7 +340,7 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
               setErrorMessage(null);
             }}
             onCancel={onClose}
-            onSubmit={handleConfirm}
+            onSubmit={(event) => void handleConfirm(event)}
           />
         )}
       </div>

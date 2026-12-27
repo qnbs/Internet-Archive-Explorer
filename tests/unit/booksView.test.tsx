@@ -127,7 +127,7 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     expect(store.get(facetsAtom).language).toBe('German');
   });
 
-  it('filters books by language and year range and returns to shelves on reset', async () => {
+  it('filters books by language and year range and clears year inputs on reset', async () => {
     vi.mocked(searchArchive).mockResolvedValue({
       response: {
         numFound: 1,
@@ -142,13 +142,22 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     fireEvent.change(screen.getByLabelText('searchPopover:language'), {
       target: { value: 'German' },
     });
+    const fromInput = screen.getByLabelText('searchPopover:from') as HTMLInputElement;
+    const toInput = screen.getByLabelText('searchPopover:to') as HTMLInputElement;
+    fireEvent.change(fromInput, { target: { value: '1800' } });
+    fireEvent.blur(fromInput);
+    fireEvent.change(toInput, { target: { value: '1900' } });
+    fireEvent.blur(toInput);
 
     await waitFor(() => {
       expect(
         vi
           .mocked(searchArchive)
           .mock.calls.some(
-            ([q]) => q.includes('mediatype:texts') && q.includes('language:("German")'),
+            ([q]) =>
+              q.includes('mediatype:texts') &&
+              q.includes('language:("German")') &&
+              q.includes('year:[1800 TO 1900]'),
           ),
       ).toBe(true);
     });
@@ -157,9 +166,11 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     expect(await screen.findByText('Faust')).toBeTruthy();
     expect(screen.queryByText('Faust duplicate')).toBeNull();
 
-    // Reset returns to the daily book and shelves
+    // Reset returns to the daily book and shelves and clears committed year inputs
     fireEvent.click(screen.getByRole('button', { name: 'books:filters.reset' }));
     expect(await screen.findByRole('button', { name: 'books:open' })).toBeTruthy();
+    expect((screen.getByLabelText('searchPopover:from') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('searchPopover:to') as HTMLInputElement).value).toBe('');
   });
 
   it('localizes the BookReaderModal iframe title and provides archive.org fallback + Scriptorium handoff', () => {
@@ -181,7 +192,7 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     });
   });
 
-  it('adds a book explicitly to a new workset, blocks duplicates, and preserves state on cancel', () => {
+  it('adds a book explicitly to a new workset, blocks duplicates, and preserves state on cancel and storage failure', async () => {
     const book = makeBook('pride-1813', 'Pride and Prejudice');
     const onClose = vi.fn();
 
@@ -197,6 +208,26 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(store.get(worksetsAtom)).toEqual([]);
     firstRender.unmount();
+
+    // Storage failure leaves existing worksets intact and reports an alert instead of success
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+    const failRender = renderWithProviders(
+      <AddToScriptoriumModal
+        item={book}
+        initialMetadata={makeMetadata('pride-1813')}
+        onClose={onClose}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('books:handoff.newWorksetLabel'), {
+      target: { value: 'Will Fail' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'books:handoff.confirm' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(store.get(worksetsAtom)).toEqual([]);
+    setItemSpy.mockRestore();
+    failRender.unmount();
 
     // Creating a new workset adds the book and offers opening Scriptorium directly
     const secondRender = renderWithProviders(
@@ -214,12 +245,15 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     });
     fireEvent.click(screen.getByRole('button', { name: 'books:handoff.confirm' }));
 
+    const openScriptoriumBtn = await screen.findByRole('button', {
+      name: 'books:handoff.openScriptorium',
+    });
     const savedWorksets = store.get(worksetsAtom);
     expect(savedWorksets).toHaveLength(1);
     expect(savedWorksets[0].name).toBe('Austen Study');
     expect(savedWorksets[0].documents.map((d) => d.identifier)).toEqual(['pride-1813']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'books:handoff.openScriptorium' }));
+    fireEvent.click(openScriptoriumBtn);
     expect(store.get(activeViewAtom)).toBe('scriptorium');
     expect(store.get(selectedWorksetIdAtom)).toBe(savedWorksets[0].id);
     expect(store.get(selectedDocumentIdAtom)).toBe('pride-1813');

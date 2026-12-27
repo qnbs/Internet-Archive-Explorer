@@ -50,20 +50,27 @@ describe('bookAvailability (#128)', () => {
     expect(result.isRestricted).toBe(true);
   });
 
-  it('distinguishes files-only books from items with no readable book files', () => {
-    const pdfOnly = assessBookSource(
+  it('distinguishes files-only books (including _meta.txt) from items with no readable book files', () => {
+    const pdfAndMetaTxt = assessBookSource(
       'pdf-only',
-      baseMetadata([{ name: 'scan.pdf', source: 'original', format: 'Image Container PDF' }]),
+      baseMetadata([
+        { name: 'scan.pdf', source: 'original', format: 'Image Container PDF' },
+        { name: 'pdf-only_meta.txt', source: 'metadata', format: 'Text' },
+      ]),
     );
-    expect(pdfOnly.status).toBe('filesOnly');
-    expect(pdfOnly.plainTextFile).toBeNull();
-    expect(pdfOnly.ebookFormats).toEqual(['PDF']);
+    expect(pdfAndMetaTxt.status).toBe('filesOnly');
+    expect(pdfAndMetaTxt.plainTextFile).toBeNull();
+    expect(pdfAndMetaTxt.ebookFormats).toEqual(['PDF']);
 
     const empty = assessBookSource(
       'meta-only',
-      baseMetadata([{ name: 'meta.xml', source: 'metadata', format: 'Metadata' }]),
+      baseMetadata([
+        { name: 'meta.xml', source: 'metadata', format: 'Metadata' },
+        { name: 'book_meta.txt', source: 'metadata', format: 'Text' },
+      ]),
     );
     expect(empty.status).toBe('unavailable');
+    expect(empty.plainTextFile).toBeNull();
     expect(empty.ebookFormats).toEqual([]);
   });
 });

@@ -1,19 +1,13 @@
 import type { ArchiveFile, ArchiveMetadata, BookSourceAssessment } from '@/types';
 
-const PLAIN_TEXT_FORMATS = new Set(['djvutxt', 'text', 'plain text']);
-
-const isPlainTextFile = (file: ArchiveFile): boolean => {
-  const format = (file.format ?? '').toLowerCase();
-  if (PLAIN_TEXT_FORMATS.has(format)) return true;
-  const name = file.name.toLowerCase();
-  return name.endsWith('_djvu.txt') || name.endsWith('.txt');
-};
-
-const pickPlainTextFile = (files: readonly ArchiveFile[]): string | null => {
-  const djvuTxt = files.find((f) => f.name.toLowerCase().endsWith('_djvu.txt'));
-  if (djvuTxt) return djvuTxt.name;
-  const plain = files.find(isPlainTextFile);
-  return plain ? plain.name : null;
+/**
+ * Selects the plain-text file that Scriptorium's `getItemPlainText` loads.
+ * Explicitly excludes Archive.org `*_meta.txt` metadata files and prefers `*_djvu.txt`.
+ */
+export const findPlainTextFile = (files: readonly ArchiveFile[] = []): string | null => {
+  const texts = files.filter(({ name }) => /\.txt$/i.test(name) && !/_meta\.txt$/i.test(name));
+  const scanned = texts.find(({ name }) => /_djvu\.txt$/i.test(name));
+  return (scanned ?? texts[0])?.name ?? null;
 };
 
 const collectEbookFormats = (files: readonly ArchiveFile[]): string[] => {
@@ -50,7 +44,7 @@ export const assessBookSource = (
 
   const isRestricted = metadata.metadata['access-restricted-item'] === 'true';
   const files = metadata.files ?? [];
-  const plainTextFile = pickPlainTextFile(files);
+  const plainTextFile = findPlainTextFile(files);
   const ebookFormats = collectEbookFormats(files);
 
   if (isRestricted) {

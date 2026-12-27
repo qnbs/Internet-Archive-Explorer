@@ -10,6 +10,7 @@ import {
   waybackCdxJsonSchema,
 } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
+import { findPlainTextFile } from '@/utils/bookAvailability';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
 import { logger } from '@/utils/logger';
 import { withArchiveOrgConcurrency } from '@/utils/requestQueue';
@@ -227,12 +228,6 @@ export const getItemMetadata = async (
 };
 
 /** The recognized text of a scanned book, or else a text file that was uploaded. */
-const findTextFile = (files: ArchiveMetadata['files'] = []): string | undefined => {
-  const texts = files.filter(({ name }) => /\.txt$/i.test(name) && !/_meta\.txt$/i.test(name));
-  const scanned = texts.find(({ name }) => /_djvu\.txt$/i.test(name));
-  return (scanned ?? texts[0])?.name;
-};
-
 /** The transfer of a long text can break off in the middle, after `fetchWithRetry` is done. */
 const readTextFile = async (
   url: string,
@@ -274,7 +269,7 @@ export const getItemPlainText = async (
   options?: ArchiveRequestOptions,
 ): Promise<string> => {
   const { files } = await getItemMetadata(identifier, options);
-  const name = findTextFile(files);
+  const name = findPlainTextFile(files);
   if (!name) {
     throw new ArchiveServiceError(
       `There is no plain text for ${identifier}.`,

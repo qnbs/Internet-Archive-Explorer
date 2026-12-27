@@ -267,6 +267,37 @@ export function writePersistedRaw(key: string, raw: string | null): void {
   }
 }
 
+/**
+ * Persists an IndexedDB-backed key and resolves only once IndexedDB or the
+ * localStorage fallback succeeds. Throws if both stores fail, leaving
+ * memoryCache and previous persisted values untouched.
+ */
+export async function commitIndexedDbPersistKey(
+  key: PersistIndexedDbKey,
+  value: unknown,
+): Promise<void> {
+  const generation = beginIndexedDbWrite(key);
+  const serialized = JSON.stringify(value);
+  try {
+    await idbPut(key, value);
+    if (isCurrentIndexedDbWrite(key, generation)) {
+      memoryCache.set(key, value);
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        logger.warn(`[Persist] Could not clear localStorage fallback for key "${key}"`, error);
+      }
+    }
+    return;
+  } catch (idbError) {
+    logger.warn(`[Persist] IDB commit failed for "${key}", trying localStorage fallback`, idbError);
+  }
+  localStorage.setItem(key, serialized);
+  if (isCurrentIndexedDbWrite(key, generation)) {
+    memoryCache.set(key, value);
+  }
+}
+
 /** Clears IndexedDB persist store and in-memory cache (localStorage cleared separately). */
 export async function clearIndexedDbPersistStore(): Promise<void> {
   memoryCache.clear();

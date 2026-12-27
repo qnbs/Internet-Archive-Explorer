@@ -17,13 +17,24 @@ const BooksView: React.FC = () => {
   const { t } = useLanguage();
   const openItem = useSetAtom(selectItemAtom);
   const [filters, setFilters] = useState<BookDiscoveryFilters>(DEFAULT_BOOK_FILTERS);
+  const [resetVersion, setResetVersion] = useState(0);
   const { isActive, handleRetry, ...search } = useBooksSearch(filters);
+
+  const handleReset = () => {
+    setFilters(DEFAULT_BOOK_FILTERS);
+    setResetVersion((count) => count + 1);
+  };
 
   return (
     <>
       <h1 className="sr-only">{t('sideMenu:books')}</h1>
       <div className="space-y-8 pt-2">
-        <BooksFilterBar filters={filters} onChange={setFilters} />
+        <BooksFilterBar
+          filters={filters}
+          resetVersion={resetVersion}
+          onChange={setFilters}
+          onReset={handleReset}
+        />
 
         {isActive ? (
           <ResultsGrid
@@ -31,11 +42,7 @@ const BooksView: React.FC = () => {
             {...search}
             onRetry={handleRetry}
             emptyAction={
-              <button
-                type="button"
-                onClick={() => setFilters(DEFAULT_BOOK_FILTERS)}
-                className={SECONDARY_ACTION}
-              >
+              <button type="button" onClick={handleReset} className={SECONDARY_ACTION}>
                 {t('books:filters.reset')}
               </button>
             }

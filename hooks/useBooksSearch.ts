@@ -70,6 +70,7 @@ export const useBooksSearch = (filters: BookDiscoveryFilters) => {
       searchArchive(queryString, pageParam as number, sorts, undefined, PAGE_SIZE, { signal }),
     initialPageParam: 1,
     getNextPageParam: getNextBooksPage,
+    retry: false,
   });
 
   const pages = useMemo(() => query.data?.pages ?? [], [query.data?.pages]);
