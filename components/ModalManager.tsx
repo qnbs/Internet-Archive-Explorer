@@ -3,7 +3,7 @@ import React, { lazy, Suspense } from 'react';
 import { useNavigation } from '@/hooks/useNavigation';
 import type { ArchiveItemSummary } from '@/types';
 import { loadPart } from '@/utils/loadPart';
-import { modalAtom } from '../store';
+import { type ModalState, modalAtom } from '../store';
 import { ConfirmationModal } from './ConfirmationModal';
 import { Spinner } from './Spinner';
 
@@ -26,6 +26,11 @@ const CommandPalette = lazy(() =>
 const BookReaderModal = lazy(() =>
   loadPart(() => import('./BookReaderModal')).then((module) => ({
     default: module.BookReaderModal,
+  })),
+);
+const AddToScriptoriumModal = lazy(() =>
+  loadPart(() => import('./books/AddToScriptoriumModal')).then((module) => ({
+    default: module.AddToScriptoriumModal,
   })),
 );
 const NewCollectionModal = lazy(() =>
@@ -63,114 +68,111 @@ const ModalFallback: React.FC = () => (
   </div>
 );
 
-export const ModalManager: React.FC = () => {
-  const [modal, setModal] = useAtom(modalAtom);
-  const navigation = useNavigation();
+const SIMPLE_MODALS: Partial<
+  Record<ModalState['type'], React.ComponentType<{ onClose: () => void }>>
+> = {
+  commandPalette: CommandPalette,
+  pwaInstall: InstallModal,
+  newCollection: NewCollectionModal,
+};
 
-  const closeModal = () => setModal({ type: 'none' });
+const BULK_ITEM_MODALS: Partial<
+  Record<ModalState['type'], React.ComponentType<{ itemIds: string[]; onClose: () => void }>>
+> = {
+  addToCollection: AddToCollectionModal,
+  addTags: AddTagsModal,
+  magicOrganize: MagicOrganizeModal,
+};
 
-  const handleCreatorSelect = (creator: string) => {
-    closeModal();
-    navigation.navigateToCreator(creator);
-  };
+interface ModalHandlers {
+  onClose: () => void;
+  onCreatorSelect: (creator: string) => void;
+  onUploaderSelect: (uploader: string) => void;
+  onEmulate: (item: ArchiveItemSummary) => void;
+}
 
-  const handleUploaderSelect = (uploader: string) => {
-    closeModal();
-    navigation.navigateToUploader(uploader);
-  };
+const renderLazyModalContent = (modal: ModalState, handlers: ModalHandlers): React.ReactNode => {
+  const SimpleModal = SIMPLE_MODALS[modal.type];
+  if (SimpleModal) return <SimpleModal onClose={handlers.onClose} />;
 
-  const handleEmulate = (item: ArchiveItemSummary) => {
-    setModal({ type: 'emulator', item });
-  };
+  if ('itemIds' in modal) {
+    const BulkModal = BULK_ITEM_MODALS[modal.type];
+    return BulkModal ? <BulkModal itemIds={modal.itemIds} onClose={handlers.onClose} /> : null;
+  }
 
   switch (modal.type) {
     case 'itemDetail':
       return (
-        <Suspense fallback={<ModalFallback />}>
-          <ItemDetailModal
-            item={modal.item}
-            onClose={closeModal}
-            onCreatorSelect={handleCreatorSelect}
-            onUploaderSelect={handleUploaderSelect}
-            onEmulate={handleEmulate}
-          />
-        </Suspense>
+        <ItemDetailModal
+          item={modal.item}
+          onClose={handlers.onClose}
+          onCreatorSelect={handlers.onCreatorSelect}
+          onUploaderSelect={handlers.onUploaderSelect}
+          onEmulate={handlers.onEmulate}
+        />
       );
     case 'imageDetail':
       return (
-        <Suspense fallback={<ModalFallback />}>
-          <ImageDetailModal
-            item={modal.item}
-            onClose={closeModal}
-            onCreatorSelect={handleCreatorSelect}
-            onUploaderSelect={handleUploaderSelect}
-          />
-        </Suspense>
-      );
-    case 'emulator':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <EmulatorModal item={modal.item} onClose={closeModal} />
-        </Suspense>
-      );
-    case 'bookReader':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <BookReaderModal item={modal.item} onClose={closeModal} />
-        </Suspense>
-      );
-    case 'commandPalette':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <CommandPalette onClose={closeModal} />
-        </Suspense>
-      );
-    case 'pwaInstall':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <InstallModal onClose={closeModal} />
-        </Suspense>
-      );
-    case 'confirmation':
-      return (
-        <ConfirmationModal
-          {...modal.options}
-          onConfirm={async () => {
-            await modal.options.onConfirm();
-            closeModal();
-          }}
-          onCancel={() => {
-            modal.options.onCancel?.();
-            closeModal();
-          }}
+        <ImageDetailModal
+          item={modal.item}
+          onClose={handlers.onClose}
+          onCreatorSelect={handlers.onCreatorSelect}
+          onUploaderSelect={handlers.onUploaderSelect}
         />
       );
-    case 'newCollection':
+    case 'emulator':
+      return <EmulatorModal item={modal.item} onClose={handlers.onClose} />;
+    case 'bookReader':
+      return <BookReaderModal item={modal.item} onClose={handlers.onClose} />;
+    case 'addToScriptorium':
       return (
-        <Suspense fallback={<ModalFallback />}>
-          <NewCollectionModal onClose={closeModal} />
-        </Suspense>
+        <AddToScriptoriumModal
+          item={modal.item}
+          initialMetadata={modal.metadata}
+          onClose={handlers.onClose}
+        />
       );
-    case 'addToCollection':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <AddToCollectionModal itemIds={modal.itemIds} onClose={closeModal} />
-        </Suspense>
-      );
-    case 'addTags':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <AddTagsModal itemIds={modal.itemIds} onClose={closeModal} />
-        </Suspense>
-      );
-    case 'magicOrganize':
-      return (
-        <Suspense fallback={<ModalFallback />}>
-          <MagicOrganizeModal itemIds={modal.itemIds} onClose={closeModal} />
-        </Suspense>
-      );
-    case 'none':
     default:
       return null;
   }
+};
+
+export const ModalManager: React.FC = () => {
+  const [modal, setModal] = useAtom(modalAtom);
+  const navigation = useNavigation();
+
+  if (modal.type === 'none') return null;
+
+  const closeModal = () => setModal({ type: 'none' });
+
+  if (modal.type === 'confirmation') {
+    return (
+      <ConfirmationModal
+        {...modal.options}
+        onConfirm={async () => {
+          await modal.options.onConfirm();
+          closeModal();
+        }}
+        onCancel={() => {
+          modal.options.onCancel?.();
+          closeModal();
+        }}
+      />
+    );
+  }
+
+  const content = renderLazyModalContent(modal, {
+    onClose: closeModal,
+    onCreatorSelect: (creator) => {
+      closeModal();
+      navigation.navigateToCreator(creator);
+    },
+    onUploaderSelect: (uploader) => {
+      closeModal();
+      navigation.navigateToUploader(uploader);
+    },
+    onEmulate: (item) => setModal({ type: 'emulator', item }),
+  });
+
+  return content ? <Suspense fallback={<ModalFallback />}>{content}</Suspense> : null;
 };

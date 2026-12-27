@@ -19,6 +19,7 @@
       "icon": "CompassIcon",
       "questions": [
         { "q": "qExplorer", "a": "aExplorer" },
+        { "q": "qBooks", "a": "aBooks" },
         { "q": "qCinemaAudio", "a": "aCinemaAudio" },
         { "q": "qRecRoom", "a": "aRecRoom" },
         { "q": "qStoryteller", "a": "aStoryteller" }
@@ -125,6 +126,8 @@
 
   "qExplorer": "Was ist der Explorer-Hub?",
   "aExplorer": "Die Hauptseite 'Entdecken' ist Ihr zentraler Hub für Entdeckungen. Wenn Sie nicht aktiv suchen, werden hier kuratierte und dynamische Inhalte wie 'Aktuelle Trends' und 'An diesem Tag in der Geschichte' angezeigt, um Ihnen zu helfen, interessante Einträge zu finden.",
+  "qBooks": "Was ist der Bereich „Bücher“ und wie hängt er mit dem Scriptorium zusammen?",
+  "aBooks": "Unter <strong>Bücher</strong> stöberst du in kuratierten gemeinfreien Regalen, filterst nach Titel, Autor, Sprache und Erscheinungsjahr und öffnest Bücher direkt im Leser – ganz ohne Workset oder KI. Wenn du ein Buch mit Notizen im Scriptorium bearbeiten willst, klickst du in den Details oder im Leser auf <strong>Ins Scriptorium</strong> und wählst gezielt ein Workset aus.",
   "qCinemaAudio": "Was sind die Videothek, Audiothek und der Bilder-Hub?",
   "aCinemaAudio": "Dies sind spezielle Hubs zur Entdeckung einer bestimmten Art von Medien. Sie präsentieren horizontal scrollbare Karussells mit kuratierten Sammlungen und Genres, was das visuelle Stöbern erleichtert, ohne einen bestimmten Suchbegriff zu benötigen.",
   "qRecRoom": "Was ist der Rec Room?",

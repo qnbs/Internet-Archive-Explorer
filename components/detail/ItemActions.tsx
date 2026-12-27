@@ -94,13 +94,15 @@ const ShareButton: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
   );
 };
 
-/** One orange button for the find itself, and next to it saving and sharing. */
+/** One orange button for the find itself, and next to it saving, handoff (for books), and sharing. */
 export const ItemActions: React.FC<{ onEmulate: (item: ArchiveItemSummary) => void }> = ({
   onEmulate,
 }) => {
   const { t } = useLanguage();
-  const { item } = useItemDetailContext();
+  const { item, metadata } = useItemDetailContext();
+  const setModal = useSetAtom(modalAtom);
   const { isSaved, toggleSaved } = useSavedItem(item);
+  const isBook = kindOf(item) === 'book';
   return (
     <div className="flex flex-wrap gap-3">
       <MainAction onEmulate={onEmulate} />
@@ -112,6 +114,16 @@ export const ItemActions: React.FC<{ onEmulate: (item: ArchiveItemSummary) => vo
         <Icon name="save" className={`h-5 w-5 ${isSaved ? 'text-board' : ''}`} />
         {t(isSaved ? 'modals:details.saved' : 'modals:details.save')}
       </button>
+      {isBook && (
+        <button
+          type="button"
+          onClick={() => setModal({ type: 'addToScriptorium', item, metadata })}
+          className={`flex-1 sm:flex-none ${SECONDARY_ACTION}`}
+        >
+          <Icon name="scriptorium" className="h-5 w-5" />
+          {t('books:handoff.action')}
+        </button>
+      )}
       <ShareButton item={item} />
     </div>
   );

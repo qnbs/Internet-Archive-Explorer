@@ -1,22 +1,24 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BookReaderModal } from '@/components/BookReaderModal';
+import { AddToScriptoriumModal } from '@/components/books/AddToScriptoriumModal';
 import { AREA_GROUPS, BOTTOM_AREAS } from '@/components/navigation/areas';
 import { ToastProvider } from '@/contexts/ToastContext';
 import BooksView from '@/pages/BooksView';
-import { searchArchive } from '@/services/archiveService';
+import { getItemMetadata, searchArchive } from '@/services/archiveService';
 import { activeViewAtom, isValidView, modalAtom } from '@/store/app';
-import { worksetsAtom } from '@/store/scriptorium';
+import { selectedDocumentIdAtom, selectedWorksetIdAtom, worksetsAtom } from '@/store/scriptorium';
 import { facetsAtom } from '@/store/search';
-import { type ArchiveItemSummary, MediaType } from '@/types';
+import { type ArchiveItemSummary, type ArchiveMetadata, MediaType } from '@/types';
 import { settingsSchema } from '@/types/backupSchemas';
 import { BOOK_SHELVES, GUTENBERG } from '@/utils/shelves';
 
 vi.mock('@/services/archiveService', () => ({
   searchArchive: vi.fn(),
+  getItemMetadata: vi.fn(),
 }));
 vi.mock('@/services/searchCache', () => ({
   buildSearchCacheKey: () => 'key',
@@ -26,8 +28,12 @@ vi.mock('@/services/searchCache', () => ({
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({
     language: 'en',
-    t: (key: string, values?: Record<string, string | number>) =>
-      values?.title ? `${key} ${values.title}` : key,
+    t: (key: string, values?: Record<string, string | number>) => {
+      if (values?.title) return `${key} ${values.title}`;
+      if (values?.workset) return `${key} ${values.workset}`;
+      if (values?.file) return `${key} ${values.file}`;
+      return key;
+    },
   }),
 }));
 
@@ -38,6 +44,13 @@ const makeBook = (identifier: string, title = identifier): ArchiveItemSummary =>
   publicdate: '2020-01-01T00:00:00Z',
   year: '1813',
   mediatype: MediaType.Texts,
+});
+
+const makeMetadata = (identifier: string): ArchiveMetadata => ({
+  metadata: {
+    ...makeBook(identifier, 'Pride and Prejudice'),
+  },
+  files: [{ name: `${identifier}_djvu.txt`, source: 'derivative', format: 'DjVuTXT' }],
 });
 
 let store = createStore();
@@ -52,13 +65,14 @@ const renderWithProviders = (content: ReactNode) =>
     </QueryClientProvider>,
   );
 
-describe('Books view, registries, and BookReaderModal (#128)', () => {
+describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)', () => {
   beforeEach(() => {
     localStorage.clear();
     store = createStore();
     store.set(worksetsAtom, []);
     vi.stubGlobal('IntersectionObserver', undefined);
     vi.mocked(searchArchive).mockReset();
+    vi.mocked(getItemMetadata).mockReset();
   });
 
   it('registers books across view allowlists, backup schema, and navigation without squeezing the bottom bar', () => {
@@ -107,14 +121,48 @@ describe('Books view, registries, and BookReaderModal (#128)', () => {
     expect(store.get(facetsAtom).language).toBeUndefined();
     expect(store.get(activeViewAtom)).toBe('explore');
 
-    // German-language discoveries shelf preserves its language restriction in "Show all"
     fireEvent.click(showAllButtons[showAllButtons.length - 1]);
     expect(store.get(facetsAtom).collection).toBe('europeanlibraries');
     expect(store.get(facetsAtom).mediaType.has(MediaType.Texts)).toBe(true);
     expect(store.get(facetsAtom).language).toBe('German');
   });
 
-  it('localizes the BookReaderModal iframe title and provides a safe direct link to archive.org', () => {
+  it('filters books by language and year range and returns to shelves on reset', async () => {
+    vi.mocked(searchArchive).mockResolvedValue({
+      response: {
+        numFound: 1,
+        start: 0,
+        docs: [makeBook('faust-1808', 'Faust'), makeBook('faust-1808', 'Faust duplicate')],
+      },
+    });
+
+    renderWithProviders(<BooksView />);
+    await screen.findByRole('button', { name: 'books:open' });
+
+    fireEvent.change(screen.getByLabelText('searchPopover:language'), {
+      target: { value: 'German' },
+    });
+
+    await waitFor(() => {
+      expect(
+        vi
+          .mocked(searchArchive)
+          .mock.calls.some(
+            ([q]) => q.includes('mediatype:texts') && q.includes('language:("German")'),
+          ),
+      ).toBe(true);
+    });
+
+    // Deduplicated filtered results are shown instead of the daily pick
+    expect(await screen.findByText('Faust')).toBeTruthy();
+    expect(screen.queryByText('Faust duplicate')).toBeNull();
+
+    // Reset returns to the daily book and shelves
+    fireEvent.click(screen.getByRole('button', { name: 'books:filters.reset' }));
+    expect(await screen.findByRole('button', { name: 'books:open' })).toBeTruthy();
+  });
+
+  it('localizes the BookReaderModal iframe title and provides archive.org fallback + Scriptorium handoff', () => {
     renderWithProviders(
       <BookReaderModal item={makeBook('book/id 1', 'The Origin of Species')} onClose={vi.fn()} />,
     );
@@ -125,5 +173,69 @@ describe('Books view, registries, and BookReaderModal (#128)', () => {
     const originalLink = screen.getByRole('link', { name: 'modals:bookReader.openOriginal' });
     expect(originalLink.getAttribute('href')).toBe('https://archive.org/details/book%2Fid%201');
     expect(originalLink.getAttribute('rel')).toContain('noopener');
+
+    fireEvent.click(screen.getByRole('button', { name: 'books:handoff.action' }));
+    expect(store.get(modalAtom)).toMatchObject({
+      type: 'addToScriptorium',
+      item: { identifier: 'book/id 1' },
+    });
+  });
+
+  it('adds a book explicitly to a new workset, blocks duplicates, and preserves state on cancel', () => {
+    const book = makeBook('pride-1813', 'Pride and Prejudice');
+    const onClose = vi.fn();
+
+    // Cancel leaves worksets untouched
+    const firstRender = renderWithProviders(
+      <AddToScriptoriumModal
+        item={book}
+        initialMetadata={makeMetadata('pride-1813')}
+        onClose={onClose}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'common:cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(store.get(worksetsAtom)).toEqual([]);
+    firstRender.unmount();
+
+    // Creating a new workset adds the book and offers opening Scriptorium directly
+    const secondRender = renderWithProviders(
+      <AddToScriptoriumModal
+        item={book}
+        initialMetadata={makeMetadata('pride-1813')}
+        onClose={onClose}
+      />,
+    );
+    expect(
+      screen.getByText('books:handoff.status.plainTextReady pride-1813_djvu.txt'),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('books:handoff.newWorksetLabel'), {
+      target: { value: 'Austen Study' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'books:handoff.confirm' }));
+
+    const savedWorksets = store.get(worksetsAtom);
+    expect(savedWorksets).toHaveLength(1);
+    expect(savedWorksets[0].name).toBe('Austen Study');
+    expect(savedWorksets[0].documents.map((d) => d.identifier)).toEqual(['pride-1813']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'books:handoff.openScriptorium' }));
+    expect(store.get(activeViewAtom)).toBe('scriptorium');
+    expect(store.get(selectedWorksetIdAtom)).toBe(savedWorksets[0].id);
+    expect(store.get(selectedDocumentIdAtom)).toBe('pride-1813');
+    secondRender.unmount();
+
+    // Reopening the dialog for the same book detects duplicate in the existing workset
+    renderWithProviders(
+      <AddToScriptoriumModal
+        item={book}
+        initialMetadata={makeMetadata('pride-1813')}
+        onClose={onClose}
+      />,
+    );
+    expect(screen.getByText('books:handoff.duplicateNote')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'books:handoff.confirm' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 });

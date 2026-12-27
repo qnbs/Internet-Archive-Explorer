@@ -1,6 +1,40 @@
 {
   "daily": "Book of the day",
   "open": "Open",
+  "filters": {
+    "region": "Filter books",
+    "queryLabel": "Title or author",
+    "queryPlaceholder": "Search books by title or author…",
+    "yearHint": "Publication year (4 digits, e.g. 1894). Leave blank to browse all years.",
+    "reset": "Reset filters",
+    "resultsRegion": "Filtered books"
+  },
+  "handoff": {
+    "action": "Add to Scriptorium",
+    "title": "Add book to Scriptorium",
+    "subtitle": "Choose a workset to keep this book for notes and reading.",
+    "checkingSource": "Checking reported book files…",
+    "sourceLink": "View original on archive.org",
+    "chooseWorkset": "Workset",
+    "createNewOption": "+ Create new workset",
+    "newWorksetLabel": "New workset name",
+    "newWorksetPlaceholder": "e.g. 19th-Century Botany",
+    "nameRequired": "Please enter a name for the new workset.",
+    "duplicateNote": "This book is already in the selected workset.",
+    "storageFailed": "Could not save this book to the workset. Existing worksets were left unchanged.",
+    "noAutoAiNote": "Adding a book saves the reference locally and never starts an AI analysis automatically.",
+    "confirm": "Add to workset",
+    "added": "Added to workset “{{workset}}”.",
+    "stayInBooks": "Stay in Books",
+    "openScriptorium": "Open in Scriptorium",
+    "status": {
+      "unknown": "File details are not loaded yet. You can still save the reference and check files on archive.org.",
+      "restricted": "This item is marked access-restricted/borrowable on archive.org. Plain text may not load in Scriptorium without borrowing on archive.org.",
+      "plainTextReady": "Reported plain-text file: {{file}}. Scriptorium can try loading this text when you open it.",
+      "filesOnly": "Reported formats: {{formats}} (no plain-text file reported). You can still save the reference or download files directly.",
+      "unavailable": "No plain-text or ebook file was reported in the metadata. You can still keep the reference or inspect the original item."
+    }
+  },
   "shelves": {
     "gutenberg": "World literature",
     "gutenbergDesc": "Public-domain classics from Project Gutenberg.",

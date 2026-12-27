@@ -14,6 +14,7 @@ export type {
   ValidatedMagicOrganizeResult,
 } from './archiveSchemas';
 export * from './audio';
+export * from './books';
 export * from './help';
 export * from './library';
 export * from './scriptorium';

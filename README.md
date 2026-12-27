@@ -21,7 +21,8 @@ An independent, client-side application for discovering, exploring, and organizi
 ## What you can do
 
 - Search Archive collections, filter and sort results, and inspect item details.
-- Browse the Videothek, Audiothek, Images Hub, Rec Room, For You, Web Archive, Storyteller, and creator/uploader views.
+- Browse dedicated shelves for **Books**, Videothek, Audiothek, Images Hub, Rec Room, For You, Web Archive, Storyteller, and creator/uploader views.
+- Filter books by title/author, language, publication year range, and sort order, read them with a direct `archive.org` fallback, or explicitly send a book into a Scriptorium workset.
 - Save favorites, tags, collections, and notes in a personal library; organize items with bulk actions.
 - Gather documents into Scriptorium worksets for reading, research, and note-taking.
 - Keep generated summaries, insights, and stories together in AI Archive.
