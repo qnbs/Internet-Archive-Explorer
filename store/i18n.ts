@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { loadable } from 'jotai/utils';
-import type { Language } from '@/types';
+import type { Language, LanguagePreference } from '@/types';
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
 import { logger } from '@/utils/logger';
 import { safeAtomWithStorage } from './safeStorage';
@@ -47,9 +47,28 @@ export function detectBrowserLanguage(
 }
 
 // --- Language & Translations ---
-export const languageAtom = safeAtomWithStorage<Language>(
+export const languagePreferenceAtom = safeAtomWithStorage<LanguagePreference>(
   STORAGE_KEYS.language,
-  detectBrowserLanguage(),
+  'system',
+);
+
+export const browserLanguageAtom = atom<Language>(detectBrowserLanguage());
+browserLanguageAtom.onMount = (setAtom) => {
+  const sync = () => setAtom(detectBrowserLanguage());
+  sync();
+  if (typeof window === 'undefined') return;
+  window.addEventListener('languagechange', sync);
+  return () => window.removeEventListener('languagechange', sync);
+};
+
+export const languageAtom = atom<Language, [LanguagePreference], void>(
+  (get) => {
+    const preference = get(languagePreferenceAtom);
+    return preference === 'en' || preference === 'de' ? preference : get(browserLanguageAtom);
+  },
+  (_get, set, next) => {
+    set(languagePreferenceAtom, next);
+  },
 );
 
 const NAMESPACES = [

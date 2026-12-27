@@ -89,7 +89,8 @@
       "system": "System"
     },
     "language": "Language",
-    "languageDesc": "Select the display language for the entire user interface."
+    "languageSystem": "System ({{language}})",
+    "languageDesc": "Choose the display language — follow your system language automatically or pin English or German."
   },
   "accessibility": {
     "title": "Accessibility",

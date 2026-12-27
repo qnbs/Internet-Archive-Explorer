@@ -89,7 +89,8 @@
       "system": "System"
     },
     "language": "Sprache",
-    "languageDesc": "Wählen Sie die Anzeigesprache für die gesamte Benutzeroberfläche."
+    "languageSystem": "System ({{language}})",
+    "languageDesc": "Wähle die Anzeigesprache – automatisch nach deiner Systemsprache oder fest auf Deutsch bzw. Englisch."
   },
   "accessibility": {
     "title": "Barrierefreiheit",

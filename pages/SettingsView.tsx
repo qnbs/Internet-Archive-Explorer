@@ -24,16 +24,23 @@ import { invalidateAiSession } from '@/services/ai/credentials';
 import { disconnect as disconnectOpenRouter } from '@/services/ai/openrouter/connection';
 import { discardOpenRouterAttempt } from '@/services/ai/openrouter/signIn';
 import { exportAllData, importData } from '@/services/dataService';
-import type { AccentColor, AppSettings, ConfirmationOptions, Language, View } from '@/types';
+import type {
+  AccentColor,
+  AppSettings,
+  ConfirmationOptions,
+  LanguagePreference,
+  View,
+} from '@/types';
 import { ACCENT_COLORS } from '@/utils/accentColors';
 import { logger } from '@/utils/logger';
 import { resetAppOfflineCache } from '@/utils/pwaReset';
 import {
+  browserLanguageAtom,
   clearAIArchiveAtom,
   clearLibraryAtom,
   clearScriptoriumAtom,
   clearSearchHistoryAtom,
-  languageAtom,
+  languagePreferenceAtom,
   resetSettingsAtom,
   setSettingAtom,
   settingsAtom,
@@ -200,24 +207,28 @@ const NumberInput = ({
 );
 
 const LanguageSelector: React.FC<{ ariaProps: object }> = ({ ariaProps }) => {
-  const [lang, setLang] = useAtom(languageAtom);
+  const [preference, setPreference] = useAtom(languagePreferenceAtom);
+  const detectedLanguage = useAtomValue(browserLanguageAtom);
   const { addToast } = useToast();
   const { t } = useLanguage();
 
-  const handleChange = (newLang: Language) => {
-    setLang(newLang);
+  const handleChange = (newLang: LanguagePreference) => {
+    setPreference(newLang);
     addToast(t('settings:languageUpdated'), 'success', 2000);
   };
 
+  const detectedLabel = detectedLanguage === 'de' ? 'Deutsch' : 'English';
+
   return (
     <select
-      value={lang}
-      onChange={(e) => handleChange(e.target.value as Language)}
+      value={preference}
+      onChange={(e) => handleChange(e.target.value as LanguagePreference)}
       className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
       {...ariaProps}
     >
-      <option value="en">English</option>
+      <option value="system">{t('settings:ui.languageSystem', { language: detectedLabel })}</option>
       <option value="de">Deutsch</option>
+      <option value="en">English</option>
     </select>
   );
 };

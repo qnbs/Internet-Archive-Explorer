@@ -80,4 +80,48 @@ describe('i18n browser language detection on first launch', () => {
     // Nothing is mounted yet. The app loads its texts at this moment.
     expect(createStore().get(languageAtom)).toBe('de');
   });
+
+  it('switches language live on browser languagechange when set to system', async () => {
+    mockNavigatorLanguages(['en-US'], 'en-US');
+
+    const { languageAtom, languagePreferenceAtom } = await import('@/store/i18n');
+    const store = createStore();
+    const unsub = store.sub(languageAtom, () => undefined);
+
+    expect(store.get(languagePreferenceAtom)).toBe('system');
+    expect(store.get(languageAtom)).toBe('en');
+
+    mockNavigatorLanguages(['de-AT', 'en-US'], 'de-AT');
+    window.dispatchEvent(new Event('languagechange'));
+    expect(store.get(languageAtom)).toBe('de');
+
+    mockNavigatorLanguages(['ja-JP'], 'ja-JP');
+    window.dispatchEvent(new Event('languagechange'));
+    expect(store.get(languageAtom)).toBe('en');
+
+    unsub();
+  });
+
+  it('ignores browser languagechange when an explicit language is pinned, and resumes on system', async () => {
+    mockNavigatorLanguages(['en-US'], 'en-US');
+    localStorage.setItem('app-language', JSON.stringify('de'));
+
+    const { languageAtom, languagePreferenceAtom } = await import('@/store/i18n');
+    const store = createStore();
+    const unsub = store.sub(languageAtom, () => undefined);
+
+    expect(store.get(languageAtom)).toBe('de');
+    mockNavigatorLanguages(['en-GB'], 'en-GB');
+    window.dispatchEvent(new Event('languagechange'));
+    expect(store.get(languageAtom)).toBe('de');
+
+    store.set(languagePreferenceAtom, 'system');
+    expect(store.get(languageAtom)).toBe('en');
+
+    mockNavigatorLanguages(['de-CH'], 'de-CH');
+    window.dispatchEvent(new Event('languagechange'));
+    expect(store.get(languageAtom)).toBe('de');
+
+    unsub();
+  });
 });

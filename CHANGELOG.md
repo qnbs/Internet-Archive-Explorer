@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Follow the system/browser language automatically (`System`) with live `languagechange` switching between German and English, while keeping manual overrides and backups intact.
 - Connect the Files tab in item details to the Download Manager for bounded files (up to 8 MiB) with progress, cancel, retry, byte-length verification, and direct-link fallback for large or unknown-size files (#118).
 - Connect a manual OpenRouter key in AI settings, verify access, and explicitly select an eligible free model. The AI Archive records the selected and reported model when available (#127).
 - Sign in with an OpenRouter account and return to the previous app view. The authorized access key is checked separately and stays in memory (#119).

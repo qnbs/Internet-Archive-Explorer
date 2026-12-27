@@ -104,6 +104,8 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
   return restoredSettings;
 };
 
+const EXPORTABLE_LANGUAGES = new Set(['en', 'de', 'system']);
+
 function readList(key: string) {
   return JSON.parse(readPersistedRaw(key) || '[]');
 }
@@ -131,7 +133,7 @@ export const exportAllData = (): string => {
     data.searchHistory = readList(SEARCH_KEYS.searchHistory);
     data.aiArchive = readList(AI_ARCHIVE_KEY);
     const lang = readPersistedRaw(I18N_KEYS.language);
-    if (lang === 'en' || lang === 'de') {
+    if (lang && EXPORTABLE_LANGUAGES.has(lang)) {
       data.language = lang;
     }
 

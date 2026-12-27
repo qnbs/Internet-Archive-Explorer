@@ -171,7 +171,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
     .max(MAX_BACKUP_COLLECTIONS)
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
-  language: z.enum(['en', 'de']).optional(),
+  language: z.enum(['system', 'en', 'de']).optional(),
 });
 
 export type ParsedBackupV2 = z.infer<typeof backupSchemaV2>;
