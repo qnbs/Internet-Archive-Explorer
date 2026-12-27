@@ -68,6 +68,7 @@ function FileRow({
           className={ROW_CLASS}
           onClick={() => onStart(itemIdentifier, name, bytes)}
         >
+          <span className="sr-only">{t('downloads:startAction')}: </span>
           {info}
         </button>
       )}

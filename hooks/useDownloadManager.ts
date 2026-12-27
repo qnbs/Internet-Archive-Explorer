@@ -79,7 +79,7 @@ export function useDownloadManager() {
           sizeBytes,
         });
       if (!queued) {
-        store.set(blockedLinkAtom, id);
+        store.set(blockedLinkAtom, { id, identifier, filename, sizeBytes, url: id });
         return;
       }
       const controller = new AbortController();

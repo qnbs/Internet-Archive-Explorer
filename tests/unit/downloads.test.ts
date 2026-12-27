@@ -78,14 +78,21 @@ it('cancels an active download, evicts cancelled rows at cap, and clears them', 
     item({ id: 'active', addedAt: 1, status: 'downloading' }),
     item({ id: 'keep', addedAt: 2, status: 'downloading' }),
   ]);
+  const blocked = {
+    id: 'https://archive.org/download/x/queued',
+    identifier: 'x',
+    filename: 'queued',
+    sizeBytes: 12,
+    url: 'https://archive.org/download/x/queued',
+  };
   store.set(transfersAtom, new Map([['active', controller]]));
-  store.set(blockedLinkAtom, 'https://archive.org/download/x/queued');
+  store.set(blockedLinkAtom, blocked);
 
   store.set(cancelDownloadAtom, 'active');
 
   expect(controller.signal.aborted).toBe(true);
   expect(store.get(transfersAtom).has('active')).toBe(false);
-  expect(store.get(blockedLinkAtom)).toBeNull();
+  expect(store.get(blockedLinkAtom)).toEqual(blocked);
   expect(store.get(downloadQueueAtom).find((d) => d.id === 'active')?.status).toBe('cancelled');
   expect(trimDownloadQueue(store.get(downloadQueueAtom), 1).map((d) => d.id)).toEqual(['keep']);
 

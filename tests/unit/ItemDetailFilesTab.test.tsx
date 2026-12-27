@@ -180,3 +180,56 @@ it('routes large and unknown-size files to direct links without managed fetch', 
   expect(links[1].getAttribute('href')).toBe('https://archive.org/download/big-item/unknown.bin');
   expect(fetchFile).not.toHaveBeenCalled();
 });
+
+it('keeps a blocked third file direct link when a slot frees and lets the user start it', async () => {
+  const fetchFile = vi
+    .fn()
+    .mockReturnValueOnce(new Promise(() => undefined))
+    .mockReturnValueOnce(new Promise(() => undefined))
+    .mockResolvedValueOnce(new Response('ok', { status: 200, headers: { 'Content-Length': '2' } }));
+  vi.stubGlobal('fetch', fetchFile);
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = () => 'blob:third';
+      static revokeObjectURL = vi.fn();
+    },
+  );
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+  const files: ArchiveFile[] = [
+    { name: 'one.txt', size: '2', source: 'original', format: 'Text' },
+    { name: 'two.txt', size: '2', source: 'original', format: 'Text' },
+    { name: 'three.txt', size: '2', source: 'original', format: 'Text' },
+  ];
+  render(
+    <Provider>
+      <ItemDetailFilesTab files={files} itemIdentifier="disk" />
+      <DownloadManager />
+    </Provider>,
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: /one.txt/ }));
+  fireEvent.click(screen.getByRole('button', { name: /two.txt/ }));
+  fireEvent.click(screen.getByRole('button', { name: /three.txt/ }));
+
+  expect(await screen.findByText('downloads:busy')).toBeTruthy();
+  const alert = screen.getByRole('alert');
+  expect(alert.querySelector('a')?.getAttribute('href')).toBe(
+    'https://archive.org/download/disk/three.txt',
+  );
+
+  const cancelButtons = screen.getAllByRole('button', { name: /downloads:cancelFile/ });
+  fireEvent.click(cancelButtons[0]);
+
+  expect(await screen.findByText('downloads:slotReady')).toBeTruthy();
+  expect(screen.getByRole('alert').querySelector('a')?.getAttribute('href')).toBe(
+    'https://archive.org/download/disk/three.txt',
+  );
+
+  const startBlocked = screen.getByRole('alert').querySelector('button');
+  expect(startBlocked).toBeTruthy();
+  fireEvent.click(startBlocked as HTMLButtonElement);
+  expect(await screen.findByText('downloads:done')).toBeTruthy();
+  expect(fetchFile).toHaveBeenCalledTimes(3);
+});

@@ -47,10 +47,18 @@ export const activeDownloadCountAtom = atom(
       .length,
 );
 
+export interface BlockedDownload {
+  id: string;
+  identifier: string;
+  filename: string;
+  sizeBytes: number;
+  url: string;
+}
+
 /** Session-only handles. Never serialize controllers or write every chunk to disk. */
 export const transfersAtom = atom(new Map<string, AbortController>());
 export const progressAtom = atom(new Map<string, number>());
-export const blockedLinkAtom = atom<string | null>(null);
+export const blockedLinkAtom = atom<BlockedDownload | null>(null);
 
 export const recoverDownloadsAtom = atom(null, (get, set) => {
   const queue = get(downloadQueueAtom);
@@ -152,5 +160,4 @@ export const forgetTransferAtom = atom(null, (get, set, id: string) => {
   const progress = new Map(get(progressAtom));
   progress.delete(id);
   set(progressAtom, progress);
-  if (active.size < 2) set(blockedLinkAtom, null);
 });

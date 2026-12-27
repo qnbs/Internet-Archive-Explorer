@@ -5,6 +5,7 @@ import { useDownloadManager } from '@/hooks/useDownloadManager';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   activeDownloadCountAtom,
+  type BlockedDownload,
   blockedLinkAtom,
   cancelDownloadAtom,
   clearCompletedDownloadsAtom,
@@ -28,15 +29,17 @@ function Progress({ item }: { item: DownloadItem }) {
   const ratio = total ? received / total : 0;
   const percent = Math.floor(ratio * 100);
   const displayBytes = (bytes: number) => (bytes > 0 ? formatBytes(String(bytes)) : '0 B');
+  const summary = `${percent}% · ${displayBytes(received)} / ${displayBytes(total)}`;
   return (
     <div className="space-y-1 text-sm tabular-nums text-soft">
-      {percent}% · {displayBytes(received)} / {displayBytes(total)}
+      {summary}
       <div
         role="progressbar"
         aria-label={item.filename}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
+        aria-valuetext={summary}
         className="overflow-hidden rounded-full bg-line"
       >
         <div
@@ -131,25 +134,46 @@ function Row({ item }: { item: DownloadItem }) {
 const isSettled = (item: DownloadItem) =>
   item.status === 'done' || item.status === 'error' || item.status === 'cancelled';
 
-function DownloadList({ queue, onClear }: { queue: DownloadItem[]; onClear: () => void }) {
+function BlockedNotice({ blocked, isBusy }: { blocked: BlockedDownload; isBusy: boolean }) {
+  const { t } = useLanguage();
+  const { startDownload } = useDownloadManager();
+  return (
+    <div role="alert" className="space-y-2 pt-4">
+      <p className="[overflow-wrap:anywhere]">
+        {isBusy ? t('downloads:busy') : t('downloads:slotReady', { name: blocked.filename })}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {!isBusy && (
+          <button
+            type="button"
+            className={action}
+            aria-label={t('downloads:retryFile', { name: blocked.filename })}
+            onClick={() =>
+              void startDownload(blocked.identifier, blocked.filename, blocked.sizeBytes)
+            }
+          >
+            <RotateCcw size={18} aria-hidden />
+            {t('downloads:retry')}
+          </button>
+        )}
+        <DirectLink url={blocked.url} />
+      </div>
+    </div>
+  );
+}
+
+function DownloadList({ queue }: { queue: DownloadItem[] }) {
   const { t } = useLanguage();
   if (queue.length === 0) return <p className="pt-4">{t('downloads:empty')}</p>;
   return (
-    <>
-      <ul className="divide-y divide-line">
-        {queue
-          .slice()
-          .reverse()
-          .map((item) => (
-            <Row key={item.id} item={item} />
-          ))}
-      </ul>
-      {queue.some(isSettled) && (
-        <button type="button" className={action} onClick={onClear}>
-          {t('downloads:clearDone')}
-        </button>
-      )}
-    </>
+    <ul className="divide-y divide-line">
+      {queue
+        .slice()
+        .reverse()
+        .map((item) => (
+          <Row key={item.id} item={item} />
+        ))}
+    </ul>
   );
 }
 
@@ -168,6 +192,7 @@ export function DownloadManager() {
     return queue.length ? (
       <button
         type="button"
+        aria-haspopup="dialog"
         className={action + ' fixed bottom-24 right-4 z-40 bg-raised'}
         onClick={() => setOpen(true)}
         aria-label={t('downloads:toggle')}
@@ -176,24 +201,26 @@ export function DownloadManager() {
         {t('downloads:title')} {count || null}
       </button>
     ) : null;
+  const footer = queue.some(isSettled) ? (
+    <button type="button" className={action} onClick={() => clear()}>
+      {t('downloads:clearDone')}
+    </button>
+  ) : undefined;
   return (
     <Modal
       title={t('downloads:title')}
       size="sm"
       subtitle={count ? t('downloads:active', { count }) : undefined}
       closeLabel={t('downloads:close')}
+      footer={footer}
       onClose={() => {
         setOpen(false);
         setBlocked(null);
       }}
       bodyClassName="px-4 pb-4"
     >
-      {blocked && (
-        <div role="alert" className="pt-4">
-          {t('downloads:busy')} <DirectLink url={blocked} />
-        </div>
-      )}
-      <DownloadList queue={queue} onClear={() => clear()} />
+      {blocked && <BlockedNotice blocked={blocked} isBusy={count >= 2} />}
+      <DownloadList queue={queue} />
     </Modal>
   );
 }

@@ -16,5 +16,7 @@
   "directFile": "Direct link for {{name}}",
   "done": "Offered to your browser",
   "busy": "Wait for a slot or use the direct link.",
+  "slotReady": "A slot is free for {{name}}.",
+  "startAction": "Download",
   "invalid": "Invalid file path"
 }

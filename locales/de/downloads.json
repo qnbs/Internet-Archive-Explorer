@@ -16,5 +16,7 @@
   "directFile": "Direktlink für {{name}}",
   "done": "An den Browser übergeben",
   "busy": "Bitte warte oder nutze den Direktlink.",
+  "slotReady": "Platz frei für {{name}}.",
+  "startAction": "Herunterladen",
   "invalid": "Ungültiger Dateipfad"
 }
