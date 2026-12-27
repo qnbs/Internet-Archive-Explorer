@@ -25,6 +25,7 @@
     "playFilm": "Film abspielen",
     "playAudio": "Anhören",
     "read": "Lesen",
+    "preview": "Vorschau öffnen",
     "playGame": "Spielen",
     "save": "Merken",
     "saved": "Gemerkt",
@@ -46,12 +47,14 @@
     "allFiles": "Alle {{count}} Dateien zeigen",
     "loadFailed": "Das Fundstück ließ sich nicht laden",
     "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen.",
+    "restrictedAiNote": "Dieses Fundstück hat auf archive.org eingeschränkten Zugriff. Explorer lädt keinen gesperrten Volltext und überträgt keine ausgeliehenen Inhalte an KI-Dienste.",
     "fewerFiles": "Weniger Dateien zeigen"
   },
   "bookReader": {
     "frame": "Buchansicht: {{title}}",
     "openOriginal": "Auf archive.org öffnen",
-    "hint": "Die Buchansicht lädt beim Internet Archive. Wenn sie hier blockiert ist oder langsam lädt, kannst du das Original direkt öffnen."
+    "hint": "Die Buchansicht lädt beim Internet Archive. Wenn sie hier blockiert ist oder langsam lädt, kannst du das Original direkt öffnen.",
+    "restrictedHint": "Eingebettete Vorschau von archive.org. Für Anmeldung, Ausleihe oder blockierte Ansichten öffne die Buchseite direkt auf archive.org."
   },
   "theaterModeOn": "Große Ansicht",
   "theaterModeOff": "Normale Ansicht"

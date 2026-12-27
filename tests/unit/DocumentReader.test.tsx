@@ -5,9 +5,13 @@ import { WorkspacePanel } from '@/components/scriptorium/WorkspacePanel';
 import { getItemPlainText } from '@/services/archiveService';
 import { MediaType } from '@/types';
 
-vi.mock('@/services/archiveService', () => ({
-  getItemPlainText: vi.fn().mockResolvedValue('<script>alert(1)</script> plain'),
-}));
+vi.mock('@/services/archiveService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/services/archiveService')>();
+  return {
+    ...actual,
+    getItemPlainText: vi.fn().mockResolvedValue('<script>alert(1)</script> plain'),
+  };
+});
 
 const saveNote = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useWorksets', () => ({
@@ -108,4 +112,73 @@ it('never offers the previous text to AI while the next document loads', async (
   page.rerender(view(next));
   expect(screen.queryByText('Analyze First')).toBeNull();
   expect(saveNote).toHaveBeenCalledWith({ worksetId: 'w', documentId: 'a', notes: 'Draft' });
+});
+
+it('aborts in-flight OCR requests on document switch and discards stale responses', async () => {
+  const signals: AbortSignal[] = [];
+  let resolveFirst: (text: string) => void = () => undefined;
+  let resolveSecond: (text: string) => void = () => undefined;
+  vi.mocked(getItemPlainText)
+    .mockImplementationOnce((_id, options) => {
+      if (options?.signal) signals.push(options.signal);
+      return new Promise((resolve) => {
+        resolveFirst = resolve;
+      });
+    })
+    .mockImplementationOnce((_id, options) => {
+      if (options?.signal) signals.push(options.signal);
+      return new Promise((resolve) => {
+        resolveSecond = resolve;
+      });
+    });
+
+  const first = {
+    identifier: 'doc-a',
+    title: 'Doc A',
+    publicdate: '2020',
+    mediatype: MediaType.Texts,
+    worksetId: 'w',
+    notes: '',
+  };
+  const second = { ...first, identifier: 'doc-b', title: 'Doc B' };
+
+  const view = render(<DocumentReader document={first} onBack={vi.fn()} />);
+  view.rerender(<DocumentReader document={second} onBack={vi.fn()} />);
+
+  expect(signals[0]?.aborted).toBe(true);
+  resolveFirst('Stale text from Doc A');
+  resolveSecond('Fresh text from Doc B');
+
+  expect(await screen.findByText('Fresh text from Doc B')).toBeTruthy();
+  expect(screen.queryByText('Stale text from Doc A')).toBeNull();
+});
+
+it('keeps restricted book references editable without auto-fetching OCR and supports explicit recheck', async () => {
+  vi.mocked(getItemPlainText).mockClear();
+  vi.mocked(getItemPlainText).mockResolvedValueOnce('Now public text');
+
+  const restrictedDoc = {
+    identifier: 'restricted-ref',
+    title: 'Restricted Reference',
+    publicdate: '2020',
+    mediatype: MediaType.Texts,
+    'access-restricted-item': 'true' as const,
+    worksetId: 'w',
+    notes: 'My saved note',
+  };
+
+  render(<DocumentReader document={restrictedDoc} onBack={vi.fn()} />);
+  expect(screen.getByText('scriptorium:reader.restrictedTitle')).toBeTruthy();
+  expect(getItemPlainText).not.toHaveBeenCalled();
+
+  // Notes remain editable
+  fireEvent.click(screen.getByRole('button', { name: 'Edit note' }));
+
+  // Explicit recheck refreshes metadata and loads text if now public
+  fireEvent.click(screen.getByRole('button', { name: 'books:lending.refreshMetadata' }));
+  expect(await screen.findByText('Now public text')).toBeTruthy();
+  expect(getItemPlainText).toHaveBeenCalledWith(
+    'restricted-ref',
+    expect.objectContaining({ forceRefresh: true }),
+  );
 });

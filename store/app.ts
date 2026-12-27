@@ -73,7 +73,7 @@ export type ModalState =
   | { type: 'itemDetail'; item: ArchiveItemSummary }
   | { type: 'imageDetail'; item: ArchiveItemSummary }
   | { type: 'emulator'; item: ArchiveItemSummary }
-  | { type: 'bookReader'; item: ArchiveItemSummary }
+  | { type: 'bookReader'; item: ArchiveItemSummary; isRestricted?: boolean }
   | { type: 'addToScriptorium'; item: ArchiveItemSummary; metadata?: ArchiveMetadata | null }
   | { type: 'commandPalette' }
   | { type: 'pwaInstall' }

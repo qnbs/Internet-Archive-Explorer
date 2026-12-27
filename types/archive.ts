@@ -20,6 +20,7 @@ export interface ArchiveItemSummary {
   year?: string;
   mediatype: MediaType;
   uploader?: string;
+  collection?: string | string[];
   'access-restricted-item'?: 'true' | 'false';
   downloads?: number;
   week?: number;
@@ -47,6 +48,7 @@ export interface ArchiveFile {
   length?: string;
   track?: string;
   title?: string;
+  private?: boolean | 'true' | 'false';
 }
 
 export interface ArchiveMetadata {
@@ -63,7 +65,8 @@ export interface ArchiveMetadata {
     year?: string;
     date?: string;
     language?: string | string[];
-    collection?: string[];
+    collection?: string | string[];
+    openlibrary_edition?: string | string[];
     emulator?: string;
     'access-restricted-item'?: 'true' | 'false';
   };

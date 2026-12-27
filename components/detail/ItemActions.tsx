@@ -23,10 +23,10 @@ type Emulate = (item: ArchiveItemSummary) => void;
 /** What the orange button does. `undefined` as long as nothing can be started. */
 const useMainAction = (onEmulate: Emulate): (() => void) | undefined => {
   const setModal = useSetAtom(modalAtom);
-  const { item, metadata, playableMedia, handlePlayPause } = useItemDetailContext();
+  const { item, metadata, isRestricted, playableMedia, handlePlayPause } = useItemDetailContext();
   switch (kindOf(item)) {
     case 'book':
-      return () => setModal({ type: 'bookReader', item });
+      return () => setModal({ type: 'bookReader', item, isRestricted });
     case 'game':
       // The archive has many programs without a machine that could run them.
       return metadata?.metadata.emulator ? () => onEmulate(item) : undefined;
@@ -35,26 +35,38 @@ const useMainAction = (onEmulate: Emulate): (() => void) | undefined => {
   }
 };
 
+const resolveMainLabel = (kind: FindKind, isRestrictedBook: boolean): string | undefined =>
+  isRestrictedBook ? 'modals:details.preview' : PLAY_LABELS[kind];
+
+const isUnplayableGame = (
+  kind: FindKind,
+  metadata: ReturnType<typeof useItemDetailContext>['metadata'],
+): boolean =>
+  kind === 'game' && Boolean(metadata) && metadata?.metadata['access-restricted-item'] !== 'true';
+
 const MainAction: React.FC<{ onEmulate: Emulate }> = ({ onEmulate }) => {
   const { t } = useLanguage();
-  const { item, metadata, isLoading, isPlaying } = useItemDetailContext();
+  const { item, metadata, isRestricted, isLoading, isPlaying } = useItemDetailContext();
   const action = useMainAction(onEmulate);
   const kind = kindOf(item);
-  const label = PLAY_LABELS[kind];
+  const isRestrictedBook = kind === 'book' && isRestricted;
+  const label = resolveMainLabel(kind, isRestrictedBook);
   if (!label) return null;
   if (!action && !isLoading) {
     // A restricted item has its own note about borrowing.
-    const isKnownToFail =
-      kind === 'game' && !!metadata && metadata.metadata['access-restricted-item'] !== 'true';
-    return isKnownToFail ? <p className="w-full">{t('modals:details.notPlayable')}</p> : null;
+    return isUnplayableGame(kind, metadata) ? (
+      <p className="w-full">{t('modals:details.notPlayable')}</p>
+    ) : null;
   }
+
+  const buttonStyle = isRestrictedBook ? SECONDARY_ACTION : PRIMARY_ACTION;
 
   return (
     <button
       type="button"
       onClick={action}
       disabled={!action}
-      className={`w-full sm:w-auto ${PRIMARY_ACTION}`}
+      className={`w-full sm:w-auto ${buttonStyle}`}
     >
       {isPlaying ? (
         <Pause className="h-5 w-5" fill="currentColor" aria-hidden />

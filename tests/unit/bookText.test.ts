@@ -45,3 +45,46 @@ it('tries again when the transfer breaks off in the middle', async () => {
   expect(await getItemPlainText('book')).toBe('Line one\nLine two');
   expect(request).toHaveBeenCalledTimes(3);
 });
+
+it('refuses to fetch OCR plain text for access-restricted books even if a txt file is listed', async () => {
+  const restrictedMeta = {
+    metadata: {
+      identifier: 'restricted-book',
+      title: 'Restricted Book',
+      mediatype: 'texts',
+      publicdate: '2020-01-01',
+      'access-restricted-item': 'true',
+    },
+    files: [{ name: 'restricted-book_djvu.txt', format: 'DjVuTXT', source: 'derivative' }],
+  };
+  const request = answerWith(restrictedMeta);
+
+  await expect(getItemPlainText('restricted-book')).rejects.toMatchObject({
+    statusCode: 403,
+    i18nKey: 'common:serviceErrors.archiveLocked',
+    retryable: false,
+  });
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('ignores private txt files when selecting public plain text', async () => {
+  const privateOnlyMeta = {
+    metadata: {
+      identifier: 'private-book',
+      title: 'Private',
+      mediatype: 'texts',
+      publicdate: '2020-01-01',
+    },
+    files: [
+      { name: 'private-book_djvu.txt', format: 'DjVuTXT', source: 'derivative', private: 'true' },
+    ],
+  };
+  const request = answerWith(privateOnlyMeta);
+
+  await expect(getItemPlainText('private-book')).rejects.toMatchObject({
+    statusCode: 404,
+    i18nKey: 'common:serviceErrors.archiveNoText',
+    retryable: false,
+  });
+  expect(request).toHaveBeenCalledTimes(1);
+});

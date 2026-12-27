@@ -1,6 +1,7 @@
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type React from 'react';
 import { useId, useMemo, useState } from 'react';
+import { BooksLendingLinks } from '@/components/books/BookLending';
 import { CommitField } from '@/components/search/CommitField';
 import { languageOptions, SORT_OPTIONS } from '@/components/search/filterOptions';
 import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
@@ -159,6 +160,41 @@ const MobileFilterToggle: React.FC<{
   );
 };
 
+const LendingCatalogToggle: React.FC<{
+  checked: boolean;
+  onToggle: (checked: boolean) => void;
+}> = ({ checked, onToggle }) => {
+  const { t } = useLanguage();
+  const checkboxId = useId();
+  const hintId = useId();
+
+  return (
+    <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <label
+        htmlFor={checkboxId}
+        className={`inline-flex min-h-11 cursor-pointer items-center gap-2.5 self-start rounded-md border-2 px-3 py-2 text-sm font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-board ${
+          checked
+            ? 'border-board bg-label text-label-ink'
+            : 'border-edge bg-page text-ink hover:border-board'
+        }`}
+      >
+        <input
+          id={checkboxId}
+          type="checkbox"
+          checked={checked}
+          aria-describedby={hintId}
+          onChange={(event) => onToggle(event.target.checked)}
+          className="h-4 w-4 shrink-0 accent-board"
+        />
+        <span>{t('books:lending.filterOnly')}</span>
+      </label>
+      <p id={hintId} className="text-xs text-soft">
+        {t('books:lending.filterNote')}
+      </p>
+    </div>
+  );
+};
+
 export const BooksFilterBar: React.FC<BooksFilterBarProps> = ({
   filters,
   resetVersion,
@@ -228,6 +264,15 @@ export const BooksFilterBar: React.FC<BooksFilterBarProps> = ({
       >
         {t('books:filters.yearHint')}
       </p>
+
+      <LendingCatalogToggle
+        checked={Boolean(filters.lendingOnly)}
+        onToggle={(lendingOnly) => update({ lendingOnly })}
+      />
+
+      <div className="mt-3">
+        <BooksLendingLinks />
+      </div>
     </section>
   );
 };

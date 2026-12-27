@@ -233,3 +233,35 @@ it('keeps a blocked third file direct link when a slot frees and lets the user s
   expect(await screen.findByText('downloads:done')).toBeTruthy();
   expect(fetchFile).toHaveBeenCalledTimes(3);
 });
+
+it('excludes private, encrypted, license, and restricted book files from direct downloads', () => {
+  const fetchFile = vi.fn();
+  vi.stubGlobal('fetch', fetchFile);
+
+  const files: ArchiveFile[] = [
+    { name: 'book_encrypted.pdf', format: 'LCP Encrypted PDF', size: '500', source: 'derivative' },
+    { name: 'loan.lcpl', format: 'LCP License', size: '120', source: 'derivative' },
+    {
+      name: 'book_djvu.txt',
+      format: 'DjVuTXT',
+      size: '300',
+      source: 'derivative',
+      private: 'true',
+    },
+  ];
+
+  render(
+    <Provider>
+      <ItemDetailFilesTab files={files} itemIdentifier="restricted-book-1" isRestricted />
+    </Provider>,
+  );
+
+  expect(screen.queryByRole('button')).toBeNull();
+  const links = screen.getAllByRole('link');
+  expect(links).toHaveLength(3);
+  for (const link of links) {
+    expect(link.getAttribute('href')).toBe('https://archive.org/details/restricted-book-1');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  }
+  expect(fetchFile).not.toHaveBeenCalled();
+});

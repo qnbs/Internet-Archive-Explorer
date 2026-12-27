@@ -18,5 +18,8 @@
   "busy": "Wait for a slot or use the direct link.",
   "slotReady": "A slot is free for {{name}}.",
   "startAction": "Download",
-  "invalid": "Invalid file path"
+  "invalid": "Invalid file path",
+  "restrictedFile": "Protected or restricted file — check on archive.org",
+  "restrictedListNote": "Protected, encrypted, and license files are not offered as direct downloads here. Use the official book page on archive.org for borrowing or permitted public companion files.",
+  "openOnArchive": "Open {{name}} on archive.org"
 }

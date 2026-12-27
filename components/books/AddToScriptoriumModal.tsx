@@ -290,8 +290,8 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
   }, [selectedId, worksets]);
 
   const assessment = useMemo(
-    () => assessBookSource(item.identifier, metadata),
-    [item.identifier, metadata],
+    () => assessBookSource(item.identifier, metadata, item),
+    [item, metadata],
   );
   const chosenWorkset = useMemo(
     () => worksets.find((ws) => ws.id === selectedId),

@@ -1,23 +1,55 @@
-import type { ArchiveFile, ArchiveMetadata, BookSourceAssessment } from '@/types';
+import type {
+  ArchiveFile,
+  ArchiveItemSummary,
+  ArchiveMetadata,
+  BookSourceAssessment,
+} from '@/types';
+import {
+  isEncryptedOrLicenseFile,
+  isItemRestricted,
+  isPrivateArchiveFile,
+} from '@/utils/bookLending';
 
 /**
- * Selects the plain-text file that Scriptorium's `getItemPlainText` loads.
- * Explicitly excludes Archive.org `*_meta.txt` metadata files and prefers `*_djvu.txt`.
+ * Selects the public plain-text file that Scriptorium's `getItemPlainText` loads.
+ * Explicitly excludes Archive.org `*_meta.txt` metadata files, private/encrypted files,
+ * and prefers `*_djvu.txt`.
  */
 export const findPlainTextFile = (files: readonly ArchiveFile[] = []): string | null => {
-  const texts = files.filter(({ name }) => /\.txt$/i.test(name) && !/_meta\.txt$/i.test(name));
+  const texts = files.filter(
+    (file) =>
+      !isPrivateArchiveFile(file) &&
+      !isEncryptedOrLicenseFile(file) &&
+      /\.txt$/i.test(file.name) &&
+      !/_meta\.txt$/i.test(file.name),
+  );
   const scanned = texts.find(({ name }) => /_djvu\.txt$/i.test(name));
   return (scanned ?? texts[0])?.name ?? null;
 };
 
+const EBOOK_FORMAT_RULES: readonly { label: string; formatToken: string; ext?: string }[] = [
+  { label: 'PDF', formatToken: 'pdf', ext: '.pdf' },
+  { label: 'EPUB', formatToken: 'epub', ext: '.epub' },
+  { label: 'DAISY', formatToken: 'daisy' },
+];
+
+const matchesEbookRule = (
+  format: string,
+  name: string,
+  rule: (typeof EBOOK_FORMAT_RULES)[number],
+): boolean => format.includes(rule.formatToken) || Boolean(rule.ext && name.endsWith(rule.ext));
+
 const collectEbookFormats = (files: readonly ArchiveFile[]): string[] => {
   const found = new Set<string>();
-  for (const file of files) {
+  const publicFiles = files.filter(
+    (file) => !isPrivateArchiveFile(file) && !isEncryptedOrLicenseFile(file),
+  );
+  for (const file of publicFiles) {
     const format = (file.format ?? '').toLowerCase();
     const name = file.name.toLowerCase();
-    if (format.includes('pdf') || name.endsWith('.pdf')) found.add('PDF');
-    if (format.includes('epub') || name.endsWith('.epub')) found.add('EPUB');
-    if (format.includes('daisy')) found.add('DAISY');
+    for (const rule of EBOOK_FORMAT_RULES) {
+      if (matchesEbookRule(format, name, rule)) found.add(rule.label);
+    }
   }
   return Array.from(found);
 };
@@ -29,26 +61,34 @@ const collectEbookFormats = (files: readonly ArchiveFile[]): string[] => {
 export const assessBookSource = (
   identifier: string,
   metadata?: ArchiveMetadata | null,
+  fallbackItem?: Pick<ArchiveItemSummary, 'access-restricted-item' | 'emulator'> | null,
 ): BookSourceAssessment => {
   const detailsUrl = `https://archive.org/details/${encodeURIComponent(identifier)}`;
 
   if (!metadata) {
+    const isRestricted = isItemRestricted(fallbackItem, null);
     return {
-      status: 'unknown',
-      isRestricted: false,
+      status: isRestricted ? 'restricted' : 'unknown',
+      isRestricted,
       plainTextFile: null,
       ebookFormats: [],
       detailsUrl,
     };
   }
 
-  const isRestricted = metadata.metadata['access-restricted-item'] === 'true';
+  const isRestricted = isItemRestricted(fallbackItem, metadata);
   const files = metadata.files ?? [];
-  const plainTextFile = findPlainTextFile(files);
-  const ebookFormats = collectEbookFormats(files);
+  const plainTextFile = isRestricted ? null : findPlainTextFile(files);
+  const ebookFormats = isRestricted ? [] : collectEbookFormats(files);
 
   if (isRestricted) {
-    return { status: 'restricted', isRestricted: true, plainTextFile, ebookFormats, detailsUrl };
+    return {
+      status: 'restricted',
+      isRestricted: true,
+      plainTextFile: null,
+      ebookFormats: [],
+      detailsUrl,
+    };
   }
   if (plainTextFile) {
     return {

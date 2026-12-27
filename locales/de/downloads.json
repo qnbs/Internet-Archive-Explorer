@@ -18,5 +18,8 @@
   "busy": "Bitte warte oder nutze den Direktlink.",
   "slotReady": "Platz frei für {{name}}.",
   "startAction": "Herunterladen",
-  "invalid": "Ungültiger Dateipfad"
+  "invalid": "Ungültiger Dateipfad",
+  "restrictedFile": "Geschützte oder eingeschränkte Datei — auf archive.org prüfen",
+  "restrictedListNote": "Geschützte, verschlüsselte und Lizenzdateien werden hier nicht als Direktdownload angeboten. Nutze die offizielle Buchseite auf archive.org für Ausleihe oder zulässige öffentliche Begleitdateien.",
+  "openOnArchive": "{{name}} auf archive.org prüfen"
 }

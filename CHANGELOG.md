@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the Books lending discovery filter (`collection:inlibrary`), validated single Open Library edition links (`OL…M`), safe provider handoff panels (`BookLendingPanel`, `BooksLendingLinks`), restricted file/OCR/AI guards, explicit public metadata refresh, abortable Scriptorium document switching, and updated DE/EN LCP borrowing help (#143).
 - Add scoped Books discovery filters (title/author search, language, publication year range, sort, and clear reset) and an explicit “Add to Scriptorium” handoff with factual file availability preview and duplicate protection (#128).
 - Add a dedicated **Books** discovery view (`?view=books`) with a daily book pick, curated book shelves, synchronized navigation/command-palette/backup registries, and a localized `BookReaderModal` with a direct link to the original on archive.org while keeping Scriptorium independent (#128).
 - Follow the system/browser language automatically (`System`) with live `languagechange` switching between German and English, while keeping manual overrides and backups intact.
