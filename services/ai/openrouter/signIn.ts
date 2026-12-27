@@ -172,8 +172,7 @@ function readReturn(current: URL, callback: URL, attempt: Attempt | undefined) {
   if (attempt.callback !== callback.href) return invalid;
   const returnTo = new URL(attempt.returnTo);
   if (![current, returnTo].every((url) => matchesAppPath(url, callback))) return invalid;
-  const result = responseKind(current.searchParams, attempt);
-  return { result, resume: result.kind === 'invalid' ? current : returnTo };
+  return { result: responseKind(current.searchParams, attempt), resume: returnTo };
 }
 
 /** Capture provider returns once, before the router and settings see the authorization code. */

@@ -90,20 +90,18 @@ test('cleans a mismatched OpenRouter callback without sending a code or key', as
   await seedStorage(page);
   await mockArchive(page);
   const calls = await mockSignIn(page, true);
-  await page.goto('./?view=settings');
+  await page.goto('./?view=settings&return-marker=invalid-fixture');
   await openAiSettings(page);
   await page.locator('#ai-provider').selectOption('openrouter');
   await page.getByRole('button', { name: 'Mit OpenRouter anmelden' }).click();
   await expect(page.getByText(/Diese OpenRouter-Anmeldung ist nicht mehr gültig/)).toBeVisible({
     timeout: 30_000,
   });
-  expect(new URL(page.url()).search).not.toContain('code=');
-  expect(new URL(page.url()).search).not.toContain('state=');
+  expect([...new URL(page.url()).searchParams.entries()]).toEqual([
+    ['view', 'settings'],
+    ['return-marker', 'invalid-fixture'],
+  ]);
   expect(calls).toEqual(['/auth']);
-  await page
-    .getByRole('navigation', { name: 'Alle Bereiche' })
-    .getByRole('button', { name: 'Einstellungen', exact: true })
-    .click();
   await openAiSettings(page);
   await expect(page.locator('#openrouter-key')).toBeVisible();
 });

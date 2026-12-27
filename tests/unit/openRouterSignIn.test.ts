@@ -109,21 +109,24 @@ it.each([
   (url: URL) => url.searchParams.append('code', 'second-code'),
   (url: URL) => url.searchParams.set('error', 'access_denied'),
   (url: URL) => url.searchParams.delete('code'),
-  (url: URL) => {
-    url.pathname = '/other-app/';
-  },
-])(
-  'rejects a foreign or ambiguous callback and preserves other query parameters %#',
-  async (change) => {
-    const { callback } = await signIn();
-    change(callback);
-    callback.searchParams.set('q', 'preserve');
-    load(callback);
-    expect(takeOpenRouterReturn()).toEqual({ kind: 'invalid' });
-    expect(window.location.search).toBe('?q=preserve');
-    expect(sessionStorage.getItem(attemptKey)).toBeNull();
-  },
-);
+])('an invalid callback restores the validated local view %#', async (change) => {
+  const { callback } = await signIn();
+  change(callback);
+  callback.searchParams.set('q', 'untrusted-callback-value');
+  load(callback);
+  expect(takeOpenRouterReturn()).toEqual({ kind: 'invalid' });
+  expect(window.location.href).toBe(window.location.origin + original);
+  expect(sessionStorage.getItem(attemptKey)).toBeNull();
+});
+
+it('cleans a callback on a different path without performing a local redirect', async () => {
+  const { callback } = await signIn();
+  callback.pathname = '/other-app/';
+  callback.searchParams.set('q', 'preserve');
+  load(callback);
+  expect(takeOpenRouterReturn()).toEqual({ kind: 'invalid' });
+  expect(window.location.pathname + window.location.search).toBe('/other-app/?q=preserve');
+});
 
 it.each(['https://outside.example/other/', 'malformed', 'stale'])(
   'rejects an invalid pending attempt %s',
