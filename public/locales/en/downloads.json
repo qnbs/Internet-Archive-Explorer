@@ -2,6 +2,19 @@
   "title": "Downloads",
   "toggle": "Open Download Manager",
   "empty": "No downloads yet.",
-  "clearDone": "Clear done",
-  "failed": "Download failed"
+  "clearDone": "Clear finished",
+  "failed": "Download failed",
+  "active": "{{count}} active",
+  "close": "Close downloads",
+  "remove": "Remove {{name}}",
+  "retry": "Try again",
+  "retryFile": "Try again – {{name}}",
+  "cancel": "Cancel",
+  "cancelFile": "Cancel – {{name}}",
+  "cancelled": "Cancelled",
+  "direct": "Direct link",
+  "directFile": "Direct link for {{name}}",
+  "done": "Offered to your browser",
+  "busy": "Wait for a slot or use the direct link.",
+  "invalid": "Invalid file path"
 }

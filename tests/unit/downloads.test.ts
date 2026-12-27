@@ -1,5 +1,15 @@
+import { createStore } from 'jotai';
 import { describe, expect, it } from 'vitest';
-import { DOWNLOAD_QUEUE_MAX_ITEMS, type DownloadItem, trimDownloadQueue } from '@/store/downloads';
+import {
+  addDownloadAtom,
+  cancelDownloadAtom,
+  clearCompletedDownloadsAtom,
+  DOWNLOAD_QUEUE_MAX_ITEMS,
+  type DownloadItem,
+  downloadQueueAtom,
+  transfersAtom,
+  trimDownloadQueue,
+} from '@/store/downloads';
 
 function item(partial: Partial<DownloadItem> & Pick<DownloadItem, 'id' | 'addedAt'>): DownloadItem {
   return {
@@ -42,4 +52,40 @@ describe('trimDownloadQueue', () => {
   it('default cap constant is positive', () => {
     expect(DOWNLOAD_QUEUE_MAX_ITEMS).toBeGreaterThan(10);
   });
+});
+
+it.each([true, false])('admits at exactly 120 only with a removable row: %s', (removable) => {
+  const store = createStore();
+  const full = Array.from({ length: 120 }, (_, i) =>
+    item({ id: String(i), addedAt: i, status: i === 1 && removable ? 'done' : 'downloading' }),
+  );
+  store.set(downloadQueueAtom, full);
+  const next = item({ id: 'new', addedAt: 121 });
+  store.set(addDownloadAtom, next);
+  const queue = store.get(downloadQueueAtom);
+  expect(queue).toHaveLength(120);
+  expect(queue.some((d) => d.id === 'new')).toBe(removable);
+  expect(
+    queue.filter((d) => d.status === 'downloading' && d.id !== 'new').map((d) => d.id),
+  ).toEqual(full.filter((d) => d.status === 'downloading').map((d) => d.id));
+});
+
+it('cancels an active download, evicts cancelled rows at cap, and clears them', () => {
+  const store = createStore();
+  const controller = new AbortController();
+  store.set(downloadQueueAtom, [
+    item({ id: 'active', addedAt: 1, status: 'downloading' }),
+    item({ id: 'keep', addedAt: 2, status: 'downloading' }),
+  ]);
+  store.set(transfersAtom, new Map([['active', controller]]));
+
+  store.set(cancelDownloadAtom, 'active');
+
+  expect(controller.signal.aborted).toBe(true);
+  expect(store.get(transfersAtom).has('active')).toBe(false);
+  expect(store.get(downloadQueueAtom).find((d) => d.id === 'active')?.status).toBe('cancelled');
+  expect(trimDownloadQueue(store.get(downloadQueueAtom), 1).map((d) => d.id)).toEqual(['keep']);
+
+  store.set(clearCompletedDownloadsAtom);
+  expect(store.get(downloadQueueAtom).map((d) => d.id)).toEqual(['keep']);
 });
