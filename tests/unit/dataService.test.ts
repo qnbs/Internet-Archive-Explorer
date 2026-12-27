@@ -1,12 +1,23 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getDefaultStore } from 'jotai';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  authorization,
+  connect,
+  connectFromOpenRouterReturn,
+  connectionAtom,
+  disconnect,
+} from '@/services/ai/openrouter/connection';
+import { prepareOpenRouterSignIn } from '@/services/ai/openrouter/signIn';
+import { generateStory } from '@/services/aiService';
 import { exportAllData, importData } from '@/services/dataService';
+import { clearGeminiApiKey, setGeminiApiKey } from '@/services/geminiApiKeyStorage';
 import { STORAGE_KEY as AI_ARCHIVE_KEY } from '@/store/aiArchive';
 import { STORAGE_KEYS as FAVORITES_KEYS } from '@/store/favorites';
 import { STORAGE_KEYS as I18N_KEYS } from '@/store/i18n';
 import * as persistStorage from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
-import { STORAGE_KEYS as SETTINGS_KEYS } from '@/store/settings';
+import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
 import { MediaType } from '@/types';
 import { BACKUP_VERSION_V2 } from '@/types/backupSchemas';
 
@@ -131,4 +142,226 @@ it('restores a library with AI disabled if existing preference JSON is unreadabl
     { autoRunEntityExtraction: false, enableAiFeatures: false },
   );
   expect(persistStorage.readPersistedRaw(FAVORITES_KEYS.libraryItems)).toContain('good-item');
+});
+
+describe('dataService AI session isolation on backup restore', () => {
+  const store = getDefaultStore();
+  const modelId = 'studio/Test:free';
+  const modelEntry = {
+    id: modelId,
+    name: 'Free',
+    pricing: { prompt: '0', completion: '0' },
+    architecture: { input_modalities: ['text'], output_modalities: ['text'] },
+    context_length: 32000,
+    supported_parameters: ['max_tokens'],
+  };
+  const validKey = () => 'sk-or-v1-' + '1'.repeat(64);
+  const jsonResponse = (body: unknown) => new Response(JSON.stringify(body));
+  const validBackup = () => JSON.stringify({ version: BACKUP_VERSION_V2, libraryItems: [] });
+  const ATTEMPT_KEY = 'iae-openrouter-sign-in';
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    persistStorage.resetPersistStorageForTests();
+    disconnect();
+    store.set(settingsAtom, {
+      ...defaultSettings,
+      enableAiFeatures: true,
+      aiProvider: 'openrouter',
+      openRouterModel: modelId,
+    });
+  });
+
+  afterEach(() => {
+    disconnect();
+    clearGeminiApiKey();
+    store.set(settingsAtom, defaultSettings);
+    sessionStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('aborts an in-flight AI generation when a valid backup is restored', async () => {
+    let resolveChat!: (value: Response) => void;
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ data: { usage: 0, limit: null } }))
+      .mockResolvedValueOnce(jsonResponse({ data: [modelEntry] }))
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          resolveChat = resolve;
+        }),
+      );
+    vi.stubGlobal('fetch', send);
+
+    await connect(validKey(), new AbortController().signal);
+    const onReply = vi.fn();
+    const pending = generateStory('archive text', 'en', onReply);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3));
+
+    importData(validBackup());
+    resolveChat(
+      jsonResponse({
+        model: modelId,
+        usage: { cost: 0 },
+        choices: [{ finish_reason: 'stop', message: { content: 'Stale story' } }],
+      }),
+    );
+
+    await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+    expect(onReply).not.toHaveBeenCalled();
+    expect(store.get(connectionAtom)).toBeNull();
+    expect(() => authorization()).toThrow();
+  });
+
+  it('aborts an in-flight OpenRouter key verification when a valid backup is restored', async () => {
+    let resolveVerify!: (value: Response) => void;
+    const send = vi.fn<typeof fetch>().mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        resolveVerify = resolve;
+      }),
+    );
+    vi.stubGlobal('fetch', send);
+
+    const pending = connect(validKey(), new AbortController().signal);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+
+    importData(validBackup());
+    resolveVerify(jsonResponse({ data: { usage: 0, limit: null } }));
+
+    await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+    expect(store.get(connectionAtom)).toBeNull();
+    expect(() => authorization()).toThrow();
+  });
+
+  it('aborts an in-flight OpenRouter sign-in exchange when a valid backup is restored', async () => {
+    let resolveExchange!: (value: Response) => void;
+    vi.stubGlobal('navigator', {
+      locks: { request: (_name: string, _opts: unknown, cb: () => void) => cb() },
+    });
+    const send = vi.fn<typeof fetch>().mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        resolveExchange = resolve;
+      }),
+    );
+    vi.stubGlobal('fetch', send);
+
+    const pending = connectFromOpenRouterReturn(
+      {
+        kind: 'exchange',
+        code: 'auth-code-1',
+        verifier: 'v'.repeat(43),
+        state: 'iae-openrouter-' + 's'.repeat(43),
+        startedAt: Date.now(),
+      },
+      new AbortController().signal,
+    );
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+
+    importData(validBackup());
+    resolveExchange(jsonResponse({ key: validKey() }));
+
+    await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' });
+    expect(store.get(connectionAtom)).toBeNull();
+    expect(() => authorization()).toThrow();
+  });
+
+  it('blocks new AI requests before reload when a restored backup disables AI', async () => {
+    setGeminiApiKey('AIza' + 'x'.repeat(35));
+    store.set(settingsAtom, {
+      ...defaultSettings,
+      enableAiFeatures: true,
+      aiProvider: 'gemini',
+    });
+    const send = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', send);
+
+    importData(
+      JSON.stringify({
+        version: BACKUP_VERSION_V2,
+        settings: { ...defaultSettings, enableAiFeatures: false },
+      }),
+    );
+
+    await expect(generateStory('archive text', 'en')).rejects.toMatchObject({ code: 'DISABLED' });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('clears an active OpenRouter connection and pending PKCE attempt on valid restore', async () => {
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('navigator', { locks: { request: vi.fn() } });
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ data: { usage: 0, limit: null } }));
+    vi.stubGlobal('fetch', send);
+
+    await connect(validKey(), new AbortController().signal);
+    await prepareOpenRouterSignIn(new AbortController().signal);
+    expect(store.get(connectionAtom)).not.toBeNull();
+    expect(sessionStorage.getItem(ATTEMPT_KEY)).not.toBeNull();
+
+    importData(validBackup());
+
+    expect(store.get(connectionAtom)).toBeNull();
+    expect(() => authorization()).toThrow();
+    expect(sessionStorage.getItem(ATTEMPT_KEY)).toBeNull();
+  });
+
+  it('preserves active connection and pending PKCE attempt when an invalid backup is rejected', async () => {
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('navigator', { locks: { request: vi.fn() } });
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ data: { usage: 0, limit: null } }));
+    vi.stubGlobal('fetch', send);
+
+    await connect(validKey(), new AbortController().signal);
+    await prepareOpenRouterSignIn(new AbortController().signal);
+    const activeConnection = store.get(connectionAtom);
+    const pendingAttempt = sessionStorage.getItem(ATTEMPT_KEY);
+
+    expect(() => importData('{"version":2,"libraryItems":"bad"}')).toThrow(/validation/i);
+
+    expect(store.get(connectionAtom)).toEqual(activeConnection);
+    expect(sessionStorage.getItem(ATTEMPT_KEY)).toBe(pendingAttempt);
+    expect(() => authorization()).not.toThrow();
+  });
+
+  it('preserves active connection and pending PKCE attempt when commit rolls back on quota error', async () => {
+    vi.stubGlobal('isSecureContext', true);
+    vi.stubGlobal('navigator', { locks: { request: vi.fn() } });
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ data: { usage: 0, limit: null } }));
+    vi.stubGlobal('fetch', send);
+
+    await connect(validKey(), new AbortController().signal);
+    await prepareOpenRouterSignIn(new AbortController().signal);
+    const activeConnection = store.get(connectionAtom);
+    const pendingAttempt = sessionStorage.getItem(ATTEMPT_KEY);
+
+    const writeImpl = persistStorage.writePersistedRaw.bind(persistStorage);
+    const spy = vi
+      .spyOn(persistStorage, 'writePersistedRaw')
+      .mockImplementation((key: string, raw: string | null) => {
+        if (key === SCRIPTORIUM_KEY) throw new Error('QuotaExceededError');
+        writeImpl(key, raw);
+      });
+
+    try {
+      expect(() =>
+        importData(
+          JSON.stringify({
+            version: BACKUP_VERSION_V2,
+            scriptoriumWorksets: [{ id: 'w1', name: 'Workset', documents: [] }],
+          }),
+        ),
+      ).toThrow(/QuotaExceededError/);
+      expect(store.get(connectionAtom)).toEqual(activeConnection);
+      expect(sessionStorage.getItem(ATTEMPT_KEY)).toBe(pendingAttempt);
+      expect(() => authorization()).not.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

@@ -1,11 +1,14 @@
+import { getDefaultStore } from 'jotai';
+import { disconnect as disconnectOpenRouter } from '@/services/ai/openrouter/connection';
+import { discardOpenRouterAttempt } from '@/services/ai/openrouter/signIn';
 import { STORAGE_KEY as AI_ARCHIVE_KEY } from '@/store/aiArchive';
 import { STORAGE_KEYS as FAVORITES_KEYS } from '@/store/favorites';
 import { STORAGE_KEYS as I18N_KEYS } from '@/store/i18n';
 import { readPersistedRaw, writePersistedRaw } from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
-import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS } from '@/store/settings';
-import type { LibraryItem } from '@/types';
+import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
+import type { AppSettings, LibraryItem } from '@/types';
 import {
   BACKUP_CURRENT_VERSION,
   exportPreferences,
@@ -68,14 +71,15 @@ function readPreferences() {
   };
 }
 
-function restorePreferences(data: ParsedBackupV2) {
+function restorePreferences(data: ParsedBackupV2): Record<string, unknown> | null {
   const settings = data.settings ?? readPreferences();
-  if (settings === null) return;
+  if (settings === null) return null;
   const restored = data.settings ?? { ...settings, autoRunEntityExtraction: false };
   writePersistedRaw(SETTINGS_KEYS.settings, JSON.stringify(restored));
+  return restored as Record<string, unknown>;
 }
-const commitBackup = (data: ParsedBackupV2): void => {
-  restorePreferences(data);
+const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
+  const restoredSettings = restorePreferences(data);
   if (Array.isArray(data.libraryItems)) {
     writePersistedRaw(
       FAVORITES_KEYS.libraryItems,
@@ -97,6 +101,7 @@ const commitBackup = (data: ParsedBackupV2): void => {
   if (data.language) {
     writePersistedRaw(I18N_KEYS.language, data.language);
   }
+  return restoredSettings;
 };
 
 function readList(key: string) {
@@ -144,8 +149,9 @@ export const importData = (jsonString: string): void => {
   const parsed = parseBackupJson(jsonString);
   const snapshot = snapshotManagedStorage();
 
+  let restoredSettings: Record<string, unknown> | null;
   try {
-    commitBackup(parsed);
+    restoredSettings = commitBackup(parsed);
   } catch (error) {
     try {
       restoreSnapshot(snapshot);
@@ -155,4 +161,12 @@ export const importData = (jsonString: string): void => {
     logger.error('Error importing data:', error);
     throw error instanceof Error ? error : new Error('An unknown error occurred during import.');
   }
+
+  // Sync in-memory settings, abort in-flight AI work, and drop ephemeral OpenRouter state
+  // so stale async results or pre-restore settings cannot act before the page reloads.
+  if (restoredSettings !== null) {
+    getDefaultStore().set(settingsAtom, restoredSettings as unknown as AppSettings);
+  }
+  disconnectOpenRouter();
+  discardOpenRouterAttempt();
 };
