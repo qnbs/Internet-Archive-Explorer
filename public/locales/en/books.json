@@ -5,6 +5,7 @@
     "region": "Filter books",
     "queryLabel": "Title or author",
     "queryPlaceholder": "Search books by title or author…",
+    "moreFilters": "Filters",
     "yearHint": "Publication year (4 digits, e.g. 1894). Leave blank to browse all years.",
     "reset": "Reset filters",
     "resultsRegion": "Filtered books"

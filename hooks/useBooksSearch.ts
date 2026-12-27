@@ -28,14 +28,17 @@ const dedupeItems = (pages: readonly ArchiveSearchResponse[]): ArchiveItemSummar
   return unique;
 };
 
-/**
- * Scoped book discovery query for BooksView.
- * Isolates stale responses via queryKey + AbortSignal and deduplicates identifiers across pages.
- */
-export const useBooksSearch = (filters: BookDiscoveryFilters) => {
-  const { t } = useLanguage();
-  const debouncedQuery = useDebounce(filters.query, 350);
+const getNextBooksPage = (
+  lastPage: ArchiveSearchResponse,
+  allPages: readonly ArchiveSearchResponse[],
+): number | undefined => {
+  const total = lastPage.response?.numFound ?? 0;
+  const loaded = allPages.reduce((sum, page) => sum + (page.response?.docs?.length ?? 0), 0);
+  return loaded < total ? allPages.length + 1 : undefined;
+};
 
+const useBooksQueryParams = (filters: BookDiscoveryFilters) => {
+  const debouncedQuery = useDebounce(filters.query, 350);
   const effectiveFilters = useMemo<BookDiscoveryFilters>(
     () => ({ ...filters, query: debouncedQuery }),
     [filters, debouncedQuery],
@@ -46,6 +49,19 @@ export const useBooksSearch = (filters: BookDiscoveryFilters) => {
     [effectiveFilters, isActive],
   );
   const sorts = useMemo(() => buildBooksDiscoverySort(effectiveFilters), [effectiveFilters]);
+  return { isActive, queryString, sorts };
+};
+
+const getTotalResults = (pages: readonly ArchiveSearchResponse[]): number =>
+  pages[0]?.response?.numFound ?? 0;
+
+/**
+ * Scoped book discovery query for BooksView.
+ * Isolates stale responses via queryKey + AbortSignal and deduplicates identifiers across pages.
+ */
+export const useBooksSearch = (filters: BookDiscoveryFilters) => {
+  const { t } = useLanguage();
+  const { isActive, queryString, sorts } = useBooksQueryParams(filters);
 
   const query = useInfiniteQuery<ArchiveSearchResponse, Error>({
     queryKey: ['booksSearch', queryString, sorts],
@@ -53,41 +69,40 @@ export const useBooksSearch = (filters: BookDiscoveryFilters) => {
     queryFn: ({ pageParam, signal }) =>
       searchArchive(queryString, pageParam as number, sorts, undefined, PAGE_SIZE, { signal }),
     initialPageParam: 1,
-    getNextPageParam: (lastPage, allPages) => {
-      const total = lastPage.response?.numFound ?? 0;
-      const loaded = allPages.reduce((sum, page) => sum + (page.response?.docs?.length ?? 0), 0);
-      return loaded < total ? allPages.length + 1 : undefined;
-    },
+    getNextPageParam: getNextBooksPage,
   });
 
-  const results = useMemo(() => dedupeItems(query.data?.pages ?? []), [query.data?.pages]);
-  const totalResults = query.data?.pages[0]?.response?.numFound ?? 0;
-  const hasMore = query.hasNextPage ?? false;
+  const pages = useMemo(() => query.data?.pages ?? [], [query.data?.pages]);
+  const results = useMemo(() => dedupeItems(pages), [pages]);
+  const totalResults = getTotalResults(pages);
+  const hasMore = Boolean(query.hasNextPage);
+  const { fetchNextPage, refetch, isFetchingNextPage, isFetchNextPageError } = query;
 
   const handleLoadMore = useCallback(() => {
-    if (!query.isFetchingNextPage && query.hasNextPage) {
-      void query.fetchNextPage();
-    }
-  }, [query]);
+    if (!isFetchingNextPage && hasMore) void fetchNextPage();
+  }, [isFetchingNextPage, hasMore, fetchNextPage]);
 
   const handleRetry = useCallback(() => {
-    void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch());
-  }, [query]);
+    const action = isFetchNextPageError ? fetchNextPage : refetch;
+    void action();
+  }, [isFetchNextPageError, fetchNextPage, refetch]);
 
   const lastElementRef = useInfiniteScroll({
-    isLoading: query.isFetchingNextPage,
+    isLoading: isFetchingNextPage,
     hasMore,
     onLoadMore: handleLoadMore,
     rootMargin: '400px',
   });
+
+  const error = query.error ? formatArchiveError(query.error, t) : null;
 
   return {
     isActive,
     results,
     totalResults,
     isLoading: query.isLoading,
-    isLoadingMore: query.isFetchingNextPage,
-    error: query.error ? formatArchiveError(query.error, t) : null,
+    isLoadingMore: isFetchingNextPage,
+    error,
     hasMore,
     lastElementRef,
     handleRetry,

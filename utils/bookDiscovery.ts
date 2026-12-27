@@ -33,9 +33,13 @@ export const hasActiveBookFilters = (filters: BookDiscoveryFilters): boolean =>
   filters.sort !== DEFAULT_BOOK_FILTERS.sort;
 
 const formatYearRange = (yearStart?: number, yearEnd?: number): string | null => {
-  if (yearStart === undefined && yearEnd === undefined) return null;
-  if (yearStart !== undefined && yearEnd !== undefined && yearStart > yearEnd) {
-    return `year:[${yearEnd} TO ${yearStart}]`;
+  const hasStart = yearStart !== undefined;
+  const hasEnd = yearEnd !== undefined;
+  if (!hasStart && !hasEnd) return null;
+  if (hasStart && hasEnd) {
+    const first = Math.min(yearStart, yearEnd);
+    const last = Math.max(yearStart, yearEnd);
+    return `year:[${first} TO ${last}]`;
   }
   return `year:[${yearStart ?? '*'} TO ${yearEnd ?? '*'}]`;
 };

@@ -1,9 +1,11 @@
 import type { ArchiveFile, ArchiveMetadata, BookSourceAssessment } from '@/types';
 
+const PLAIN_TEXT_FORMATS = new Set(['djvutxt', 'text', 'plain text']);
+
 const isPlainTextFile = (file: ArchiveFile): boolean => {
   const format = (file.format ?? '').toLowerCase();
+  if (PLAIN_TEXT_FORMATS.has(format)) return true;
   const name = file.name.toLowerCase();
-  if (format === 'djvutxt' || format === 'text' || format === 'plain text') return true;
   return name.endsWith('_djvu.txt') || name.endsWith('.txt');
 };
 

@@ -211,6 +211,15 @@ const useBookMetadata = (identifier: string, initialMetadata?: ArchiveMetadata |
   return { metadata, isLoading };
 };
 
+const rollbackCreatedWorkset = (id: string | null, deleteWorkset: (id: string) => void): void => {
+  if (!id) return;
+  try {
+    deleteWorkset(id);
+  } catch {
+    // Best-effort rollback if storage itself threw
+  }
+};
+
 export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
   item,
   initialMetadata,
@@ -248,33 +257,32 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
     chosenWorkset?.documents.some((doc) => doc.identifier === item.identifier),
   );
 
+  const resolveTargetWorkset = (): { target: Workset; createdId: string | null } | null => {
+    if (selectedId === CREATE_NEW_VALUE) {
+      const trimmedName = newWorksetName.trim();
+      if (!trimmedName) {
+        setErrorMessage(t('books:handoff.nameRequired'));
+        return null;
+      }
+      const created = createWorkset(trimmedName);
+      return { target: created, createdId: created.id };
+    }
+    if (!chosenWorkset || isDuplicate) return null;
+    return { target: chosenWorkset, createdId: null };
+  };
+
   const handleConfirm = (event: React.FormEvent) => {
     event.preventDefault();
     setErrorMessage(null);
-    const isCreatingNew = selectedId === CREATE_NEW_VALUE;
-    const trimmedName = newWorksetName.trim();
-
-    if (isCreatingNew && !trimmedName) {
-      setErrorMessage(t('books:handoff.nameRequired'));
-      return;
-    }
-    if (!isCreatingNew && (!chosenWorkset || isDuplicate)) return;
-
     let createdWorksetId: string | null = null;
     try {
-      const target = isCreatingNew ? createWorkset(trimmedName) : chosenWorkset;
-      if (!target) return;
-      if (isCreatingNew) createdWorksetId = target.id;
-      addDocumentToWorkset({ worksetId: target.id, item });
-      setCompleted({ worksetId: target.id, worksetName: target.name });
+      const resolved = resolveTargetWorkset();
+      if (!resolved) return;
+      createdWorksetId = resolved.createdId;
+      addDocumentToWorkset({ worksetId: resolved.target.id, item });
+      setCompleted({ worksetId: resolved.target.id, worksetName: resolved.target.name });
     } catch {
-      if (createdWorksetId) {
-        try {
-          deleteWorkset(createdWorksetId);
-        } catch {
-          // Best-effort rollback if storage itself threw
-        }
-      }
+      rollbackCreatedWorkset(createdWorksetId, deleteWorkset);
       setErrorMessage(t('books:handoff.storageFailed'));
     }
   };
