@@ -71,9 +71,11 @@ export const answerFromText = (
   context: string,
   language: Language,
   onReply?: ReplyHandler,
+  signal?: AbortSignal,
 ): Promise<string> =>
   generateText({
     onReply,
+    signal,
     system: `You are a helpful assistant. Answer the user's question based *only* on the provided text context. If the answer is not in the text, say so. Respond in ${language}.`,
     prompt: `CONTEXT:\n---\n${context}\n---\n\nQUESTION: ${question}`,
   });
