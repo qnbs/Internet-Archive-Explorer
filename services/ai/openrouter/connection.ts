@@ -1,9 +1,10 @@
 import { atom, getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { settingsAtom } from '@/store/settings';
-import { invalidateAiSession } from '../credentials';
+import { generation, invalidateAiSession } from '../credentials';
 import { AiError } from '../errors';
 import { requestJson } from '../http';
+import { claimOpenRouterReturn, type SignInReturn } from './signIn';
 
 const limits = z.object({
   usage: z.number().nonnegative(),
@@ -12,7 +13,9 @@ const limits = z.object({
   limit_reset: z.string().nullable().optional(),
 });
 export type KeyLimits = z.infer<typeof limits>;
-export const connectionAtom = atom<number | null>(null);
+type Connection = { session: number; method: 'key' | 'sign-in' };
+export const connectionAtom = atom<Connection | null>(null);
+export const openRouterUsageKey = ['openrouter', 'usage'] as const;
 let sequence = 0;
 let activeKey = '';
 let check: AbortController | undefined;
@@ -42,9 +45,9 @@ async function checkWorker(signal: AbortSignal) {
   }
 }
 
-function replaceKey(value: string, session: number | null) {
+function replaceKey(value: string, connection: Connection | null) {
   activeKey = value;
-  getDefaultStore().set(connectionAtom, session);
+  getDefaultStore().set(connectionAtom, connection);
   invalidateAiSession();
 }
 export function disconnect() {
@@ -73,26 +76,66 @@ function normalizeKey(value: string) {
   if (!/^sk-or-v1-[a-zA-Z0-9_-]{32,256}$/.test(key)) throw new AiError('INVALID_KEY');
   return key;
 }
-export async function connect(value: string, caller: AbortSignal) {
-  const key = normalizeKey(value);
+async function establishConnection(
+  caller: AbortSignal,
+  method: Connection['method'],
+  verify: (signal: AbortSignal) => Promise<{ key: string; info: KeyLimits }>,
+) {
   if (caller.aborted) throw new AiError('CANCELLED');
   const controller = new AbortController();
   const cancel = () => controller.abort();
   const unsubscribe = watchConnection(cancel);
   check?.abort();
   check = controller;
+  const credentials = generation.signal;
+  credentials.addEventListener('abort', cancel, { once: true });
   caller.addEventListener('abort', cancel, { once: true });
   try {
-    const info = await verifyKey(key, controller.signal);
+    const { key, info } = await verify(controller.signal);
     if (controller.signal.aborted) throw new AiError('CANCELLED');
     const session = ++sequence;
-    replaceKey(key, session);
+    credentials.removeEventListener('abort', cancel);
+    replaceKey(key, { session, method });
     return { session, info };
   } finally {
     unsubscribe();
     caller.removeEventListener('abort', cancel);
+    credentials.removeEventListener('abort', cancel);
     if (check === controller) check = undefined;
   }
+}
+
+export async function connect(value: string, caller: AbortSignal) {
+  const key = normalizeKey(value);
+  return establishConnection(caller, 'key', async (signal) => ({
+    key,
+    info: await verifyKey(key, signal),
+  }));
+}
+
+export function connectFromOpenRouterReturn(
+  attempt: Extract<SignInReturn, { kind: 'exchange' }>,
+  caller: AbortSignal,
+) {
+  return establishConnection(caller, 'sign-in', async (signal) => {
+    await checkWorker(signal);
+    await claimOpenRouterReturn(attempt, signal);
+    const reply = await requestJson('https://openrouter.ai/api/v1/auth/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        code: attempt.code,
+        code_verifier: attempt.verifier,
+        code_challenge_method: 'S256',
+      }),
+    });
+    const parsed = z.object({ key: z.string(), error: z.null().optional() }).safeParse(reply);
+    if (!parsed.success) throw new AiError('INVALID_FORMAT');
+    const key = normalizeKey(parsed.data.key);
+    if (signal.aborted) throw new AiError('CANCELLED');
+    return { key, info: await verifyKey(key, signal) };
+  });
 }
 
 async function verifyKey(key: string, signal: AbortSignal) {
@@ -103,7 +146,7 @@ async function verifyKey(key: string, signal: AbortSignal) {
     headers: { Authorization: 'Bearer ' + key },
     signal,
   });
-  const parsed = z.object({ data: limits }).safeParse(answer);
+  const parsed = z.object({ data: limits, error: z.null().optional() }).safeParse(answer);
   if (!parsed.success) throw new AiError('INVALID_FORMAT');
   return parsed.data.data;
 }

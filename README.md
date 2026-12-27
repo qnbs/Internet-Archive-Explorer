@@ -67,7 +67,7 @@ Copy `.env.example` to `.env.local` only if you need optional local configuratio
 - `VITE_GOOGLE_CLIENT_ID` enables the optional Google sign-in flow.
 - `VITE_RECROOM_OPEN_ON_ARCHIVE` controls whether Rec Room games open on Archive.org.
 - AI is optional. Configure it in **Settings → AI Features**. Gemini API keys use browser `sessionStorage`.
-- To use OpenRouter, select it as the provider, enter your key, and select **Check and connect**. Select **Choose a model**, then **Load public catalog**, and pick a free model that supports your task. The app remembers your model choice, and you will need to reconnect the key after reloading. The app checks catalog rates and model capabilities again before sending a prompt.
+- To use OpenRouter, select it as the provider. Select **Sign in with OpenRouter** and authorize a key on the OpenRouter site, or enter your own key and select **Check and connect**. Select **Choose a model**, then **Load public catalog**, and pick a free model that supports your task. The app remembers your model choice, and you will need to reconnect the key after reloading. The app checks catalog rates and model capabilities again before sending a prompt.
 - The `VITE_ALLOW_BUILD_TIME_GEMINI_KEY` / `VITE_API_KEY` fallback is restricted to explicitly enabled development builds. Do not use it for production builds.
 
 ## Validate changes
@@ -108,6 +108,7 @@ The project targets WCAG 2.2 AA. CI includes automated axe scans and Lighthouse 
 ## Privacy and security
 
 - The application has no project backend, user account, or cloud library sync. Personal library data and preferences are stored in the browser and can be lost if site data is cleared; use the app's export feature for a backup.
+- OpenRouter sign-in uses a five-minute authorization attempt in `sessionStorage`. The app stores a hash of the redeemed attempt in `localStorage` to prevent duplicate redemption across tabs, and prunes expired claims on the next redemption. Your OpenRouter account retains any key you authorize until you revoke it or it expires.
 - Archive searches and item requests go to Archive.org services. When you invoke an AI feature, the selected provider receives the prompt and the relevant item content for processing.
 - Gemini keys and Google OAuth tokens are held in browser `sessionStorage`. OpenRouter keys stay in memory until the app reloads or you forget the key. These credentials are accessible to code running in the app origin.
 - The app uses a Content Security Policy meta tag, DOMPurify for external HTML, and runtime validation for API responses. These controls reduce risk but do not make untrusted content or browser storage inherently safe.

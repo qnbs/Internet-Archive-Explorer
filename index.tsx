@@ -6,6 +6,8 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './index.css';
+import { completeOpenRouterSignIn } from '@/services/ai/openrouter/completeSignIn';
+import { takeOpenRouterReturn } from '@/services/ai/openrouter/signIn';
 import { ArchiveServiceError } from '@/services/archiveService';
 import { cleanupExpiredSearchResults } from '@/services/searchCache';
 import { languageAtom, loadTranslations } from '@/store/i18n';
@@ -46,6 +48,7 @@ queryClient.setQueryDefaults(['plaintext'], iaQueryDefaults);
 queryClient.setQueryDefaults(['uploaderUploads'], iaQueryDefaults);
 queryClient.setQueryDefaults(['uploaderStats'], iaQueryDefaults);
 
+let openRouterReturn = takeOpenRouterReturn();
 const router = createBrowserRouter(
   [
     {
@@ -80,6 +83,9 @@ async function bootstrap(): Promise<void> {
     logger.error('[i18n] texts could not be loaded on startup', error);
   });
   cleanupExpiredSearchResults().catch(() => undefined);
+  const pendingSignIn = openRouterReturn;
+  openRouterReturn = undefined;
+  if (pendingSignIn) void completeOpenRouterSignIn(pendingSignIn, queryClient);
   root.render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>

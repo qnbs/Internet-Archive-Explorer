@@ -73,6 +73,7 @@ it.each([
   'https://generativelanguage.googleapis.com/v1beta/models',
   'https://oauth2.googleapis.com/token',
   'https://app.example/?code=synthetic&state=test',
+  'https://app.example/Internet-Archive-Explorer/?openrouter_callback=1',
 ])('leaves private requests entirely outside cache storage: %s', async (url) => {
   const open = vi.fn();
   const network = vi.fn(async () => new Response('{}'));

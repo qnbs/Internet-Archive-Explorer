@@ -215,7 +215,7 @@ export function useModalUrlSync(): void {
       return;
     }
 
-    if (fetchingIdRef.current) return;
+    if (fetchingIdRef.current || getDefaultStore().get(modalAtom) !== modal) return;
 
     const target = getTargetModalParams(searchParams, modal);
     if (target) {
@@ -242,7 +242,12 @@ export function useModalUrlSync(): void {
 
   useEffect(
     () => () => {
+      restoreGenerationRef.current += 1;
       metadataAbortRef.current?.abort();
+      metadataAbortRef.current = null;
+      fetchingIdRef.current = null;
+      // Strict Mode restarts effects with the same refs after this cleanup.
+      hasRestoredFromUrl.current = false;
     },
     [],
   );
