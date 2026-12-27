@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { safeAtomWithStorage } from './safeStorage';
 
-export type DownloadStatus = 'queued' | 'downloading' | 'done' | 'error';
+export type DownloadStatus = 'queued' | 'downloading' | 'done' | 'error' | 'cancelled';
 
 export interface DownloadItem {
   id: string;
@@ -19,12 +19,15 @@ export interface DownloadItem {
 /** Max persisted queue size (evicts finished / queued before rejecting new adds) */
 export const DOWNLOAD_QUEUE_MAX_ITEMS = 120;
 
-/** Drop oldest removable rows until length is below `cap` (never removes `downloading`). */
+/** Drop oldest removable rows until length is at or below `cap` (never removes `downloading`). */
 export function trimDownloadQueue(queue: DownloadItem[], cap: number): DownloadItem[] {
-  if (queue.length < cap) return queue;
+  if (queue.length <= cap) return queue;
   let next = [...queue];
   const removable = (d: DownloadItem) =>
-    d.status === 'done' || d.status === 'error' || d.status === 'queued';
+    d.status === 'done' ||
+    d.status === 'error' ||
+    d.status === 'cancelled' ||
+    d.status === 'queued';
   while (next.length > cap) {
     const candidates = next.filter(removable).sort((a, b) => a.addedAt - b.addedAt);
     if (candidates.length === 0) break;
@@ -44,21 +47,47 @@ export const activeDownloadCountAtom = atom(
       .length,
 );
 
-/** Add a download to the queue */
+export interface BlockedDownload {
+  id: string;
+  identifier: string;
+  filename: string;
+  sizeBytes: number;
+  url: string;
+}
+
+/** Session-only handles. Never serialize controllers or write every chunk to disk. */
+export const transfersAtom = atom(new Map<string, AbortController>());
+export const progressAtom = atom(new Map<string, number>());
+export const blockedLinkAtom = atom<BlockedDownload | null>(null);
+
+export const recoverDownloadsAtom = atom(null, (get, set) => {
+  const queue = get(downloadQueueAtom);
+  const stale = (d: DownloadItem) =>
+    (d.status === 'queued' || d.status === 'downloading') && !get(transfersAtom).has(d.id);
+  if (queue.some(stale))
+    set(
+      downloadQueueAtom,
+      queue.map((d) => (stale(d) ? { ...d, status: 'error' } : d)),
+    );
+});
+
+/** Reserve a slot synchronously, including on retry. */
 export const addDownloadAtom = atom(
   null,
   (get, set, item: Omit<DownloadItem, 'downloadedBytes' | 'status' | 'addedAt'>) => {
-    let queue = get(downloadQueueAtom);
-    const already = queue.find((d) => d.id === item.id);
-    if (already) return;
-    queue = trimDownloadQueue(queue, DOWNLOAD_QUEUE_MAX_ITEMS);
-    if (queue.length >= DOWNLOAD_QUEUE_MAX_ITEMS) {
-      return;
-    }
+    const queue = get(downloadQueueAtom);
+    const previous = queue.find((d) => d.id === item.id);
+    if (previous?.status === 'downloading' || previous?.status === 'queued') return false;
+    const kept = trimDownloadQueue(
+      queue.filter((d) => d.id !== item.id),
+      DOWNLOAD_QUEUE_MAX_ITEMS - 1,
+    );
+    if (kept.length >= DOWNLOAD_QUEUE_MAX_ITEMS) return false;
     set(downloadQueueAtom, [
-      ...queue,
-      { ...item, downloadedBytes: 0, status: 'queued', addedAt: Date.now() },
+      ...kept,
+      { ...item, downloadedBytes: 0, status: 'downloading', addedAt: Date.now() },
     ]);
+    return true;
   },
 );
 
@@ -89,8 +118,24 @@ export const updateDownloadProgressAtom = atom(
   },
 );
 
+/** Cancel an active download in place so the user can retry or open the direct link */
+export const cancelDownloadAtom = atom(null, (get, set, id: string) => {
+  get(transfersAtom).get(id)?.abort();
+  set(forgetTransferAtom, id);
+  set(
+    downloadQueueAtom,
+    get(downloadQueueAtom).map((d) =>
+      d.id === id && (d.status === 'downloading' || d.status === 'queued')
+        ? { ...d, status: 'cancelled' }
+        : d,
+    ),
+  );
+});
+
 /** Remove a download by id */
 export const removeDownloadAtom = atom(null, (get, set, id: string) => {
+  get(transfersAtom).get(id)?.abort();
+  set(forgetTransferAtom, id);
   set(
     downloadQueueAtom,
     get(downloadQueueAtom).filter((d) => d.id !== id),
@@ -107,3 +152,12 @@ export const clearCompletedDownloadsAtom = atom(null, (get, set) => {
 
 /** Is the download manager panel open? */
 export const downloadManagerOpenAtom = atom(false);
+
+export const forgetTransferAtom = atom(null, (get, set, id: string) => {
+  const active = new Map(get(transfersAtom));
+  active.delete(id);
+  set(transfersAtom, active);
+  const progress = new Map(get(progressAtom));
+  progress.delete(id);
+  set(progressAtom, progress);
+});

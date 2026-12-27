@@ -119,7 +119,11 @@ describe('ItemDetailModal', () => {
     await waitFor(() => expect(screen.getByRole('tablist')).toBeTruthy());
     await user.click(screen.getByRole('tab', { name: /common:files/ }));
 
-    expect(await screen.findByRole('link', { name: /sample\.mp3/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /sample\.mp3/ })).toBeTruthy();
+    const directLink = screen.getByRole('link', { name: 'downloads:directFile' });
+    expect(directLink.getAttribute('href')).toBe(
+      'https://archive.org/download/audio-sample/sample.mp3',
+    );
   });
 
   it('calls onClose after Escape via focus trap (close animation delay)', async () => {

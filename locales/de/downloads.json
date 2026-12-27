@@ -2,6 +2,21 @@
   "title": "Downloads",
   "toggle": "Download-Manager öffnen",
   "empty": "Noch keine Downloads.",
-  "clearDone": "Erledigte löschen",
-  "failed": "Download fehlgeschlagen"
+  "clearDone": "Liste bereinigen",
+  "failed": "Download fehlgeschlagen",
+  "active": "{{count}} aktiv",
+  "close": "Downloads schließen",
+  "remove": "{{name}} entfernen",
+  "retry": "Erneut versuchen",
+  "retryFile": "Erneut versuchen – {{name}}",
+  "cancel": "Abbrechen",
+  "cancelFile": "Abbrechen – {{name}}",
+  "cancelled": "Abgebrochen",
+  "direct": "Direktlink",
+  "directFile": "Direktlink für {{name}}",
+  "done": "An den Browser übergeben",
+  "busy": "Bitte warte oder nutze den Direktlink.",
+  "slotReady": "Platz frei für {{name}}.",
+  "startAction": "Herunterladen",
+  "invalid": "Ungültiger Dateipfad"
 }

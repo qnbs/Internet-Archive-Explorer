@@ -91,3 +91,17 @@ it('never reuses authenticated responses across accounts or offline', async () =
   }
   expect(open).not.toHaveBeenCalled();
 });
+
+it('bypasses cache storage for no-store managed file downloads on archive.org/cors', async () => {
+  const open = vi.fn();
+  const network = vi.fn(async () => new Response('bin'));
+  const response = await askWorker(
+    network,
+    undefined,
+    { url: 'https://archive.org/cors/disk/file.bin', cache: 'no-store' },
+    open,
+  );
+  expect(open).not.toHaveBeenCalled();
+  expect(network).not.toHaveBeenCalled();
+  expect(response).toBeUndefined();
+});

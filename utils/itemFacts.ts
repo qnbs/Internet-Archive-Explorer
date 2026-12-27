@@ -23,9 +23,27 @@ export const licenseName = (address: string): string | null | undefined => {
   return terms && `CC ${terms.toUpperCase()} ${version}`;
 };
 
-/** The address of a file. Names can contain folders, whose slashes must stay. */
-export const fileUrl = (identifier: string, name: string): string =>
-  `https://archive.org/download/${encodeURIComponent(identifier)}/${name
-    .split('/')
-    .map(encodeURIComponent)
-    .join('/')}`;
+/** Validate each segment before encoding. A URL parser normalizes dot segments. */
+export function archiveFileUrl(identifier: string, name: string, route: 'download' | 'cors') {
+  const parts = [identifier, ...name.split('/')];
+  if (
+    parts.some((part) => !part.trim() || part === '.' || part === '..' || /[\\/\p{Cc}]/u.test(part))
+  )
+    return;
+  try {
+    return 'https://archive.org/' + route + '/' + parts.map(encodeURIComponent).join('/');
+  } catch {
+    return;
+  }
+}
+
+export const fileUrl = (identifier: string, name: string) =>
+  archiveFileUrl(identifier, name, 'download');
+
+const MAX_MANAGED_BYTES = 8 * 1024 * 1024;
+
+export function managedSize(size?: string) {
+  if (!size || !/^(0|[1-9]\d*)$/.test(size)) return;
+  const bytes = Number(size);
+  return bytes <= MAX_MANAGED_BYTES ? bytes : undefined;
+}
