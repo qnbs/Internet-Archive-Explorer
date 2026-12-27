@@ -25,6 +25,7 @@
     "playFilm": "Play film",
     "playAudio": "Listen",
     "read": "Read",
+    "preview": "Open preview",
     "playGame": "Play",
     "save": "Save",
     "saved": "Saved",
@@ -46,12 +47,14 @@
     "allFiles": "Show all {{count}} files",
     "loadFailed": "This find could not be loaded",
     "notPlayable": "This program does not run in the browser. You can download it under Files.",
+    "restrictedAiNote": "This item has restricted access on archive.org. Explorer does not fetch restricted text or send borrowed book content to AI providers.",
     "fewerFiles": "Show fewer files"
   },
   "bookReader": {
     "frame": "Book reader: {{title}}",
     "openOriginal": "Open on archive.org",
-    "hint": "The reader loads from the Internet Archive. If it is slow or blocked here, you can open the original directly."
+    "hint": "The reader loads from the Internet Archive. If it is slow or blocked here, you can open the original directly.",
+    "restrictedHint": "Embedded preview from archive.org. Sign-in, borrowing, or full pages may require opening the original book page directly on archive.org."
   },
   "theaterModeOn": "Large view",
   "theaterModeOff": "Normal view"

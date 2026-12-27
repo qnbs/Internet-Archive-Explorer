@@ -233,3 +233,64 @@ it('keeps a blocked third file direct link when a slot frees and lets the user s
   expect(await screen.findByText('downloads:done')).toBeTruthy();
   expect(fetchFile).toHaveBeenCalledTimes(3);
 });
+
+it('excludes private, encrypted, license, and restricted book files from direct downloads', () => {
+  const fetchFile = vi.fn();
+  vi.stubGlobal('fetch', fetchFile);
+
+  const files: ArchiveFile[] = [
+    { name: 'book_encrypted.pdf', format: 'LCP Encrypted PDF', size: '500', source: 'derivative' },
+    { name: 'loan.lcpl', format: 'LCP License', size: '120', source: 'derivative' },
+    {
+      name: 'book_djvu.txt',
+      format: 'DjVuTXT',
+      size: '300',
+      source: 'derivative',
+      private: 'true',
+    },
+  ];
+
+  render(
+    <Provider>
+      <ItemDetailFilesTab files={files} itemIdentifier="restricted-book-1" isRestricted />
+    </Provider>,
+  );
+
+  expect(screen.queryByRole('button')).toBeNull();
+  const links = screen.getAllByRole('link');
+  expect(links).toHaveLength(3);
+  for (const link of links) {
+    expect(link.getAttribute('href')).toBe('https://archive.org/details/restricted-book-1');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  }
+  expect(fetchFile).not.toHaveBeenCalled();
+});
+
+it('keeps public companion files downloadable on restricted non-books while still blocking private files', () => {
+  const files: ArchiveFile[] = [
+    { name: 'readme.txt', format: 'Text', size: '50', source: 'original' },
+    {
+      name: 'public_daisy.zip',
+      format: 'Daisy',
+      size: '500',
+      source: 'derivative',
+      private: false,
+    },
+    { name: 'secret.txt', format: 'Text', size: '50', source: 'original', private: 'true' },
+  ];
+
+  render(
+    <Provider>
+      <ItemDetailFilesTab
+        files={files}
+        itemIdentifier="restricted-film-1"
+        isRestricted
+        isBook={false}
+      />
+    </Provider>,
+  );
+
+  expect(screen.getByRole('button', { name: /readme.txt/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /public_daisy.zip/ })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /secret.txt/ })).toBeNull();
+});

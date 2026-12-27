@@ -50,6 +50,7 @@ export const archiveItemSummarySchema = z
     year: z.coerce.string().optional(),
     mediatype: mediaTypeSchema.optional(),
     uploader: z.string().optional(),
+    collection: optionalStringOrStringArray,
     'access-restricted-item': z.enum(['true', 'false']).optional().catch(undefined),
     downloads: optionalNumber,
     week: optionalNumber,
@@ -79,6 +80,10 @@ export const archiveFileSchema = z
     length: z.union([z.string(), z.number()]).optional(),
     track: z.union([z.string(), z.number()]).optional(),
     title: z.string().optional(),
+    private: z
+      .union([z.boolean(), z.enum(['true', 'false'])])
+      .optional()
+      .catch(undefined),
   })
   .passthrough();
 
@@ -99,6 +104,7 @@ export const archiveMetadataSchema = z
         date: z.string().optional(),
         language: optionalStringOrStringArray,
         collection: z.union([z.string(), z.array(z.string())]).optional(),
+        openlibrary_edition: optionalStringOrStringArray,
         'access-restricted-item': z.enum(['true', 'false']).optional(),
       })
       .passthrough(),

@@ -10,6 +10,21 @@
     "reset": "Filter zurücksetzen",
     "resultsRegion": "Gefilterte Bücher"
   },
+  "lending": {
+    "filterOnly": "Nur im Leihkatalog suchen",
+    "filterNote": "Die Zugehörigkeit zum Leihkatalog sichert keine aktuell verfügbare Ausleihkopie zu.",
+    "barNote": "Ausleihe, Vormerkung und Rückgabe laufen direkt über archive.org und Open Library. Explorer speichert kein Konto.",
+    "myLoans": "Meine Ausleihen bei Open Library",
+    "officialHelp": "Offizielle Ausleihhilfe",
+    "panelHeading": "Ausleihe & offizielle Ausgabe",
+    "restrictedSummary": "Dieses Buch hat eingeschränkten Zugriff. Prüfe Verfügbarkeit, melde dich an, leihe online aus (oft für 1 Stunde, ggf. 14 Tage), nutze falls angeboten eine Vormerkung oder gib es vorzeitig auf archive.org zurück.",
+    "catalogSummary": "Dieser Titel ist im Leihkatalog des Internet Archive gelistet. Prüfe die offizielle Buchseite für aktuelle Ausleihoptionen.",
+    "providerBoundary": "Deine Lesezeichen, Sammlungen und Notizen bleiben lokal im Explorer. Anmeldung, Ausleihstatus, Vormerkung und Rückgabe entscheidet allein der Anbieter.",
+    "checkOnArchive": "Ausleihe auf archive.org prüfen",
+    "openLibraryEdition": "Ausgabe bei Open Library",
+    "refreshMetadata": "Öffentliche Metadaten neu prüfen",
+    "offlineLcpNote": "Falls für eine Ausleihe Offline-Lesen angeboten wird, nutzt das Internet Archive LCP mit passenden externen Readern wie Thorium (Desktop) oder Cantook (mobil)."
+  },
   "handoff": {
     "action": "Ins Scriptorium",
     "title": "Buch ins Scriptorium übernehmen",
@@ -30,7 +45,7 @@
     "openScriptorium": "Im Scriptorium öffnen",
     "status": {
       "unknown": "Dateidetails sind noch nicht geladen. Du kannst den Verweis trotzdem übernehmen und die Dateien auf archive.org prüfen.",
-      "restricted": "Dieses Fundstück ist auf archive.org als eingeschränkt bzw. ausleihpflichtig markiert. Klartext lässt sich im Scriptorium ggf. nicht laden.",
+      "restricted": "Dieses Fundstück ist auf archive.org als eingeschränkt markiert. Es wird als lokaler Verweis mit eigenen Notizen gespeichert — ein Volltextimport erfolgt nicht.",
       "plainTextReady": "Gemeldete Klartextdatei: {{file}}. Das Scriptorium kann versuchen, diesen Text beim Öffnen zu laden.",
       "filesOnly": "Gemeldete Formate: {{formats}} (keine Klartextdatei gemeldet). Du kannst den Verweis trotzdem speichern oder Dateien direkt herunterladen.",
       "unavailable": "In den Metadaten wurde keine Klartext- oder E-Book-Datei gemeldet. Du kannst den Verweis dennoch merken oder das Original prüfen."

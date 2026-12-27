@@ -11,14 +11,20 @@ import { Modal } from './ui/Modal';
 
 interface BookReaderModalProps {
   item: ArchiveItemSummary;
+  isRestricted?: boolean;
   onClose: () => void;
 }
 
-export const BookReaderModal: React.FC<BookReaderModalProps> = ({ item, onClose }) => {
+export const BookReaderModal: React.FC<BookReaderModalProps> = ({
+  item,
+  isRestricted,
+  onClose,
+}) => {
   const [isLoading, setIsLoading] = useState(true);
   const { t } = useLanguage();
   const setModal = useSetAtom(modalAtom);
 
+  const restricted = isRestricted ?? item['access-restricted-item'] === 'true';
   const encodedId = encodeURIComponent(item.identifier);
   const embedUrl = `https://archive.org/embed/${encodedId}`;
   const detailsUrl = `https://archive.org/details/${encodedId}`;
@@ -33,7 +39,9 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({ item, onClose 
       bodyClassName="relative"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-on-wall-soft">
-          <p className="min-w-0 flex-1">{t('modals:bookReader.hint')}</p>
+          <p className="min-w-0 flex-1">
+            {t(restricted ? 'modals:bookReader.restrictedHint' : 'modals:bookReader.hint')}
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

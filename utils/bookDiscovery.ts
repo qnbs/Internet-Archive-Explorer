@@ -1,5 +1,6 @@
 import type { BookDiscoveryFilters } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
+import { LENDING_COLLECTION } from '@/utils/bookLending';
 import { buildArchiveSort } from '@/utils/queryBuilder';
 import { BOOK_SHELVES } from '@/utils/shelves';
 
@@ -9,6 +10,7 @@ export const DEFAULT_BOOK_FILTERS: BookDiscoveryFilters = {
   yearStart: undefined,
   yearEnd: undefined,
   sort: 'popular',
+  lendingOnly: false,
 };
 
 const BOOK_COLLECTION_CLAUSE = (() => {
@@ -30,7 +32,8 @@ export const hasActiveBookFilters = (filters: BookDiscoveryFilters): boolean =>
   Boolean(filters.language) ||
   filters.yearStart !== undefined ||
   filters.yearEnd !== undefined ||
-  filters.sort !== DEFAULT_BOOK_FILTERS.sort;
+  filters.sort !== DEFAULT_BOOK_FILTERS.sort ||
+  Boolean(filters.lendingOnly);
 
 const formatYearRange = (yearStart?: number, yearEnd?: number): string | null => {
   const hasStart = yearStart !== undefined;
@@ -60,7 +63,10 @@ export const buildBooksDiscoveryQuery = (filters: BookDiscoveryFilters): string 
   const parts: string[] = ['mediatype:texts'];
   const termClause = buildTextTermClause(filters.query);
 
-  if (termClause) {
+  if (filters.lendingOnly) {
+    parts.push(`collection:${LENDING_COLLECTION}`);
+    if (termClause) parts.push(termClause);
+  } else if (termClause) {
     parts.push(termClause);
   } else {
     parts.push(BOOK_COLLECTION_CLAUSE);

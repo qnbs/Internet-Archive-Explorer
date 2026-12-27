@@ -1,12 +1,15 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWorksets } from '@/hooks/useWorksets';
-import { getItemPlainText } from '@/services/archiveService';
+import { ArchiveServiceError, getItemPlainText } from '@/services/archiveService';
 import type { WorksetDocument } from '@/types';
+import { SERVICE_I18N } from '@/types/archiveSchemas';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
+import { buildArchiveDetailsUrl } from '@/utils/bookLending';
 import { buildHighlightSegments } from '@/utils/literalTextSearch';
 import { RichTextEditor } from '../RichTextEditor';
 import { Spinner } from '../Spinner';
@@ -70,31 +73,182 @@ function useDocumentNotes(document: WorksetDocument) {
   return { notes, edit };
 }
 
+const isLockedArchiveError = (err: unknown): boolean =>
+  err instanceof ArchiveServiceError && err.i18nKey === SERVICE_I18N.archive.locked;
+
+interface DocumentTextState {
+  textContent: string | null;
+  isLoading: boolean;
+  error: unknown;
+  isRestrictedNotice: boolean;
+}
+
+const initialTextState = (restricted: boolean): DocumentTextState => ({
+  textContent: null,
+  isLoading: !restricted,
+  error: null,
+  isRestrictedNotice: restricted,
+});
+
+const toLoadingState = (prev: DocumentTextState): DocumentTextState => ({
+  ...prev,
+  isLoading: true,
+  error: null,
+});
+
+const toErrorState = (err: unknown): DocumentTextState => {
+  const locked = isLockedArchiveError(err);
+  return {
+    textContent: null,
+    isLoading: false,
+    error: locked ? null : err,
+    isRestrictedNotice: locked,
+  };
+};
+
+const toSuccessState = (textContent: string): DocumentTextState => ({
+  textContent,
+  isLoading: false,
+  error: null,
+  isRestrictedNotice: false,
+});
+
+const beginAbortableRequest = (
+  abortRef: { current: AbortController | null },
+  seqRef: { current: number },
+) => {
+  abortRef.current?.abort();
+  const controller = new AbortController();
+  abortRef.current = controller;
+  const seq = ++seqRef.current;
+  return {
+    signal: controller.signal,
+    isCurrent: () => !controller.signal.aborted && seqRef.current === seq,
+  };
+};
+
+const clearLocalRestriction = (
+  worksetId: string,
+  documentId: string,
+  isLocallyRestricted: boolean,
+  update?: (params: { worksetId: string; documentId: string; restricted: boolean }) => void,
+) => {
+  if (isLocallyRestricted) {
+    update?.({ worksetId, documentId, restricted: false });
+  }
+};
+
+function useDocumentText(document: WorksetDocument) {
+  const { updateDocumentRestriction } = useWorksets();
+  const isLocallyRestricted = document['access-restricted-item'] === 'true';
+  const [state, setState] = useState<DocumentTextState>(() =>
+    initialTextState(isLocallyRestricted),
+  );
+  const abortRef = useRef<AbortController | null>(null);
+  const seqRef = useRef(0);
+  const loadedIdRef = useRef<string | null>(null);
+
+  const loadText = useCallback(
+    (forceRefresh = false) => {
+      const { signal, isCurrent } = beginAbortableRequest(abortRef, seqRef);
+      setState(toLoadingState);
+
+      getItemPlainText(document.identifier, { signal, forceRefresh })
+        .then((text) => {
+          if (!isCurrent()) return;
+          loadedIdRef.current = document.identifier;
+          setState(toSuccessState(text));
+          clearLocalRestriction(
+            document.worksetId,
+            document.identifier,
+            isLocallyRestricted,
+            updateDocumentRestriction,
+          );
+        })
+        .catch((err: unknown) => {
+          if (isCurrent()) setState(toErrorState(err));
+        });
+    },
+    [document.identifier, document.worksetId, isLocallyRestricted, updateDocumentRestriction],
+  );
+
+  useEffect(() => {
+    if (loadedIdRef.current === document.identifier) return;
+    loadedIdRef.current = null;
+    setState(initialTextState(isLocallyRestricted));
+    if (isLocallyRestricted) {
+      abortRef.current?.abort();
+      seqRef.current += 1;
+    } else {
+      loadText(false);
+    }
+    return () => abortRef.current?.abort();
+  }, [document.identifier, isLocallyRestricted, loadText]);
+
+  return { ...state, loadText };
+}
+
+const RestrictedDocumentNotice: React.FC<{
+  identifier: string;
+  isChecking: boolean;
+  onRecheck: () => void;
+}> = ({ identifier, isChecking, onRecheck }) => {
+  const { t } = useLanguage();
+  const detailsUrl = buildArchiveDetailsUrl(identifier);
+
+  return (
+    <div className="flex h-full items-center justify-center p-6">
+      <div className="max-w-md space-y-3 rounded-[10px] border-2 border-edge border-l-[6px] border-l-stripe bg-page p-4 text-sm text-ink">
+        <p className="font-semibold text-ink">{t('scriptorium:reader.restrictedTitle')}</p>
+        <p className="text-soft">{t('scriptorium:reader.restrictedDescription')}</p>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {detailsUrl && (
+            <a
+              href={detailsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={SECONDARY_ACTION}
+            >
+              <span>{t('books:lending.checkOnArchive')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onRecheck}
+            disabled={isChecking}
+            className={`${SECONDARY_ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isChecking ? 'animate-spin motion-reduce:animate-none' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{t('books:lending.refreshMetadata')}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack }) => {
   const { t } = useLanguage();
-
-  const [textContent, setTextContent] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchState, setSearchState] = useState({ id: document.identifier, query: '' });
+  const searchQuery = searchState.id === document.identifier ? searchState.query : '';
+  const setSearchQuery = (query: string) => setSearchState({ id: document.identifier, query });
   const { notes, edit } = useDocumentNotes(document);
-  const loadText = useCallback(() => {
-    setIsLoading(true);
-    getItemPlainText(document.identifier)
-      .then((text) => {
-        setTextContent(text);
-        setError(null);
-      })
-      .catch(setError)
-      .finally(() => setIsLoading(false));
-  }, [document.identifier]);
-  useEffect(() => {
-    setError(null);
-    loadText();
-  }, [loadText]);
+  const { textContent, isLoading, error, isRestrictedNotice, loadText } = useDocumentText(document);
 
   const renderContent = () => {
+    if (isRestrictedNotice) {
+      return (
+        <RestrictedDocumentNotice
+          identifier={document.identifier}
+          isChecking={isLoading}
+          onRecheck={() => loadText(true)}
+        />
+      );
+    }
     if (isLoading && !error)
       return (
         <div className="flex justify-center items-center h-full">
@@ -106,7 +260,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
         <LoadFailed
           message={formatArchiveError(error, t)}
           isRetrying={isLoading}
-          onRetry={loadText}
+          onRetry={() => loadText(false)}
         />
       );
     }

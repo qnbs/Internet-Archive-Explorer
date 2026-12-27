@@ -123,7 +123,13 @@ const renderLazyModalContent = (modal: ModalState, handlers: ModalHandlers): Rea
     case 'emulator':
       return <EmulatorModal item={modal.item} onClose={handlers.onClose} />;
     case 'bookReader':
-      return <BookReaderModal item={modal.item} onClose={handlers.onClose} />;
+      return (
+        <BookReaderModal
+          item={modal.item}
+          isRestricted={modal.isRestricted}
+          onClose={handlers.onClose}
+        />
+      );
     case 'addToScriptorium':
       return (
         <AddToScriptoriumModal

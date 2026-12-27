@@ -23,6 +23,49 @@ const toggled = (types: Set<MediaType>, type: MediaType): Set<MediaType> => {
   return next;
 };
 
+const AvailabilityFieldset: React.FC<{
+  value: Facets['availability'];
+  onChange: (availability: Facets['availability']) => void;
+}> = ({ value, onChange }) => {
+  const { t } = useLanguage();
+  const availabilityHintId = useId();
+  return (
+    <fieldset aria-describedby={availabilityHintId}>
+      <legend className={FIELD_LABEL}>{t('searchPopover:availability')}</legend>
+      <div className="flex flex-wrap gap-2">
+        {AVAILABILITY_OPTIONS.map((availability) => {
+          const descId = `${availabilityHintId}-${availability}`;
+          return (
+            <label key={availability} className={optionClass(value === availability)}>
+              <input
+                type="radio"
+                name="availability"
+                className="sr-only"
+                checked={value === availability}
+                aria-describedby={descId}
+                onChange={() => onChange(availability)}
+              />
+              {t(`searchPopover:availabilities.${availability}`)}
+            </label>
+          );
+        })}
+      </div>
+      <div className="sr-only">
+        {AVAILABILITY_OPTIONS.map((availability) => (
+          <span key={availability} id={`${availabilityHintId}-${availability}`}>
+            {t(`searchPopover:availabilityTooltips.${availability}`)}
+          </span>
+        ))}
+      </div>
+      <p id={availabilityHintId} className="mt-1.5 text-xs text-soft">
+        {value === 'free'
+          ? t('searchPopover:availabilityTooltips.free')
+          : `${t(`searchPopover:availabilityTooltips.${value}`)} ${t('searchPopover:availabilityHint')}`}
+      </p>
+    </fieldset>
+  );
+};
+
 /** All search filters. Every change counts at once; the button leads to the finds. */
 export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t, language } = useLanguage();
@@ -123,23 +166,10 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         </select>
       </div>
 
-      <fieldset>
-        <legend className={FIELD_LABEL}>{t('searchPopover:availability')}</legend>
-        <div className="flex flex-wrap gap-2">
-          {AVAILABILITY_OPTIONS.map((availability) => (
-            <label key={availability} className={optionClass(facets.availability === availability)}>
-              <input
-                type="radio"
-                name="availability"
-                className="sr-only"
-                checked={facets.availability === availability}
-                onChange={() => change({ availability })}
-              />
-              {t(`searchPopover:availabilities.${availability}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <AvailabilityFieldset
+        value={facets.availability}
+        onChange={(availability) => change({ availability })}
+      />
 
       <CommitField
         key={`collection-${resets}`}

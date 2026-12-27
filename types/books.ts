@@ -6,6 +6,7 @@ export interface BookDiscoveryFilters {
   yearStart?: number;
   yearEnd?: number;
   sort: SearchSort;
+  lendingOnly?: boolean;
 }
 
 export type BookSourceStatus =
@@ -21,4 +22,16 @@ export interface BookSourceAssessment {
   plainTextFile: string | null;
   ebookFormats: string[];
   detailsUrl: string;
+}
+
+export interface BookLendingInfo {
+  isBook: boolean;
+  isRestricted: boolean;
+  inLendingCollection: boolean;
+  showLendingPanel: boolean;
+  detailsUrl: string | null;
+  openLibraryEditionId: string | null;
+  openLibraryEditionUrl: string | null;
+  loansUrl: string;
+  helpUrl: string;
 }

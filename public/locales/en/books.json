@@ -10,6 +10,21 @@
     "reset": "Reset filters",
     "resultsRegion": "Filtered books"
   },
+  "lending": {
+    "filterOnly": "Search lending library only",
+    "filterNote": "Being in the lending catalog does not guarantee a copy is currently available to borrow.",
+    "barNote": "Borrowing, holds, and returns happen directly on archive.org and Open Library. Explorer never stores your account.",
+    "myLoans": "My Loans on Open Library",
+    "officialHelp": "Official borrowing help",
+    "panelHeading": "Borrowing & official edition",
+    "restrictedSummary": "This book has restricted access. Check availability, sign in, borrow (often for 1 hour or 14 days where offered), join a waitlist if available, or return early on archive.org.",
+    "catalogSummary": "This title is listed in the Internet Archive lending catalog. Check the official book page for current borrowing options.",
+    "providerBoundary": "Your bookmarks, collections, and notes stay locally in Explorer. Login, loan status, waitlists, and returns are decided solely by Internet Archive / Open Library.",
+    "checkOnArchive": "Check borrowing on archive.org",
+    "openLibraryEdition": "Edition on Open Library",
+    "refreshMetadata": "Recheck public metadata",
+    "offlineLcpNote": "Where offline reading is offered for a loan, Internet Archive uses LCP with compatible external readers such as Thorium (desktop) or Cantook (mobile)."
+  },
   "handoff": {
     "action": "Add to Scriptorium",
     "title": "Add book to Scriptorium",
@@ -30,7 +45,7 @@
     "openScriptorium": "Open in Scriptorium",
     "status": {
       "unknown": "File details are not loaded yet. You can still save the reference and check files on archive.org.",
-      "restricted": "This item is marked access-restricted/borrowable on archive.org. Plain text may not load in Scriptorium without borrowing on archive.org.",
+      "restricted": "This item is marked access-restricted/borrowable on archive.org. It will be saved as a local reference with editable notes—no full text is imported automatically.",
       "plainTextReady": "Reported plain-text file: {{file}}. Scriptorium can try loading this text when you open it.",
       "filesOnly": "Reported formats: {{formats}} (no plain-text file reported). You can still save the reference or download files directly.",
       "unavailable": "No plain-text or ebook file was reported in the metadata. You can still keep the reference or inspect the original item."

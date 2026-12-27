@@ -236,6 +236,17 @@ const buildNextWorksets = (
   return { nextWorksets, worksetId: existing.id, worksetName: existing.name };
 };
 
+const reconcileItemRestriction = (
+  item: ArchiveItemSummary,
+  metadata?: ArchiveMetadata | null,
+): ArchiveItemSummary => {
+  const flag =
+    metadata?.metadata.identifier === item.identifier
+      ? metadata.metadata['access-restricted-item']
+      : undefined;
+  return flag !== undefined ? { ...item, 'access-restricted-item': flag } : item;
+};
+
 const commitHandoffReconciled = async (
   store: ReturnType<typeof useStore>,
   target: HandoffTarget,
@@ -290,8 +301,8 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
   }, [selectedId, worksets]);
 
   const assessment = useMemo(
-    () => assessBookSource(item.identifier, metadata),
-    [item.identifier, metadata],
+    () => assessBookSource(item.identifier, metadata, item),
+    [item, metadata],
   );
   const chosenWorkset = useMemo(
     () => worksets.find((ws) => ws.id === selectedId),
@@ -316,7 +327,7 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
         selectedId,
         newName: trimmedName,
         newWorksetId: uuidv4(),
-        item,
+        item: reconcileItemRestriction(item, metadata),
       });
       if (!plan) return;
       setToast({ type: 'success', i18nKey: 'scriptorium:toast.documentAdded' });

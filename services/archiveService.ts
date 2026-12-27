@@ -25,6 +25,7 @@ const REQUEST_TIMEOUT_MS = 32000;
 
 export type ArchiveRequestOptions = {
   signal?: AbortSignal;
+  forceRefresh?: boolean;
 };
 const VALIDATION_MAX_ATTEMPTS = 3;
 const VALIDATION_BACKOFF_MS = 400;
@@ -82,6 +83,11 @@ const handleFetchError = (error: unknown, context: string): never => {
   );
 };
 
+const buildRequestInit = (options?: ArchiveRequestOptions): RequestInit => ({
+  signal: options?.signal,
+  ...(options?.forceRefresh ? { cache: 'no-store' } : {}),
+});
+
 const fetchRawJson = (
   url: string,
   context: string,
@@ -91,7 +97,7 @@ const fetchRawJson = (
     try {
       const response = await fetchWithRetry(
         url,
-        { signal: options?.signal },
+        buildRequestInit(options),
         2,
         1000,
         REQUEST_TIMEOUT_MS,
@@ -179,6 +185,7 @@ export const searchArchive = async (
     'year',
     'mediatype',
     'uploader',
+    'collection',
     'access-restricted-item',
     'week',
     'downloads',
@@ -204,17 +211,23 @@ export const searchArchive = async (
   return data as ArchiveSearchResponse;
 };
 
+const readCachedMetadata = async (
+  identifier: string,
+  options?: ArchiveRequestOptions,
+): Promise<ArchiveMetadata | null> => {
+  if (options?.forceRefresh) return null;
+  const cachedData = await metadataCache.get(identifier);
+  if (cachedData === undefined) return null;
+  const cached = archiveMetadataSchema.safeParse(cachedData);
+  return cached.success ? (cached.data as ArchiveMetadata) : null;
+};
+
 export const getItemMetadata = async (
   identifier: string,
   options?: ArchiveRequestOptions,
 ): Promise<ArchiveMetadata> => {
-  const cachedData = await metadataCache.get(identifier);
-  if (cachedData !== undefined) {
-    const cached = archiveMetadataSchema.safeParse(cachedData);
-    if (cached.success) {
-      return cached.data as ArchiveMetadata;
-    }
-  }
+  const cached = await readCachedMetadata(identifier, options);
+  if (cached) return cached;
 
   const url = `${API_BASE_URL}/metadata/${identifier}`;
   const data = await fetchValidated(
@@ -237,7 +250,7 @@ const readTextFile = async (
 ): Promise<string> => {
   const response = await fetchWithRetry(
     url,
-    { signal: options?.signal },
+    buildRequestInit(options),
     2,
     1000,
     REQUEST_TIMEOUT_MS,
@@ -264,20 +277,34 @@ const readTextFile = async (
  * Loads the text of a book. `/cors/` is the address for other websites: `/stream/` answers with a
  * web page that browsers do not hand over, and `/download/` leads to servers the CSP does not allow.
  */
-export const getItemPlainText = async (
-  identifier: string,
-  options?: ArchiveRequestOptions,
-): Promise<string> => {
-  const { files } = await getItemMetadata(identifier, options);
-  const name = findPlainTextFile(files);
+const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
+  const id = item.metadata.identifier;
+  if (item.metadata['access-restricted-item'] === 'true') {
+    throw new ArchiveServiceError(
+      `Plain text for ${id} is access-restricted.`,
+      403,
+      SERVICE_I18N.archive.locked,
+      false,
+    );
+  }
+  const name = findPlainTextFile(item.files);
   if (!name) {
     throw new ArchiveServiceError(
-      `There is no plain text for ${identifier}.`,
+      `There is no plain text for ${id}.`,
       404,
       SERVICE_I18N.archive.noText,
       false,
     );
   }
+  return name;
+};
+
+export const getItemPlainText = async (
+  identifier: string,
+  options?: ArchiveRequestOptions,
+): Promise<string> => {
+  const item = await getItemMetadata(identifier, options);
+  const name = resolvePublicPlainTextName(item);
   const path = name.split('/').map(encodeURIComponent).join('/');
   const url = `${API_BASE_URL}/cors/${encodeURIComponent(identifier)}/${path}`;
 

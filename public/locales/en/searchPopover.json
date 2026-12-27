@@ -5,12 +5,18 @@
   "to": "Until",
   "collection": "Collection",
   "collectionPlaceholder": "e.g. prelinger",
-  "availability": "Availability",
+  "availability": "Access marking",
   "availabilities": {
     "all": "All Items",
-    "free": "Freely Available",
-    "borrowable": "Borrowable Only"
+    "free": "Not marked restricted",
+    "borrowable": "Marked access-restricted"
   },
+  "availabilityTooltips": {
+    "all": "Show all matching archive items regardless of access-restriction metadata.",
+    "free": "Excludes items flagged as access-restricted. Not proof of public domain, free download, or an open license.",
+    "borrowable": "Shows items flagged as access-restricted (often lending library books). Does not confirm an available copy."
+  },
+  "availabilityHint": "Filters only by the archive’s access-restriction flag. Absence of this flag is not proof of public domain, free download, or a free license.",
   "language": "Language",
   "anyLanguage": "Any language",
   "showResults": "Show finds",

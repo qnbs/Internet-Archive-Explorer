@@ -5,12 +5,18 @@
   "to": "Bis",
   "collection": "Sammlung",
   "collectionPlaceholder": "z. B. prelinger",
-  "availability": "Verfügbarkeit",
+  "availability": "Zugriffsmarkierung",
   "availabilities": {
     "all": "Alle Einträge",
-    "free": "Frei verfügbar",
-    "borrowable": "Nur ausleihbar"
+    "free": "Ohne Einschränkungsmarkierung",
+    "borrowable": "Mit Einschränkungsmarkierung"
   },
+  "availabilityTooltips": {
+    "all": "Zeigt alle passenden Fundstücke unabhängig von der Zugriffsmarkierung.",
+    "free": "Blendet als eingeschränkt markierte Einträge aus. Kein Nachweis für Gemeinfreiheit, kostenlosen Download oder freie Lizenz.",
+    "borrowable": "Zeigt als eingeschränkt markierte Einträge (häufig Leihbücher). Sichert keine aktuell verfügbare Ausleihkopie zu."
+  },
+  "availabilityHint": "Filtert nur nach der Einschränkungsmarkierung des Archivs. Das Fehlen dieser Markierung ist kein Nachweis für Gemeinfreiheit, kostenlosen Download oder freie Lizenz.",
   "language": "Sprache",
   "anyLanguage": "Alle Sprachen",
   "showResults": "Fundstücke zeigen",

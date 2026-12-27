@@ -1,11 +1,13 @@
 import { useAtomValue } from 'jotai';
 import type React from 'react';
 import { useId } from 'react';
+import { BookLendingPanel } from '@/components/books/BookLending';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import type { ItemDetailTab } from '@/hooks/useItemDetail';
 import { useLanguage } from '@/hooks/useLanguage';
 import { enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import { resolveBookLendingInfo } from '@/utils/bookLending';
 import { AIToolsTab } from './AIToolsTab';
 import { ItemActions } from './detail/ItemActions';
 import { ItemFacts } from './detail/ItemFacts';
@@ -25,10 +27,13 @@ interface ItemDetailLayoutProps {
   onClose: () => void;
 }
 
-const DetailTabs: React.FC<{ metadata: ArchiveMetadata; onClose: () => void }> = ({
-  metadata,
-  onClose,
-}) => {
+const DetailTabs: React.FC<{
+  metadata: ArchiveMetadata;
+  isRestricted: boolean;
+  isBook: boolean;
+  detailsUrl: string | null;
+  onClose: () => void;
+}> = ({ metadata, isRestricted, isBook, detailsUrl, onClose }) => {
   const { t } = useLanguage();
   const { item, activeTab, setActiveTab, plainText, isLoadingText, textError } =
     useItemDetailContext();
@@ -46,17 +51,30 @@ const DetailTabs: React.FC<{ metadata: ArchiveMetadata; onClose: () => void }> =
 
   const panels: Readonly<Record<ItemDetailTab, () => React.ReactNode>> = {
     description: () => <ItemDetailDescriptionTab description={metadata.metadata.description} />,
-    files: () => <ItemDetailFilesTab files={metadata.files} itemIdentifier={item.identifier} />,
-    related: () => <RelatedItems metadata={metadata} currentItemIdentifier={item.identifier} />,
-    ai: () => (
-      <AIToolsTab
-        item={item}
-        textContent={plainText}
-        isLoadingText={isLoadingText}
-        textError={textError}
-        onClose={onClose}
+    files: () => (
+      <ItemDetailFilesTab
+        files={metadata.files}
+        itemIdentifier={item.identifier}
+        isRestricted={isRestricted}
+        isBook={isBook}
+        detailsUrl={detailsUrl}
       />
     ),
+    related: () => <RelatedItems metadata={metadata} currentItemIdentifier={item.identifier} />,
+    ai: () =>
+      isRestricted ? (
+        <div className="rounded-md border border-edge border-l-4 border-l-stripe bg-page p-4 text-sm text-ink">
+          <p>{t('modals:details.restrictedAiNote')}</p>
+        </div>
+      ) : (
+        <AIToolsTab
+          item={item}
+          textContent={plainText}
+          isLoadingText={isLoadingText}
+          textError={textError}
+          onClose={onClose}
+        />
+      ),
   };
 
   return (
@@ -82,11 +100,20 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
   onEmulate,
   onClose,
 }) => {
-  const { metadata, isLoading, error, fetchMetadata } = useItemDetailContext();
+  const {
+    item,
+    metadata,
+    isRestricted,
+    isLoading,
+    isFetching,
+    error,
+    fetchMetadata,
+    refreshMetadata,
+  } = useItemDetailContext();
   const { t } = useLanguage();
+  const lending = resolveBookLendingInfo(item, metadata);
   // Restricted games cannot be downloaded, but they do start in the browser.
-  const isToBorrow =
-    metadata?.metadata['access-restricted-item'] === 'true' && !metadata.metadata.emulator;
+  const showGenericRestrictedNote = !lending.showLendingPanel && isRestricted;
 
   return (
     <div
@@ -96,6 +123,15 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
       <div className="min-w-0 space-y-5">
         <ItemStage />
         <ItemActions onEmulate={onEmulate} />
+        {lending.showLendingPanel && (
+          <BookLendingPanel
+            lending={lending}
+            isRefreshing={isFetching}
+            onRefreshMetadata={() => {
+              void refreshMetadata();
+            }}
+          />
+        )}
         {isLoading && (
           <div className="flex justify-center py-10">
             <Spinner size="lg" />
@@ -114,12 +150,30 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
             </button>
           </EmptyState>
         )}
-        {isToBorrow && (
-          <p className="border-l-4 border-stripe pl-3">
-            {t('modals:details.restrictedAccessDesc')}
-          </p>
+        {showGenericRestrictedNote && (
+          <div className="space-y-2 rounded-md border border-edge border-l-4 border-l-stripe bg-raised p-3 text-sm text-ink">
+            <p>{t('modals:details.restrictedAccessDesc')}</p>
+            {lending.detailsUrl && (
+              <a
+                href={lending.detailsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-link underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+              >
+                {t('modals:bookReader.openOriginal')}
+              </a>
+            )}
+          </div>
         )}
-        {metadata && <DetailTabs metadata={metadata} onClose={onClose} />}
+        {metadata && (
+          <DetailTabs
+            metadata={metadata}
+            isRestricted={isRestricted}
+            isBook={lending.isBook}
+            detailsUrl={lending.detailsUrl}
+            onClose={onClose}
+          />
+        )}
       </div>
       <ItemFacts onCreatorSelect={onCreatorSelect} onUploaderSelect={onUploaderSelect} />
     </div>
