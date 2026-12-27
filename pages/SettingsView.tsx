@@ -217,7 +217,8 @@ const LanguageSelector: React.FC<{ ariaProps: object }> = ({ ariaProps }) => {
     addToast(t('settings:languageUpdated'), 'success', 2000);
   };
 
-  const detectedLabel = detectedLanguage === 'de' ? 'Deutsch' : 'English';
+  const detectedLabel =
+    detectedLanguage === 'de' ? t('settings:ui.languages.de') : t('settings:ui.languages.en');
 
   return (
     <select
@@ -227,8 +228,8 @@ const LanguageSelector: React.FC<{ ariaProps: object }> = ({ ariaProps }) => {
       {...ariaProps}
     >
       <option value="system">{t('settings:ui.languageSystem', { language: detectedLabel })}</option>
-      <option value="de">Deutsch</option>
-      <option value="en">English</option>
+      <option value="de">{t('settings:ui.languages.de')}</option>
+      <option value="en">{t('settings:ui.languages.en')}</option>
     </select>
   );
 };
