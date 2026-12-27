@@ -8,7 +8,7 @@ Version 1.4.0 is the starting point. Overview and status: issue #40. The open wo
 
 **How the owner wants it**
 
-- Everything on GitHub is in English. Talk to the owner in German.
+- Everything on GitHub (issues, pull requests, commit messages, code reviews, and automated review comments) is in English.
 - Small pull requests, each with before and after pictures. For bugs: a failing test first, then the fix.
 - Look at the app in a browser: 390x844, 390x664, 844x390, 1280x720, light, dark and sepia, German and English, with very long titles and missing covers.
 - Run `cs delta origin/main` (CodeScene CLI) before each commit.
@@ -25,6 +25,10 @@ Version 1.4.0 is the starting point. Overview and status: issue #40. The open wo
 - Texts and files of a find come from `https://archive.org/cors/<id>/<file>`. `/stream/` and `/download/` do not work from the browser.
 - `downloads` in archive.org answers means views.
 - Pictures for pull requests live on the branch `design/pictures`, never in `main`, because they show covers from the archive.
+
+### Review guidelines
+
+- Write all GitHub pull request reviews, inline review comments, and summaries strictly in English.
 
 ## 1. Project Overview
 
