@@ -78,11 +78,31 @@ const UploaderDistributionCard: React.FC<{
   const { t } = useLanguage();
   const chartData = stats
     ? [
-        { label: t('uploaderDetail:stats.movies'), value: stats.movies, color: '#34d399' },
-        { label: t('uploaderDetail:stats.audio'), value: stats.audio, color: '#fbbf24' },
-        { label: t('uploaderDetail:stats.texts'), value: stats.texts, color: '#60a5fa' },
-        { label: t('uploaderDetail:stats.images'), value: stats.image, color: '#f87171' },
-        { label: t('uploaderDetail:stats.software'), value: stats.software, color: '#c084fc' },
+        {
+          label: t('uploaderDetail:stats.movies'),
+          value: stats.movies,
+          color: 'rgb(var(--chart-movies))',
+        },
+        {
+          label: t('uploaderDetail:stats.audio'),
+          value: stats.audio,
+          color: 'rgb(var(--chart-audio))',
+        },
+        {
+          label: t('uploaderDetail:stats.texts'),
+          value: stats.texts,
+          color: 'rgb(var(--chart-texts))',
+        },
+        {
+          label: t('uploaderDetail:stats.images'),
+          value: stats.image,
+          color: 'rgb(var(--chart-images))',
+        },
+        {
+          label: t('uploaderDetail:stats.software'),
+          value: stats.software,
+          color: 'rgb(var(--chart-software))',
+        },
       ].filter((d) => d.value > 0)
     : [];
 
@@ -189,9 +209,9 @@ export const UploaderSidebar: React.FC<UploaderSidebarProps> = ({
           <span>{backOrDisconnectLabel}</span>
         </button>
       )}
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-2">
         <div className="min-w-0 flex-grow">
-          <h1 className="text-2xl font-bold text-ink [overflow-wrap:anywhere]">{profile.name}</h1>
+          <h1 className="text-xl font-bold text-ink break-words hyphens-auto">{profile.name}</h1>
         </div>
         <UploaderActions
           showFavorite={profile.type === 'uploader'}

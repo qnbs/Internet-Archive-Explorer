@@ -34,6 +34,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
 }) => {
   const { t } = useLanguage();
   const languageId = useId();
+  const tabIdPrefix = useId();
   const [language, setLanguage] = useState<string>();
   const defaultTab = useAtomValue(defaultUploaderDetailTabAtom);
   const { stats, isLoading: isLoadingStats } = useUploaderStats(profile);
@@ -165,6 +166,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
       </aside>
       <section aria-label={profile.name} className="flex-grow min-w-0">
         <UploaderHeader
+          tabIdPrefix={tabIdPrefix}
           visibleTabs={visibleTabs}
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -176,7 +178,14 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
           sortDirection={sortDirection}
           toggleSortDirection={toggleSortDirection}
         />
-        <div className="mt-6">{renderTabContent()}</div>
+        <div
+          role="tabpanel"
+          id={`${tabIdPrefix}-panel-${activeTab}`}
+          aria-labelledby={`${tabIdPrefix}-tab-${activeTab}`}
+          className="mt-6"
+        >
+          {renderTabContent()}
+        </div>
       </section>
     </div>
   );

@@ -47,7 +47,7 @@ export const UploaderProfileCard: React.FC<UploaderProfileCardProps> = React.mem
 
     return (
       <article
-        className="bg-raised rounded-lg p-5 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group animate-fade-in relative border border-line"
+        className="bg-raised rounded-lg p-5 shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:transform-none motion-reduce:hover:translate-y-0 group animate-fade-in relative border border-line"
         style={{ animationDelay: `${Math.min((index % 24) * 30, 500)}ms` }}
       >
         <div className="flex gap-2 items-stretch">
@@ -62,7 +62,7 @@ export const UploaderProfileCard: React.FC<UploaderProfileCardProps> = React.mem
                 <UsersIcon className="h-8 w-8 text-link" aria-hidden />
               </div>
               <div className="min-w-0 flex-grow">
-                <h3 className="text-lg font-bold text-ink transition-colors group-hover:text-link">
+                <h3 className="text-lg font-bold text-ink transition-colors group-hover:text-link break-words">
                   {profile.name}
                 </h3>
                 <p className="mt-1 line-clamp-2 text-sm text-ink" title={t(descriptionKey)}>

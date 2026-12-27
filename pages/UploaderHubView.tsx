@@ -58,7 +58,7 @@ const ProfileGridSection: React.FC<{
     <h2 id={headingId} className="text-lg font-semibold text-ink">
       {title}
     </h2>
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
       {profiles.map((profile, index) => (
         <UploaderProfileCard
           key={profile.searchIdentifier}

@@ -27,7 +27,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
   let filled = 0;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-4">
+    <div className="flex flex-col items-center gap-4">
       <div className="relative">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
           <circle

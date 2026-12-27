@@ -95,6 +95,13 @@ describe('contributor discovery', () => {
       expect(Boolean(deTips[source.id]?.trim())).toBe(true);
       expect(Boolean(enTips[source.id]?.trim())).toBe(true);
     }
+    const deTitles = deUploaderHub.titles as Record<string, string>;
+    const enTitles = enUploaderHub.titles as Record<string, string>;
+    for (const source of SOURCES.filter((entry) => entry.titleKey)) {
+      expect(Boolean(deTitles[source.id]?.trim())).toBe(true);
+      expect(Boolean(enTitles[source.id]?.trim())).toBe(true);
+    }
+    expect(matchesWords('Kinderliteratur', [deTitles.iacl])).toBe(true);
   });
 
   it('ships complete DE/EN descriptions for every curated uploader', () => {

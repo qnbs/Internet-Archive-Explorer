@@ -142,8 +142,10 @@ export function SourceGuide({ query }: { query: string }) {
   const { t } = useLanguage();
   const [chosen, setChosen] = useState('');
   const id = useId();
+  const displayTitle = (entry: Source) => (entry.titleKey ? t(entry.titleKey) : entry.title);
   const found = SOURCES.filter((entry) =>
     matchesWords(query, [
+      displayTitle(entry),
       entry.title,
       entry.id,
       t(`uploaderHub:guide.${entry.media}`),
@@ -176,8 +178,8 @@ export function SourceGuide({ query }: { query: string }) {
                   .filter((entry) => entry.media === section)
                   .map((entry) => ({
                     value: entry.id,
-                    label: entry.title + ' · ' + t('uploaderHub:guide.' + section),
-                    keywords: t('uploaderHub:tips.' + entry.id),
+                    label: `${displayTitle(entry)} · ${t(`uploaderHub:guide.${section}`)}`,
+                    keywords: `${entry.title} ${t(`uploaderHub:tips.${entry.id}`)}`,
                   })),
               )}
             />
