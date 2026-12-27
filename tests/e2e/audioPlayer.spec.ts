@@ -106,7 +106,7 @@ test('audio player: queues ordered album tracks, shows mobile timeline, and supp
   await expect(playSecond).toBeVisible();
   await playSecond.click();
 
-  await expect(player.getByText('Second Movement')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  await expect(player.getByText('Second Movement')).toBeVisible();
 });
