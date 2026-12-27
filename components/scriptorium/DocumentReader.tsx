@@ -1,5 +1,5 @@
+import { ArrowLeft } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftIcon } from '@/components/Icons';
 import { LoadFailed } from '@/components/ui/LoadFailed';
 
 import { useLanguage } from '@/hooks/useLanguage';
@@ -131,11 +131,11 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
             type="button"
             onClick={onBack}
             aria-label={t('scriptorium:reader.backToDocumentList')}
-            className="lg:hidden shrink-0 min-w-11 min-h-11 p-1 text-link touch-target-min"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board lg:hidden"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <h3 className="text-md font-bold text-ink truncate">{document.title}</h3>
+          <h2 className="truncate font-bold text-ink">{document.title}</h2>
         </div>
         {textContent && (
           <AnalysisToolbar
@@ -151,8 +151,8 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
 
   const notesPanel = (
     <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
-      <header className="flex-shrink-0 p-3 border-b border-line">
-        <h3 className="text-md font-bold text-ink">{t('scriptorium:reader.notes')}</h3>
+      <header className="shrink-0 border-b border-line p-3">
+        <h2 className="font-bold text-ink">{t('scriptorium:reader.notes')}</h2>
       </header>
       <RichTextEditor
         value={notes}

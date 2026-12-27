@@ -42,6 +42,7 @@ const iaQueryDefaults = {
 
 queryClient.setQueryDefaults(['archivalItems'], iaQueryDefaults);
 queryClient.setQueryDefaults(['booksSearch'], iaQueryDefaults);
+queryClient.setQueryDefaults(['scriptoriumSearch'], iaQueryDefaults);
 queryClient.setQueryDefaults(['infiniteArchive'], iaQueryDefaults);
 queryClient.setQueryDefaults(['explorerSearch'], iaQueryDefaults);
 queryClient.setQueryDefaults(['metadata'], iaQueryDefaults);

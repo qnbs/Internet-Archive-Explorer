@@ -12,27 +12,39 @@ interface ScriptoriumViewProps {
   showConfirmation: (options: ConfirmationOptions) => void;
 }
 
+const hasWorksetDocument = (
+  worksets: readonly Workset[],
+  worksetId: string | null,
+  documentId: string | null,
+): boolean => {
+  if (!worksetId || !documentId) return true;
+  const workset = worksets.find((ws) => ws.id === worksetId);
+  return Boolean(workset?.documents.some((d) => d.identifier === documentId));
+};
+
+const getWorksetName = (worksets: readonly Workset[], id: string): string =>
+  worksets.find((ws) => ws.id === id)?.name ?? '';
+
 const ScriptoriumView: React.FC<ScriptoriumViewProps> = ({ showConfirmation }) => {
   const { t } = useLanguage();
   const { worksets, isLoading, ...worksetsApi } = useWorksets();
   const [selectedWorksetId, setSelectedWorksetId] = useAtom(selectedWorksetIdAtom);
   const [selectedDocumentId, setSelectedDocumentId] = useAtom(selectedDocumentIdAtom);
 
-  const selectedWorkset = useMemo(() => {
-    return worksets.find((ws) => ws.id === selectedWorksetId);
-  }, [worksets, selectedWorksetId]);
+  const selectedWorkset = useMemo(
+    () => worksets.find((ws) => ws.id === selectedWorksetId),
+    [worksets, selectedWorksetId],
+  );
 
-  const selectedDocument = useMemo(() => {
-    return selectedWorkset?.documents.find((d) => d.identifier === selectedDocumentId);
-  }, [selectedWorkset, selectedDocumentId]);
+  const selectedDocument = useMemo(
+    () => selectedWorkset?.documents.find((d) => d.identifier === selectedDocumentId) ?? null,
+    [selectedWorkset, selectedDocumentId],
+  );
 
   // Deselect document if its workset is no longer selected
   useEffect(() => {
-    if (selectedWorksetId && selectedDocumentId) {
-      const workset = worksets.find((ws) => ws.id === selectedWorksetId);
-      if (!workset || !workset.documents.some((d) => d.identifier === selectedDocumentId)) {
-        setSelectedDocumentId(null);
-      }
+    if (!hasWorksetDocument(worksets, selectedWorksetId, selectedDocumentId)) {
+      setSelectedDocumentId(null);
     }
   }, [selectedWorksetId, selectedDocumentId, worksets, setSelectedDocumentId]);
 
@@ -47,13 +59,11 @@ const ScriptoriumView: React.FC<ScriptoriumViewProps> = ({ showConfirmation }) =
 
   const handleDeleteWorkset = (id: string) => {
     showConfirmation({
-      title: 'Delete Workset?',
-      message: `Are you sure you want to delete this workset? This action cannot be undone.`,
+      title: t('scriptorium:deleteConfirmTitle'),
+      message: t('scriptorium:deleteConfirmMessage', { name: getWorksetName(worksets, id) }),
       onConfirm: () => {
         worksetsApi.deleteWorkset(id);
-        if (selectedWorksetId === id) {
-          handleBackToHub();
-        }
+        if (selectedWorksetId === id) handleBackToHub();
       },
     });
   };

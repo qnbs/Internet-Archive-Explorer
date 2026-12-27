@@ -37,7 +37,10 @@ const openBulkAction = (title: RegExp) => async (page: Page) => {
 
 const openScriptorium = async (page: Page) => {
   await page.goto('./?view=scriptorium');
-  await page.getByRole('button', { name: /Test workset/ }).click();
+  await page
+    .getByRole('button', { name: /Test workset/ })
+    .first()
+    .click();
 };
 
 const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
@@ -68,7 +71,7 @@ const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
   'add document': async (page) => {
     await openScriptorium(page);
     await page.getByRole('button', { name: /Dokument hinzufügen|addDocument/ }).click();
-    await topDialog(page).getByRole('textbox').fill('title');
+    await topDialog(page).getByRole('searchbox').fill('title');
     await expect(topDialog(page).getByText(LONG_TITLE).first()).toBeVisible();
   },
   'ask the document': async (page) => {

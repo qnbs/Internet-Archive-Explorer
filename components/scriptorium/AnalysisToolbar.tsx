@@ -1,7 +1,8 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useState } from 'react';
+import { Sparkles, Tag } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
-import { SparklesIcon, TagIcon } from '@/components/Icons';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/contexts/ToastContext';
 import { useAiOperation } from '@/hooks/useAiOperation';
@@ -86,22 +87,27 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
     <>
       <div className="flex shrink-0 items-center gap-1" aria-busy={isAnalyzing}>
         <button
+          type="button"
           onClick={() => handleAnalyze('summary')}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+          aria-label={t('aiTools:summaryTitle')}
           title={t('aiTools:summaryTitle')}
         >
-          <SparklesIcon className="w-5 h-5" />
+          <Sparkles className="h-5 w-5" aria-hidden="true" />
         </button>
         <button
+          type="button"
           onClick={() => handleAnalyze('entities')}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+          aria-label={t('aiTools:entityAnalysisTitle')}
           title={t('aiTools:entityAnalysisTitle')}
         >
-          <TagIcon className="w-5 h-5" />
+          <Tag className="h-5 w-5" aria-hidden="true" />
         </button>
         <button
+          type="button"
           onClick={() => setIsAskModalOpen(true)}
-          className="min-h-11 min-w-11 px-2 font-semibold rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-board"
+          className="min-h-11 min-w-11 rounded-md px-2 font-semibold text-link hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
           title={t('aiTools:ask')}
         >
           {t('aiTools:ask')}

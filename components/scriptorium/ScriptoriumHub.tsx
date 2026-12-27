@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
-import { BookIcon, PlusIcon } from '@/components/Icons';
+import { Plus } from 'lucide-react';
+import type React from 'react';
+import { useId, useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { FIELD, PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { Workset } from '@/types';
 import { WorksetListItem } from './WorksetListItem';
@@ -21,60 +25,76 @@ export const ScriptoriumHub: React.FC<ScriptoriumHubProps> = ({
 }) => {
   const { t } = useLanguage();
   const [newWorksetName, setNewWorksetName] = useState('');
+  const inputId = useId();
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newWorksetName.trim()) {
-      onCreateWorkset(newWorksetName.trim());
-      setNewWorksetName('');
-    }
+    const trimmed = newWorksetName.trim();
+    if (!trimmed) return;
+    onCreateWorkset(trimmed);
+    setNewWorksetName('');
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <header className="p-6 bg-gray-900 rounded-xl shadow-lg text-center border border-gray-700/60">
-        <BookIcon className="w-12 h-12 mx-auto text-cyan-200 mb-4" aria-hidden />
-        <h1 className="text-3xl font-bold text-white">{t('scriptorium:title')}</h1>
-        <p className="mt-2 text-gray-200">{t('scriptorium:description')}</p>
+    <div className="mx-auto max-w-4xl space-y-6 pt-2">
+      <header className="space-y-2 border-b-2 border-board pb-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-label text-label-ink shadow-[inset_0_-3px_0_rgb(var(--stripe))]">
+            <Icon name="scriptorium" className="h-6 w-6" />
+          </span>
+          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+            {t('scriptorium:title')}
+          </h1>
+        </div>
+        <p className="max-w-[66ch] text-soft">{t('scriptorium:description')}</p>
       </header>
 
-      <div className="p-6 bg-gray-900 rounded-xl shadow-lg border border-gray-700/60">
-        <form onSubmit={handleCreate} className="flex flex-col sm:flex-row gap-4">
-          <input
-            value={newWorksetName}
-            onChange={(e) => setNewWorksetName(e.target.value)}
-            placeholder={t('scriptorium:newWorksetPlaceholder')}
-            className="flex-grow bg-gray-700 border-2 border-gray-600 rounded-lg py-2 px-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-colors"
-          />
+      <section className="rounded-[10px] border-2 border-edge bg-raised p-4">
+        <form onSubmit={handleCreate} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <label htmlFor={inputId} className="sr-only">
+              {t('scriptorium:worksetNameLabel')}
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              value={newWorksetName}
+              onChange={(e) => setNewWorksetName(e.target.value)}
+              placeholder={t('scriptorium:newWorksetPlaceholder')}
+              className={FIELD}
+            />
+          </div>
           <button
             type="submit"
-            className="flex-shrink-0 flex items-center justify-center bg-cyan-800 hover:bg-cyan-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 shadow-lg"
+            disabled={!newWorksetName.trim()}
+            className={`shrink-0 ${PRIMARY_ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
           >
-            <PlusIcon className="w-5 h-5 mr-2" />
-            {t('scriptorium:create')}
+            <Plus className="h-5 w-5" aria-hidden="true" />
+            <span>{t('scriptorium:create')}</span>
           </button>
         </form>
-      </div>
+      </section>
 
-      <div>
-        {worksets.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {worksets.map((ws) => (
+      {worksets.length > 0 ? (
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {worksets.map((ws) => (
+            <li key={ws.id} className="min-w-0">
               <WorksetListItem
-                key={ws.id}
                 workset={ws}
                 onSelect={onSelectWorkset}
                 onDelete={onDeleteWorkset}
                 onRename={onRenameWorkset}
               />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-10 bg-gray-900 rounded-lg border border-gray-700/60">
-            <p className="text-gray-200">{t('scriptorium:noWorksets')}</p>
-          </div>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          isCompact
+          title={t('scriptorium:emptyWorksetsTitle')}
+          text={t('scriptorium:noWorksets')}
+        />
+      )}
     </div>
   );
 };
