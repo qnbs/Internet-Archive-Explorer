@@ -50,7 +50,8 @@ const pushDialog = (id: symbol): (() => void) => {
     openDialogs.splice(openDialogs.indexOf(id), 1);
     if (openDialogs.length === 0) document.body.style.overflow = '';
     setTimeout(() => {
-      if (!previousFocus?.isConnected) return;
+      if (typeof document === 'undefined' || !previousFocus?.isConnected) return;
+      if (previousFocus.ownerDocument !== document) return;
       if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
       // With another dialog still open, only an element inside a dialog may take the focus.
       if (openDialogs.length === 0 || previousFocus.closest('[aria-modal="true"]')) {
