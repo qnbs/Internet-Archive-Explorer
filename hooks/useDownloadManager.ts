@@ -35,15 +35,15 @@ async function runTransfer({
   const timer = setTimeout(() => controller.abort(), 60000);
   controller.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
   try {
-    const blob = await fetchDownload(
+    const blob = await fetchDownload({
       identifier,
       filename,
-      sizeBytes,
-      controller.signal,
-      (bytes) => {
+      expected: sizeBytes,
+      signal: controller.signal,
+      progress: (bytes) => {
         if (isCurrent()) store.set(progressAtom, (prev) => new Map(prev).set(id, bytes));
       },
-    );
+    });
     if (!isCurrent()) return;
     controller.signal.throwIfAborted();
     offerFile(blob, filename);

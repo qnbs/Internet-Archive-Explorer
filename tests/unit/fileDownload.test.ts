@@ -33,7 +33,13 @@ describe('managed downloads', () => {
     await expect(read(2)).rejects.toThrow();
   });
   function read(size: number) {
-    return fetchDownload('disk', 'f', size, new AbortController().signal, vi.fn());
+    return fetchDownload({
+      identifier: 'disk',
+      filename: 'f',
+      expected: size,
+      signal: new AbortController().signal,
+      progress: vi.fn(),
+    });
   }
   it('accepts a complete zero-byte stream with no-store privacy fetch options', async () => {
     const fetchMock = vi

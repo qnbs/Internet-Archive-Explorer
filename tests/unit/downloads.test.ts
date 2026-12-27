@@ -2,6 +2,7 @@ import { createStore } from 'jotai';
 import { describe, expect, it } from 'vitest';
 import {
   addDownloadAtom,
+  blockedLinkAtom,
   cancelDownloadAtom,
   clearCompletedDownloadsAtom,
   DOWNLOAD_QUEUE_MAX_ITEMS,
@@ -78,11 +79,13 @@ it('cancels an active download, evicts cancelled rows at cap, and clears them', 
     item({ id: 'keep', addedAt: 2, status: 'downloading' }),
   ]);
   store.set(transfersAtom, new Map([['active', controller]]));
+  store.set(blockedLinkAtom, 'https://archive.org/download/x/queued');
 
   store.set(cancelDownloadAtom, 'active');
 
   expect(controller.signal.aborted).toBe(true);
   expect(store.get(transfersAtom).has('active')).toBe(false);
+  expect(store.get(blockedLinkAtom)).toBeNull();
   expect(store.get(downloadQueueAtom).find((d) => d.id === 'active')?.status).toBe('cancelled');
   expect(trimDownloadQueue(store.get(downloadQueueAtom), 1).map((d) => d.id)).toEqual(['keep']);
 

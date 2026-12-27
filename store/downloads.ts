@@ -152,4 +152,5 @@ export const forgetTransferAtom = atom(null, (get, set, id: string) => {
   const progress = new Map(get(progressAtom));
   progress.delete(id);
   set(progressAtom, progress);
+  if (active.size < 2) set(blockedLinkAtom, null);
 });
