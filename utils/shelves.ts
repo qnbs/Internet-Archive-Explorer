@@ -6,6 +6,8 @@ export interface ShelfSource {
   query: string;
   /** The collection of the archive behind "Show all". Its spelling matters, also upper case. */
   collection?: string;
+  /** Optional Archive.org language facet preserved when clicking "Show all". */
+  language?: string;
   sorts?: string[];
 }
 
@@ -75,6 +77,19 @@ export const IMAGE_SHELVES: readonly ShelfSource[] = [
   shelf('nasa', 'nasa', PICTURES, ' AND year:*'),
   shelf('brooklyn', 'brooklynmuseum', PICTURES, ' AND -title:(nude OR nudes)'),
   shelf('flickr', 'flickrcommons', PICTURES),
+];
+
+const BOOKS = 'mediatype:texts';
+export const GUTENBERG = shelf('gutenberg', 'gutenberg', BOOKS);
+export const BOOK_SHELVES: readonly ShelfSource[] = [
+  GUTENBERG,
+  shelf('biodiversity', 'biodiversity', BOOKS),
+  shelf('libraryOfCongress', 'library_of_congress', BOOKS),
+  shelf('iacl', 'iacl', BOOKS),
+  {
+    ...shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND language:("German")'),
+    language: 'German',
+  },
 ];
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;

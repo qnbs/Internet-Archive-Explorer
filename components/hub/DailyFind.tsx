@@ -14,7 +14,7 @@ interface DailyFindProps {
   hasPlayIcon?: boolean;
   onAction: (item: ArchiveItemSummary) => void;
   /** The shape of the picture. */
-  shape: 'wide' | 'square';
+  shape: 'wide' | 'square' | 'tall';
   /** Shows the whole picture, for works of art. */
   isWhole?: boolean;
 }
@@ -22,6 +22,7 @@ interface DailyFindProps {
 const SHAPES = {
   wide: 'aspect-[4/3] w-full sm:w-60 lg:w-96',
   square: 'mx-auto aspect-square w-52 sm:mx-0 sm:w-48 lg:w-64',
+  tall: 'mx-auto aspect-[2/3] w-40 sm:mx-0 sm:w-40 lg:w-48',
 } as const;
 
 /** Puts another find of a shelf at the front each day. */

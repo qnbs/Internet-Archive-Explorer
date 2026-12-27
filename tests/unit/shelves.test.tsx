@@ -15,6 +15,7 @@ import { settingsAtom } from '@/store/settings';
 import { type ArchiveItemSummary, MediaType } from '@/types';
 import {
   AUDIO_SHELVES,
+  BOOK_SHELVES,
   FILM_SHELVES,
   findOfTheDay,
   IMAGE_SHELVES,
@@ -64,10 +65,10 @@ beforeEach(() => {
 });
 
 describe('shelves of the archive', () => {
-  it.each([...FILM_SHELVES, ...AUDIO_SHELVES, ...IMAGE_SHELVES])(
+  it.each([...FILM_SHELVES, ...AUDIO_SHELVES, ...IMAGE_SHELVES, ...BOOK_SHELVES])(
     'asks for finds and never for folders: $key',
     ({ query }: ShelfSource) => {
-      expect(query).toMatch(/mediatype:(movies|audio|etree|image)/);
+      expect(query).toMatch(/mediatype:(movies|audio|etree|image|texts)/);
     },
   );
 

@@ -1,0 +1,16 @@
+{
+  "daily": "Book of the day",
+  "open": "Open",
+  "shelves": {
+    "gutenberg": "World literature",
+    "gutenbergDesc": "Public-domain classics from Project Gutenberg.",
+    "biodiversity": "Nature & science",
+    "biodiversityDesc": "Natural history and illustrated scientific volumes from the Biodiversity Heritage Library.",
+    "libraryOfCongress": "History & primary works",
+    "libraryOfCongressDesc": "Digitized books and historical holdings from the Library of Congress.",
+    "iacl": "Illustrated & children’s books",
+    "iaclDesc": "Historical picture books and children’s literature from around the world.",
+    "germanDiscoveries": "German-language discoveries",
+    "germanDiscoveriesDesc": "Historical German-language books from European libraries."
+  }
+}

@@ -8,7 +8,7 @@ const SHELF: readonly { view: View; object: MediaObjectName; label: string }[] =
   { view: 'movies', object: 'film', label: 'videothek' },
   { view: 'audio', object: 'audio', label: 'audiothek' },
   { view: 'recroom', object: 'game', label: 'recRoom' },
-  { view: 'scriptorium', object: 'books', label: 'scriptorium' },
+  { view: 'books', object: 'books', label: 'books' },
   { view: 'image', object: 'image', label: 'imagesHub' },
   { view: 'webArchive', object: 'web', label: 'webArchive' },
 ];

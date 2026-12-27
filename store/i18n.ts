@@ -82,6 +82,7 @@ const NAMESPACES = [
   'imagesHub',
   'videothek',
   'audiothek',
+  'books',
   'scriptorium',
   'favorites',
   'uploaderProfileCard',

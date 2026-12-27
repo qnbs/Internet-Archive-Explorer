@@ -7,6 +7,7 @@
   "uploaderHub": "Uploader Hub",
   "collections": "Collections",
   "newCollection": "New collection",
+  "books": "Books",
   "scriptorium": "Scriptorium",
   "videothek": "Films",
   "audiothek": "Audio",
@@ -31,7 +32,8 @@
     "audiothek": "Audio",
     "recRoom": "Games",
     "library": "Library",
-    "scriptorium": "Books",
+    "books": "Books",
+    "scriptorium": "Scriptorium",
     "imagesHub": "Images",
     "webArchive": "Web"
   }

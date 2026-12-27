@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { IconName } from '@/components/icons/iconPaths';
 
 export type View =
   | 'explore'
@@ -7,6 +8,7 @@ export type View =
   | 'myArchive'
   | 'uploaderHub'
   | 'uploaderDetail'
+  | 'books'
   | 'scriptorium'
   | 'movies'
   | 'audio'
@@ -44,4 +46,22 @@ export interface Command {
   icon?: React.ReactNode;
   action: () => void;
   keywords?: string;
+}
+
+export type CommandTranslateFn = (
+  key: string,
+  replacements?: Record<string, string | number>,
+) => string;
+
+export type CommandIconComponent = React.ComponentType<{ className?: string }>;
+
+export interface NavCommandSpec {
+  id: string;
+  labelKey: string;
+  descKey: string;
+  icon?: CommandIconComponent;
+  areaIcon?: IconName;
+  view?: View;
+  externalUrl?: string;
+  keywords: string;
 }

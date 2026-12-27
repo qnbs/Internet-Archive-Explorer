@@ -9,6 +9,7 @@ const KNOWN_VIEWS = new Set<View>([
   'myArchive',
   'uploaderHub',
   'uploaderDetail',
+  'books',
   'scriptorium',
   'movies',
   'audio',

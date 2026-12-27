@@ -18,6 +18,7 @@ const PAGES: [string, string][] = [
   ['Help', './?view=help'],
   ['Uploader Hub', './?view=uploaderHub'],
   ['For You', './?view=forYou'],
+  ['Books', './?view=books'],
   ['Scriptorium', './?view=scriptorium'],
   ['Web Archive', './?view=webArchive'],
   ['AI Archive', './?view=aiArchive'],

@@ -2,7 +2,6 @@ import { useAtom, useAtomValue } from 'jotai';
 import React, { useMemo } from 'react';
 import {
   AudioIcon,
-  BookIcon,
   BrainIcon,
   CheckIcon,
   CompassIcon,
@@ -16,12 +15,12 @@ import {
   SettingsIcon,
   StarIcon,
   SunIcon,
-  WebIcon,
 } from '@/components/Icons';
+import { Icon } from '@/components/icons/Icon';
 import { languageAtom } from '@/store/i18n';
 import { deferredPromptAtom, isAppInstalledAtom } from '@/store/pwa';
 import { resolvedThemeAtom, themeAtom } from '@/store/settings';
-import type { Command, View } from '@/types';
+import type { Command, CommandTranslateFn, NavCommandSpec, View } from '@/types';
 import { useLanguage } from './useLanguage';
 
 interface CommandActions {
@@ -29,6 +28,136 @@ interface CommandActions {
   globalSearch: (query: string) => void;
   onClosePalette: () => void;
 }
+
+const ICON_CLASS = 'w-5 h-5 text-gray-400';
+
+const NAV_COMMAND_SPECS: readonly NavCommandSpec[] = [
+  {
+    id: 'nav-explore',
+    labelKey: 'sideMenu:explore',
+    descKey: 'commandPalette:nav.exploreDesc',
+    icon: CompassIcon,
+    view: 'explore',
+    keywords: 'home main discover search',
+  },
+  {
+    id: 'nav-library',
+    labelKey: 'sideMenu:library',
+    descKey: 'commandPalette:nav.libraryDesc',
+    icon: StarIcon,
+    view: 'library',
+    keywords: 'saved bookmarks favorites',
+  },
+  {
+    id: 'nav-books',
+    labelKey: 'sideMenu:books',
+    descKey: 'commandPalette:nav.booksDesc',
+    areaIcon: 'books',
+    view: 'books',
+    keywords: 'books texts literature reading bücher lesen',
+  },
+  {
+    id: 'nav-scriptorium',
+    labelKey: 'sideMenu:scriptorium',
+    descKey: 'commandPalette:nav.scriptoriumDesc',
+    areaIcon: 'scriptorium',
+    view: 'scriptorium',
+    keywords: 'scriptorium workspace worksets notes research',
+  },
+  {
+    id: 'nav-videothek',
+    labelKey: 'sideMenu:videothek',
+    descKey: 'commandPalette:nav.videothekDesc',
+    icon: MovieIcon,
+    view: 'movies',
+    keywords: 'video film',
+  },
+  {
+    id: 'nav-audiothek',
+    labelKey: 'sideMenu:audiothek',
+    descKey: 'commandPalette:nav.audiothekDesc',
+    icon: AudioIcon,
+    view: 'audio',
+    keywords: 'music sound',
+  },
+  {
+    id: 'nav-images',
+    labelKey: 'sideMenu:imagesHub',
+    descKey: 'commandPalette:nav.imagesDesc',
+    icon: ImageIcon,
+    view: 'image',
+    keywords: 'pictures photos',
+  },
+  {
+    id: 'nav-recroom',
+    labelKey: 'sideMenu:recRoom',
+    descKey: 'commandPalette:nav.recroomDesc',
+    icon: JoystickIcon,
+    view: 'recroom',
+    keywords: 'games software dos',
+  },
+  {
+    id: 'nav-ai-archive',
+    labelKey: 'sideMenu:aiArchive',
+    descKey: 'commandPalette:nav.aiArchiveDesc',
+    icon: BrainIcon,
+    view: 'aiArchive',
+    keywords: 'ai artificial intelligence generations',
+  },
+  {
+    id: 'nav-webarchive',
+    labelKey: 'sideMenu:webArchive',
+    descKey: 'commandPalette:nav.webArchiveDesc',
+    areaIcon: 'web',
+    externalUrl: 'https://web.archive.org/',
+    keywords: 'wayback machine websites history',
+  },
+  {
+    id: 'nav-settings',
+    labelKey: 'sideMenu:settings',
+    descKey: 'commandPalette:nav.settingsDesc',
+    icon: SettingsIcon,
+    view: 'settings',
+    keywords: 'options config',
+  },
+  {
+    id: 'nav-help',
+    labelKey: 'sideMenu:help',
+    descKey: 'commandPalette:nav.helpDesc',
+    icon: HelpIcon,
+    view: 'help',
+    keywords: 'faq support',
+  },
+];
+
+const renderNavIcon = (spec: NavCommandSpec): React.ReactNode => {
+  if (spec.areaIcon) {
+    return React.createElement(Icon, { name: spec.areaIcon, className: ICON_CLASS });
+  }
+  return spec.icon ? React.createElement(spec.icon, { className: ICON_CLASS }) : undefined;
+};
+
+const buildNavigationCommands = (
+  t: CommandTranslateFn,
+  navigateTo: (view: View) => void,
+): Command[] => {
+  const section = t('commandPalette:sections.navigation');
+  return NAV_COMMAND_SPECS.map((spec) => ({
+    id: spec.id,
+    section,
+    label: t(spec.labelKey),
+    description: t(spec.descKey),
+    icon: renderNavIcon(spec),
+    action: () => {
+      if (spec.externalUrl) {
+        window.open(spec.externalUrl, '_blank', 'noopener,noreferrer');
+      } else if (spec.view) {
+        navigateTo(spec.view);
+      }
+    },
+    keywords: spec.keywords,
+  }));
+};
 
 export const useCommands = (actions: CommandActions): Command[] => {
   const { t } = useLanguage();
@@ -39,109 +168,7 @@ export const useCommands = (actions: CommandActions): Command[] => {
   const isAppInstalled = useAtomValue(isAppInstalledAtom);
 
   const commands = useMemo(() => {
-    const iconClass = 'w-5 h-5 text-gray-400';
-
-    const navigationCommands: Command[] = [
-      {
-        id: 'nav-explore',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:explore'),
-        description: t('commandPalette:nav.exploreDesc'),
-        icon: React.createElement(CompassIcon, { className: iconClass }),
-        action: () => actions.navigateTo('explore'),
-        keywords: 'home main discover search',
-      },
-      {
-        id: 'nav-library',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:library'),
-        description: t('commandPalette:nav.libraryDesc'),
-        icon: React.createElement(StarIcon, { className: iconClass }),
-        action: () => actions.navigateTo('library'),
-        keywords: 'saved bookmarks favorites',
-      },
-      {
-        id: 'nav-scriptorium',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:scriptorium'),
-        description: t('commandPalette:nav.scriptoriumDesc'),
-        icon: React.createElement(BookIcon, { className: iconClass }),
-        action: () => actions.navigateTo('scriptorium'),
-        keywords: 'books texts documents',
-      },
-      {
-        id: 'nav-videothek',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:videothek'),
-        description: t('commandPalette:nav.videothekDesc'),
-        icon: React.createElement(MovieIcon, { className: iconClass }),
-        action: () => actions.navigateTo('movies'),
-        keywords: 'video film',
-      },
-      {
-        id: 'nav-audiothek',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:audiothek'),
-        description: t('commandPalette:nav.audiothekDesc'),
-        icon: React.createElement(AudioIcon, { className: iconClass }),
-        action: () => actions.navigateTo('audio'),
-        keywords: 'music sound',
-      },
-      {
-        id: 'nav-images',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:imagesHub'),
-        description: t('commandPalette:nav.imagesDesc'),
-        icon: React.createElement(ImageIcon, { className: iconClass }),
-        action: () => actions.navigateTo('image'),
-        keywords: 'pictures photos',
-      },
-      {
-        id: 'nav-recroom',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:recRoom'),
-        description: t('commandPalette:nav.recroomDesc'),
-        icon: React.createElement(JoystickIcon, { className: iconClass }),
-        action: () => actions.navigateTo('recroom'),
-        keywords: 'games software dos',
-      },
-      {
-        id: 'nav-ai-archive',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:aiArchive'),
-        description: t('commandPalette:nav.aiArchiveDesc'),
-        icon: React.createElement(BrainIcon, { className: iconClass }),
-        action: () => actions.navigateTo('aiArchive'),
-        keywords: 'ai artificial intelligence generations',
-      },
-      {
-        id: 'nav-webarchive',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:webArchive'),
-        description: t('commandPalette:nav.webArchiveDesc'),
-        icon: React.createElement(WebIcon, { className: iconClass }),
-        action: () => window.open('https://web.archive.org/', '_blank'),
-        keywords: 'wayback machine websites history',
-      },
-      {
-        id: 'nav-settings',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:settings'),
-        description: t('commandPalette:nav.settingsDesc'),
-        icon: React.createElement(SettingsIcon, { className: iconClass }),
-        action: () => actions.navigateTo('settings'),
-        keywords: 'options config',
-      },
-      {
-        id: 'nav-help',
-        section: t('commandPalette:sections.navigation'),
-        label: t('sideMenu:help'),
-        description: t('commandPalette:nav.helpDesc'),
-        icon: React.createElement(HelpIcon, { className: iconClass }),
-        action: () => actions.navigateTo('help'),
-        keywords: 'faq support',
-      },
-    ];
+    const navigationCommands = buildNavigationCommands(t, actions.navigateTo);
 
     const actionCommands: Command[] = [
       {
@@ -151,8 +178,8 @@ export const useCommands = (actions: CommandActions): Command[] => {
         description: t('commandPalette:actions.toggleThemeDesc'),
         icon:
           resolvedTheme === 'dark'
-            ? React.createElement(SunIcon, { className: iconClass })
-            : React.createElement(MoonIcon, { className: iconClass }),
+            ? React.createElement(SunIcon, { className: ICON_CLASS })
+            : React.createElement(MoonIcon, { className: ICON_CLASS }),
         action: () => setTheme(resolvedTheme === 'light' ? 'dark' : 'light'),
         keywords: 'dark light mode appearance',
       },
@@ -161,7 +188,7 @@ export const useCommands = (actions: CommandActions): Command[] => {
         section: t('commandPalette:sections.actions'),
         label: t('commandPalette:actions.toggleLanguage'),
         description: t('commandPalette:actions.toggleLanguageDesc'),
-        icon: React.createElement(LanguageIcon, { className: iconClass }),
+        icon: React.createElement(LanguageIcon, { className: ICON_CLASS }),
         action: () => setLanguage(language === 'en' ? 'de' : 'en'),
         keywords: 'german english sprache',
       },
@@ -174,7 +201,7 @@ export const useCommands = (actions: CommandActions): Command[] => {
         section: t('commandPalette:sections.app'),
         label: t('settings:data.installedButton'),
         description: t('commandPalette:actions.appInstalledDesc'),
-        icon: React.createElement(CheckIcon, { className: iconClass }),
+        icon: React.createElement(CheckIcon, { className: ICON_CLASS }),
         action: () => {
           /* no-op */
         },
@@ -186,7 +213,7 @@ export const useCommands = (actions: CommandActions): Command[] => {
         section: t('commandPalette:sections.app'),
         label: t('settings:data.installButton'),
         description: t('commandPalette:actions.installAppDesc'),
-        icon: React.createElement(DownloadIcon, { className: iconClass }),
+        icon: React.createElement(DownloadIcon, { className: ICON_CLASS }),
         action: () => {
           deferredPrompt.prompt();
           setDeferredPrompt(null);
