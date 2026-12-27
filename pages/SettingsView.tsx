@@ -20,6 +20,9 @@ import { ThemeSelector } from '@/components/settings/ThemeSelector';
 import { FIELD } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
+import { invalidateAiSession } from '@/services/ai/credentials';
+import { disconnect as disconnectOpenRouter } from '@/services/ai/openrouter/connection';
+import { discardOpenRouterAttempt } from '@/services/ai/openrouter/signIn';
 import { exportAllData, importData } from '@/services/dataService';
 import type { AccentColor, AppSettings, ConfirmationOptions, Language, View } from '@/types';
 import { ACCENT_COLORS } from '@/utils/accentColors';
@@ -732,7 +735,10 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
       handler: createDataResetHandler(
         t('sideMenu:scriptorium'),
         'settings:data.clearScriptoriumDesc',
-        clearScriptorium,
+        () => {
+          invalidateAiSession();
+          clearScriptorium();
+        },
       ),
     },
     {
@@ -741,7 +747,10 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
       handler: createDataResetHandler(
         t('sideMenu:aiArchive'),
         'settings:data.clearAIArchiveDesc',
-        clearAIArchive,
+        () => {
+          invalidateAiSession();
+          clearAIArchive();
+        },
       ),
     },
     {
@@ -759,7 +768,11 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
       handler: createDataResetHandler(
         t('settings:data.resetAll'),
         'settings:data.resetAllDesc',
-        resetSettings,
+        () => {
+          disconnectOpenRouter();
+          discardOpenRouterAttempt();
+          resetSettings();
+        },
       ),
     },
   ];
