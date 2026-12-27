@@ -24,7 +24,7 @@ so:som sq:sqi:alb sr:srp ss:ssw st:sot su:sun sv:swe sw:swa
 ta:tam te:tel tg:tgk th:tha ti:tir tk:tuk tl:tgl tn:tsn to:ton tr:tur ts:tso tt:tat tw:twi ty:tah
 ug:uig uk:ukr ur:urd uz:uzb ve:ven vi:vie vo:vol wa:wln wo:wol xh:xho yi:yid yo:yor za:zha zh:zho:chi zu:zul
 ang arc ast bar brx ceb ckb cop csb dsb egy enm fil fro gmh goh grc gsw haw hsb
-lad lmo mai nds new non ota pap pms sco sic szl vec yue mul und zxx
+lad lmo mai nds new non ota pap pms sco sic syc szl vec yue mul und zxx
 `;
 
 const legacy = new Map([
@@ -133,6 +133,7 @@ const variants = new Map([
   ['tr', ['Turkish', 'Türkçe']],
   ['tl', ['Tagalog']],
   ['bh', ['Bihari languages']],
+  ['syc', ['Classical Syriac', 'Syriac']],
 ]);
 
 const overrides = new Map([
@@ -143,6 +144,11 @@ const overrides = new Map([
   ['zxx', ['No linguistic content', 'Ohne sprachlichen Inhalt']],
   ['tl', ['Tagalog', 'Tagalog']],
   ['bh', ['Bihari languages', 'Bihari-Sprachen']],
+  ['gsw', ['Swiss German', 'Schweizerdeutsch']],
+  ['nds', ['Low German', 'Niederdeutsch']],
+  ['grc', ['Ancient Greek', 'Altgriechisch']],
+  ['syc', ['Classical Syriac', 'Klassisches Syrisch']],
+  ['ota', ['Ottoman Turkish', 'Osmanisches Türkisch']],
 ]);
 
 export type LanguageIdentifier = string;
@@ -159,12 +165,18 @@ export const foldLanguage = (s: LanguageIdentifier): string =>
     .replace(/ß/g, 'ss')
     .trim();
 
+const displayNamesCache = new Map<string, Intl.DisplayNames | undefined>();
+
 function names(locale: DisplayLocale) {
+  if (displayNamesCache.has(locale)) return displayNamesCache.get(locale);
+  let instance: Intl.DisplayNames | undefined;
   try {
-    return new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' });
+    instance = new Intl.DisplayNames([locale], { type: 'language', fallback: 'none' });
   } catch {
-    return undefined;
+    instance = undefined;
   }
+  displayNamesCache.set(locale, instance);
+  return instance;
 }
 
 function lookup(display: Intl.DisplayNames | undefined, code: LanguageIdentifier): string {

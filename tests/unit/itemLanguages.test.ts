@@ -36,6 +36,10 @@ describe('language metadata across views', () => {
     expect(nameOfLanguage('ii', 'de')).toBe('Sichuan-Yi');
     expect(nameOfLanguage('yi', 'en')).toBe('Yiddish');
     expect(nameOfLanguage('ger', 'en')).toBe('German');
+    expect(nameOfLanguage('gsw', 'de')).toBe('Schweizerdeutsch');
+    expect(nameOfLanguage('syc', 'en')).toBe('Classical Syriac');
+    expect(hasItemLanguage('Classical Syriac', 'syc')).toBe(true);
+    expect(languageClause('syc')).toContain('"Classical Syriac"');
     expect(nameOfLanguage('Unknown local dialect', 'de')).toBe('Unknown local dialect');
     expect(languageClause('de')).toBe(languageClause('German'));
     expect(languageClause('Swiss custom')).toBe('language:("Swiss custom")');
@@ -58,7 +62,7 @@ describe('language metadata across views', () => {
   it('supports scripts, autonyms and identifiers without changing the app language', () => {
     const choices = languageOptions('de');
     const topCode = (query: string) => matchChoices(choices, query, true)[0]?.code;
-    expect(choices.length).toBe(221);
+    expect(choices.length).toBe(222);
     const expected: Array<[string, string]> = [
       ['العربية', 'ar'],
       ['日本語', 'ja'],
@@ -71,6 +75,8 @@ describe('language metadata across views', () => {
       ['ger', 'de'],
       ['gsw', 'gsw'],
       ['nds', 'nds'],
+      ['syc', 'syc'],
+      ['Classical Syriac', 'syc'],
     ];
     for (const [query, code] of expected) {
       expect(topCode(query)).toBe(code);

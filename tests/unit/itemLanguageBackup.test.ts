@@ -18,6 +18,10 @@ it('preserves multilingual items independently of UI settings and accepts old ba
     language,
   );
   expect(libraryItemSchema.parse({ ...saved, language: {} }).language).toBeUndefined();
+  expect(
+    libraryItemSchema.parse({ ...saved, language: ['German', 42, 'x'.repeat(600), '日本語'] })
+      .language,
+  ).toEqual(['German', '日本語']);
 });
 
 it('preserves valid language strings inside mixed or malformed Archive.org arrays', () => {

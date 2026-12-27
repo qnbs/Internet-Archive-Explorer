@@ -92,6 +92,11 @@ const LanguageFact: React.FC<{ values: string[] }> = ({ values }) => {
   );
 };
 
+const resolveSpokenLanguages = (metadataLanguage: unknown, summaryLanguage: unknown): string[] => {
+  const fromMetadata = itemLanguageValues(metadataLanguage);
+  return fromMetadata.length > 0 ? fromMetadata : itemLanguageValues(summaryLanguage);
+};
+
 /** The index card of a find. */
 export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploaderSelect }) => {
   const { t, language } = useLanguage();
@@ -101,7 +106,7 @@ export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploade
   const { creator, uploader, publicdate, licenseurl, language: languages } = metadata.metadata;
   const creators = toList(creator);
   const year = yearOfWork(metadata.metadata);
-  const spoken = itemLanguageValues(languages ?? item.language);
+  const spoken = resolveSpokenLanguages(languages, item.language);
   const added = new Date(publicdate);
 
   return (
