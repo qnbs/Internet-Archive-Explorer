@@ -126,11 +126,16 @@ describe('BookLending UI and useItemDetail restricted AI guard (#143)', () => {
     expect(getItemPlainText).not.toHaveBeenCalled();
   });
 
-  it('falls back to description tab for partial stored settings and surfaces failed forced refresh without stale fallback', async () => {
+  it('falls back to description tab for partial stored settings, surfaces failed forced refresh, and clears the error on retry', async () => {
+    const unlockedMetadata: ArchiveMetadata = {
+      ...baseMetadata,
+      metadata: { ...baseMetadata.metadata, 'access-restricted-item': 'false' },
+    };
     vi.mocked(getItemMetadata).mockReset();
     vi.mocked(getItemMetadata)
       .mockResolvedValueOnce(baseMetadata)
-      .mockRejectedValueOnce(new Error('offline'));
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(unlockedMetadata);
 
     const store = createStore();
     store.set(settingsAtom, { enableAiFeatures: true } as typeof defaultSettings);
@@ -152,5 +157,14 @@ describe('BookLending UI and useItemDetail restricted AI guard (#143)', () => {
     expect(getItemMetadata).toHaveBeenCalledTimes(2);
     expect(getItemMetadata).toHaveBeenLastCalledWith(baseBook.identifier, { forceRefresh: true });
     expect(result.current.error).toBeTruthy();
+
+    await act(async () => {
+      await result.current.fetchMetadata();
+    });
+
+    expect(getItemMetadata).toHaveBeenCalledTimes(3);
+    expect(getItemMetadata).toHaveBeenLastCalledWith(baseBook.identifier, { forceRefresh: true });
+    expect(result.current.error).toBeNull();
+    expect(result.current.isRestricted).toBe(false);
   });
 });

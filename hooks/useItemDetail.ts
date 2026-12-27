@@ -85,7 +85,7 @@ const useDetailMediaPlayback = (
   return { isPlaying, playableMedia, mediaRef, handlePlayPause, mediaEventListeners };
 };
 
-const useMetadataRefresh = (identifier: string) => {
+const useMetadataRefresh = (identifier: string, refetchMetadata: () => Promise<unknown>) => {
   const queryClient = useQueryClient();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorState, setErrorState] = useState<{ id: string; error: unknown }>({
@@ -108,7 +108,13 @@ const useMetadataRefresh = (identifier: string) => {
   }, [identifier, queryClient]);
 
   const refreshError = errorState.id === identifier ? errorState.error : null;
-  return { isRefreshing, refreshError, refreshMetadata };
+
+  const fetchMetadata = useCallback(() => {
+    setErrorState({ id: identifier, error: null });
+    return refreshError ? refreshMetadata() : refetchMetadata();
+  }, [identifier, refreshError, refreshMetadata, refetchMetadata]);
+
+  return { isRefreshing, refreshError, refreshMetadata, fetchMetadata };
 };
 
 export const useItemDetail = (item: ArchiveItemSummary) => {
@@ -125,14 +131,17 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     isLoading,
     isFetching,
     error: metaError,
-    refetch: fetchMetadata,
+    refetch: refetchMetadata,
   } = useQuery({
     queryKey: ['metadata', item.identifier],
     queryFn: ({ signal }) => getItemMetadata(item.identifier, { signal }),
   });
 
   const isRestricted = isItemRestricted(item, metadata ?? null);
-  const { isRefreshing, refreshError, refreshMetadata } = useMetadataRefresh(item.identifier);
+  const { isRefreshing, refreshError, refreshMetadata, fetchMetadata } = useMetadataRefresh(
+    item.identifier,
+    refetchMetadata,
+  );
 
   // Plain text query — lazy: only fetched after metadata confirms the text is not restricted
   const {
