@@ -1,5 +1,5 @@
-import React from 'react';
-import { CloseIcon } from '@/components/Icons';
+import { X } from 'lucide-react';
+import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { WorksetDocument } from '@/types';
 
@@ -17,36 +17,45 @@ export const DocumentListItem: React.FC<DocumentListItemProps> = ({
   onRemove,
 }) => {
   const { t } = useLanguage();
+  const creatorText = Array.isArray(document.creator)
+    ? document.creator.join(', ')
+    : document.creator;
+
+  const containerClass = isSelected
+    ? 'border-board bg-label text-label-ink shadow-[inset_0_-3px_0_rgb(var(--stripe))]'
+    : 'border-edge bg-page text-ink hover:border-board';
 
   return (
     <div
-      onClick={onSelect}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect()}
-      aria-pressed={isSelected}
-      aria-label={`Select document: ${document.title}`}
-      className={`flex justify-between items-center p-3 rounded-md cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500 ${isSelected ? 'bg-accent-500/20' : 'hover:bg-gray-100 dark:hover:bg-gray-700/50'}`}
+      className={`flex items-center gap-1 rounded-md border-2 p-1 transition-colors ${containerClass}`}
     >
-      <div className="truncate pr-2">
-        <p
-          className={`font-semibold truncate ${isSelected ? 'text-accent-700 dark:text-accent-300' : 'text-gray-800 dark:text-gray-200'}`}
-        >
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={isSelected}
+        aria-label={t('scriptorium:selectDocumentLabel', { title: document.title })}
+        className="min-h-11 min-w-0 flex-1 rounded px-2 py-1.5 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+      >
+        <p className="font-semibold leading-snug [overflow-wrap:anywhere] line-clamp-2">
           {document.title}
         </p>
-        <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
-          {document.creator?.toString()}
-        </p>
-      </div>
+        {creatorText && (
+          <p className={`truncate text-xs ${isSelected ? 'text-label-ink/80' : 'text-soft'}`}>
+            {creatorText}
+          </p>
+        )}
+      </button>
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onRemove();
-        }}
-        className="flex-shrink-0 p-1 text-gray-600 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 rounded-full hover:bg-red-500/10 transition-colors"
+        type="button"
+        onClick={onRemove}
+        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board ${
+          isSelected
+            ? 'text-label-ink hover:bg-black/10'
+            : 'text-soft hover:bg-raised hover:text-ink'
+        }`}
         aria-label={`${t('common:remove')} ${document.title}`}
       >
-        <CloseIcon className="w-4 h-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

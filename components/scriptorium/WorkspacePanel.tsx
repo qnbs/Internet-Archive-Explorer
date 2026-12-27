@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ArrowLeftIcon, PlusIcon } from '@/components/Icons';
+import { ArrowLeft, Plus } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useWorksets } from '@/hooks/useWorksets';
 import type { Workset, WorksetDocument } from '@/types';
@@ -25,31 +26,35 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   return (
-    <div className="relative h-full overflow-hidden lg:flex lg:gap-6">
-      {/* Document List Panel */}
+    <div className="relative h-full overflow-hidden lg:flex lg:gap-4">
       <div
-        className={`h-full min-w-0 flex-col bg-raised rounded-lg p-4 overflow-hidden lg:flex lg:w-1/4 ${selectedDocument ? 'hidden' : 'flex'}`}
+        className={`h-full min-w-0 flex-col overflow-hidden rounded-[10px] border-2 border-edge bg-raised p-4 lg:flex lg:w-72 lg:shrink-0 ${selectedDocument ? 'hidden' : 'flex'}`}
       >
-        <header className="flex-shrink-0">
+        <header className="shrink-0 space-y-3 border-b border-line pb-3">
           <button
+            type="button"
             onClick={onBack}
-            className="flex items-center space-x-2 min-h-11 text-sm text-link hover:underline mb-4"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{t('scriptorium:backToHub')}</span>
           </button>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold text-ink truncate pr-2">{workset.name}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="min-w-0 font-display text-xl font-bold text-ink [overflow-wrap:anywhere]">
+              {workset.name}
+            </h1>
             <button
+              type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-page hover:bg-raised rounded-md text-link flex-shrink-0"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge bg-page text-ink hover:border-board focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
               aria-label={t('scriptorium:addDocument')}
             >
-              <PlusIcon className="w-5 h-5" />
+              <Plus className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </header>
-        <div className="flex-grow overflow-y-auto space-y-2 pr-1">
+
+        <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
           {workset.documents.length > 0 ? (
             workset.documents.map((doc) => (
               <DocumentListItem
@@ -66,13 +71,13 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
               />
             ))
           ) : (
-            <p className="text-center text-soft text-sm p-4">{t('scriptorium:noDocuments')}</p>
+            <p className="p-3 text-center text-sm text-soft">{t('scriptorium:noDocuments')}</p>
           )}
         </div>
       </div>
-      {/* Document Reader Panel */}
+
       <div
-        className={`h-full min-w-0 flex-col bg-raised rounded-lg overflow-hidden lg:flex lg:flex-1 ${selectedDocument ? 'flex' : 'hidden'}`}
+        className={`h-full min-w-0 flex-col overflow-hidden rounded-[10px] border-2 border-edge bg-raised lg:flex lg:flex-1 ${selectedDocument ? 'flex' : 'hidden'}`}
       >
         {selectedDocument ? (
           <DocumentReader
@@ -81,11 +86,12 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
             onBack={() => onSelectDocument(null)}
           />
         ) : (
-          <div className="hidden lg:flex items-center justify-center h-full">
-            <p className="text-soft">{t('scriptorium:selectDocument')}</p>
+          <div className="hidden h-full items-center justify-center p-6 text-center lg:flex">
+            <p className="max-w-[44ch] text-soft">{t('scriptorium:selectDocument')}</p>
           </div>
         )}
       </div>
+
       {isAddModalOpen && (
         <AddDocumentModal
           workset={workset}

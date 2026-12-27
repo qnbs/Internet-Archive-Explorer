@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Connect a manual OpenRouter key in AI settings, verify access, and explicitly select an eligible free model. The AI Archive records the selected and reported model when available (#127).
 - Sign in with an OpenRouter account and return to the previous app view. The authorized access key is checked separately and stays in memory (#119).
 
+### Changed
+
+- Bring the **Scriptorium** workspace (`ScriptoriumHub`, `WorksetListItem`, `WorkspacePanel`, `DocumentListItem`, `AddDocumentModal`, `DocumentReader`, `DocumentSearchBar`, `AnalysisToolbar`, and `AskAIModal`) onto the cassette design tokens across light, dark, and sepia themes, switch all German copy to informal “Du”, localize workset deletion confirmation, remove nested interactive buttons and hover-only touch actions, and route document search through a TanStack Query hook (#117).
+
 ### Fixed
 
 - Harden the persistent Audio Player and media file selection: preserve nested subfolder paths in audio/video URLs, queue ordered multi-track albums, isolate stale async requests and `AbortError` track switches, make the timeline slider and touch playlist controls accessible across light, dark, and sepia themes, and align the player bar with the sidebar and mobile bottom bar (#118).

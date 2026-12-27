@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRightIcon, PencilAltIcon, TrashIcon } from '@/components/Icons';
+import { ChevronRight, Pencil, Trash2 } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { FIELD } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { Workset } from '@/types';
 
@@ -22,21 +24,28 @@ export const WorksetListItem: React.FC<WorksetListItemProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    setName(workset.name);
+  }, [workset.name]);
+
+  useEffect(() => {
     if (isEditing) {
       inputRef.current?.focus();
       inputRef.current?.select();
     }
   }, [isEditing]);
 
-  const handleRename = () => {
-    if (name.trim() && name.trim() !== workset.name) {
-      onRename({ id: workset.id, newName: name.trim() });
+  const commitRename = () => {
+    const trimmed = name.trim();
+    if (trimmed && trimmed !== workset.name) {
+      onRename({ id: workset.id, newName: trimmed });
+    } else {
+      setName(workset.name);
     }
     setIsEditing(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') handleRename();
+    if (e.key === 'Enter') commitRename();
     if (e.key === 'Escape') {
       setName(workset.name);
       setIsEditing(false);
@@ -44,56 +53,59 @@ export const WorksetListItem: React.FC<WorksetListItemProps> = ({
   };
 
   return (
-    <div
-      onClick={() => !isEditing && onSelect(workset)}
-      className="flex justify-between items-center p-4 bg-gray-800 hover:bg-gray-700/70 rounded-lg cursor-pointer transition-colors group"
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && !isEditing && onSelect(workset)}
-      aria-label={`Open workset ${workset.name}`}
-    >
-      <div>
-        {isEditing ? (
+    <div className="flex items-center gap-2 rounded-[10px] border-2 border-edge bg-raised p-2 text-ink transition-colors hover:border-board">
+      {isEditing ? (
+        <div className="min-w-0 flex-1 px-2 py-1">
           <input
             ref={inputRef}
+            type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            onBlur={handleRename}
+            onBlur={commitRename}
             onKeyDown={handleKeyDown}
-            className="bg-gray-900 text-white rounded px-2 py-1"
-            onClick={(e) => e.stopPropagation()}
+            aria-label={t('scriptorium:renameWorkset')}
+            className={FIELD}
           />
-        ) : (
-          <p className="font-bold text-white group-hover:text-cyan-400 transition-colors">
-            {workset.name}
-          </p>
-        )}
-        <p className="text-sm text-gray-400">
-          {t('scriptorium:documentCount', { count: workset.documents.length })}
-        </p>
-      </div>
-      <div className="flex items-center space-x-1">
+        </div>
+      ) : (
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsEditing(true);
-          }}
-          className="p-2 text-gray-500 hover:text-cyan-400 rounded-full hover:bg-cyan-500/10 transition-colors opacity-0 group-hover:opacity-100"
-          aria-label={t('scriptorium:renameWorkset')}
+          type="button"
+          onClick={() => onSelect(workset)}
+          aria-label={t('scriptorium:openWorkset', { name: workset.name })}
+          className="group flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
         >
-          <PencilAltIcon className="w-5 h-5" />
+          <div className="min-w-0">
+            <p className="font-bold text-ink [overflow-wrap:anywhere] group-hover:text-link">
+              {workset.name}
+            </p>
+            <p className="text-sm text-soft">
+              {t('scriptorium:documentCount', { count: workset.documents.length })}
+            </p>
+          </div>
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-soft transition-colors group-hover:text-link"
+            aria-hidden="true"
+          />
+        </button>
+      )}
+
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setIsEditing(true)}
+          aria-label={`${t('scriptorium:renameWorkset')}: ${workset.name}`}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+        >
+          <Pencil className="h-4 w-4" aria-hidden="true" />
         </button>
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(workset.id);
-          }}
-          className="p-2 text-gray-500 hover:text-red-400 rounded-full hover:bg-red-500/10 transition-colors opacity-0 group-hover:opacity-100"
-          aria-label={t('common:delete')}
+          type="button"
+          onClick={() => onDelete(workset.id)}
+          aria-label={`${t('common:delete')}: ${workset.name}`}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
         >
-          <TrashIcon className="w-5 h-5" />
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
-        <ArrowRightIcon className="w-5 h-5 text-gray-500 group-hover:text-cyan-400 transition-colors" />
       </div>
     </div>
   );
