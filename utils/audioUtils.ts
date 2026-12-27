@@ -54,10 +54,7 @@ const getAudioRank = (file: ArchiveFile): number => {
 
 const getTrackIdentity = (file: ArchiveFile): string => {
   const { directory, stem } = splitFilePath(file);
-  const dir = directory.toLowerCase();
-  const trackNum = parseTrackNumber(file);
-  if (Number.isFinite(trackNum)) return `${dir}#track:${trackNum}`;
-  return `${dir}/${stem}`;
+  return `${directory.toLowerCase()}/${stem}`;
 };
 
 const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {
@@ -65,7 +62,10 @@ const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {
   if (rankDiff !== 0) return rankDiff;
   const formatDiff = normalizeFormat(a).localeCompare(normalizeFormat(b));
   if (formatDiff !== 0) return formatDiff;
-  return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  const nameDiff = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  if (nameDiff !== 0) return nameDiff;
+  if (a.name === b.name) return 0;
+  return a.name < b.name ? -1 : 1;
 };
 
 const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>

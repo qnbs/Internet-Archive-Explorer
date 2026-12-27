@@ -158,6 +158,38 @@ describe('audioUtils and mediaUtils', () => {
     expect(reversed).toEqual(forward);
   });
 
+  it('preserves distinct flat-directory tracks sharing a track number and breaks case ties deterministically', () => {
+    const flatMultiDisc: ArchiveFile[] = [
+      {
+        name: 'CD1-01.mp3',
+        source: 'derivative',
+        format: 'VBR MP3',
+        track: '1',
+        title: 'Disc 1 Track 1',
+      },
+      {
+        name: 'CD2-01.mp3',
+        source: 'derivative',
+        format: 'VBR MP3',
+        track: '1',
+        title: 'Disc 2 Track 1',
+      },
+      { name: 'CD1-01_64kb.mp3', source: 'derivative', format: '64Kbps MP3', title: 'Disc 1 Low' },
+    ];
+    expect(findPlayableAudioFiles(flatMultiDisc, 'flat-box').map((t) => t.title)).toEqual([
+      'Disc 1 Track 1',
+      'Disc 2 Track 1',
+    ]);
+
+    const caseVariants: ArchiveFile[] = [
+      { name: '01.mp3', source: 'original', format: 'VBR MP3', title: 'lower' },
+      { name: '01.MP3', source: 'original', format: 'VBR MP3', title: 'UPPER' },
+    ];
+    expect(findPlayableAudioFiles(caseVariants, 'case-test')).toEqual(
+      findPlayableAudioFiles([...caseVariants].reverse(), 'case-test'),
+    );
+  });
+
   it('formats finite durations safely and rejects NaN, Infinity, and negatives', () => {
     expect(formatTime(Number.NaN)).toBe('00:00');
     expect(formatTime(Number.POSITIVE_INFINITY)).toBe('00:00');
