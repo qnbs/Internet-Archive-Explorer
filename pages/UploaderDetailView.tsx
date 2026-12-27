@@ -4,6 +4,7 @@ import { ChevronDownIcon, ChevronUpIcon } from '@/components/Icons';
 import { ResultsGrid } from '@/components/ResultsGrid';
 import { Spinner } from '@/components/Spinner';
 import { LanguageField } from '@/components/ui/ChoiceField';
+import { FIELD_LABEL } from '@/components/ui/formStyles';
 import { UploaderCollections } from '@/components/uploader/UploaderCollections';
 import { UploaderFavorites } from '@/components/uploader/UploaderFavorites';
 import { UploaderHeader } from '@/components/uploader/UploaderHeader';
@@ -85,7 +86,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
         return (
           <div className={tabContentWrapperClass}>
             <div className="mb-4 max-w-sm">
-              <label htmlFor={languageId} className="block text-sm font-bold text-ink">
+              <label htmlFor={languageId} className={FIELD_LABEL}>
                 {t('searchPopover:language')}
               </label>
               <LanguageField id={languageId} value={language} onPick={setLanguage} />

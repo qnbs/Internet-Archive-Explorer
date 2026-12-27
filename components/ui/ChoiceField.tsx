@@ -74,13 +74,22 @@ function findEnabledChoice(results: readonly Choice[], targetValue?: string): Ch
   return results.find((row) => row.value === targetValue && !row.disabled);
 }
 
+function resolveLabelledByText(labelledBy?: string): string {
+  if (!labelledBy) return '';
+  return labelledBy
+    .trim()
+    .split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+    .filter(Boolean)
+    .join(' ');
+}
+
 function resolveChoiceHeading(
   props: Props,
   button: HTMLButtonElement,
   fallbackTitle: string,
 ): string {
-  const labelledBy = props['aria-labelledby'];
-  const linked = labelledBy ? document.getElementById(labelledBy)?.textContent : undefined;
+  const linked = resolveLabelledByText(props['aria-labelledby']);
   const heading = props['aria-label'] || linked || button.labels?.[0]?.textContent;
   return heading?.trim() || fallbackTitle;
 }

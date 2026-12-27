@@ -3,7 +3,7 @@ import { useCallback, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { LanguageField } from '@/components/ui/ChoiceField';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { LibraryFilter, LibraryItem } from '@/types';
 import { hasItemLanguage } from '@/utils/itemLanguages';
@@ -29,7 +29,7 @@ const LibraryLanguageFilter: React.FC<{
   const languageId = useId();
   return (
     <div className="max-w-sm">
-      <label htmlFor={languageId} className="block text-sm font-bold text-ink">
+      <label htmlFor={languageId} className={FIELD_LABEL}>
         {t('searchPopover:language')}
       </label>
       <LanguageField id={languageId} value={value} onPick={onChange} />
@@ -93,12 +93,14 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
     selectButtonRef.current?.focus();
   };
 
-  const handleLanguageChange = useCallback((next?: string) => {
-    setLanguage((prev) => {
-      if (next !== prev) setPicked(null);
-      return next;
-    });
-  }, []);
+  const handleLanguageChange = useCallback(
+    (next?: string) => {
+      if (next === language) return;
+      setPicked(null);
+      setLanguage(next);
+    },
+    [language],
+  );
 
   const selectAllFound = () => setPicked(new Set(found.map(({ identifier }) => identifier)));
   const toggleSelecting = () => setPicked(isSelecting ? null : new Set());

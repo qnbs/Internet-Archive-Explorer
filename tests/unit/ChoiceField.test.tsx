@@ -68,7 +68,7 @@ it('cancels the inner menu alone and skips disabled values', async () => {
   expect(pick).not.toHaveBeenCalled();
 });
 
-it('supports Home/End navigation, custom archive values, and clearing the search input', async () => {
+it('supports custom archive values and clearing the search input', async () => {
   const user = userEvent.setup();
   const pick = vi.fn();
   render(
