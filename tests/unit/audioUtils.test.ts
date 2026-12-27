@@ -131,6 +131,33 @@ describe('audioUtils and mediaUtils', () => {
     expect(tracks.map((track) => track.title)).toEqual(['Track 1', 'Track 2']);
   });
 
+  it('keeps distinct tracks across mixed bitrate tiers and stays deterministic regardless of input order', () => {
+    const mixedTiers: ArchiveFile[] = [
+      { name: '02.mp3', source: 'derivative', format: '128Kbps MP3', track: '2', title: 'Second' },
+      {
+        name: '01.mp3',
+        source: 'derivative',
+        format: '320Kbps MP3',
+        track: '1',
+        title: 'First HQ',
+      },
+      {
+        name: '01_64kb.mp3',
+        source: 'derivative',
+        format: '64Kbps MP3',
+        track: '1',
+        title: 'First LQ',
+      },
+      { name: 'v1.2/03-bonus.mp3', source: 'original', format: '', track: '3', title: 'Bonus' },
+    ];
+
+    const forward = findPlayableAudioFiles(mixedTiers, 'mixed-tiers');
+    const reversed = findPlayableAudioFiles([...mixedTiers].reverse(), 'mixed-tiers');
+
+    expect(forward.map((track) => track.title)).toEqual(['First HQ', 'Second', 'Bonus']);
+    expect(reversed).toEqual(forward);
+  });
+
   it('formats finite durations safely and rejects NaN, Infinity, and negatives', () => {
     expect(formatTime(Number.NaN)).toBe('00:00');
     expect(formatTime(Number.POSITIVE_INFINITY)).toBe('00:00');

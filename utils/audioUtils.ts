@@ -14,49 +14,64 @@ const AUDIO_FORMAT_PRIORITY = [
   'flac',
 ] as const;
 const AUDIO_EXTENSIONS = ['.mp3', '.m4a', '.ogg', '.flac', '.wav'] as const;
+const BITRATE_SUFFIX_RE = /[_-]?(?:64|96|128|160|192|256|320)k(?:bps|b)?$/i;
 
 const normalizeFormat = (file: ArchiveFile): string =>
   typeof file.format === 'string' ? file.format.trim().toLowerCase() : '';
 
-const parseTrackNumber = (track?: string | number): number => {
-  if (track === undefined || track === null) return Number.POSITIVE_INFINITY;
-  const match = /^\s*(\d+)/.exec(String(track));
+const parseTrackNumber = (file: ArchiveFile): number => {
+  if (file.track === undefined || file.track === null) return Number.POSITIVE_INFINITY;
+  const match = /^\s*(\d+)/.exec(String(file.track));
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 };
 
-const getDirectoryPrefix = (name: string): string => {
-  const slashIndex = name.lastIndexOf('/');
-  return slashIndex === -1 ? '' : name.slice(0, slashIndex);
+const splitFilePath = (file: ArchiveFile) => {
+  const slashIndex = file.name.lastIndexOf('/');
+  const directory = slashIndex === -1 ? '' : file.name.slice(0, slashIndex);
+  const baseName = file.name.slice(slashIndex + 1);
+  const dotIndex = baseName.lastIndexOf('.');
+  const extension = dotIndex <= 0 ? '' : baseName.slice(dotIndex).toLowerCase();
+  const rawStem = dotIndex <= 0 ? baseName : baseName.slice(0, dotIndex);
+  const stem = rawStem.replace(BITRATE_SUFFIX_RE, '').trim().toLowerCase();
+  return { directory, extension, stem };
 };
 
-const getExtension = (name: string): string => {
-  const dotIndex = name.lastIndexOf('.');
-  return dotIndex === -1 ? '' : name.slice(dotIndex).toLowerCase();
-};
-
-const matchesAudioFormat = (file: ArchiveFile, target: string): boolean => {
+const matchesAudioFormat = (file: ArchiveFile, target: (typeof AUDIO_FORMAT_PRIORITY)[number]) => {
   const format = normalizeFormat(file);
   if (!format) return false;
   if (target === 'mp3' || target === 'mpeg4') return format.endsWith(target);
   return format.includes(target);
 };
 
-const toPlayableAudioFile = (
-  file: ArchiveFile,
-  itemIdentifier: string,
-): PlayableAudioFile | null => {
-  if (typeof file.name !== 'string') return null;
-  const url = archiveFileUrl(itemIdentifier, file.name, 'download');
-  if (!url) return null;
-  const title = typeof file.title === 'string' && file.title.trim() ? file.title.trim() : undefined;
-  const duration = file.length !== undefined ? String(file.length) : undefined;
-  return { url, name: file.name, title, duration };
+const getAudioRank = (file: ArchiveFile): number => {
+  for (let i = 0; i < AUDIO_FORMAT_PRIORITY.length; i += 1) {
+    if (matchesAudioFormat(file, AUDIO_FORMAT_PRIORITY[i])) return i;
+  }
+  const { extension } = splitFilePath(file);
+  const extIndex = AUDIO_EXTENSIONS.indexOf(extension as (typeof AUDIO_EXTENSIONS)[number]);
+  return extIndex !== -1 ? AUDIO_FORMAT_PRIORITY.length + extIndex : Number.POSITIVE_INFINITY;
+};
+
+const getTrackIdentity = (file: ArchiveFile): string => {
+  const { directory, stem } = splitFilePath(file);
+  const dir = directory.toLowerCase();
+  const trackNum = parseTrackNumber(file);
+  if (Number.isFinite(trackNum)) return `${dir}#track:${trackNum}`;
+  return `${dir}/${stem}`;
+};
+
+const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {
+  const rankDiff = getAudioRank(a) - getAudioRank(b);
+  if (rankDiff !== 0) return rankDiff;
+  const formatDiff = normalizeFormat(a).localeCompare(normalizeFormat(b));
+  if (formatDiff !== 0) return formatDiff;
+  return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 };
 
 const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>
   [...files].sort((a, b) => {
-    const dirDiff = getDirectoryPrefix(a.name).localeCompare(
-      getDirectoryPrefix(b.name),
+    const dirDiff = splitFilePath(a).directory.localeCompare(
+      splitFilePath(b).directory,
       undefined,
       {
         numeric: true,
@@ -65,80 +80,50 @@ const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>
     );
     if (dirDiff !== 0) return dirDiff;
 
-    const aTrack = parseTrackNumber(a.track);
-    const bTrack = parseTrackNumber(b.track);
+    const aTrack = parseTrackNumber(a);
+    const bTrack = parseTrackNumber(b);
     if (aTrack !== bTrack) return aTrack - bTrack;
 
     return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
   });
 
-const findGroupByFormat = (files: ArchiveFile[]): ArchiveFile[] => {
-  for (const target of AUDIO_FORMAT_PRIORITY) {
-    const matching = files.filter((file) => matchesAudioFormat(file, target));
-    if (matching.length === 0) continue;
-    if (target !== 'mp3' && target !== 'mpeg4') return matching;
-    const primaryFormat = normalizeFormat(matching[0]);
-    return matching.filter((file) => normalizeFormat(file) === primaryFormat);
-  }
-  return [];
-};
-
-const findGroupByExtension = (files: ArchiveFile[]): ArchiveFile[] => {
-  for (const extension of AUDIO_EXTENSIONS) {
-    const matching = files.filter((file) => file.name.toLowerCase().endsWith(extension));
-    if (matching.length > 0) return matching;
-  }
-  return [];
-};
-
-const mergeUnlabeledSameExtension = (
-  primary: ArchiveFile[],
-  validFiles: ArchiveFile[],
-): ArchiveFile[] => {
-  const extensions = new Set(primary.map((file) => getExtension(file.name)).filter(Boolean));
-  if (extensions.size === 0) return primary;
-  const existingNames = new Set(primary.map((file) => file.name));
-  const extras = validFiles.filter(
-    (file) =>
-      !existingNames.has(file.name) &&
-      !normalizeFormat(file) &&
-      extensions.has(getExtension(file.name)),
-  );
-  return extras.length > 0 ? [...primary, ...extras] : primary;
-};
-
-const selectPriorityGroup = (files: ArchiveFile[], itemIdentifier: string): ArchiveFile[] => {
-  const validFiles = files.filter(
-    (file) =>
-      typeof file.name === 'string' &&
-      Boolean(archiveFileUrl(itemIdentifier, file.name, 'download')),
-  );
-  const byFormat = findGroupByFormat(validFiles);
-  if (byFormat.length > 0) return mergeUnlabeledSameExtension(byFormat, validFiles);
-  return findGroupByExtension(validFiles);
+const toPlayableAudioFile = (
+  file: ArchiveFile,
+  itemIdentifier: string,
+): PlayableAudioFile | null => {
+  const url = archiveFileUrl(itemIdentifier, file.name, 'download');
+  if (!url) return null;
+  const title = typeof file.title === 'string' && file.title.trim() ? file.title.trim() : undefined;
+  const duration = file.length !== undefined ? String(file.length) : undefined;
+  return { url, name: file.name, title, duration };
 };
 
 /**
  * Finds all web-compatible audio tracks for an item in playback order,
- * preferring one consistent format tier so multi-format albums are not duplicated.
+ * picking the best deterministic web format per unique track so multi-format
+ * albums are neither duplicated nor missing tracks available only at lower tiers.
  */
 export const findPlayableAudioFiles = (
   files: ArchiveFile[],
   itemIdentifier: string,
 ): PlayableAudioFile[] => {
-  const grouped = selectPriorityGroup(files, itemIdentifier);
-  const seenUrls = new Set<string>();
-  const ordered: PlayableAudioFile[] = [];
+  const bestByTrack = new Map<string, ArchiveFile>();
 
-  for (const file of sortAudioFiles(grouped)) {
-    const playable = toPlayableAudioFile(file, itemIdentifier);
-    if (playable && !seenUrls.has(playable.url)) {
-      seenUrls.add(playable.url);
-      ordered.push(playable);
+  for (const file of files) {
+    if (typeof file.name !== 'string') continue;
+    if (!Number.isFinite(getAudioRank(file))) continue;
+    if (!archiveFileUrl(itemIdentifier, file.name, 'download')) continue;
+
+    const key = getTrackIdentity(file);
+    const existing = bestByTrack.get(key);
+    if (!existing || compareCandidateQuality(file, existing) < 0) {
+      bestByTrack.set(key, file);
     }
   }
 
-  return ordered;
+  return sortAudioFiles([...bestByTrack.values()])
+    .map((file) => toPlayableAudioFile(file, itemIdentifier))
+    .filter((track): track is PlayableAudioFile => track !== null);
 };
 
 /**
