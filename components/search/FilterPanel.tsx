@@ -45,13 +45,17 @@ const AvailabilityFieldset: React.FC<{
                 aria-describedby={descId}
                 onChange={() => onChange(availability)}
               />
-              <span>{t(`searchPopover:availabilities.${availability}`)}</span>
-              <span id={descId} className="sr-only">
-                {t(`searchPopover:availabilityTooltips.${availability}`)}
-              </span>
+              {t(`searchPopover:availabilities.${availability}`)}
             </label>
           );
         })}
+      </div>
+      <div className="sr-only">
+        {AVAILABILITY_OPTIONS.map((availability) => (
+          <span key={availability} id={`${availabilityHintId}-${availability}`}>
+            {t(`searchPopover:availabilityTooltips.${availability}`)}
+          </span>
+        ))}
       </div>
       <p id={availabilityHintId} className="mt-1.5 text-xs text-soft">
         {t(`searchPopover:availabilityTooltips.${value}`)}
