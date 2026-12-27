@@ -10,7 +10,7 @@ export const useBookMetadata = (identifier: string, initialMetadata?: ArchiveMet
   const query = useQuery<ArchiveMetadata, Error>({
     queryKey: ['metadata', identifier],
     queryFn: ({ signal }) => getItemMetadata(identifier, { signal }),
-    enabled: Boolean(identifier),
+    enabled: Boolean(identifier) && !initialMetadata,
     initialData: initialMetadata ?? undefined,
     retry: false,
   });

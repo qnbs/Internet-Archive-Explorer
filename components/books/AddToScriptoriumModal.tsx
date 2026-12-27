@@ -1,7 +1,7 @@
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtom, useSetAtom, useStore } from 'jotai';
 import { Check, ExternalLink, Plus } from 'lucide-react';
 import type React from 'react';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/icons/Icon';
 import { creditLine } from '@/components/shelf/finds';
@@ -208,27 +208,49 @@ interface PlannedHandoff {
   worksetName: string;
 }
 
+interface HandoffTarget {
+  selectedId: string;
+  newName: string;
+  newWorksetId: string;
+  item: ArchiveItemSummary;
+}
+
 const buildNextWorksets = (
   worksets: readonly Workset[],
-  selectedId: string,
-  newName: string,
-  item: ArchiveItemSummary,
+  target: HandoffTarget,
 ): PlannedHandoff | null => {
-  if (selectedId === CREATE_NEW_VALUE) {
-    const id = uuidv4();
-    const doc: WorksetDocument = { ...item, notes: '', worksetId: id };
-    const created: Workset = { id, name: newName, documents: [doc] };
-    return { nextWorksets: [...worksets, created], worksetId: id, worksetName: newName };
+  if (target.selectedId === CREATE_NEW_VALUE) {
+    const id = target.newWorksetId;
+    const doc: WorksetDocument = { ...target.item, notes: '', worksetId: id };
+    const created: Workset = { id, name: target.newName, documents: [doc] };
+    return { nextWorksets: [...worksets, created], worksetId: id, worksetName: target.newName };
   }
-  const existing = worksets.find((ws) => ws.id === selectedId);
-  if (!existing || existing.documents.some((doc) => doc.identifier === item.identifier)) {
+  const existing = worksets.find((ws) => ws.id === target.selectedId);
+  if (!existing || existing.documents.some((doc) => doc.identifier === target.item.identifier)) {
     return null;
   }
-  const doc: WorksetDocument = { ...item, notes: '', worksetId: existing.id };
+  const doc: WorksetDocument = { ...target.item, notes: '', worksetId: existing.id };
   const nextWorksets = worksets.map((ws) =>
     ws.id === existing.id ? { ...ws, documents: [...ws.documents, doc] } : ws,
   );
   return { nextWorksets, worksetId: existing.id, worksetName: existing.name };
+};
+
+const commitHandoffReconciled = async (
+  store: ReturnType<typeof useStore>,
+  target: HandoffTarget,
+): Promise<PlannedHandoff | null> => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const base = store.get(worksetsAtom);
+    const plan = buildNextWorksets(base, target);
+    if (!plan) return null;
+    const committed = await commitIndexedDbPersistKey(SCRIPTORIUM_STORAGE_KEY, plan.nextWorksets);
+    if (committed && store.get(worksetsAtom) === base) {
+      store.set(worksetsAtom, plan.nextWorksets);
+      return plan;
+    }
+  }
+  throw new Error('Workset state changed concurrently during save');
 };
 
 export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
@@ -237,11 +259,20 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
   onClose,
 }) => {
   const { t } = useLanguage();
-  const [worksets, setWorksets] = useAtom(worksetsAtom);
+  const store = useStore();
+  const [worksets] = useAtom(worksetsAtom);
   const setToast = useSetAtom(toastAtom);
   const setActiveView = useSetAtom(activeViewAtom);
   const setSelectedWorksetId = useSetAtom(selectedWorksetIdAtom);
   const setSelectedDocumentId = useSetAtom(selectedDocumentIdAtom);
+
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const { metadata, isLoading } = useBookMetadata(item.identifier, initialMetadata);
   const [selectedId, setSelectedId] = useState<string>(() =>
@@ -279,19 +310,23 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
       return;
     }
 
-    const plan = buildNextWorksets(worksets, selectedId, trimmedName, item);
-    if (!plan) return;
-
     setIsSaving(true);
     try {
-      await commitIndexedDbPersistKey(SCRIPTORIUM_STORAGE_KEY, plan.nextWorksets);
-      setWorksets(plan.nextWorksets);
+      const plan = await commitHandoffReconciled(store, {
+        selectedId,
+        newName: trimmedName,
+        newWorksetId: uuidv4(),
+        item,
+      });
+      if (!plan) return;
       setToast({ type: 'success', i18nKey: 'scriptorium:toast.documentAdded' });
-      setCompleted({ worksetId: plan.worksetId, worksetName: plan.worksetName });
+      if (mountedRef.current) {
+        setCompleted({ worksetId: plan.worksetId, worksetName: plan.worksetName });
+      }
     } catch {
-      setErrorMessage(t('books:handoff.storageFailed'));
+      if (mountedRef.current) setErrorMessage(t('books:handoff.storageFailed'));
     } finally {
-      setIsSaving(false);
+      if (mountedRef.current) setIsSaving(false);
     }
   };
 
