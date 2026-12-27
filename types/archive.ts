@@ -45,6 +45,8 @@ export interface ArchiveFile {
   format: string;
   size?: string;
   length?: string;
+  track?: string;
+  title?: string;
 }
 
 export interface ArchiveMetadata {

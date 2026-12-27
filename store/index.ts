@@ -39,6 +39,7 @@ export {
   nextTrackAtom,
   playItemAtom,
   playlistAtom,
+  playTrackAtIndexAtom,
   prevTrackAtom,
   removeFromPlaylistAtom,
   togglePlayPauseAtom,

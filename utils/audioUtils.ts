@@ -1,44 +1,116 @@
 import type { ArchiveFile } from '@/types';
+import { archiveFileUrl } from '@/utils/itemFacts';
+
+export interface PlayableAudioFile {
+  url: string;
+  name: string;
+  title?: string;
+  duration?: string;
+}
+
+const AUDIO_FORMAT_PRIORITY = ['vbr mp3', 'mp3', 'mpeg4', 'ogg vorbis', 'flac'] as const;
+const AUDIO_EXTENSIONS = ['.mp3', '.m4a', '.ogg', '.flac', '.wav'] as const;
+
+const parseTrackNumber = (track?: string | number): number => {
+  if (track === undefined || track === null) return Number.POSITIVE_INFINITY;
+  const match = /^\s*(\d+)/.exec(String(track));
+  return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
+};
+
+const matchesAudioFormat = (file: ArchiveFile, target: string): boolean => {
+  const format = typeof file.format === 'string' ? file.format.trim().toLowerCase() : '';
+  if (!format) return false;
+  if (target === 'mp3' || target === 'mpeg4') return format.endsWith(target);
+  return format.includes(target);
+};
+
+const toPlayableAudioFile = (
+  file: ArchiveFile,
+  itemIdentifier: string,
+): PlayableAudioFile | null => {
+  if (typeof file.name !== 'string') return null;
+  const url = archiveFileUrl(itemIdentifier, file.name, 'download');
+  if (!url) return null;
+  const title = typeof file.title === 'string' && file.title.trim() ? file.title.trim() : undefined;
+  const duration = file.length !== undefined ? String(file.length) : undefined;
+  return { url, name: file.name, title, duration };
+};
+
+const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>
+  [...files].sort((a, b) => {
+    const aTrack = parseTrackNumber(a.track);
+    const bTrack = parseTrackNumber(b.track);
+    if (aTrack !== bTrack) return aTrack - bTrack;
+    return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  });
+
+const findGroupByFormat = (files: ArchiveFile[]): ArchiveFile[] => {
+  for (const format of AUDIO_FORMAT_PRIORITY) {
+    const matching = files.filter((file) => matchesAudioFormat(file, format));
+    if (matching.length > 0) return matching;
+  }
+  return [];
+};
+
+const findGroupByExtension = (files: ArchiveFile[]): ArchiveFile[] => {
+  for (const extension of AUDIO_EXTENSIONS) {
+    const matching = files.filter((file) => file.name.toLowerCase().endsWith(extension));
+    if (matching.length > 0) return matching;
+  }
+  return [];
+};
+
+const selectPriorityGroup = (files: ArchiveFile[], itemIdentifier: string): ArchiveFile[] => {
+  const validFiles = files.filter(
+    (file) =>
+      typeof file.name === 'string' &&
+      Boolean(archiveFileUrl(itemIdentifier, file.name, 'download')),
+  );
+  const byFormat = findGroupByFormat(validFiles);
+  return byFormat.length > 0 ? byFormat : findGroupByExtension(validFiles);
+};
 
 /**
- * Finds the best-quality, web-compatible audio URL from a list of files.
- * @param files - The array of file objects from the item's metadata.
- * @param itemIdentifier - The identifier of the Internet Archive item.
- * @returns The full URL to the best audio file, or null if not found.
+ * Finds all web-compatible audio tracks for an item in playback order,
+ * preferring one consistent format tier so multi-format albums are not duplicated.
+ */
+export const findPlayableAudioFiles = (
+  files: ArchiveFile[],
+  itemIdentifier: string,
+): PlayableAudioFile[] => {
+  const grouped = selectPriorityGroup(files, itemIdentifier);
+  const seenUrls = new Set<string>();
+  const ordered: PlayableAudioFile[] = [];
+
+  for (const file of sortAudioFiles(grouped)) {
+    const playable = toPlayableAudioFile(file, itemIdentifier);
+    if (playable && !seenUrls.has(playable.url)) {
+      seenUrls.add(playable.url);
+      ordered.push(playable);
+    }
+  }
+
+  return ordered;
+};
+
+/**
+ * Finds the first best-quality, web-compatible audio URL from a list of files.
  */
 export const findPlayableAudioFile = (
   files: ArchiveFile[],
   itemIdentifier: string,
-): string | null => {
-  // Prioritized list of formats for better web compatibility and quality
-  const audioFormats = ['VBR MP3', 'MP3', 'MPEG4', 'Ogg Vorbis', 'FLAC'];
-
-  let bestFile: ArchiveFile | undefined;
-
-  for (const format of audioFormats) {
-    // Find the first file that includes the format string. This is more robust than exact matching.
-    bestFile = files.find((f) => f.format.includes(format));
-    if (bestFile) break;
-  }
-
-  // Fallback: if no priority format found, look for any file ending with .mp3
-  if (!bestFile) {
-    bestFile = files.find((f) => f.name.toLowerCase().endsWith('.mp3'));
-  }
-
-  if (bestFile) {
-    return `https://archive.org/download/${itemIdentifier}/${encodeURIComponent(bestFile.name)}`;
-  }
-
-  return null;
-};
+): string | null => findPlayableAudioFiles(files, itemIdentifier)[0]?.url ?? null;
 
 export const formatTime = (seconds: number): string => {
-  if (isNaN(seconds) || seconds < 0) {
+  if (!Number.isFinite(seconds) || seconds < 0) {
     return '00:00';
   }
-  const floorSeconds = Math.floor(seconds);
-  const min = Math.floor(floorSeconds / 60);
-  const sec = floorSeconds % 60;
-  return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  const totalSeconds = Math.floor(seconds);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+  if (hours > 0) {
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 };

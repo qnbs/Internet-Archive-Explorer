@@ -1,7 +1,7 @@
 import { atom } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveItemSummary, PlayableTrack } from '@/types';
-import { findPlayableAudioFile } from '@/utils/audioUtils';
+import { findPlayableAudioFiles, type PlayableAudioFile } from '@/utils/audioUtils';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
 
@@ -10,6 +10,9 @@ export const playlistAtom = safeAtomWithStorage<PlayableTrack[]>('audio-playlist
 export const currentTrackIndexAtom = safeAtomWithStorage<number>('audio-current-index', -1);
 export const isPlayingAtom = atom<boolean>(false);
 
+let latestPlayRequestId = 0;
+const inFlightQueueIds = new Set<string>();
+
 // --- Derived Read-only Atoms ---
 export const currentTrackAtom = atom<PlayableTrack | null>((get) => {
   const playlist = get(playlistAtom);
@@ -17,64 +20,119 @@ export const currentTrackAtom = atom<PlayableTrack | null>((get) => {
   return playlist[index] || null;
 });
 
-// --- Action Atoms (Write-only) ---
+const deriveTrackTitle = (fileName: string): string => {
+  const baseName = fileName.split('/').pop() ?? fileName;
+  const withoutExt = baseName.replace(/\.[^.]+$/, '');
+  return withoutExt.replace(/[_]+/g, ' ').trim() || baseName;
+};
 
-const findAndPrepareTrack = async (item: ArchiveItemSummary): Promise<PlayableTrack | null> => {
+const toPlayableTracks = (
+  item: ArchiveItemSummary,
+  files: PlayableAudioFile[],
+): PlayableTrack[] => {
+  const isMultiTrack = files.length > 1;
+  return files.map((file) => ({
+    ...item,
+    playableUrl: file.url,
+    duration: file.duration,
+    fileName: file.name,
+    trackTitle: file.title ?? (isMultiTrack ? deriveTrackTitle(file.name) : undefined),
+  }));
+};
+
+const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableTrack[]> => {
   try {
     const metadata = await getItemMetadata(item.identifier);
     const files = Array.isArray(metadata.files) ? metadata.files : [];
-    const playableUrl = findPlayableAudioFile(files, item.identifier);
-
-    if (!playableUrl) {
-      return null;
-    }
-
-    return { ...item, playableUrl };
+    const playableFiles = findPlayableAudioFiles(files, item.identifier);
+    return toPlayableTracks(item, playableFiles);
   } catch {
-    return null;
+    return [];
   }
 };
 
+// --- Action Atoms (Write-only) ---
+
 export const playItemAtom = atom(null, async (get, set, item: ArchiveItemSummary) => {
-  const playlist = get(playlistAtom);
-  const existingIndex = playlist.findIndex((track) => track.identifier === item.identifier);
+  const requestId = ++latestPlayRequestId;
+  const existingIndex = get(playlistAtom).findIndex(
+    (track) => track.identifier === item.identifier,
+  );
 
   if (existingIndex !== -1) {
     set(currentTrackIndexAtom, existingIndex);
     set(isPlayingAtom, true);
-  } else {
-    const newTrack = await findAndPrepareTrack(item);
-    if (newTrack) {
-      const newPlaylist = [...playlist, newTrack];
-      set(playlistAtom, newPlaylist);
-      set(currentTrackIndexAtom, newPlaylist.length - 1);
-      set(isPlayingAtom, true);
-    } else {
-      set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
-    }
+    return;
   }
+
+  const newTracks = await findAndPrepareTracks(item);
+  if (requestId !== latestPlayRequestId) return;
+
+  if (newTracks.length === 0) {
+    set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
+    return;
+  }
+
+  const freshPlaylist = get(playlistAtom);
+  const addedIndex = freshPlaylist.findIndex((track) => track.identifier === item.identifier);
+  if (addedIndex !== -1) {
+    set(currentTrackIndexAtom, addedIndex);
+    set(isPlayingAtom, true);
+    return;
+  }
+
+  const nextPlaylist = [...freshPlaylist, ...newTracks];
+  set(playlistAtom, nextPlaylist);
+  set(currentTrackIndexAtom, freshPlaylist.length);
+  set(isPlayingAtom, true);
 });
 
 export const addToQueueAtom = atom(
   null,
   async (get, set, item: ArchiveItemSummary): Promise<void> => {
-    const playlist = get(playlistAtom);
-    const isAlreadyInPlaylist = playlist.some((track) => track.identifier === item.identifier);
-
-    if (isAlreadyInPlaylist) {
+    const hasItem = get(playlistAtom).some((track) => track.identifier === item.identifier);
+    if (hasItem || inFlightQueueIds.has(item.identifier)) {
       set(toastAtom, { type: 'info', i18nKey: 'audiothek:toast.alreadyInPlaylist' });
       return;
     }
 
-    const newTrack = await findAndPrepareTrack(item);
-    if (newTrack) {
-      set(playlistAtom, [...playlist, newTrack]);
-      set(toastAtom, { type: 'success', i18nKey: 'audiothek:toast.addedToQueue' });
-    } else {
-      set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
+    inFlightQueueIds.add(item.identifier);
+    try {
+      const newTracks = await findAndPrepareTracks(item);
+      if (newTracks.length === 0) {
+        set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
+        return;
+      }
+
+      const freshPlaylist = get(playlistAtom);
+      if (freshPlaylist.some((track) => track.identifier === item.identifier)) {
+        set(toastAtom, { type: 'info', i18nKey: 'audiothek:toast.alreadyInPlaylist' });
+        return;
+      }
+
+      set(playlistAtom, [...freshPlaylist, ...newTracks]);
+      if (newTracks.length > 1) {
+        set(toastAtom, {
+          type: 'success',
+          i18nKey: 'audiothek:toast.addedTracksToQueue',
+          i18nParams: { count: newTracks.length },
+        });
+      } else {
+        set(toastAtom, { type: 'success', i18nKey: 'audiothek:toast.addedToQueue' });
+      }
+    } finally {
+      inFlightQueueIds.delete(item.identifier);
     }
   },
 );
+
+export const playTrackAtIndexAtom = atom(null, (get, set, index: number) => {
+  const playlist = get(playlistAtom);
+  if (index < 0 || index >= playlist.length) return;
+  latestPlayRequestId += 1;
+  set(currentTrackIndexAtom, index);
+  set(isPlayingAtom, true);
+});
 
 export const togglePlayPauseAtom = atom(null, (get, set) => {
   if (get(playlistAtom).length > 0) {
@@ -85,6 +143,7 @@ export const togglePlayPauseAtom = atom(null, (get, set) => {
 export const nextTrackAtom = atom(null, (get, set) => {
   const playlist = get(playlistAtom);
   if (playlist.length === 0) return;
+  latestPlayRequestId += 1;
   const currentIndex = get(currentTrackIndexAtom);
   set(currentTrackIndexAtom, (currentIndex + 1) % playlist.length);
   set(isPlayingAtom, true);
@@ -93,6 +152,7 @@ export const nextTrackAtom = atom(null, (get, set) => {
 export const prevTrackAtom = atom(null, (get, set) => {
   const playlist = get(playlistAtom);
   if (playlist.length === 0) return;
+  latestPlayRequestId += 1;
   const currentIndex = get(currentTrackIndexAtom);
   set(currentTrackIndexAtom, (currentIndex - 1 + playlist.length) % playlist.length);
   set(isPlayingAtom, true);
@@ -100,6 +160,7 @@ export const prevTrackAtom = atom(null, (get, set) => {
 
 export const removeFromPlaylistAtom = atom(null, (get, set, index: number) => {
   const playlist = get(playlistAtom);
+  if (index < 0 || index >= playlist.length) return;
   const currentIndex = get(currentTrackIndexAtom);
 
   const newPlaylist = playlist.filter((_, i) => i !== index);
@@ -110,16 +171,15 @@ export const removeFromPlaylistAtom = atom(null, (get, set, index: number) => {
       set(currentTrackIndexAtom, -1);
       set(isPlayingAtom, false);
     } else if (index >= newPlaylist.length) {
-      // If last item was removed, stay on the new last item
       set(currentTrackIndexAtom, newPlaylist.length - 1);
     }
-    // Otherwise, the index remains the same, but the track changes.
   } else if (index < currentIndex) {
     set(currentTrackIndexAtom, currentIndex - 1);
   }
 });
 
 export const clearPlaylistAtom = atom(null, (_get, set) => {
+  latestPlayRequestId += 1;
   set(playlistAtom, []);
   set(currentTrackIndexAtom, -1);
   set(isPlayingAtom, false);

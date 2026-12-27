@@ -1,0 +1,145 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
+import { currentTrackIndexAtom, isPlayingAtom, playlistAtom } from '@/store/audioPlayer';
+import { MediaType, type PlayableTrack } from '@/types';
+
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: () => ({
+    t: (key: string, params?: Record<string, string | number>) => {
+      if (params && 'title' in params) return `${key}:${params.title}`;
+      if (params && 'current' in params && 'total' in params) {
+        return `${params.current} / ${params.total}`;
+      }
+      return key;
+    },
+    language: 'en',
+  }),
+}));
+
+const TRACKS: PlayableTrack[] = [
+  {
+    identifier: 'audio-one',
+    title: 'Very Long Symphony Title With Many Movements And Details',
+    trackTitle: 'Movement I',
+    creator: 'First Orchestra',
+    publicdate: '2020-01-01T00:00:00Z',
+    mediatype: MediaType.Audio,
+    playableUrl: 'https://archive.org/download/audio-one/01.mp3',
+  },
+  {
+    identifier: 'audio-two',
+    title: 'Second Recording',
+    trackTitle: 'Movement II',
+    creator: 'Second Ensemble',
+    publicdate: '2020-01-02T00:00:00Z',
+    mediatype: MediaType.Audio,
+    playableUrl: 'https://archive.org/download/audio-two/02.mp3',
+  },
+];
+
+describe('AudioPlayer and PlaylistPanel', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it('exposes accessible labels on controls and timeline slider without hiding the timeline on mobile', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+
+    const store = createStore();
+    store.set(playlistAtom, TRACKS);
+    store.set(currentTrackIndexAtom, 0);
+    store.set(isPlayingAtom, false);
+
+    render(
+      <Provider store={store}>
+        <AudioPlayer />
+      </Provider>,
+    );
+
+    expect(screen.getByRole('region', { name: 'audiothek:player.nowPlaying' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'audiothek:player.previous' }).getAttribute('type'),
+    ).toBe('button');
+    expect(screen.getByRole('button', { name: 'audiothek:player.play' }).getAttribute('type')).toBe(
+      'button',
+    );
+    expect(screen.getByRole('button', { name: 'audiothek:player.next' }).getAttribute('type')).toBe(
+      'button',
+    );
+    const playlistButton = screen.getByRole('button', { name: 'audiothek:player.playlist' });
+    expect(playlistButton.getAttribute('type')).toBe('button');
+
+    const slider = screen.getByRole('slider', { name: 'audiothek:player.seek' });
+    expect(slider.closest('.hidden')).toBeNull();
+  });
+
+  it('ignores AbortError during rapid track switches and keeps playing the newly selected track', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+
+    let rejectFirstPlay!: (reason?: unknown) => void;
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectFirstPlay = reject;
+          }),
+      )
+      .mockResolvedValue(undefined);
+
+    const store = createStore();
+    store.set(playlistAtom, TRACKS);
+    store.set(currentTrackIndexAtom, 0);
+    store.set(isPlayingAtom, true);
+
+    render(
+      <Provider store={store}>
+        <AudioPlayer />
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'audiothek:player.next' }));
+    rejectFirstPlay(new DOMException('The play() request was interrupted.', 'AbortError'));
+
+    await waitFor(() => {
+      expect(playSpy).toHaveBeenCalledTimes(2);
+    });
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('opens a dialog playlist with always-visible touch buttons that start playback on selection', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+
+    const store = createStore();
+    store.set(playlistAtom, TRACKS);
+    store.set(currentTrackIndexAtom, 0);
+    store.set(isPlayingAtom, false);
+
+    render(
+      <Provider store={store}>
+        <AudioPlayer />
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'audiothek:player.playlist' }));
+    const dialog = await screen.findByRole('dialog', { name: 'audiothek:player.playlist' });
+    expect(dialog).toBeTruthy();
+
+    const playSecond = screen.getByRole('button', {
+      name: 'audiothek:player.playTrack:Movement II',
+    });
+    expect(playSecond.closest('.opacity-0')).toBeNull();
+
+    fireEvent.click(playSecond);
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+});
