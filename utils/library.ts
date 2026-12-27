@@ -1,6 +1,7 @@
 import { type FindKind, kindOf } from '@/components/shelf/finds';
 import type { LibraryFilter, LibraryItem, UserCollection } from '@/types';
 import { toList } from '@/utils/itemFacts';
+import { foldLanguage, languageWords } from '@/utils/itemLanguages';
 
 /** How many finds of each kind there are. A concert counts as audio, like everywhere in the app. */
 export const countKinds = (items: LibraryItem[]): Map<FindKind, number> => {
@@ -42,9 +43,11 @@ export const filterLibrary = (
 
 /** Looks for a text in title, author, tags and notes. */
 export const searchLibrary = (items: LibraryItem[], text: string): LibraryItem[] => {
-  const wanted = text.trim().toLowerCase();
+  const wanted = foldLanguage(text);
   if (!wanted) return items;
-  return items.filter(({ title, creator, tags, notes }) =>
-    [title, ...toList(creator), ...tags, notes].some((part) => part.toLowerCase().includes(wanted)),
+  return items.filter(({ title, creator, tags, notes, language }) =>
+    [title, ...toList(creator), ...tags, notes, ...languageWords(language)].some((part) =>
+      foldLanguage(part).includes(wanted),
+    ),
   );
 };

@@ -33,7 +33,7 @@ describe('bookDiscovery (#128)', () => {
 
     expect(query).toContain('mediatype:texts');
     expect(query).toContain('Goethe \\"Faust\\" \\\\ Part 1');
-    expect(query).toContain('language:("German")');
+    expect(query).toContain('language:("German" OR "de" OR "deu" OR "ger" OR "Deutsch")');
     expect(query).toContain('year:[1800 TO 1920]');
   });
 

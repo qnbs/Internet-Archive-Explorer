@@ -13,6 +13,7 @@ export interface ArchiveItemSummary {
   identifier: string;
   title: string;
   thumbnail?: string;
+  language?: string | string[];
   creator?: string | string[];
   /** When the item was added to the archive, not when the work appeared. */
   publicdate: string;

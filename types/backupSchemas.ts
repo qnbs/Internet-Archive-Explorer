@@ -32,10 +32,27 @@ export const safeIdentifierSchema = z
 
 const boundedString = (max = MAX_BACKUP_STRING_LENGTH) => z.string().max(max);
 
+const backupLanguageSchema = z
+  .unknown()
+  .transform((value): string | string[] | undefined => {
+    if (typeof value === 'string') {
+      return value.length <= 2048 ? value : undefined;
+    }
+    if (Array.isArray(value)) {
+      const valid = value
+        .filter((entry): entry is string => typeof entry === 'string' && entry.length <= 512)
+        .slice(0, 128);
+      return valid.length > 0 ? valid : undefined;
+    }
+    return undefined;
+  })
+  .optional();
+
 const archiveItemSummarySchema = z.object({
   identifier: safeIdentifierSchema,
   title: boundedString(2000),
   thumbnail: boundedString(2048).optional(),
+  language: backupLanguageSchema,
   creator: z.union([boundedString(2000), z.array(boundedString(500))]).optional(),
   publicdate: boundedString(64),
   year: boundedString(16).optional(),

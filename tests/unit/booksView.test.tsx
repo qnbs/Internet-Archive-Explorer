@@ -156,7 +156,7 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
           .mock.calls.some(
             ([q]) =>
               q.includes('mediatype:texts') &&
-              q.includes('language:("German")') &&
+              q.includes('language:("German" OR "de" OR "deu" OR "ger" OR "Deutsch")') &&
               q.includes('year:[1800 TO 1900]'),
           ),
       ).toBe(true);

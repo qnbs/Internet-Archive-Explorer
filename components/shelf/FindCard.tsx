@@ -1,5 +1,6 @@
 import { useSetAtom } from 'jotai';
 import React from 'react';
+import { ItemLanguages } from '@/components/ui/ItemLanguages';
 import { useLanguage } from '@/hooks/useLanguage';
 import { selectItemAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
@@ -63,6 +64,7 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
             {item.title}
           </span>
           <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
+          <ItemLanguages value={item.language} />
           {isInGrid && typeof item.downloads === 'number' && (
             <span className="block text-sm text-soft">
               {t('itemCard:views', {

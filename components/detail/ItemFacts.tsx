@@ -1,11 +1,11 @@
 import type React from 'react';
 import { useId } from 'react';
-import { nameOfLanguage } from '@/components/search/filterOptions';
 import { kindOf } from '@/components/shelf/finds';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { formatIdentifierForDisplay } from '@/utils/formatter';
 import { licenseName, toList, yearOfWork } from '@/utils/itemFacts';
+import { itemLanguageValues, nameOfLanguage } from '@/utils/itemLanguages';
 
 interface ItemFactsProps {
   onCreatorSelect: (creator: string) => void;
@@ -66,6 +66,37 @@ const LicenseFact: React.FC<{ href: string }> = ({ href }) => {
   );
 };
 
+const LanguageFact: React.FC<{ values: string[] }> = ({ values }) => {
+  const { t, language } = useLanguage();
+  return (
+    <Fact name={t('modals:details.language')}>
+      {values.map((raw, i) => {
+        const display = nameOfLanguage(raw, language);
+        const showRaw = display.toLowerCase() !== raw.toLowerCase();
+        return (
+          <span key={raw}>
+            {i > 0 && ' · '}
+            <bdi dir="auto" title={raw}>
+              {display}
+            </bdi>
+            {showRaw && (
+              <span className="text-xs font-normal text-label-ink/80">
+                {' '}
+                (<bdi dir="auto">{raw}</bdi>)
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </Fact>
+  );
+};
+
+const resolveSpokenLanguages = (metadataLanguage: unknown, summaryLanguage: unknown): string[] => {
+  const fromMetadata = itemLanguageValues(metadataLanguage);
+  return fromMetadata.length > 0 ? fromMetadata : itemLanguageValues(summaryLanguage);
+};
+
 /** The index card of a find. */
 export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploaderSelect }) => {
   const { t, language } = useLanguage();
@@ -75,7 +106,7 @@ export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploade
   const { creator, uploader, publicdate, licenseurl, language: languages } = metadata.metadata;
   const creators = toList(creator);
   const year = yearOfWork(metadata.metadata);
-  const spoken = toList(languages).map((name) => nameOfLanguage(name, language));
+  const spoken = resolveSpokenLanguages(languages, item.language);
   const added = new Date(publicdate);
 
   return (
@@ -93,9 +124,7 @@ export const ItemFacts: React.FC<ItemFactsProps> = ({ onCreatorSelect, onUploade
         <Fact name={t('modals:details.kind')}>{t(`itemCard:kinds.${kindOf(item)}`)}</Fact>
         {creators.length > 0 && <CreatorFact creators={creators} onSelect={onCreatorSelect} />}
         {year && <Fact name={t('modals:details.year')}>{year}</Fact>}
-        {spoken.length > 0 && (
-          <Fact name={t('modals:details.language')}>{[...new Set(spoken)].join(', ')}</Fact>
-        )}
+        {spoken.length > 0 && <LanguageFact values={spoken} />}
         {licenseurl && <LicenseFact href={licenseurl} />}
         {typeof item.downloads === 'number' && (
           <Fact name={t('modals:details.views')}>{item.downloads.toLocaleString(language)}</Fact>

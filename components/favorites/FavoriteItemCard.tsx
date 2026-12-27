@@ -1,6 +1,7 @@
 import React from 'react';
 import { InfoIcon } from '@/components/Icons';
 import { Cover } from '@/components/shelf/Cover';
+import { ItemLanguages } from '@/components/ui/ItemLanguages';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { LibraryItem } from '@/types';
 
@@ -66,6 +67,7 @@ export const FavoriteItemCard: React.FC<LibraryItemCardProps> = React.memo(
           <p className="text-xs text-gray-400 truncate" title={creatorName}>
             {creatorName}
           </p>
+          <ItemLanguages value={item.language} className="block truncate text-xs text-gray-400" />
           <div className="mt-1 flex flex-wrap gap-1.5">
             {item.tags.slice(0, 3).map((tag) => (
               <span key={tag} className="text-xs bg-gray-700 text-cyan-300 px-1.5 py-0.5 rounded">

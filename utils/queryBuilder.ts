@@ -1,5 +1,6 @@
 import type { Facets, SearchSort } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
+import { languageClause } from '@/utils/itemLanguages';
 
 interface QueryOptions {
   base?: string;
@@ -57,9 +58,8 @@ export const buildArchiveQuery = (options: QueryOptions = {}): string => {
       queryParts.push(`NOT access-restricted-item:"true"`);
     }
 
-    if (facets.language) {
-      queryParts.push(`language:("${escapeArchiveQueryLiteral(facets.language)}")`);
-    }
+    const clause = languageClause(facets.language);
+    if (clause) queryParts.push(clause);
   }
 
   return queryParts.join(' AND ');
