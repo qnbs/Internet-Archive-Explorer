@@ -70,8 +70,7 @@ export const answerFromText = (
   question: string,
   context: string,
   language: Language,
-  onReply?: ReplyHandler,
-  signal?: AbortSignal,
+  { onReply, signal }: { onReply?: ReplyHandler; signal?: AbortSignal } = {},
 ): Promise<string> =>
   generateText({
     onReply,

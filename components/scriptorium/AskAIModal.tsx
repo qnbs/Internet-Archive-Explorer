@@ -45,15 +45,12 @@ export const AskAIModal: React.FC<AskAIModalProps> = ({ textContent, document, o
     void run(
       async (signal) => {
         let origin: AiOrigin | undefined;
-        const result = await answerFromText(
-          trimmed,
-          textContent,
-          language,
-          (info) => {
+        const result = await answerFromText(trimmed, textContent, language, {
+          onReply: (info) => {
             origin = info;
           },
           signal,
-        );
+        });
         return { result, origin };
       },
       ({ result, origin }) => {
