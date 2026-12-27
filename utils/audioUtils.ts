@@ -32,7 +32,7 @@ const splitFilePath = (file: ArchiveFile) => {
   const dotIndex = baseName.lastIndexOf('.');
   const extension = dotIndex <= 0 ? '' : baseName.slice(dotIndex).toLowerCase();
   const rawStem = dotIndex <= 0 ? baseName : baseName.slice(0, dotIndex);
-  const stem = rawStem.replace(BITRATE_SUFFIX_RE, '').trim().toLowerCase();
+  const stem = rawStem.replace(BITRATE_SUFFIX_RE, '').trim();
   return { directory, extension, stem };
 };
 
@@ -54,7 +54,7 @@ const getAudioRank = (file: ArchiveFile): number => {
 
 const getTrackIdentity = (file: ArchiveFile): string => {
   const { directory, stem } = splitFilePath(file);
-  return `${directory.toLowerCase()}/${stem}`;
+  return `${directory}/${stem}`;
 };
 
 const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {

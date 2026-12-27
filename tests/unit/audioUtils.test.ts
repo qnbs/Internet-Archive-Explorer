@@ -188,6 +188,12 @@ describe('audioUtils and mediaUtils', () => {
     expect(findPlayableAudioFiles(caseVariants, 'case-test')).toEqual(
       findPlayableAudioFiles([...caseVariants].reverse(), 'case-test'),
     );
+
+    const distinctCasePaths: ArchiveFile[] = [
+      { name: 'A/Intro.mp3', source: 'original', format: 'VBR MP3', title: 'Upper Path' },
+      { name: 'a/intro.mp3', source: 'original', format: 'VBR MP3', title: 'Lower Path' },
+    ];
+    expect(findPlayableAudioFiles(distinctCasePaths, 'case-paths')).toHaveLength(2);
   });
 
   it('formats finite durations safely and rejects NaN, Infinity, and negatives', () => {
