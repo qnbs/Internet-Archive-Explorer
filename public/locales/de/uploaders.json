@@ -1,20 +1,35 @@
 {
   "internet_archive": {
-    "description": "Der offizielle Uploader des Internet Archive selbst, der eine riesige Auswahl an digitalisierten Büchern, Filmen, Musik und archivierten Websites bereitstellt."
+    "description": "Das offizielle Uploader-Konto des Internet Archive mit einer riesigen Auswahl an digitalisierten Büchern, Filmen, Musik und Web-Archiven."
+  },
+  "smithsonian_libraries": {
+    "description": "Die Bibliotheken und Archive der Smithsonian Institution mit zehntausenden digitalisierten naturkundlichen, technischen und kulturgeschichtlichen Werken."
+  },
+  "cleveland_museum_of_art": {
+    "description": "Das Open-Access-Programm des Cleveland Museum of Art mit hochauflösenden Kunstwerken, Fotografien und Objektdokumentationen."
+  },
+  "carl_malamud": {
+    "description": "Öffentliches Archivkonto von Carl Malamud (Public.Resource.Org) mit über einer Million Regierungsdokumenten, Normen, Gesetzestexten und historischen Medien."
+  },
+  "brewster_kahle": {
+    "description": "Öffentliches Konto des Internet-Archive-Gründers Brewster Kahle mit Vorträgen, Digitalisierungsprojekten und kuratierten Fundstücken."
+  },
+  "jason_scott": {
+    "description": "Öffentliches Konto des Archivars Jason Scott (textfiles.com), bekannt für Computergeschichte, Dokumentationen und die Erhaltung früher Softwarekultur."
   },
   "jeff_kaplan": {
-    "description": "Ein produktiver Archivar, der sich auf die Erhaltung historischer Software spezialisiert hat und besonders für die Kuratierung riesiger Sammlungen von MS-DOS-Spielen und -Anwendungen bekannt ist."
+    "description": "Ein produktiver Archivar, der sich auf die Erhaltung historischer Software spezialisiert hat und besonders für umfangreiche Sammlungen von MS-DOS-Spielen und -Anwendungen bekannt ist."
   },
   "jakej": {
-    "description": "Ein Community-Mitglied, das für das Hochladen einer vielfältigen Palette von Inhalten bekannt ist, einschließlich Audioaufnahmen und verschiedener digitaler Materialien."
+    "description": "Ein Community-Mitglied, das eine vielfältige Auswahl an Audioaufnahmen und historischen digitalen Materialien hochlädt."
   },
   "lego_archive": {
-    "description": "Ein von Enthusiasten betriebener Account, der sich der Archivierung historischer LEGO-bezogener Medien widmet, einschließlich alter Werbespots, Werbematerialien und Kataloge."
+    "description": "Diese Suche zeigt Einträge mit dem Scanner-Vermerk „The LEGO Archive“. Das Feld belegt keine Kontoinhaberschaft."
   },
   "jvaneerden": {
-    "description": "Ein engagierter Mitwirkender des Live Music Archive, spezialisiert auf die Aufnahme und das Hochladen von hochwertigen Konzert-Audioaufnahmen."
+    "description": "Ein engagierter Mitwirkender des Live Music Archive mit hochwertigen Konzert-Audioaufnahmen."
   },
   "librivox": {
-    "description": "Eine Gemeinschaft von Freiwilligen aus der ganzen Welt, die gemeinfreie Texte aufnehmen: Gedichte, Kurzgeschichten, ganze Bücher, sogar dramatische Werke, in vielen verschiedenen Sprachen."
+    "description": "Eine weltweite Gemeinschaft von Freiwilligen, die gemeinfreie Gedichte, Kurzgeschichten, Romane und Theaterstücke in vielen Sprachen einliest."
   }
 }

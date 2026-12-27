@@ -38,6 +38,11 @@
   --board: var(--accent-700);
   --link: var(--accent-700);
   --paper: 251 251 246;
+  --chart-movies: 16 140 105;
+  --chart-audio: 204 128 16;
+  --chart-texts: 42 110 198;
+  --chart-images: 214 78 68;
+  --chart-software: 138 78 196;
   --gray-50: 246 247 241;
   --gray-100: 237 238 230;
   --gray-200: 221 224 214;
@@ -63,6 +68,11 @@ html.sepia {
   --board: var(--accent-700);
   --link: var(--accent-800);
   --paper: 248 240 220;
+  --chart-movies: 24 126 96;
+  --chart-audio: 184 114 14;
+  --chart-texts: 48 98 168;
+  --chart-images: 194 72 58;
+  --chart-software: 124 72 170;
   --gray-50: 248 240 220;
   --gray-100: 239 227 198;
   --gray-200: 228 213 176;
@@ -88,6 +98,11 @@ html.dark {
   --board: var(--accent-400);
   --link: var(--accent-300);
   --paper: 255 255 255;
+  --chart-movies: 52 211 153;
+  --chart-audio: 251 191 36;
+  --chart-texts: 96 165 250;
+  --chart-images: 248 113 113;
+  --chart-software: 192 132 252;
   --gray-50: 250 246 234;
   --gray-100: 243 237 221;
   --gray-200: 221 229 220;
@@ -114,4 +129,9 @@ html.game-room {
   --board: var(--stripe);
   --link: 142 221 213;
   --paper: 255 255 255;
+  --chart-movies: 52 211 153;
+  --chart-audio: 251 191 36;
+  --chart-texts: 96 165 250;
+  --chart-images: 248 113 113;
+  --chart-software: 192 132 252;
 }

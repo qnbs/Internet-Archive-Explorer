@@ -2,6 +2,21 @@
   "internet_archive": {
     "description": "The official uploader for the Internet Archive itself, providing a vast array of digitized books, films, music, and archived websites."
   },
+  "smithsonian_libraries": {
+    "description": "Smithsonian Libraries and Archives sharing tens of thousands of digitized natural history, science, technology, and cultural heritage volumes."
+  },
+  "cleveland_museum_of_art": {
+    "description": "The Cleveland Museum of Art Open Access initiative sharing high-resolution artworks, photography, and museum object records."
+  },
+  "carl_malamud": {
+    "description": "Public account of Carl Malamud (Public.Resource.Org) with over a million public government documents, standards, legal texts, and historical media."
+  },
+  "brewster_kahle": {
+    "description": "Public account of Internet Archive founder Brewster Kahle featuring talks, digitization efforts, and curated archival highlights."
+  },
+  "jason_scott": {
+    "description": "Public account of archivist Jason Scott (textfiles.com), known for computing history, documentaries, and early software culture preservation."
+  },
   "jeff_kaplan": {
     "description": "A prolific archivist specializing in the preservation of historical software, particularly known for curating massive collections of MS-DOS games and applications."
   },
@@ -9,7 +24,7 @@
     "description": "A community member known for uploading a diverse range of content, including audio recordings and various digital materials."
   },
   "lego_archive": {
-    "description": "An enthusiast-run account dedicated to archiving historical LEGO-related media, including old commercials, promotional materials, and catalogs."
+    "description": "Find records with “The LEGO Archive” in the scanner field. This label does not establish account ownership."
   },
   "jvaneerden": {
     "description": "A dedicated contributor to the Live Music Archive, specializing in recording and uploading high-quality concert audio."

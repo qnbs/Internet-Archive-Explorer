@@ -41,5 +41,7 @@ export interface Profile {
   name: string;
   searchIdentifier: string;
   type: 'uploader' | 'creator';
+  /** Confirmed against an uploader field, not a match by display name. */
+  exactUploader?: boolean;
   curatedData?: Uploader;
 }
