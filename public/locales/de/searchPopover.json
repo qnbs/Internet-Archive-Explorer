@@ -1,4 +1,13 @@
 {
+  "picker": {
+    "title": "Auswählen",
+    "languageSearch": "Sprache, Eigenname oder Code",
+    "search": "Liste durchsuchen",
+    "clear": "Eingabe leeren",
+    "empty": "Keine Treffer. Versuche einen anderen Begriff.",
+    "count": "Einträge · {{count}}",
+    "raw": "Als Archivwert suchen"
+  },
   "mediaType": "Art des Fundstücks",
   "yearRange": "Jahr des Werks",
   "from": "Von",

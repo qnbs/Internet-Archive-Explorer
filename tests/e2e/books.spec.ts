@@ -41,7 +41,11 @@ test('books: opens daily pick, filters and resets, reads with fallback, and hand
   await expect(page.getByRole('region', { name: 'Weltliteratur' })).toBeVisible();
 
   // Scoped Books filter + reset returns to shelves
-  await page.getByLabel('Sprache').selectOption('German');
+  await page.getByRole('button', { name: 'Sprache', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: 'Sprache' });
+  await expect(picker.getByRole('searchbox')).not.toBeFocused();
+  await picker.getByRole('searchbox').fill('deu');
+  await picker.getByRole('button', { name: 'Deutsch', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Gefilterte Bücher' })).toBeVisible();
   await page.getByRole('button', { name: 'Filter zurücksetzen' }).click();
   await expect(page.getByRole('region', { name: 'Buch des Tages' })).toBeVisible();

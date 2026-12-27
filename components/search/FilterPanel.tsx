@@ -3,12 +3,13 @@ import type React from 'react';
 import { useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { KIND_ICONS } from '@/components/shelf/KindLabel';
-import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { LanguageField } from '@/components/ui/ChoiceField';
+import { FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { clearFiltersAtom, facetsAtom, showResultsAtom } from '@/store/search';
 import type { Facets, MediaType } from '@/types';
 import { CommitField } from './CommitField';
-import { AVAILABILITY_OPTIONS, KIND_OPTIONS, languageOptions } from './filterOptions';
+import { AVAILABILITY_OPTIONS, KIND_OPTIONS } from './filterOptions';
 
 const OPTION =
   'flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 px-3 text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-board';
@@ -68,7 +69,7 @@ const AvailabilityFieldset: React.FC<{
 
 /** All search filters. Every change counts at once; the button leads to the finds. */
 export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const [facets, setFacets] = useAtom(facetsAtom);
   const clearFilters = useSetAtom(clearFiltersAtom);
   const showResults = useSetAtom(showResultsAtom);
@@ -151,19 +152,11 @@ export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <label htmlFor={languageId} className={FIELD_LABEL}>
           {t('searchPopover:language')}
         </label>
-        <select
+        <LanguageField
           id={languageId}
-          value={facets.language ?? ''}
-          onChange={(event) => change({ language: event.target.value || undefined })}
-          className={FIELD}
-        >
-          <option value="">{t('searchPopover:anyLanguage')}</option>
-          {languageOptions(language, facets.language).map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          value={facets.language}
+          onPick={(next) => change({ language: next })}
+        />
       </div>
 
       <AvailabilityFieldset

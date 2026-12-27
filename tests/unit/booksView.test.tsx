@@ -139,9 +139,8 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     renderWithProviders(<BooksView />);
     await screen.findByRole('button', { name: 'books:open' });
 
-    fireEvent.change(screen.getByLabelText('searchPopover:language'), {
-      target: { value: 'German' },
-    });
+    fireEvent.click(screen.getByLabelText('searchPopover:language'));
+    fireEvent.click(screen.getByRole('button', { name: /^German\b/ }));
     const fromInput = screen.getByLabelText('searchPopover:from') as HTMLInputElement;
     const toInput = screen.getByLabelText('searchPopover:to') as HTMLInputElement;
     fireEvent.change(fromInput, { target: { value: '1800' } });

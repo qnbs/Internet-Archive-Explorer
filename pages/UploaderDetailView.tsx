@@ -1,8 +1,10 @@
 import { useAtomValue } from 'jotai';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { ChevronDownIcon, ChevronUpIcon } from '@/components/Icons';
 import { ResultsGrid } from '@/components/ResultsGrid';
 import { Spinner } from '@/components/Spinner';
+import { LanguageField } from '@/components/ui/ChoiceField';
+import { FIELD_LABEL } from '@/components/ui/formStyles';
 import { UploaderCollections } from '@/components/uploader/UploaderCollections';
 import { UploaderFavorites } from '@/components/uploader/UploaderFavorites';
 import { UploaderHeader } from '@/components/uploader/UploaderHeader';
@@ -31,6 +33,8 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
   isMyArchiveView,
 }) => {
   const { t } = useLanguage();
+  const languageId = useId();
+  const [language, setLanguage] = useState<string>();
   const defaultTab = useAtomValue(defaultUploaderDetailTabAtom);
   const { stats, isLoading: isLoadingStats } = useUploaderStats(profile);
   const { visibleTabs, isLoading: isLoadingTabs } = useUploaderTabCounts(profile);
@@ -52,7 +56,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
     setSort,
     sortDirection,
     toggleSortDirection,
-  } = useUploaderUploads(profile, mediaTypeFilter);
+  } = useUploaderUploads(profile, mediaTypeFilter, language);
 
   useEffect(() => {
     if (!isLoadingTabs) {
@@ -81,6 +85,12 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
       case 'uploads':
         return (
           <div className={tabContentWrapperClass}>
+            <div className="mb-4 max-w-sm">
+              <label htmlFor={languageId} className={FIELD_LABEL}>
+                {t('searchPopover:language')}
+              </label>
+              <LanguageField id={languageId} value={language} onPick={setLanguage} />
+            </div>
             <ResultsGrid
               ariaLabel={t('common:searchResultsRegion')}
               results={results}

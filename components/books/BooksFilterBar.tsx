@@ -1,9 +1,10 @@
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type React from 'react';
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { BooksLendingLinks } from '@/components/books/BookLending';
 import { CommitField } from '@/components/search/CommitField';
-import { languageOptions, SORT_OPTIONS } from '@/components/search/filterOptions';
+import { SORT_OPTIONS } from '@/components/search/filterOptions';
+import { ChoiceField, LanguageField } from '@/components/ui/ChoiceField';
 import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { BookDiscoveryFilters, SearchSort } from '@/types';
@@ -46,13 +47,9 @@ const BooksSecondaryFilters: React.FC<SecondaryFiltersProps> = ({
   onUpdate,
   onReset,
 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const langId = useId();
   const sortId = useId();
-  const languages = useMemo(
-    () => languageOptions(language, filters.language),
-    [language, filters.language],
-  );
   const visibility = mobileOpen ? 'grid' : 'hidden xl:grid';
 
   return (
@@ -61,19 +58,11 @@ const BooksSecondaryFilters: React.FC<SecondaryFiltersProps> = ({
         <label htmlFor={langId} className={FIELD_LABEL}>
           {t('searchPopover:language')}
         </label>
-        <select
+        <LanguageField
           id={langId}
-          value={filters.language ?? ''}
-          onChange={(event) => onUpdate({ language: event.target.value || undefined })}
-          className={FIELD}
-        >
-          <option value="">{t('searchPopover:anyLanguage')}</option>
-          {languages.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          value={filters.language}
+          onPick={(next) => onUpdate({ language: next })}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-2 xl:contents">
@@ -103,18 +92,15 @@ const BooksSecondaryFilters: React.FC<SecondaryFiltersProps> = ({
         <label htmlFor={sortId} className={FIELD_LABEL}>
           {t('searchPopover:sort')}
         </label>
-        <select
+        <ChoiceField
           id={sortId}
           value={filters.sort}
-          onChange={(event) => onUpdate({ sort: event.target.value as SearchSort })}
-          className={FIELD}
-        >
-          {SORT_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {t(`searchPopover:sorts.${option}`)}
-            </option>
-          ))}
-        </select>
+          onPick={(next) => onUpdate({ sort: next as SearchSort })}
+          options={SORT_OPTIONS.map((value) => ({
+            value,
+            label: t(`searchPopover:sorts.${value}`),
+          }))}
+        />
       </div>
 
       <div className="flex items-end">

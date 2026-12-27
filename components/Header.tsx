@@ -54,27 +54,28 @@ const PhoneTopBar: React.FC<Pick<HeaderProps, 'onMenuClick' | 'onHomeClick'>> = 
   );
 };
 
-const FilterButton: React.FC = () => {
-  const { t } = useLanguage();
-  const [isOpen, setIsOpen] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const activeCount = useAtomValue(activeFilterCountAtom);
+const isInChoiceLayer = (target: EventTarget | null): boolean =>
+  target instanceof Element && Boolean(target.closest('[data-choice-layer]'));
 
-  const closeAndFocusButton = useCallback(() => {
-    setIsOpen(false);
-    buttonRef.current?.focus();
-  }, []);
+function useFilterDismiss(
+  isOpen: boolean,
+  wrapperRef: React.RefObject<HTMLDivElement | null>,
+  onClose: () => void,
+  onEscape: () => void,
+) {
   useEffect(() => {
     if (!isOpen) return;
     const closeOutside = (event: MouseEvent) => {
-      if (wrapperRef.current?.contains(event.target as Node)) return;
+      if (isInChoiceLayer(event.target) || wrapperRef.current?.contains(event.target as Node)) {
+        return;
+      }
       // Leaving a field passes its text on. Not every browser does that for a field that is removed.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-      setIsOpen(false);
+      onClose();
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeAndFocusButton();
+      if (event.key !== 'Escape' || document.querySelector('[data-choice-layer]')) return;
+      onEscape();
     };
     document.addEventListener('mousedown', closeOutside);
     document.addEventListener('keydown', closeOnEscape);
@@ -82,7 +83,22 @@ const FilterButton: React.FC = () => {
       document.removeEventListener('mousedown', closeOutside);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [isOpen, closeAndFocusButton]);
+  }, [isOpen, wrapperRef, onClose, onEscape]);
+}
+
+const FilterButton: React.FC = () => {
+  const { t } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const activeCount = useAtomValue(activeFilterCountAtom);
+
+  const close = useCallback(() => setIsOpen(false), []);
+  const closeAndFocusButton = useCallback(() => {
+    setIsOpen(false);
+    buttonRef.current?.focus();
+  }, []);
+  useFilterDismiss(isOpen, wrapperRef, close, closeAndFocusButton);
 
   return (
     <div
@@ -90,6 +106,7 @@ const FilterButton: React.FC = () => {
       className="relative"
       onBlur={({ currentTarget, relatedTarget }) => {
         // Without a new target the window lost the focus, or the pointer did it: see above.
+        if (isInChoiceLayer(relatedTarget)) return;
         if (relatedTarget && !currentTarget.contains(relatedTarget)) setIsOpen(false);
       }}
     >

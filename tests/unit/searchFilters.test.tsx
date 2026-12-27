@@ -45,9 +45,8 @@ describe('FilterPanel', () => {
     fireEvent.change(collection, { target: { value: ' prelinger ' } });
     expect(store.get(facetsAtom).collection).toBeUndefined();
     fireEvent.blur(collection);
-    fireEvent.change(screen.getByLabelText('searchPopover:language'), {
-      target: { value: 'German' },
-    });
+    fireEvent.click(screen.getByLabelText('searchPopover:language'));
+    fireEvent.click(screen.getByRole('button', { name: 'Deutsch' }));
     fireEvent.click(screen.getByLabelText('searchPopover:availabilities.free'));
     expect(store.get(facetsAtom)).toMatchObject({
       mediaType: new Set([MediaType.Movies]),
@@ -57,7 +56,7 @@ describe('FilterPanel', () => {
       collection: 'prelinger',
     });
     expect(store.get(activeFilterCountAtom)).toBe(5);
-    expect(screen.getByRole('option', { name: 'Deutsch' })).toBeTruthy();
+    expect(screen.getByLabelText('searchPopover:language').textContent).toContain('Deutsch');
   });
 
   it('keeps and marks an incomplete year', () => {
@@ -133,7 +132,8 @@ describe('search results', () => {
 
   it('changes the order', () => {
     show(<ResultsHeader />);
-    fireEvent.change(screen.getByLabelText('searchPopover:sort'), { target: { value: 'oldest' } });
+    fireEvent.click(screen.getByLabelText('searchPopover:sort'));
+    fireEvent.click(screen.getByRole('button', { name: 'searchPopover:sorts.oldest' }));
     expect(store.get(facetsAtom).sort).toBe('oldest');
   });
 

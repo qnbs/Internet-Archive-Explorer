@@ -45,6 +45,7 @@ export interface ModalProps {
   title: React.ReactNode;
   children: React.ReactNode;
   size?: ModalSize;
+  isChoice?: boolean;
   tone?: ModalTone;
   /** Short text below the title. */
   subtitle?: React.ReactNode;
@@ -87,11 +88,31 @@ function useKeyboardSafeArea(): CSSProperties | undefined {
   return style;
 }
 
+function modalLayout(isChoice: boolean, colors: (typeof TONES)[ModalTone]) {
+  if (isChoice) {
+    return {
+      overlay: 'items-end sm:items-center sm:p-4',
+      panel: 'rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:rounded-[10px] sm:pb-0',
+      panelStyle: { maxHeight: 'min(95%, 40rem)' } as React.CSSProperties,
+      header: 'border-b-4 border-stripe bg-wall text-on-wall',
+      close: 'text-on-wall hover:bg-wall-line focus-visible:outline-on-wall',
+    };
+  }
+  return {
+    overlay: 'items-center p-2 sm:p-4',
+    panel: 'rounded-[10px]',
+    panelStyle: undefined,
+    header: `border-b ${colors.border}`,
+    close: colors.close,
+  };
+}
+
 export const Modal: React.FC<ModalProps> = ({
   onClose,
   title,
   children,
   size = 'md',
+  isChoice = false,
   tone = 'surface',
   subtitle,
   leading,
@@ -106,12 +127,14 @@ export const Modal: React.FC<ModalProps> = ({
   const titleId = useId();
   const overlayStyle = useKeyboardSafeArea();
   const colors = TONES[tone];
+  const layout = modalLayout(isChoice, colors);
 
   useModalFocusTrap({ modalRef: panelRef, isOpen: true, onClose });
 
   return createPortal(
     <div
-      className="fixed inset-x-0 top-0 z-50 flex h-dvh items-center justify-center bg-black/70 p-2 animate-fade-in motion-reduce:animate-none sm:p-4"
+      data-choice-layer={isChoice || undefined}
+      className={`fixed inset-x-0 top-0 z-50 flex h-dvh justify-center bg-black/70 animate-fade-in motion-reduce:animate-none ${layout.overlay}`}
       style={overlayStyle}
       onClick={(event) => {
         // React events bubble through portals to the component that opened the dialog.
@@ -125,11 +148,10 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={describedBy}
-        className={`flex w-full flex-col overflow-hidden rounded-[10px] shadow-dialog ${SIZES[size]} ${colors.panel}`}
+        className={`flex w-full flex-col overflow-hidden shadow-dialog ${SIZES[size]} ${colors.panel} ${layout.panel}`}
+        style={layout.panelStyle}
       >
-        <header
-          className={`flex shrink-0 items-center gap-2 border-b py-2 pl-4 pr-2 ${colors.border}`}
-        >
+        <header className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 ${layout.header}`}>
           {leading}
           <div className="min-w-0 flex-1">
             <h2
@@ -145,7 +167,7 @@ export const Modal: React.FC<ModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={closeLabel ?? t('common:close')}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 ${colors.close}`}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 ${layout.close}`}
           >
             <CloseIcon className="h-6 w-6" />
           </button>
