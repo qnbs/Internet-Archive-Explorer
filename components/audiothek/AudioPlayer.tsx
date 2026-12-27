@@ -1,7 +1,8 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { AlertCircle, ListMusic, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { AlertCircle, ListMusic, Pause, SkipBack, SkipForward } from 'lucide-react';
 import type React from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   advanceOnTrackEndAtom,
@@ -91,7 +92,7 @@ const TransportControls: React.FC<TransportProps> = ({ isPlaying, onPrev, onTogg
         {isPlaying ? (
           <Pause className="h-5 w-5" aria-hidden="true" />
         ) : (
-          <Play className="h-5 w-5 translate-x-0.5" aria-hidden="true" />
+          <Icon name="play" className="h-5 w-5" />
         )}
       </button>
       <button

@@ -1,12 +1,5 @@
-import type { ArchiveFile } from '@/types';
+import type { ArchiveFile, PlayableAudioFile } from '@/types';
 import { archiveFileUrl } from '@/utils/itemFacts';
-
-export interface PlayableAudioFile {
-  url: string;
-  name: string;
-  title?: string;
-  duration?: string;
-}
 
 const AUDIO_FORMAT_PRIORITY = [
   'vbr mp3',

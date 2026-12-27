@@ -1,7 +1,8 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import { Play, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef } from 'react';
+import { Icon } from '@/components/icons/Icon';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import {
@@ -58,7 +59,7 @@ const PlaylistItemRow: React.FC<PlaylistRowProps> = ({
             aria-label={t('audiothek:player.playTrack', { title: displayTitle })}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
           >
-            <Play className="h-4 w-4" aria-hidden="true" />
+            <Icon name="play" className="h-4 w-4" />
           </button>
         )}
         <button

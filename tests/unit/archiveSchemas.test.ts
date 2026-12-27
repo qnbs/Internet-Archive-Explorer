@@ -74,6 +74,22 @@ describe('archiveSchemas', () => {
     }
   });
 
+  it('archiveMetadataSchema normalizes files missing format to an empty string', () => {
+    const result = archiveMetadataSchema.safeParse({
+      metadata: {
+        identifier: 'audio-no-format',
+        title: 'Audio Without Format',
+        publicdate: '2020-01-01',
+        mediatype: 'audio',
+      },
+      files: [{ name: 'tracks/01.mp3', source: 'original' }],
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.files[0]?.format).toBe('');
+    }
+  });
+
   it('waybackCdxJsonSchema accepts header + row arrays', () => {
     const result = waybackCdxJsonSchema.safeParse([
       ['urlkey', 'timestamp'],

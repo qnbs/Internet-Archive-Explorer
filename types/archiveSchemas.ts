@@ -74,7 +74,7 @@ export const archiveFileSchema = z
   .object({
     name: z.string(),
     source: z.string(),
-    format: z.string(),
+    format: z.string().optional().default(''),
     size: z.union([z.string(), z.number()]).optional(),
     length: z.union([z.string(), z.number()]).optional(),
     track: z.union([z.string(), z.number()]).optional(),

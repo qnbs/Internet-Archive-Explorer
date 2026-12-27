@@ -146,6 +146,25 @@ describe('archiveService', () => {
     expect(metadataCache.set).toHaveBeenCalledWith('item-1', expect.any(Object));
   });
 
+  it('getItemMetadata accepts files without format so audio selection still works', async () => {
+    vi.mocked(metadataCache.get).mockResolvedValue(undefined);
+    const payload = {
+      metadata: {
+        identifier: 'item-no-format',
+        title: 'Audio Without Format',
+        publicdate: '2020-01-01',
+        mediatype: 'audio',
+      },
+      files: [{ name: 'tracks/01.mp3', source: 'original' }],
+    };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200 }),
+    );
+
+    const meta = await getItemMetadata('item-no-format');
+    expect(meta.files[0]?.format).toBe('');
+  });
+
   it('getItemCount returns numFound', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(validSearchPayload), { status: 200 }),

@@ -1,6 +1,6 @@
-import { Music } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
 import type { PlayableTrack } from '@/types';
 import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
 
@@ -29,7 +29,7 @@ export const TrackArtwork: React.FC<TrackArtworkProps> = ({ identifier, size = '
         aria-hidden="true"
         className={`flex ${boxClass} flex-shrink-0 items-center justify-center rounded-md border border-line bg-page text-soft`}
       >
-        <Music className={iconClass} />
+        <Icon name="audio" className={iconClass} />
       </div>
     );
   }
