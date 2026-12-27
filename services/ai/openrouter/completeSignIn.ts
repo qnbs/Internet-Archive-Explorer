@@ -1,11 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { getDefaultStore } from 'jotai';
 import { toastAtom } from '@/store/toast';
+import type { OpenRouterSignInReturn } from '@/types/openRouter';
 import { AiError } from '../errors';
 import { connectFromOpenRouterReturn, openRouterUsageKey } from './connection';
-import type { SignInReturn } from './signIn';
 
-export async function completeOpenRouterSignIn(result: SignInReturn, queryClient: QueryClient) {
+export async function completeOpenRouterSignIn(
+  result: OpenRouterSignInReturn,
+  queryClient: QueryClient,
+) {
   const store = getDefaultStore();
   if (result.kind !== 'exchange') {
     store.set(toastAtom, {

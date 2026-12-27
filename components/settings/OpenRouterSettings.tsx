@@ -1,6 +1,6 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { Eye, EyeOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { FIELD, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
 import { useAiOperation } from '@/hooks/useAiOperation';
@@ -179,11 +179,9 @@ function Usage() {
     value === null ? t('settings:provider.unlimited') : value === undefined ? '—' : value + ' USD';
   return (
     <>
+      {method === 'sign-in' && <p role="status">{t('settings:provider.signInConnected')}</p>}
       {limits && (
         <p role="status">
-          {method === 'sign-in' && (
-            <span className="block">{t('settings:provider.signInConnected')}</span>
-          )}
           {t('settings:provider.checked', {
             used: amount(limits.usage),
             limit: amount(limits.limit),
@@ -209,7 +207,15 @@ function ForgetKey({ onClear }: { onClear?: () => void }) {
   );
 }
 
-function KeyField({ draft, change }: { draft: string; change: (value: string) => void }) {
+function KeyField({
+  draft,
+  change,
+  descriptionId,
+}: {
+  draft: string;
+  change: (value: string) => void;
+  descriptionId: string;
+}) {
   const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -225,6 +231,7 @@ function KeyField({ draft, change }: { draft: string; change: (value: string) =>
       <div className="flex gap-2">
         <input
           id="openrouter-key"
+          aria-describedby={descriptionId}
           className={FIELD + ' min-w-0'}
           type={visible ? 'text' : 'password'}
           autoComplete="off"
@@ -270,6 +277,7 @@ function SignInAction({
   signIn: ReturnType<typeof useAiOperation>;
 }) {
   const { t } = useLanguage();
+  const hintId = useId();
   if (!canSignInWithOpenRouter()) {
     return (
       <p className="max-w-prose text-sm text-soft">{t('settings:provider.signInUnavailable')}</p>
@@ -281,11 +289,14 @@ function SignInAction({
         type="button"
         className={SECONDARY_ACTION}
         disabled={disabled || signIn.pending}
+        aria-describedby={hintId}
         onClick={() => void signIn.run(prepareOpenRouterSignIn, navigateToOpenRouter)}
       >
         {t(signIn.pending ? 'settings:provider.loading' : 'settings:provider.signInAction')}
       </button>
-      <p className="max-w-prose text-sm text-soft">{t('settings:provider.signInHint')}</p>
+      <p id={hintId} className="max-w-prose text-sm text-soft">
+        {t('settings:provider.signInHint')}
+      </p>
       {signIn.failure != null && <p role="alert">{formatAiError(signIn.failure, t)}</p>}
     </div>
   );
@@ -294,6 +305,7 @@ function SignInAction({
 function KeyForm() {
   const { t } = useLanguage();
   const [draft, setDraft] = useState('');
+  const keyPrivacyId = useId();
 
   const { pending, verify, failure, cancel } = useVerifyOpenRouter();
   const signIn = useAiOperation();
@@ -303,9 +315,12 @@ function KeyForm() {
   return (
     <div className="space-y-4 py-4">
       <SignInAction disabled={pending} signIn={signIn} />
-      <p className="max-w-prose text-sm text-soft">{t('settings:provider.keyPrivacy')}</p>
+      <p id={keyPrivacyId} className="max-w-prose text-sm text-soft">
+        {t('settings:provider.keyPrivacy')}
+      </p>
       <KeyField
         draft={draft}
+        descriptionId={keyPrivacyId}
         change={(value) => {
           cancel();
           setDraft(value);

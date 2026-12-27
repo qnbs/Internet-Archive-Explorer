@@ -102,6 +102,27 @@ it('cleans a declined callback without exchanging any code', async () => {
   expect(window.location.href).toBe(window.location.origin + original);
 });
 
+it.each([true, false])(
+  'recognizes a declined callback when the exact state is present and the marker is %s',
+  async (marker) => {
+    const { callback } = await signIn();
+    if (!marker) callback.searchParams.delete('openrouter_callback');
+    callback.searchParams.delete('code');
+    callback.searchParams.set('error', 'access_denied');
+    load(callback);
+    expect(takeOpenRouterReturn()).toEqual({ kind: 'declined' });
+    expect(window.location.href).toBe(window.location.origin + original);
+  },
+);
+
+it('leaves a provider denial without an identifying marker or state alone', async () => {
+  await signIn();
+  const url = `${base}?error=access_denied&view=settings`;
+  window.history.replaceState(null, '', url);
+  expect(takeOpenRouterReturn()).toBeUndefined();
+  expect(window.location.pathname + window.location.search).toBe(url);
+});
+
 it.each([
   (url: URL) => url.searchParams.set('state', 'google-state'),
   (url: URL) => url.searchParams.set('openrouter_callback', '0'),

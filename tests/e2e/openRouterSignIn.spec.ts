@@ -78,6 +78,12 @@ test('connects once on the Pages callback while AI settings are closed', async (
 
   await openAiSettings(page);
   await expect(page.getByText(/Schlüssel geprüft/)).toBeVisible();
+  await page.getByRole('button', { name: 'Suche & Entdeckung', exact: true }).click();
+  await expect(page.locator('#openrouter-key')).toHaveCount(0);
+  await openAiSettings(page);
+  await expect(
+    page.locator('#main-content').getByText('Über die OpenRouter-Anmeldung verbunden.'),
+  ).toBeVisible();
   await page.reload();
   await openAiSettings(page);
   await expect(page.getByText(/Schlüssel geprüft/)).toHaveCount(0);

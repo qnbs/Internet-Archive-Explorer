@@ -1,10 +1,11 @@
 import { atom, getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { settingsAtom } from '@/store/settings';
+import type { OpenRouterConnection, OpenRouterExchange } from '@/types/openRouter';
 import { generation, invalidateAiSession } from '../credentials';
 import { AiError } from '../errors';
 import { requestJson } from '../http';
-import { claimOpenRouterReturn, type SignInReturn } from './signIn';
+import { claimOpenRouterReturn } from './signIn';
 
 const limits = z.object({
   usage: z.number().nonnegative(),
@@ -13,8 +14,7 @@ const limits = z.object({
   limit_reset: z.string().nullable().optional(),
 });
 export type KeyLimits = z.infer<typeof limits>;
-type Connection = { session: number; method: 'key' | 'sign-in' };
-export const connectionAtom = atom<Connection | null>(null);
+export const connectionAtom = atom<OpenRouterConnection | null>(null);
 export const openRouterUsageKey = ['openrouter', 'usage'] as const;
 let sequence = 0;
 let activeKey = '';
@@ -45,7 +45,7 @@ async function checkWorker(signal: AbortSignal) {
   }
 }
 
-function replaceKey(value: string, connection: Connection | null) {
+function replaceKey(value: string, connection: OpenRouterConnection | null) {
   activeKey = value;
   getDefaultStore().set(connectionAtom, connection);
   invalidateAiSession();
@@ -78,7 +78,7 @@ function normalizeKey(value: string) {
 }
 async function establishConnection(
   caller: AbortSignal,
-  method: Connection['method'],
+  method: OpenRouterConnection['method'],
   verify: (signal: AbortSignal) => Promise<{ key: string; info: KeyLimits }>,
 ) {
   if (caller.aborted) throw new AiError('CANCELLED');
@@ -113,10 +113,7 @@ export async function connect(value: string, caller: AbortSignal) {
   }));
 }
 
-export function connectFromOpenRouterReturn(
-  attempt: Extract<SignInReturn, { kind: 'exchange' }>,
-  caller: AbortSignal,
-) {
+export function connectFromOpenRouterReturn(attempt: OpenRouterExchange, caller: AbortSignal) {
   return establishConnection(caller, 'sign-in', async (signal) => {
     await checkWorker(signal);
     await claimOpenRouterReturn(attempt, signal);

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { OpenRouterExchange, OpenRouterSignInReturn } from '@/types/openRouter';
 import { getOAuthRedirectUri } from '@/utils/oauthUrl';
 import { AiError } from '../errors';
 
@@ -20,12 +21,6 @@ const attemptSchema = z.object({
 });
 type Attempt = z.infer<typeof attemptSchema>;
 const claimsSchema = z.record(nonce, timestamp);
-
-type Exchange = Pick<Attempt, 'verifier' | 'state' | 'startedAt'> & {
-  kind: 'exchange';
-  code: string;
-};
-export type SignInReturn = Exchange | { kind: 'declined' | 'invalid' };
 
 function base64Url(bytes: Uint8Array) {
   return btoa(String.fromCharCode(...bytes))
@@ -128,27 +123,38 @@ function takeAttempt() {
 
 const absent = z.tuple([]);
 const appMarker = z.tuple([z.literal('1')]);
-const declinedCallback = z.object({
+const declinedWithoutState = z.object({
   markers: appMarker,
   errors: z.tuple([z.literal('access_denied')]),
   states: absent,
   codes: absent,
 });
+const optionalMarker = z.union([absent, appMarker]);
+const declinedWithState = declinedWithoutState.extend({
+  markers: optionalMarker,
+  states: z.tuple([signInState]),
+});
 const successfulCallback = z.object({
-  markers: z.union([absent, appMarker]),
+  markers: optionalMarker,
   errors: absent,
   states: z.tuple([signInState]),
   codes: z.tuple([z.string().regex(/^\S{1,2048}$/)]),
 });
 
-function responseKind(params: URLSearchParams, attempt: Attempt): SignInReturn {
+function isDeclinedResponse(fields: unknown, state: string) {
+  if (declinedWithoutState.safeParse(fields).success) return true;
+  const declined = declinedWithState.safeParse(fields);
+  return declined.success && declined.data.states[0] === state;
+}
+
+function responseKind(params: URLSearchParams, attempt: Attempt): OpenRouterSignInReturn {
   const fields = {
     markers: params.getAll(CALLBACK_PARAM),
     errors: params.getAll('error'),
     states: params.getAll('state'),
     codes: params.getAll('code'),
   };
-  if (declinedCallback.safeParse(fields).success) return { kind: 'declined' };
+  if (isDeclinedResponse(fields, attempt.state)) return { kind: 'declined' };
   const parsed = successfulCallback.safeParse(fields);
   if (!parsed.success) return { kind: 'invalid' };
   const {
@@ -176,7 +182,7 @@ function readReturn(current: URL, callback: URL, attempt: Attempt | undefined) {
 }
 
 /** Capture provider returns once, before the router and settings see the authorization code. */
-export function takeOpenRouterReturn(): SignInReturn | undefined {
+export function takeOpenRouterReturn(): OpenRouterSignInReturn | undefined {
   const current = new URL(window.location.href);
   const params = current.searchParams;
   const isReturn =
@@ -211,7 +217,7 @@ function registerClaim(id: string, startedAt: number) {
 }
 
 /** A browser can clone sessionStorage when duplicating a tab. Serialize redemption across copies. */
-export async function claimOpenRouterReturn(attempt: Exchange, signal: AbortSignal) {
+export async function claimOpenRouterReturn(attempt: OpenRouterExchange, signal: AbortSignal) {
   try {
     const id = await sha256(attempt.state);
     await navigator.locks.request(CLAIMS_KEY, { signal }, () =>
