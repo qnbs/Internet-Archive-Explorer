@@ -212,7 +212,7 @@ describe('bookLending utilities (#143)', () => {
         lendingOnly: true,
       }),
     ).toBe(
-      'mediatype:texts AND collection:inlibrary AND (title:("botany") OR creator:("botany") OR "botany") AND language:("German") AND year:[1920 TO 1950]',
+      'mediatype:texts AND collection:inlibrary AND (title:("botany") OR creator:("botany") OR "botany") AND language:("German" OR "de" OR "deu" OR "ger" OR "Deutsch") AND year:[1920 TO 1950]',
     );
   });
 

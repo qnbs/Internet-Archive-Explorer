@@ -1,6 +1,7 @@
 import type { BookDiscoveryFilters } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { LENDING_COLLECTION } from '@/utils/bookLending';
+import { languageClause } from '@/utils/itemLanguages';
 import { buildArchiveSort } from '@/utils/queryBuilder';
 import { BOOK_SHELVES } from '@/utils/shelves';
 
@@ -72,8 +73,9 @@ export const buildBooksDiscoveryQuery = (filters: BookDiscoveryFilters): string 
     parts.push(BOOK_COLLECTION_CLAUSE);
   }
 
-  if (filters.language) {
-    parts.push(`language:("${escapeArchiveQueryLiteral(filters.language)}")`);
+  const clause = languageClause(filters.language);
+  if (clause) {
+    parts.push(clause);
   }
 
   const years = formatYearRange(filters.yearStart, filters.yearEnd);

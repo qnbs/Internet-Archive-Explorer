@@ -36,6 +36,10 @@ const archiveItemSummarySchema = z.object({
   identifier: safeIdentifierSchema,
   title: boundedString(2000),
   thumbnail: boundedString(2048).optional(),
+  language: z
+    .union([boundedString(2048), z.array(boundedString(512)).max(128)])
+    .optional()
+    .catch(undefined),
   creator: z.union([boundedString(2000), z.array(boundedString(500))]).optional(),
   publicdate: boundedString(64),
   year: boundedString(16).optional(),

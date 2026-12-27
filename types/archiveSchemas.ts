@@ -37,6 +37,16 @@ export const mediaTypeSchema = z.preprocess(
 
 const optionalStringOrStringArray = z.union([z.string(), z.array(z.string())]).optional();
 
+/** Preserves valid string entries even when Archive.org returns a mixed/malformed language array. */
+const optionalLanguageSchema = z.preprocess((val) => {
+  if (typeof val === 'string') return val;
+  if (Array.isArray(val)) {
+    const valid = val.filter((entry): entry is string => typeof entry === 'string');
+    return valid.length > 0 ? valid : undefined;
+  }
+  return undefined;
+}, optionalStringOrStringArray.catch(undefined));
+
 const optionalNumber = z.coerce.number().optional().catch(undefined);
 
 /** Lenient on purpose: one odd entry would otherwise cost the whole list. */
@@ -45,6 +55,7 @@ export const archiveItemSummarySchema = z
     identifier: z.string(),
     title: optionalStringOrStringArray,
     thumbnail: z.string().optional(),
+    language: optionalLanguageSchema,
     creator: optionalStringOrStringArray,
     publicdate: z.string().optional(),
     year: z.coerce.string().optional(),
@@ -102,7 +113,7 @@ export const archiveMetadataSchema = z
         emulator: z.string().optional().catch(undefined),
         year: z.coerce.string().optional(),
         date: z.string().optional(),
-        language: optionalStringOrStringArray,
+        language: optionalLanguageSchema,
         collection: z.union([z.string(), z.array(z.string())]).optional(),
         openlibrary_edition: optionalStringOrStringArray,
         'access-restricted-item': z.enum(['true', 'false']).optional(),

@@ -1,4 +1,5 @@
 import type { ArchiveItemSummary } from '@/types';
+import { languageClause } from '@/utils/itemLanguages';
 
 export interface ShelfSource {
   /** Part of the translation key. */
@@ -87,7 +88,7 @@ export const BOOK_SHELVES: readonly ShelfSource[] = [
   shelf('libraryOfCongress', 'library_of_congress', BOOKS),
   shelf('iacl', 'iacl', BOOKS),
   {
-    ...shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND language:("German")'),
+    ...shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND ' + languageClause('German')),
     language: 'German',
   },
 ];
