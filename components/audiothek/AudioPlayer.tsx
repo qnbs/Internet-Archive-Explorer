@@ -1,155 +1,187 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { AlertCircle, ListMusic, Pause, SkipBack, SkipForward } from 'lucide-react';
+import type React from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
+import { useLanguage } from '@/hooks/useLanguage';
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  PauseIcon,
-  PlayIcon,
-  QueueListIcon,
-} from '@/components/Icons';
-import {
+  advanceOnTrackEndAtom,
   currentTrackAtom,
   isPlayingAtom,
   nextTrackAtom,
+  playlistAtom,
   prevTrackAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
 import { formatTime } from '@/utils/audioUtils';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
-import { logger } from '@/utils/logger';
+import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
+import { useAudioElement } from './useAudioElement';
 
 const PlaylistPanel = lazy(() =>
   import('./PlaylistPanel').then((module) => ({ default: module.PlaylistPanel })),
 );
 
+const ICON_BUTTON =
+  'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board transition-colors';
+
+interface TimelineProps {
+  currentTime: number;
+  duration: number;
+  onSeek: (seconds: number) => void;
+}
+
+const TimelineBar: React.FC<TimelineProps> = ({ currentTime, duration, onSeek }) => {
+  const { t } = useLanguage();
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  const safeCurrent = safeDuration > 0 ? Math.min(Math.max(currentTime, 0), safeDuration) : 0;
+  const currentLabel = formatTime(safeCurrent);
+  const totalLabel = formatTime(safeDuration);
+
+  return (
+    <div className="flex w-full items-center gap-2 lg:max-w-xs lg:flex-1">
+      <span className="w-11 flex-shrink-0 text-right text-xs tabular-nums text-soft">
+        {currentLabel}
+      </span>
+      <input
+        type="range"
+        min={0}
+        max={safeDuration}
+        step={1}
+        value={safeCurrent}
+        onChange={(event) => onSeek(Number(event.target.value))}
+        aria-label={t('audiothek:player.seek')}
+        aria-valuemin={0}
+        aria-valuemax={Math.floor(safeDuration)}
+        aria-valuenow={Math.floor(safeCurrent)}
+        aria-valuetext={t('audiothek:player.seekValue', {
+          current: currentLabel,
+          total: totalLabel,
+        })}
+        className="h-11 min-h-11 w-full cursor-pointer accent-board"
+      />
+      <span className="w-11 flex-shrink-0 text-xs tabular-nums text-soft">{totalLabel}</span>
+    </div>
+  );
+};
+
+interface TransportProps {
+  isPlaying: boolean;
+  onPrev: () => void;
+  onToggle: () => void;
+  onNext: () => void;
+}
+
+const TransportControls: React.FC<TransportProps> = ({ isPlaying, onPrev, onToggle, onNext }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-shrink-0 items-center gap-1">
+      <button
+        type="button"
+        onClick={onPrev}
+        aria-label={t('audiothek:player.previous')}
+        className={ICON_BUTTON}
+      >
+        <SkipBack className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={t(isPlaying ? 'audiothek:player.pause' : 'audiothek:player.play')}
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-accent-600 text-white hover:bg-accent-700 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board transition-colors"
+      >
+        {isPlaying ? (
+          <Pause className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Icon name="play" className="h-5 w-5" />
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={onNext}
+        aria-label={t('audiothek:player.next')}
+        className={ICON_BUTTON}
+      >
+        <SkipForward className="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+};
+
 export const AudioPlayer: React.FC = () => {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const { t } = useLanguage();
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
 
   const currentTrack = useAtomValue(currentTrackAtom);
+  const playlist = useAtomValue(playlistAtom);
   const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
   const next = useSetAtom(nextTrackAtom);
+  const advanceOnTrackEnd = useSetAtom(advanceOnTrackEndAtom);
   const prev = useSetAtom(prevTrackAtom);
   const togglePlayPause = useSetAtom(togglePlayPauseAtom);
+  const stopPlayback = useCallback(() => setIsPlaying(false), [setIsPlaying]);
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
-    const handleDurationChange = () => setDuration(audio.duration);
-    const handleEnded = () => next();
-    const handleError = () => {
-      logger.error('Audio playback error.');
-      setIsPlaying(false);
-      // Optionally, you could try to play the next track:
-      // next();
-    };
-
-    audio.addEventListener('timeupdate', handleTimeUpdate);
-    audio.addEventListener('durationchange', handleDurationChange);
-    audio.addEventListener('ended', handleEnded);
-    audio.addEventListener('error', handleError);
-
-    return () => {
-      audio.removeEventListener('timeupdate', handleTimeUpdate);
-      audio.removeEventListener('durationchange', handleDurationChange);
-      audio.removeEventListener('ended', handleEnded);
-      audio.removeEventListener('error', handleError);
-    };
-  }, [next, setIsPlaying]);
-
-  useEffect(() => {
-    if (audioRef.current && currentTrack) {
-      if (audioRef.current.src !== currentTrack.playableUrl) {
-        audioRef.current.src = currentTrack.playableUrl;
-        audioRef.current.load(); // Ensure the new source is loaded
-      }
-      if (isPlaying) {
-        audioRef.current.play().catch((e) => {
-          logger.error('Audio play failed:', e);
-          setIsPlaying(false);
-        });
-      } else {
-        audioRef.current.pause();
-      }
-    }
-  }, [currentTrack, isPlaying, setIsPlaying]);
-
-  const handleProgressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = Number(e.target.value);
-      setCurrentTime(Number(e.target.value));
-    }
-  };
+  const { audioRef, currentTime, duration, playbackError, seekTo } = useAudioElement({
+    trackUrl: currentTrack?.playableUrl ?? null,
+    isPlaying,
+    onEnded: advanceOnTrackEnd,
+    onPlaybackStop: stopPlayback,
+  });
 
   if (!currentTrack) return null;
 
+  const primaryTitle = currentTrack.trackTitle || currentTrack.title;
+  const subtitle = formatTrackSubtitle(currentTrack);
+
   return (
-    <div className="fixed bottom-16 md:bottom-0 left-0 md:left-64 right-0 z-30 animate-fade-in">
-      <div className="bg-gray-800 border-t border-gray-700/50 p-3 flex items-center gap-4">
-        <img
-          src={getArchiveThumbnailUrl(currentTrack.identifier)}
-          alt=""
-          className="w-12 h-12 rounded-md flex-shrink-0"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            if (!target.src.includes('get-item-image.php')) {
-              target.src = `https://archive.org/services/get-item-image.php?identifier=${currentTrack.identifier}`;
-            }
-          }}
-        />
-        <div className="flex-grow min-w-0">
-          <p className="font-bold text-white truncate">{currentTrack.title}</p>
-          <p className="text-sm text-gray-400 truncate">
-            {Array.isArray(currentTrack.creator)
-              ? currentTrack.creator.join(', ')
-              : currentTrack.creator}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => prev()} className="p-1 text-gray-300 hover:text-white">
-            <ChevronLeftIcon />
-          </button>
-          <button
-            onClick={() => togglePlayPause()}
-            className="w-10 h-10 flex items-center justify-center bg-cyan-500 text-white rounded-full hover:bg-cyan-400 transition-colors"
-          >
-            {isPlaying ? <PauseIcon className="w-6 h-6" /> : <PlayIcon className="w-6 h-6" />}
-          </button>
-          <button onClick={() => next()} className="p-1 text-gray-300 hover:text-white">
-            <ChevronRightIcon />
-          </button>
-        </div>
-        <div className="hidden md:flex items-center gap-3 flex-grow max-w-xs">
-          <span className="text-xs text-gray-400 w-10 text-right">{formatTime(currentTime)}</span>
-          <input
-            type="range"
-            min="0"
-            max={duration || 0}
-            value={currentTime}
-            onChange={handleProgressChange}
-            className="w-full cursor-pointer"
-            style={{ accentColor: 'rgb(var(--accent-500))' }}
-          />
-          <span className="text-xs text-gray-400 w-10">{formatTime(duration)}</span>
-        </div>
-        <div className="flex items-center">
-          <button
-            onClick={() => setIsPlaylistOpen((o) => !o)}
-            className={`p-2 rounded-lg ${isPlaylistOpen ? 'bg-cyan-500/20 text-cyan-300' : 'text-gray-400 hover:bg-gray-700'}`}
-          >
-            <QueueListIcon className="w-5 h-5" />
-          </button>
+    <section
+      aria-label={t('audiothek:player.nowPlaying')}
+      className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 md:bottom-0 md:left-60 animate-fade-in motion-reduce:animate-none"
+    >
+      <div className="relative border-t border-line bg-raised px-3 py-2 text-ink shadow-dialog">
+        <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <TrackArtwork key={currentTrack.identifier} identifier={currentTrack.identifier} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-ink">{primaryTitle}</p>
+              {subtitle && <p className="truncate text-xs text-soft">{subtitle}</p>}
+              {playbackError && (
+                <p
+                  role="status"
+                  className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-ink"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+                  <span>{t('audiothek:player.playbackError')}</span>
+                </p>
+              )}
+            </div>
+            <TransportControls
+              isPlaying={isPlaying}
+              onPrev={prev}
+              onToggle={togglePlayPause}
+              onNext={next}
+            />
+            <button
+              type="button"
+              onClick={() => setIsPlaylistOpen((open) => !open)}
+              aria-label={t('audiothek:player.playlist')}
+              aria-expanded={isPlaylistOpen}
+              aria-haspopup="dialog"
+              className={`relative ${ICON_BUTTON} ${isPlaylistOpen ? 'bg-accent-500/15 text-link' : ''}`}
+            >
+              <ListMusic className="h-5 w-5" aria-hidden="true" />
+              {playlist.length > 1 && (
+                <span className="ml-1 text-xs font-semibold tabular-nums">{playlist.length}</span>
+              )}
+            </button>
+          </div>
+          <TimelineBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
         </div>
         <Suspense fallback={null}>
           {isPlaylistOpen && <PlaylistPanel onClose={() => setIsPlaylistOpen(false)} />}
         </Suspense>
         <audio ref={audioRef} />
       </div>
-    </div>
+    </section>
   );
 };
 

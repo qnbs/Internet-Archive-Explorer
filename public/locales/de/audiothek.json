@@ -30,13 +30,25 @@
     "emptyPlaylist": "Wiedergabeliste ist leer",
     "play": "Abspielen",
     "pause": "Pause",
+    "previous": "Vorheriger Titel",
+    "next": "Nächster Titel",
+    "seek": "Wiedergabeposition",
+    "seekValue": "{{current}} von {{total}}",
     "addToQueue": "Zur Warteschlange hinzufügen",
-    "clearPlaylist": "Wiedergabeliste leeren",
+    "clearPlaylist": "Leeren",
+    "clearPlaylistLabel": "Wiedergabeliste leeren",
+    "closePlaylist": "Wiedergabeliste schließen",
+    "playTrack": "{{title}} abspielen",
+    "removeTrack": "{{title}} aus der Wiedergabeliste entfernen",
+    "trackCount_one": "{{count}} Titel",
+    "trackCount": "{{count}} Titel",
+    "playbackError": "Diese Audiodatei konnte nicht abgespielt werden.",
     "volume": "Lautstärke"
   },
   "toast": {
     "noPlayableAudio": "Für diesen Eintrag wurde keine abspielbare Audiodatei gefunden.",
     "alreadyInPlaylist": "Eintrag ist bereits in der Wiedergabeliste.",
-    "addedToQueue": "Zur Warteschlange hinzugefügt."
+    "addedToQueue": "Zur Warteschlange hinzugefügt.",
+    "addedTracksToQueue": "{{count}} Titel zur Warteschlange hinzugefügt."
   }
 }

@@ -107,7 +107,7 @@ const AppContent: React.FC = () => {
   const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
 
   // Dynamically adjust main content padding to account for the persistent audio player
-  const mainContentPadding = playlist.length > 0 ? 'pb-44 md:pb-20' : 'pb-24 md:pb-6';
+  const mainContentPadding = playlist.length > 0 ? 'pb-48 md:pb-32 lg:pb-20' : 'pb-24 md:pb-6';
 
   useEffect(() => {
     const loader = document.getElementById('app-loader');

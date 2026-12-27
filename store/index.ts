@@ -32,6 +32,7 @@ export {
 export { disconnectMyArchiveAtom, myArchiveProfileAtom } from './archive';
 export {
   addToQueueAtom,
+  advanceOnTrackEndAtom,
   clearPlaylistAtom,
   currentTrackAtom,
   currentTrackIndexAtom,
@@ -39,6 +40,7 @@ export {
   nextTrackAtom,
   playItemAtom,
   playlistAtom,
+  playTrackAtIndexAtom,
   prevTrackAtom,
   removeFromPlaylistAtom,
   togglePlayPauseAtom,
