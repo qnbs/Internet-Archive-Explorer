@@ -20,6 +20,6 @@
   "startAction": "Herunterladen",
   "invalid": "Ungültiger Dateipfad",
   "restrictedFile": "Geschützte oder eingeschränkte Datei — auf archive.org prüfen",
-  "restrictedListNote": "Geschützte, verschlüsselte und Lizenzdateien werden hier nicht als Direktdownload angeboten. Nutze die offizielle Buchseite auf archive.org für Ausleihe oder zulässige öffentliche Begleitdateien.",
+  "restrictedListNote": "Geschützte, verschlüsselte und Lizenzdateien werden hier nicht als Direktdownload angeboten. Prüfe verfügbare Optionen direkt auf der Originalseite bei archive.org.",
   "openOnArchive": "{{name}} auf archive.org prüfen"
 }

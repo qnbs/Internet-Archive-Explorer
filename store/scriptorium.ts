@@ -121,6 +121,33 @@ export const updateDocumentNotesAtom = atom(
   },
 );
 
+export const updateDocumentRestrictionAtom = atom(
+  null,
+  (
+    _get,
+    set,
+    {
+      worksetId,
+      documentId,
+      restricted,
+    }: { worksetId: string; documentId: string; restricted: boolean },
+  ) => {
+    const flag = restricted ? 'true' : 'false';
+    set(worksetsAtom, (worksets) =>
+      worksets.map((ws) =>
+        ws.id === worksetId
+          ? {
+              ...ws,
+              documents: ws.documents.map((doc) =>
+                doc.identifier === documentId ? { ...doc, 'access-restricted-item': flag } : doc,
+              ),
+            }
+          : ws,
+      ),
+    );
+  },
+);
+
 export const clearScriptoriumAtom = atom(null, (_get, set) => {
   set(worksetsAtom, []);
 });

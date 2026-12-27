@@ -61,7 +61,10 @@ const collectEbookFormats = (files: readonly ArchiveFile[]): string[] => {
 export const assessBookSource = (
   identifier: string,
   metadata?: ArchiveMetadata | null,
-  fallbackItem?: Pick<ArchiveItemSummary, 'access-restricted-item' | 'emulator'> | null,
+  fallbackItem?: Pick<
+    ArchiveItemSummary,
+    'access-restricted-item' | 'emulator' | 'mediatype'
+  > | null,
 ): BookSourceAssessment => {
   const detailsUrl = `https://archive.org/details/${encodeURIComponent(identifier)}`;
 

@@ -83,13 +83,49 @@ describe('bookLending utilities (#143)', () => {
     expect(isItemRestricted(baseBook, unlockedMetadata)).toBe(false);
     expect(
       isItemRestricted(
-        { 'access-restricted-item': 'true', emulator: 'dosbox' },
+        { 'access-restricted-item': 'true', emulator: 'dosbox', mediatype: MediaType.Software },
         {
           ...baseMetadata,
-          metadata: { ...baseMetadata.metadata, emulator: 'dosbox' },
+          metadata: {
+            ...baseMetadata.metadata,
+            mediatype: MediaType.Software,
+            emulator: 'dosbox',
+          },
         },
       ),
     ).toBe(false);
+    expect(
+      isItemRestricted(
+        { 'access-restricted-item': 'true', emulator: 'dosbox', mediatype: MediaType.Texts },
+        {
+          ...baseMetadata,
+          metadata: {
+            ...baseMetadata.metadata,
+            mediatype: MediaType.Texts,
+            emulator: 'dosbox',
+          },
+        },
+      ),
+    ).toBe(true);
+  });
+
+  it('uses matching refreshed metadata collection as authority over stale summary collection', () => {
+    const staleSummary: ArchiveItemSummary = {
+      ...baseBook,
+      collection: ['inlibrary'],
+    };
+    const refreshedPublicMetadata: ArchiveMetadata = {
+      ...baseMetadata,
+      metadata: {
+        ...baseMetadata.metadata,
+        collection: ['gutenberg'],
+        'access-restricted-item': 'false',
+      },
+    };
+    const info = resolveBookLendingInfo(staleSummary, refreshedPublicMetadata);
+    expect(info.isRestricted).toBe(false);
+    expect(info.inLendingCollection).toBe(false);
+    expect(info.showLendingPanel).toBe(false);
   });
 
   it('never links a foreign Open Library edition when metadata identifier mismatches', () => {

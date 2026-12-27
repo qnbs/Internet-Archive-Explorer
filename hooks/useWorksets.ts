@@ -6,6 +6,7 @@ import {
   deleteWorksetAtom,
   removeDocumentFromWorksetAtom,
   updateDocumentNotesAtom,
+  updateDocumentRestrictionAtom,
   updateWorksetNameAtom,
   worksetsAtom,
 } from '@/store/scriptorium';
@@ -24,6 +25,7 @@ export const useWorksets = () => {
   const addDocumentToWorkset = useSetAtom(addDocumentToWorksetAtom);
   const removeDocumentFromWorkset = useSetAtom(removeDocumentFromWorksetAtom);
   const updateDocumentNotes = useSetAtom(updateDocumentNotesAtom);
+  const updateDocumentRestriction = useSetAtom(updateDocumentRestrictionAtom);
 
   // The atomWithStorage is synchronous on read, but we keep this async-like
   // `isLoading` flag for a brief moment to prevent flashes of content
@@ -42,5 +44,6 @@ export const useWorksets = () => {
     addDocumentToWorkset,
     removeDocumentFromWorkset,
     updateDocumentNotes,
+    updateDocumentRestriction,
   };
 };

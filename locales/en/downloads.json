@@ -20,6 +20,6 @@
   "startAction": "Download",
   "invalid": "Invalid file path",
   "restrictedFile": "Protected or restricted file — check on archive.org",
-  "restrictedListNote": "Protected, encrypted, and license files are not offered as direct downloads here. Use the official book page on archive.org for borrowing or permitted public companion files.",
+  "restrictedListNote": "Protected, encrypted, and license files are not offered as direct downloads here. Check available options directly on the original item page at archive.org.",
   "openOnArchive": "Open {{name}} on archive.org"
 }

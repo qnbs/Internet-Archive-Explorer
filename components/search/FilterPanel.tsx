@@ -58,7 +58,9 @@ const AvailabilityFieldset: React.FC<{
         ))}
       </div>
       <p id={availabilityHintId} className="mt-1.5 text-xs text-soft">
-        {t(`searchPopover:availabilityTooltips.${value}`)}
+        {value === 'free'
+          ? t('searchPopover:availabilityTooltips.free')
+          : `${t(`searchPopover:availabilityTooltips.${value}`)} ${t('searchPopover:availabilityHint')}`}
       </p>
     </fieldset>
   );

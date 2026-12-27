@@ -312,11 +312,16 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
 
     setIsSaving(true);
     try {
+      const reconciledItem: ArchiveItemSummary =
+        metadata?.metadata.identifier === item.identifier &&
+        metadata.metadata['access-restricted-item'] !== undefined
+          ? { ...item, 'access-restricted-item': metadata.metadata['access-restricted-item'] }
+          : item;
       const plan = await commitHandoffReconciled(store, {
         selectedId,
         newName: trimmedName,
         newWorksetId: uuidv4(),
-        item,
+        item: reconciledItem,
       });
       if (!plan) return;
       setToast({ type: 'success', i18nKey: 'scriptorium:toast.documentAdded' });

@@ -128,12 +128,14 @@ const beginAbortableRequest = (
 };
 
 function useDocumentText(document: WorksetDocument) {
+  const { updateDocumentRestriction } = useWorksets();
   const isLocallyRestricted = document['access-restricted-item'] === 'true';
   const [state, setState] = useState<DocumentTextState>(() =>
     initialTextState(isLocallyRestricted),
   );
   const abortRef = useRef<AbortController | null>(null);
   const seqRef = useRef(0);
+  const loadedIdRef = useRef<string | null>(null);
 
   const loadText = useCallback(
     (forceRefresh = false) => {
@@ -142,16 +144,27 @@ function useDocumentText(document: WorksetDocument) {
 
       getItemPlainText(document.identifier, { signal, forceRefresh })
         .then((text) => {
-          if (isCurrent()) setState(toSuccessState(text));
+          if (!isCurrent()) return;
+          loadedIdRef.current = document.identifier;
+          setState(toSuccessState(text));
+          if (isLocallyRestricted) {
+            updateDocumentRestriction?.({
+              worksetId: document.worksetId,
+              documentId: document.identifier,
+              restricted: false,
+            });
+          }
         })
         .catch((err: unknown) => {
           if (isCurrent()) setState(toErrorState(err));
         });
     },
-    [document.identifier],
+    [document.identifier, document.worksetId, isLocallyRestricted, updateDocumentRestriction],
   );
 
   useEffect(() => {
+    if (loadedIdRef.current === document.identifier) return;
+    loadedIdRef.current = null;
     setState(initialTextState(isLocallyRestricted));
     if (isLocallyRestricted) {
       abortRef.current?.abort();
@@ -160,7 +173,7 @@ function useDocumentText(document: WorksetDocument) {
       loadText(false);
     }
     return () => abortRef.current?.abort();
-  }, [isLocallyRestricted, loadText]);
+  }, [document.identifier, isLocallyRestricted, loadText]);
 
   return { ...state, loadText };
 }

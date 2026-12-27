@@ -60,9 +60,13 @@ export const isInLendingCollection = (collection?: string | readonly string[]): 
 };
 
 const hasBrowserEmulator = (
-  item?: Pick<ArchiveItemSummary, 'emulator'> | null,
+  item?: Pick<ArchiveItemSummary, 'emulator' | 'mediatype'> | null,
   metadata?: ArchiveMetadata | null,
-): boolean => Boolean(metadata?.metadata.emulator || item?.emulator);
+): boolean => {
+  const mediatype = metadata?.metadata.mediatype ?? item?.mediatype;
+  if (mediatype !== MediaType.Software) return false;
+  return Boolean(metadata?.metadata.emulator || item?.emulator);
+};
 
 /**
  * Determines whether an item is currently marked access-restricted for borrowing.
@@ -70,7 +74,7 @@ const hasBrowserEmulator = (
  * previously restricted titles that later become public are not permanently locked.
  */
 export const isItemRestricted = (
-  item?: Pick<ArchiveItemSummary, 'access-restricted-item' | 'emulator'> | null,
+  item?: Pick<ArchiveItemSummary, 'access-restricted-item' | 'emulator' | 'mediatype'> | null,
   metadata?: ArchiveMetadata | null,
 ): boolean => {
   if (hasBrowserEmulator(item, metadata)) return false;
@@ -128,8 +132,9 @@ export const resolveBookLendingInfo = (
   const matching = metadataForIdentifier(item.identifier, metadata);
   const isBook = item.mediatype === MediaType.Texts;
   const isRestricted = isItemRestricted(item, matching);
-  const inLendingCollection =
-    isInLendingCollection(matching?.metadata.collection) || isInLendingCollection(item.collection);
+  const authoritativeCollection =
+    matching?.metadata.collection !== undefined ? matching.metadata.collection : item.collection;
+  const inLendingCollection = isInLendingCollection(authoritativeCollection);
   const openLibraryEditionId = isBook
     ? extractOpenLibraryEditionId(matching?.metadata.openlibrary_edition)
     : null;

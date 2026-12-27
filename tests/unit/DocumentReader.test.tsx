@@ -14,9 +14,11 @@ vi.mock('@/services/archiveService', async (importOriginal) => {
 });
 
 const saveNote = vi.hoisted(() => vi.fn());
+const updateRestriction = vi.hoisted(() => vi.fn());
 vi.mock('@/hooks/useWorksets', () => ({
   useWorksets: () => ({
     updateDocumentNotes: saveNote,
+    updateDocumentRestriction: updateRestriction,
   }),
 }));
 
@@ -193,4 +195,9 @@ it('keeps restricted book references editable without auto-fetching OCR and keep
 
   resolveRecheck('Now public text');
   expect(await screen.findByText('Now public text')).toBeTruthy();
+  expect(updateRestriction).toHaveBeenCalledWith({
+    worksetId: 'w',
+    documentId: 'restricted-ref',
+    restricted: false,
+  });
 });
