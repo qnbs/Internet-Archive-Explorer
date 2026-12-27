@@ -1,5 +1,12 @@
 import { atom } from 'jotai';
-import type { AppSettings, ArchiveItemSummary, ConfirmationOptions, Profile, View } from '@/types';
+import type {
+  AppSettings,
+  ArchiveItemSummary,
+  ArchiveMetadata,
+  ConfirmationOptions,
+  Profile,
+  View,
+} from '@/types';
 import { defaultSettings } from './settings';
 
 const KNOWN_VIEWS = new Set<View>([
@@ -67,6 +74,7 @@ export type ModalState =
   | { type: 'imageDetail'; item: ArchiveItemSummary }
   | { type: 'emulator'; item: ArchiveItemSummary }
   | { type: 'bookReader'; item: ArchiveItemSummary }
+  | { type: 'addToScriptorium'; item: ArchiveItemSummary; metadata?: ArchiveMetadata | null }
   | { type: 'commandPalette' }
   | { type: 'pwaInstall' }
   | { type: 'confirmation'; options: ConfirmationOptions }

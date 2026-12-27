@@ -1,6 +1,41 @@
 {
   "daily": "Buch des Tages",
   "open": "Öffnen",
+  "filters": {
+    "region": "Bücher filtern",
+    "queryLabel": "Titel oder Autor",
+    "queryPlaceholder": "Bücher nach Titel oder Autor suchen…",
+    "moreFilters": "Filter",
+    "yearHint": "Erscheinungsjahr (4 Ziffern, z. B. 1894). Leer lassen, um alle Jahre zu zeigen.",
+    "reset": "Filter zurücksetzen",
+    "resultsRegion": "Gefilterte Bücher"
+  },
+  "handoff": {
+    "action": "Ins Scriptorium",
+    "title": "Buch ins Scriptorium übernehmen",
+    "subtitle": "Wähle ein Workset, um dieses Buch für Notizen und Lektüre zu sammeln.",
+    "checkingSource": "Gemeldete Buchdateien werden geprüft…",
+    "sourceLink": "Original auf archive.org ansehen",
+    "chooseWorkset": "Workset",
+    "createNewOption": "+ Neues Workset anlegen",
+    "newWorksetLabel": "Name des neuen Worksets",
+    "newWorksetPlaceholder": "z. B. Botanik des 19. Jahrhunderts",
+    "nameRequired": "Bitte gib einen Namen für das neue Workset ein.",
+    "duplicateNote": "Dieses Buch ist bereits im gewählten Workset enthalten.",
+    "storageFailed": "Das Buch konnte nicht im Workset gespeichert werden. Bestehende Worksets blieben unverändert.",
+    "noAutoAiNote": "Beim Übernehmen wird nur der Verweis lokal gespeichert — eine KI-Analyse startet niemals automatisch.",
+    "confirm": "Zum Workset hinzufügen",
+    "added": "Zum Workset „{{workset}}“ hinzugefügt.",
+    "stayInBooks": "Bei Büchern bleiben",
+    "openScriptorium": "Im Scriptorium öffnen",
+    "status": {
+      "unknown": "Dateidetails sind noch nicht geladen. Du kannst den Verweis trotzdem übernehmen und die Dateien auf archive.org prüfen.",
+      "restricted": "Dieses Fundstück ist auf archive.org als eingeschränkt bzw. ausleihpflichtig markiert. Klartext lässt sich im Scriptorium ggf. nicht laden.",
+      "plainTextReady": "Gemeldete Klartextdatei: {{file}}. Das Scriptorium kann versuchen, diesen Text beim Öffnen zu laden.",
+      "filesOnly": "Gemeldete Formate: {{formats}} (keine Klartextdatei gemeldet). Du kannst den Verweis trotzdem speichern oder Dateien direkt herunterladen.",
+      "unavailable": "In den Metadaten wurde keine Klartext- oder E-Book-Datei gemeldet. Du kannst den Verweis dennoch merken oder das Original prüfen."
+    }
+  },
   "shelves": {
     "gutenberg": "Weltliteratur",
     "gutenbergDesc": "Freie Klassiker aus dem Project Gutenberg.",

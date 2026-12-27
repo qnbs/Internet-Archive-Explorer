@@ -23,6 +23,7 @@ export const useInfiniteScroll = ({
     (node: HTMLElement | null) => {
       if (isLoading) return;
       if (observer.current) observer.current.disconnect();
+      if (!node || typeof IntersectionObserver === 'undefined') return;
 
       observer.current = new IntersectionObserver(
         (entries) => {
@@ -33,7 +34,7 @@ export const useInfiniteScroll = ({
         { root, rootMargin, threshold },
       );
 
-      if (node) observer.current.observe(node);
+      observer.current.observe(node);
     },
     [isLoading, hasMore, onLoadMore, root, rootMargin, threshold],
   );
