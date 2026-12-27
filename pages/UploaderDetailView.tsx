@@ -142,12 +142,14 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
   return (
     <div className="flex flex-col lg:flex-row gap-6 animate-page-fade-in">
       <aside className="w-full lg:w-1/3 xl:w-1/4 flex-shrink-0">
-        <div className="lg:hidden bg-gray-800/60 rounded-lg mb-4 border border-gray-700/50">
+        <div className="lg:hidden bg-raised rounded-lg mb-4 border border-line">
           <button
+            type="button"
+            aria-expanded={isSidebarExpanded}
             onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
-            className="w-full flex justify-between items-center p-3"
+            className="w-full min-h-11 flex justify-between items-center p-3 text-ink focus-visible:outline focus-visible:outline-board rounded-lg"
           >
-            <h3 className="font-semibold text-white">{t('uploaderDetail:sidebarMobileToggle')}</h3>
+            <span className="font-semibold">{t('uploaderDetail:sidebarMobileToggle')}</span>
             {isSidebarExpanded ? <ChevronUpIcon /> : <ChevronDownIcon />}
           </button>
         </div>
@@ -161,7 +163,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
           />
         </div>
       </aside>
-      <main className="flex-grow min-w-0">
+      <section aria-label={profile.name} className="flex-grow min-w-0">
         <UploaderHeader
           visibleTabs={visibleTabs}
           activeTab={activeTab}
@@ -175,7 +177,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
           toggleSortDirection={toggleSortDirection}
         />
         <div className="mt-6">{renderTabContent()}</div>
-      </main>
+      </section>
     </div>
   );
 };

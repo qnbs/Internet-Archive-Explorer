@@ -20,33 +20,34 @@ export const UploaderHubSidebar: React.FC<UploaderHubSidebarProps> = ({
   const { t } = useLanguage();
 
   return (
-    <aside className="bg-white dark:bg-gray-800/60 p-5 rounded-xl border border-gray-200 dark:border-gray-700/50 space-y-6 sticky top-20">
+    <aside className="bg-raised p-5 rounded-xl border border-line space-y-6 lg:sticky lg:top-20">
       <div>
-        <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
-          <FilterIcon className="h-5 w-5 text-accent-600 dark:text-accent-400" aria-hidden />
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+          <FilterIcon className="h-5 w-5 text-link" aria-hidden />
           {t('uploaderHub:filters.title')}
-        </h3>
+        </h2>
         <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-soft" />
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('uploaderHub:searchPlaceholder')}
-            className="w-full bg-gray-100 dark:bg-gray-700/80 border-2 border-transparent focus-within:border-accent-500 rounded-lg py-2 pl-10 pr-4 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none transition-colors"
+            className="w-full min-h-11 bg-field border-2 border-edge focus:border-board rounded-lg py-2 pl-10 pr-4 text-ink placeholder-soft focus:outline-none transition-colors"
             aria-label={t('uploaderHub:searchPlaceholder')}
           />
         </div>
       </div>
       <div>
-        <h3 className="mb-3 text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="mb-3 text-lg font-semibold text-ink">
           {t('uploaderHub:filters.categories')}
-        </h3>
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={`touch-target-min rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${category === 'all' ? 'bg-gray-900 text-white shadow-sm ring-2 ring-accent-500 ring-offset-2 ring-offset-white dark:bg-gray-100 dark:text-gray-900 dark:ring-offset-gray-800' : 'bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'}`}
+            aria-pressed={category === 'all'}
+            className="min-h-11 rounded-md border border-edge px-3 py-2 text-sm font-semibold text-ink hover:bg-raised focus-visible:outline focus-visible:outline-board aria-pressed:border-b-4 aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink"
           >
             {t('uploaderHub:categories.all')}
           </button>
@@ -55,7 +56,8 @@ export const UploaderHubSidebar: React.FC<UploaderHubSidebarProps> = ({
               type="button"
               key={cat}
               onClick={() => setCategory(cat)}
-              className={`touch-target-min rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${category === cat ? 'bg-gray-900 text-white shadow-sm ring-2 ring-accent-500 ring-offset-2 ring-offset-white dark:bg-gray-100 dark:text-gray-900 dark:ring-offset-gray-800' : 'bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'}`}
+              aria-pressed={category === cat}
+              className="min-h-11 rounded-md border border-edge px-3 py-2 text-sm font-semibold text-ink hover:bg-raised focus-visible:outline focus-visible:outline-board aria-pressed:border-b-4 aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink"
             >
               {t(`uploaderHub:categories.${cat}`)}
             </button>

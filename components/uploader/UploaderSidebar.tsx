@@ -9,7 +9,7 @@ import {
   uploaderFavoriteSetAtom,
 } from '@/store/favorites';
 import type { Profile, UploaderStats } from '@/types';
-import { getProfileApiQuery } from '@/utils/profileUtils';
+import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 import { DonutChart } from '../DonutChart';
 
 interface UploaderSidebarProps {
@@ -20,20 +20,123 @@ interface UploaderSidebarProps {
   onDisconnect?: () => void;
 }
 
-const StatDisplay: React.FC<{ label: string; value: number; isLoading: boolean }> = ({
-  label,
-  value,
-  isLoading,
-}) => (
+const StatDisplay: React.FC<{
+  label: string;
+  value: number;
+  isLoading: boolean;
+  locale: string;
+}> = ({ label, value, isLoading, locale }) => (
   <div className="flex justify-between items-baseline">
-    <span className="text-sm text-gray-400">{label}</span>
+    <span className="text-sm text-soft">{label}</span>
     {isLoading ? (
-      <div className="h-4 w-10 bg-gray-700 rounded animate-pulse"></div>
+      <div className="h-4 w-10 bg-line rounded animate-pulse"></div>
     ) : (
-      <span className="font-semibold text-white">{value.toLocaleString()}</span>
+      <span className="font-semibold text-ink">{value.toLocaleString(locale)}</span>
     )}
   </div>
 );
+
+const UploaderActions: React.FC<{
+  showFavorite: boolean;
+  isFavorite: boolean;
+  uploaderUrl: string;
+  onFavoriteClick: () => void;
+}> = ({ showFavorite, isFavorite, uploaderUrl, onFavoriteClick }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex items-center flex-shrink-0">
+      {showFavorite && (
+        <button
+          type="button"
+          aria-pressed={isFavorite}
+          onClick={onFavoriteClick}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center text-soft hover:text-link transition-colors rounded-full focus-visible:outline focus-visible:outline-board"
+          aria-label={
+            isFavorite ? t('uploaderProfileCard:unfavorite') : t('uploaderProfileCard:favorite')
+          }
+        >
+          <StarIcon filled={isFavorite} className="w-6 h-6" />
+        </button>
+      )}
+      <a
+        href={uploaderUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center text-soft hover:text-link transition-colors rounded-full focus-visible:outline focus-visible:outline-board"
+        aria-label={t('uploaderHub:links.original')}
+      >
+        <ExternalLinkIcon className="w-6 h-6" />
+      </a>
+    </div>
+  );
+};
+
+const UploaderDistributionCard: React.FC<{
+  stats: UploaderStats | null;
+  isLoading: boolean;
+}> = ({ stats, isLoading }) => {
+  const { t } = useLanguage();
+  const chartData = stats
+    ? [
+        { label: t('uploaderDetail:stats.movies'), value: stats.movies, color: '#34d399' },
+        { label: t('uploaderDetail:stats.audio'), value: stats.audio, color: '#fbbf24' },
+        { label: t('uploaderDetail:stats.texts'), value: stats.texts, color: '#60a5fa' },
+        { label: t('uploaderDetail:stats.images'), value: stats.image, color: '#f87171' },
+        { label: t('uploaderDetail:stats.software'), value: stats.software, color: '#c084fc' },
+      ].filter((d) => d.value > 0)
+    : [];
+
+  return (
+    <div className="border-t border-line pt-4 space-y-2">
+      <h2 className="font-semibold text-ink mb-3">{t('uploaderDetail:stats.distribution')}</h2>
+      {isLoading ? (
+        <div className="h-40 bg-line rounded-lg animate-pulse"></div>
+      ) : (
+        <DonutChart data={chartData} />
+      )}
+    </div>
+  );
+};
+
+const UploaderStatsSummary: React.FC<{
+  stats: UploaderStats | null;
+  isLoading: boolean;
+  scanner: boolean;
+  hasScreenname: boolean;
+}> = ({ stats, isLoading, scanner, hasScreenname }) => {
+  const { t, language } = useLanguage();
+  const rows: Array<{ label: string; value: number }> = [
+    {
+      label: t(scanner ? 'uploaderHub:guide.scanner' : 'uploaderDetail:stats.uploads'),
+      value: stats?.total ?? 0,
+    },
+  ];
+  if (!scanner) {
+    rows.push({ label: t('uploaderDetail:stats.collections'), value: stats?.collections ?? 0 });
+    if (hasScreenname) {
+      rows.push({ label: t('uploaderDetail:stats.favorites'), value: stats?.favorites ?? 0 });
+    }
+    rows.push({ label: t('uploaderDetail:stats.reviews'), value: stats?.reviews ?? 0 });
+  }
+
+  return (
+    <>
+      <UploaderDistributionCard stats={stats} isLoading={isLoading} />
+      <div className="border-t border-line pt-4 space-y-2">
+        <h2 className="font-semibold text-ink mb-2">{t('myArchive:dashboard.statsTitle')}</h2>
+        {rows.map((row) => (
+          <StatDisplay
+            key={row.label}
+            label={row.label}
+            value={row.value}
+            isLoading={isLoading}
+            locale={language}
+          />
+        ))}
+      </div>
+    </>
+  );
+};
 
 export const UploaderSidebar: React.FC<UploaderSidebarProps> = ({
   profile,
@@ -49,127 +152,63 @@ export const UploaderSidebar: React.FC<UploaderSidebarProps> = ({
   const removeUploaderFavorite = useSetAtom(removeUploaderFavoriteAtom);
 
   const isFavorite = favoriteUploaderSet.has(profile.searchIdentifier);
-
   const handleFavoriteClick = () => {
     if (isFavorite) {
       removeUploaderFavorite(profile.searchIdentifier);
       addToast(t('favorites:uploaderRemoved'), 'info');
-    } else {
-      addUploaderFavorite(profile.searchIdentifier);
-      addToast(t('favorites:uploaderAdded'), 'success');
+      return;
     }
+    addUploaderFavorite(profile.searchIdentifier);
+    addToast(t('favorites:uploaderAdded'), 'success');
   };
 
-  const getUploaderUrl = () => {
-    const isStandardProfile =
-      !profile.curatedData?.searchField ||
-      ['uploader', 'creator'].includes(profile.curatedData.searchField);
-    if (isStandardProfile) {
-      const usernameForUrl = profile.searchIdentifier.split('@')[0];
-      return `https://archive.org/details/@${encodeURIComponent(usernameForUrl)}`;
-    }
-    // For non-standard profiles (e.g., scanner), link to a search query instead.
-    const query = getProfileApiQuery(profile);
-    return `https://archive.org/search?query=${encodeURIComponent(query)}`;
-  };
-  const uploaderUrl = getUploaderUrl();
-
+  const screen = getVerifiedScreenname(profile);
+  const uploaderUrl = screen
+    ? `https://archive.org/details/@${screen}`
+    : `https://archive.org/search?query=${encodeURIComponent(getProfileApiQuery(profile))}`;
   const descriptionKey =
     profile.curatedData?.descriptionKey ||
     (profile.type === 'creator'
       ? 'uploaderProfileCard:genericCreatorDescription'
       : 'uploaderProfileCard:genericDescription');
-
-  const chartData = stats
-    ? [
-        { label: t('uploaderDetail:stats.movies'), value: stats.movies, color: '#34d399' },
-        { label: t('uploaderDetail:stats.audio'), value: stats.audio, color: '#fbbf24' },
-        { label: t('uploaderDetail:stats.texts'), value: stats.texts, color: '#60a5fa' },
-        { label: t('uploaderDetail:stats.images'), value: stats.image, color: '#f87171' },
-        { label: t('uploaderDetail:stats.software'), value: stats.software, color: '#c084fc' },
-      ].filter((d) => d.value > 0)
-    : [];
-
+  const scanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
   const handleBackOrDisconnect = onDisconnect || onBack;
   const backOrDisconnectLabel = onDisconnect
     ? t('myArchive:dashboard.disconnect')
     : t('uploaderDetail:back');
 
   return (
-    <div className="bg-white dark:bg-gray-800/60 p-5 rounded-xl border border-gray-200 dark:border-gray-700/50 space-y-4 sticky top-20">
+    <div className="bg-raised p-5 rounded-xl border border-line space-y-4 lg:sticky lg:top-20">
       {handleBackOrDisconnect && (
         <button
+          type="button"
           onClick={handleBackOrDisconnect}
-          className="flex items-center space-x-2 text-sm text-accent-600 dark:text-accent-400 hover:underline mb-2"
+          className="inline-flex min-h-11 items-center space-x-2 text-sm font-semibold text-link hover:underline focus-visible:outline focus-visible:outline-board rounded-md"
         >
           <ArrowLeftIcon className="w-4 h-4" />
           <span>{backOrDisconnectLabel}</span>
         </button>
       )}
       <div className="flex items-start gap-4">
-        <div className="flex-grow">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{profile.name}</h1>
+        <div className="min-w-0 flex-grow">
+          <h1 className="text-2xl font-bold text-ink [overflow-wrap:anywhere]">{profile.name}</h1>
         </div>
-        <div className="flex items-center flex-shrink-0">
-          {profile.type === 'uploader' && (
-            <button
-              onClick={handleFavoriteClick}
-              className="p-2 text-gray-400 hover:text-yellow-400 transition-colors rounded-full"
-              aria-label={isFavorite ? 'Unfollow' : 'Follow'}
-            >
-              <StarIcon filled={isFavorite} className="w-6 h-6" />
-            </button>
-          )}
-          <a
-            href={uploaderUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2 text-gray-400 hover:text-accent-400 transition-colors rounded-full"
-            aria-label="View on Archive.org"
-          >
-            <ExternalLinkIcon className="w-6 h-6" />
-          </a>
-        </div>
-      </div>
-
-      <p className="text-sm text-gray-600 dark:text-gray-400">{t(descriptionKey)}</p>
-
-      <div className="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-2">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-3">
-          {t('uploaderDetail:stats.distribution')}
-        </h3>
-        {isLoadingStats ? (
-          <div className="h-40 bg-gray-700 rounded-lg animate-pulse"></div>
-        ) : (
-          <DonutChart data={chartData} />
-        )}
-      </div>
-
-      <div className="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-2">
-        <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-          {t('myArchive:dashboard.statsTitle')}
-        </h3>
-        <StatDisplay
-          label={t('uploaderDetail:stats.uploads')}
-          value={stats?.total || 0}
-          isLoading={isLoadingStats}
-        />
-        <StatDisplay
-          label={t('uploaderDetail:stats.collections')}
-          value={stats?.collections || 0}
-          isLoading={isLoadingStats}
-        />
-        <StatDisplay
-          label={t('uploaderDetail:stats.favorites')}
-          value={stats?.favorites || 0}
-          isLoading={isLoadingStats}
-        />
-        <StatDisplay
-          label={t('uploaderDetail:stats.reviews')}
-          value={stats?.reviews || 0}
-          isLoading={isLoadingStats}
+        <UploaderActions
+          showFavorite={profile.type === 'uploader'}
+          isFavorite={isFavorite}
+          uploaderUrl={uploaderUrl}
+          onFavoriteClick={handleFavoriteClick}
         />
       </div>
+
+      <p className="text-sm text-soft">{t(descriptionKey)}</p>
+
+      <UploaderStatsSummary
+        stats={stats}
+        isLoading={isLoadingStats}
+        scanner={scanner}
+        hasScreenname={Boolean(screen)}
+      />
     </div>
   );
 };

@@ -21,30 +21,33 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
       })
     : '';
 
-  const handleItemClick = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleItemClick = () => {
     setModal({ type: 'itemDetail', item: review });
   };
 
   return (
-    <article className="bg-gray-800/60 p-4 rounded-lg border border-gray-700/50">
-      {/* FIX: Access reviewtitle property. */}
+    <article className="bg-raised p-4 rounded-lg border border-line">
       {review.reviewtitle && (
-        <h3 className="font-bold text-white text-md mb-1">{review.reviewtitle}</h3>
+        <h3 className="font-bold text-ink text-base mb-1 [overflow-wrap:anywhere]">
+          {review.reviewtitle}
+        </h3>
       )}
-      {/* FIX: Access reviewbody property. */}
       {review.reviewbody && (
-        <blockquote className="text-gray-300 text-sm border-l-4 border-cyan-500 pl-4 italic my-2">
+        <blockquote className="text-ink/90 text-sm border-l-4 border-stripe pl-4 italic my-2 [overflow-wrap:anywhere]">
           <p>{review.reviewbody}</p>
         </blockquote>
       )}
-      <div className="text-xs text-gray-400 mt-3">
+      <div className="text-xs text-soft mt-3">
         <span>{t('reviewCard:reviewedOn', { date: reviewDate })}</span>
         <p className="mt-1">
-          {t('reviewCard:regarding')}
-          <a href="#" onClick={handleItemClick} className="text-cyan-400 hover:underline">
+          {t('reviewCard:regarding')}{' '}
+          <button
+            type="button"
+            onClick={handleItemClick}
+            className="inline-flex min-h-11 items-center text-left font-semibold text-link hover:underline focus-visible:outline focus-visible:outline-board rounded-sm [overflow-wrap:anywhere]"
+          >
             {review.title}
-          </a>
+          </button>
         </p>
       </div>
     </article>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
 
 interface ChartData {
   label: string;
@@ -13,8 +14,9 @@ interface DonutChartProps {
 }
 
 export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, strokeWidth = 15 }) => {
+  const { t } = useLanguage();
   if (data.length === 0) {
-    return <div className="text-center text-sm text-gray-500 py-10">No data available</div>;
+    return <div className="text-center text-sm text-soft py-10">{t('common:noResultsFound')}</div>;
   }
 
   const halfsize = size / 2;
@@ -27,23 +29,23 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
   return (
     <div className="flex flex-col sm:flex-row items-center gap-4">
       <div className="relative">
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
           <circle
             cx={halfsize}
             cy={halfsize}
             r={radius}
             fill="none"
-            stroke="#374151" // gray-700
+            stroke="rgb(var(--line))"
             strokeWidth={strokeWidth}
           />
-          {data.map((item, index) => {
+          {data.map((item) => {
             const dashoffset = circumference * (1 - filled);
             const dasharray = (circumference * item.value) / total;
             filled += item.value / total;
 
             return (
               <circle
-                key={index}
+                key={item.label}
                 cx={halfsize}
                 cy={halfsize}
                 r={radius}
@@ -54,21 +56,21 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
                 strokeDashoffset={-dashoffset}
                 strokeLinecap="round"
                 transform={`rotate(-90 ${halfsize} ${halfsize})`}
-                className="transition-all duration-500"
+                className="transition-all duration-500 motion-reduce:transition-none"
               />
             );
           })}
         </svg>
       </div>
       <div className="flex flex-wrap sm:flex-col gap-2 justify-center">
-        {data.map((item, index) => (
-          <div key={index} className="flex items-center text-xs">
+        {data.map((item) => (
+          <div key={item.label} className="flex items-center text-xs">
             <span
               style={{ backgroundColor: item.color }}
-              className="w-3 h-3 rounded-sm mr-2"
+              className="w-3 h-3 rounded-sm mr-2 shrink-0"
             ></span>
-            <span className="text-gray-400">{item.label}</span>
-            <span className="font-semibold text-white ml-2">
+            <span className="text-soft">{item.label}</span>
+            <span className="font-semibold text-ink ml-2">
               {((item.value / total) * 100).toFixed(0)}%
             </span>
           </div>

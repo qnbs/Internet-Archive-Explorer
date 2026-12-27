@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import {
   AudioIcon,
   BookIcon,
-  ChevronDownIcon,
   CollectionIcon,
   ImageIcon,
   JoystickIcon,
@@ -10,6 +9,7 @@ import {
   SortAscendingIcon,
   SortDescendingIcon,
 } from '@/components/Icons';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { MediaType, UploaderStats } from '@/types';
 
@@ -32,7 +32,7 @@ export const UploadsFilterControls: React.FC<UploadsFilterControlsProps> = ({
   sortDirection,
   toggleSortDirection,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const SORT_OPTIONS = useMemo(
     () => [
@@ -96,52 +96,50 @@ export const UploadsFilterControls: React.FC<UploadsFilterControlsProps> = ({
   return (
     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div className="flex items-center flex-wrap gap-2">
-        <span className="text-sm text-gray-500 dark:text-gray-400 font-medium mr-2 shrink-0">
+        <span className="text-sm text-soft font-semibold mr-2 shrink-0">
           {t('uploaderDetail:filters.title')}:
         </span>
         {statItems.map((stat) => {
           const count = stats ? stats[stat.key] : 0;
           if (count === 0 && stat.key !== 'total') return null;
+          const isActive = activeFilter === stat.type;
           return (
             <button
               key={stat.key}
+              type="button"
+              aria-pressed={isActive}
               onClick={() => onFilterChange(stat.type)}
               disabled={count === 0}
-              className={`flex items-center space-x-1.5 px-2.5 py-1 text-xs font-medium rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${activeFilter === stat.type ? 'bg-cyan-500 text-white' : 'bg-gray-100 dark:bg-gray-900/50 hover:bg-gray-200 dark:hover:bg-gray-700/80 text-gray-800 dark:text-gray-200'}`}
+              className={`inline-flex min-h-11 items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border transition-colors focus-visible:outline focus-visible:outline-board disabled:opacity-50 disabled:cursor-not-allowed ${
+                isActive
+                  ? 'border-edge border-b-4 border-b-stripe bg-label text-label-ink'
+                  : 'border-edge bg-page text-ink hover:bg-raised'
+              }`}
             >
               {stat.icon}
               <span>{stat.label}</span>
               <span
-                className={`text-xs px-1.5 py-0.5 rounded-full ${activeFilter === stat.type ? 'bg-white/20' : 'bg-gray-200 dark:bg-gray-800/60'}`}
+                className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-label-ink/10' : 'bg-line'}`}
               >
-                {count > 0 ? count.toLocaleString() : '0'}
+                {count > 0 ? count.toLocaleString(language) : '0'}
               </span>
             </button>
           );
         })}
       </div>
       <div className="flex items-center justify-start lg:justify-end gap-2 shrink-0">
-        <span className="text-sm text-gray-500 dark:text-gray-400">
-          {t('uploaderDetail:sortBy')}:
-        </span>
-        <div className="relative">
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:ring-cyan-500 focus:border-cyan-500 appearance-none pr-8"
-            aria-label={t('uploaderDetail:sortBy')}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-        </div>
+        <span className="text-sm text-soft">{t('uploaderDetail:sortBy')}:</span>
+        <ChoiceField
+          compact
+          value={sort}
+          options={SORT_OPTIONS}
+          onPick={setSort}
+          aria-label={t('uploaderDetail:sortBy')}
+        />
         <button
+          type="button"
           onClick={toggleSortDirection}
-          className="p-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-100 dark:hover:bg-gray-600"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center bg-field border-2 border-edge rounded-lg text-ink hover:border-board focus-visible:outline focus-visible:outline-board"
           aria-label={t('uploaderDetail:toggleSort', {
             direction:
               sortDirection === 'asc'

@@ -21,13 +21,14 @@ const TabButton: React.FC<{
   onClick: (tab: UploaderTab) => void;
 }> = React.memo(({ tabId, label, icon, activeTab, onClick }) => (
   <button
+    type="button"
     onClick={() => onClick(tabId)}
     role="tab"
     aria-selected={activeTab === tabId}
-    className={`flex items-center space-x-2 px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+    className={`inline-flex min-h-11 items-center space-x-2 px-3 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-board ${
       activeTab === tabId
-        ? 'bg-cyan-600 dark:bg-cyan-500 text-white shadow-md'
-        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700/50'
+        ? 'bg-label text-label-ink border-b-4 border-b-stripe'
+        : 'text-ink hover:bg-page/70'
     }`}
   >
     {icon}
@@ -61,10 +62,10 @@ export const UploaderHeader: React.FC<UploaderHeaderProps> = (props) => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800/60 p-4 rounded-xl border border-gray-200 dark:border-gray-700/50">
+    <div className="bg-raised p-4 rounded-xl border border-line">
       <div className="w-full overflow-x-auto">
         <div
-          className="inline-flex flex-nowrap gap-2 bg-gray-100 dark:bg-gray-900/50 p-1.5 rounded-xl"
+          className="inline-flex flex-nowrap gap-2 bg-page/70 p-1.5 rounded-xl border border-line"
           role="tablist"
           aria-label={t('uploaderDetail:aria.profileSections')}
         >
@@ -82,10 +83,10 @@ export const UploaderHeader: React.FC<UploaderHeaderProps> = (props) => {
       </div>
 
       <div
-        className={`grid transition-all duration-300 ease-in-out ${activeTab === 'uploads' ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+        className={`grid transition-all duration-300 ease-in-out motion-reduce:transition-none ${activeTab === 'uploads' ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-gray-200 dark:border-gray-700/80 pt-4 mt-4">
+          <div className="border-t border-line pt-4 mt-4">
             <UploadsFilterControls {...controlsProps} />
           </div>
         </div>
