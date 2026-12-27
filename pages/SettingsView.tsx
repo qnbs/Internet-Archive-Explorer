@@ -448,6 +448,7 @@ const ContentSettingsPanel: React.FC = () => {
   const viewOptions: { value: View; label: string }[] = [
     { value: 'explore', label: t('sideMenu:explore') },
     { value: 'library', label: t('sideMenu:library') },
+    { value: 'books', label: t('sideMenu:books') },
     { value: 'scriptorium', label: t('sideMenu:scriptorium') },
     { value: 'movies', label: t('sideMenu:videothek') },
     { value: 'audio', label: t('sideMenu:audiothek') },

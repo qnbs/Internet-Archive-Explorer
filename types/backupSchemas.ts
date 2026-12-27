@@ -89,6 +89,7 @@ export const settingsSchema = z
       'myArchive',
       'uploaderHub',
       'uploaderDetail',
+      'books',
       'scriptorium',
       'movies',
       'audio',

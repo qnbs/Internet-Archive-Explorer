@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add a dedicated **Books** discovery view (`?view=books`) with a daily book pick, curated book shelves, synchronized navigation/command-palette/backup registries, and a localized `BookReaderModal` with a direct link to the original on archive.org while keeping Scriptorium independent (#128).
 - Follow the system/browser language automatically (`System`) with live `languagechange` switching between German and English, while keeping manual overrides and backups intact.
 - Connect the Files tab in item details to the Download Manager for bounded files (up to 8 MiB) with progress, cancel, retry, byte-length verification, and direct-link fallback for large or unknown-size files (#118).
 - Connect a manual OpenRouter key in AI settings, verify access, and explicitly select an eligible free model. The AI Archive records the selected and reported model when available (#127).

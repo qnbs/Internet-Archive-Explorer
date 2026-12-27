@@ -38,11 +38,12 @@ import {
   waitingWorkerAtom,
 } from './store';
 import type { BeforeInstallPromptEvent } from './store/pwa';
-import type { ConfirmationOptions } from './types';
+import type { ConfirmationOptions, View } from './types';
 
 const ForYouView = lazy(() => loadPart(() => import('./pages/ForYouView')));
 const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
 const LibraryView = lazy(() => loadPart(() => import('./pages/LibraryView')));
+const BooksView = lazy(() => loadPart(() => import('./pages/BooksView')));
 const ScriptoriumView = lazy(() => loadPart(() => import('./pages/ScriptoriumView')));
 const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
 const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
@@ -56,6 +57,23 @@ const StorytellerView = lazy(() => loadPart(() => import('./pages/StorytellerVie
 const MyArchiveView = lazy(() => loadPart(() => import('./pages/MyArchiveView')));
 const AIArchiveView = lazy(() => loadPart(() => import('./pages/AIArchiveView')));
 const WebArchiveView = lazy(() => loadPart(() => import('./pages/WebArchiveView')));
+
+const STATIC_VIEWS: Partial<Record<View, React.ComponentType>> = {
+  explore: ExplorerView,
+  forYou: ForYouView,
+  library: LibraryView,
+  books: BooksView,
+  recroom: RecRoomView,
+  movies: VideothekView,
+  audio: AudiothekView,
+  image: ImagesHubView,
+  uploaderHub: UploaderHubView,
+  help: HelpView,
+  storyteller: StorytellerView,
+  myArchive: MyArchiveView,
+  aiArchive: AIArchiveView,
+  webArchive: WebArchiveView,
+};
 
 const PageSpinner: React.FC = () => {
   const { t } = useLanguage();
@@ -223,49 +241,24 @@ const AppContent: React.FC = () => {
   );
 
   const renderView = () => {
-    switch (activeView) {
-      case 'explore':
-        return <ExplorerView />;
-      case 'forYou':
-        return <ForYouView />;
-      case 'library':
-        return <LibraryView />;
-      case 'scriptorium':
-        return <ScriptoriumView showConfirmation={showConfirmation} />;
-      case 'recroom':
-        return <RecRoomView />;
-      case 'movies':
-        return <VideothekView />;
-      case 'audio':
-        return <AudiothekView />;
-      case 'image':
-        return <ImagesHubView />;
-      case 'uploaderHub':
-        return <UploaderHubView />;
-      case 'uploaderDetail':
-        if (!selectedProfile) return <ExplorerView />;
-        return (
-          <UploaderDetailView
-            profile={selectedProfile}
-            onBack={goBackFromProfile}
-            returnView={profileReturnView}
-          />
-        );
-      case 'settings':
-        return <SettingsView showConfirmation={showConfirmation} />;
-      case 'help':
-        return <HelpView />;
-      case 'storyteller':
-        return <StorytellerView />;
-      case 'myArchive':
-        return <MyArchiveView />;
-      case 'aiArchive':
-        return <AIArchiveView />;
-      case 'webArchive':
-        return <WebArchiveView />;
-      default:
-        return <ExplorerView />;
+    if (activeView === 'scriptorium') {
+      return <ScriptoriumView showConfirmation={showConfirmation} />;
     }
+    if (activeView === 'settings') {
+      return <SettingsView showConfirmation={showConfirmation} />;
+    }
+    if (activeView === 'uploaderDetail') {
+      if (!selectedProfile) return <ExplorerView />;
+      return (
+        <UploaderDetailView
+          profile={selectedProfile}
+          onBack={goBackFromProfile}
+          returnView={profileReturnView}
+        />
+      );
+    }
+    const ViewComponent = STATIC_VIEWS[activeView] ?? ExplorerView;
+    return <ViewComponent />;
   };
 
   // Set before the first paint, so that the room does not light up for a moment.

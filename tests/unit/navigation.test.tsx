@@ -19,6 +19,7 @@ const IN_MENU: Record<Exclude<View, 'uploaderDetail'>, true> = {
   library: true,
   myArchive: true,
   uploaderHub: true,
+  books: true,
   scriptorium: true,
   movies: true,
   audio: true,

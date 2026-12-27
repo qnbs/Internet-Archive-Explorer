@@ -1,0 +1,16 @@
+{
+  "daily": "Buch des Tages",
+  "open": "Öffnen",
+  "shelves": {
+    "gutenberg": "Weltliteratur",
+    "gutenbergDesc": "Freie Klassiker aus dem Project Gutenberg.",
+    "biodiversity": "Natur & Wissenschaft",
+    "biodiversityDesc": "Historische Naturkunde und illustrierte Forschungsbände aus der Biodiversity Heritage Library.",
+    "libraryOfCongress": "Geschichte & Quellen",
+    "libraryOfCongressDesc": "Digitalisierte Bücher und historische Bestände der Library of Congress.",
+    "iacl": "Illustrierte & Kinderbücher",
+    "iaclDesc": "Historische Bilderbücher und Kinderliteratur aus aller Welt.",
+    "germanDiscoveries": "Deutschsprachige Entdeckungen",
+    "germanDiscoveriesDesc": "Historische deutschsprachige Bücher aus europäischen Bibliotheken."
+  }
+}

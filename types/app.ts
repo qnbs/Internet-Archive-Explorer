@@ -7,6 +7,7 @@ export type View =
   | 'myArchive'
   | 'uploaderHub'
   | 'uploaderDetail'
+  | 'books'
   | 'scriptorium'
   | 'movies'
   | 'audio'

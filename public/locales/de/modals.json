@@ -48,6 +48,11 @@
     "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen.",
     "fewerFiles": "Weniger Dateien zeigen"
   },
+  "bookReader": {
+    "frame": "Buchansicht: {{title}}",
+    "openOriginal": "Auf archive.org öffnen",
+    "hint": "Die Buchansicht lädt beim Internet Archive. Wenn sie hier blockiert ist oder langsam lädt, kannst du das Original direkt öffnen."
+  },
   "theaterModeOn": "Große Ansicht",
   "theaterModeOff": "Normale Ansicht"
 }

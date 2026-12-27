@@ -48,6 +48,11 @@
     "notPlayable": "This program does not run in the browser. You can download it under Files.",
     "fewerFiles": "Show fewer files"
   },
+  "bookReader": {
+    "frame": "Book reader: {{title}}",
+    "openOriginal": "Open on archive.org",
+    "hint": "The reader loads from the Internet Archive. If it is slow or blocked here, you can open the original directly."
+  },
   "theaterModeOn": "Large view",
   "theaterModeOff": "Normal view"
 }

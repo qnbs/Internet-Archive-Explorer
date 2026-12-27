@@ -77,6 +77,16 @@ export const IMAGE_SHELVES: readonly ShelfSource[] = [
   shelf('flickr', 'flickrcommons', PICTURES),
 ];
 
+const BOOKS = 'mediatype:texts';
+export const GUTENBERG = shelf('gutenberg', 'gutenberg', BOOKS);
+export const BOOK_SHELVES: readonly ShelfSource[] = [
+  GUTENBERG,
+  shelf('biodiversity', 'biodiversity', BOOKS),
+  shelf('libraryOfCongress', 'library_of_congress', BOOKS),
+  shelf('iacl', 'iacl', BOOKS),
+  shelf('germanDiscoveries', 'europeanlibraries', BOOKS, ' AND language:(German OR ger OR deu)'),
+];
+
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 /** A number that looks random, but is always the same for the same text (FNV-1a). */

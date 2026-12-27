@@ -28,7 +28,7 @@ export const AREA_GROUPS: readonly AreaGroup[] = [
       { view: 'movies', icon: 'film', label: 'videothek' },
       { view: 'audio', icon: 'audio', label: 'audiothek' },
       { view: 'recroom', icon: 'game', label: 'recRoom' },
-      { view: 'scriptorium', icon: 'books', label: 'scriptorium' },
+      { view: 'books', icon: 'books', label: 'books' },
       { view: 'image', icon: 'image', label: 'imagesHub' },
       { view: 'webArchive', icon: 'web', label: 'webArchive' },
     ],
@@ -37,6 +37,7 @@ export const AREA_GROUPS: readonly AreaGroup[] = [
     id: 'yours',
     areas: [
       { view: 'library', icon: 'crate', label: 'library' },
+      { view: 'scriptorium', icon: 'scriptorium', label: 'scriptorium' },
       { view: 'myArchive', icon: 'box', label: 'myArchive' },
       { view: 'aiArchive', icon: 'aiArchive', label: 'aiArchive' },
     ],
