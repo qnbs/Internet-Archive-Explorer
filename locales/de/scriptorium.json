@@ -4,7 +4,8 @@
   "worksetNameLabel": "Name des neuen Worksets",
   "newWorksetPlaceholder": "Name des neuen Worksets…",
   "create": "Erstellen",
-  "noWorksets": "Du hast noch keine Worksets. Erstelle oben dein erstes Workset, um loszulegen.",
+  "emptyWorksetsTitle": "Noch keine Worksets",
+  "noWorksets": "Erstelle oben dein erstes Workset, um Texte und Notizen zu sammeln.",
   "openWorkset": "Workset „{{name}}“ öffnen",
   "renameWorkset": "Workset umbenennen",
   "deleteConfirmTitle": "Workset löschen?",
@@ -20,6 +21,7 @@
   "searchPlaceholder": "Nach Texten zum Hinzufügen suchen…",
   "startTyping": "Tippe einen Suchbegriff ein, um Texte im Archiv zu finden.",
   "reader": {
+    "width": "Breite des Lesebereichs",
     "notes": "Meine Notizen",
     "notesPlaceholder": "Schreib hier deine Notizen auf…",
     "tabReader": "Reader",

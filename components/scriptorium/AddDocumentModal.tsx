@@ -27,7 +27,7 @@ export const AddDocumentModal: React.FC<AddDocumentModalProps> = ({ workset, onA
       onClose={onClose}
       bodyClassName="px-4 pb-4 sm:px-6"
     >
-      <div className="sticky top-0 bg-raised py-3">
+      <div className="sticky top-0 bg-page py-3">
         <label htmlFor={inputId} className="sr-only">
           {t('scriptorium:searchPlaceholder')}
         </label>

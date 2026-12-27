@@ -89,7 +89,11 @@ export const ScriptoriumHub: React.FC<ScriptoriumHubProps> = ({
           ))}
         </ul>
       ) : (
-        <EmptyState title={t('scriptorium:title')} text={t('scriptorium:noWorksets')} />
+        <EmptyState
+          isCompact
+          title={t('scriptorium:emptyWorksetsTitle')}
+          text={t('scriptorium:noWorksets')}
+        />
       )}
     </div>
   );

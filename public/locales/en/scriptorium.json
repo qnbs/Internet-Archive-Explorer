@@ -4,7 +4,8 @@
   "worksetNameLabel": "New workset name",
   "newWorksetPlaceholder": "New workset name…",
   "create": "Create",
-  "noWorksets": "You do not have any worksets yet. Create your first workset above to get started.",
+  "emptyWorksetsTitle": "No worksets yet",
+  "noWorksets": "Create your first workset above to collect texts and keep notes.",
   "openWorkset": "Open workset “{{name}}”",
   "renameWorkset": "Rename workset",
   "deleteConfirmTitle": "Delete workset?",
@@ -20,6 +21,7 @@
   "searchPlaceholder": "Search for texts to add…",
   "startTyping": "Start typing to search for texts in the archive.",
   "reader": {
+    "width": "Reading pane width",
     "notes": "My Notes",
     "notesPlaceholder": "Write your notes here…",
     "tabReader": "Reader",
