@@ -40,6 +40,7 @@
     "closePlaylist": "Close playlist",
     "playTrack": "Play {{title}}",
     "removeTrack": "Remove {{title}} from playlist",
+    "trackCount_one": "{{count}} track",
     "trackCount": "{{count}} tracks",
     "playbackError": "Could not play this audio file.",
     "volume": "Volume"

@@ -65,7 +65,7 @@ const PlaylistItemRow: React.FC<PlaylistRowProps> = ({
           type="button"
           onClick={() => onRemove(index)}
           aria-label={t('audiothek:player.removeTrack', { title: displayTitle })}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-soft hover:bg-raised hover:text-brand-rust focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-soft hover:bg-raised hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -94,6 +94,7 @@ export const PlaylistPanel: React.FC<PlaylistPanelProps> = ({ onClose }) => {
     <div
       ref={panelRef}
       role="dialog"
+      aria-modal="true"
       aria-label={t('audiothek:player.playlist')}
       className="absolute bottom-full right-2 sm:right-4 mb-2 flex max-h-[50dvh] w-[min(22rem,calc(100vw-1rem))] flex-col rounded-xl border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none"
     >
@@ -110,7 +111,7 @@ export const PlaylistPanel: React.FC<PlaylistPanelProps> = ({ onClose }) => {
               type="button"
               onClick={clearPlaylist}
               aria-label={t('audiothek:player.clearPlaylistLabel')}
-              className="min-h-11 rounded-md px-2.5 text-xs font-semibold text-soft hover:bg-page hover:text-brand-rust focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+              className="min-h-11 rounded-md px-2.5 text-xs font-semibold text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
             >
               {t('audiothek:player.clearPlaylist')}
             </button>

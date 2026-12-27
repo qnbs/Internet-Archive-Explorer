@@ -32,6 +32,7 @@ export {
 export { disconnectMyArchiveAtom, myArchiveProfileAtom } from './archive';
 export {
   addToQueueAtom,
+  advanceOnTrackEndAtom,
   clearPlaylistAtom,
   currentTrackAtom,
   currentTrackIndexAtom,

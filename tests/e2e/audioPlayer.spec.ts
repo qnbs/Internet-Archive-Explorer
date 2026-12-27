@@ -1,5 +1,11 @@
-import { expect, test } from '@playwright/test';
-import { fixtureMetadata, LONG_TITLE, mockArchive, seedStorage } from './support/archiveFixtures';
+import { expect, type Page, test } from '@playwright/test';
+import {
+  fixtureMetadata,
+  fixtureSummary,
+  LONG_TITLE,
+  mockArchive,
+  seedStorage,
+} from './support/archiveFixtures';
 
 function makeSilentWav(seconds: number): Buffer {
   const sampleRate = 8000;
@@ -22,11 +28,16 @@ function makeSilentWav(seconds: number): Buffer {
 
 const SILENT_WAV = makeSilentWav(5);
 
-test('audio player: queues ordered album tracks, shows mobile timeline, and supports touch playlist controls', async ({
-  page,
-}) => {
-  await seedStorage(page);
-  await mockArchive(page);
+async function mockAudioAlbumRoutes(page: Page) {
+  await page.route('https://archive.org/advancedsearch.php**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({
+        response: { numFound: 1, start: 0, docs: [fixtureSummary('fixture-audio')] },
+      }),
+    }),
+  );
 
   await page.route('https://archive.org/metadata/fixture-audio', (route) =>
     route.fulfill({
@@ -64,6 +75,14 @@ test('audio player: queues ordered album tracks, shows mobile timeline, and supp
       body: SILENT_WAV,
     }),
   );
+}
+
+test('audio player: queues ordered album tracks, shows mobile timeline, and supports touch playlist controls', async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await mockArchive(page);
+  await mockAudioAlbumRoutes(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./?view=audio');

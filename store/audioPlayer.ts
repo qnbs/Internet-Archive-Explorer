@@ -11,6 +11,7 @@ export const currentTrackIndexAtom = safeAtomWithStorage<number>('audio-current-
 export const isPlayingAtom = atom<boolean>(false);
 
 let latestPlayRequestId = 0;
+let playlistGeneration = 0;
 const inFlightQueueIds = new Set<string>();
 
 // --- Derived Read-only Atoms ---
@@ -96,9 +97,12 @@ export const addToQueueAtom = atom(
       return;
     }
 
+    const generation = playlistGeneration;
     inFlightQueueIds.add(item.identifier);
     try {
       const newTracks = await findAndPrepareTracks(item);
+      if (generation !== playlistGeneration) return;
+
       if (newTracks.length === 0) {
         set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
         return;
@@ -137,6 +141,22 @@ export const playTrackAtIndexAtom = atom(null, (get, set, index: number) => {
 export const togglePlayPauseAtom = atom(null, (get, set) => {
   if (get(playlistAtom).length > 0) {
     set(isPlayingAtom, (v) => !v);
+  }
+});
+
+/**
+ * Advances automatically when the current track finishes, without invalidating
+ * an explicit pending `playItemAtom` request and stopping cleanly at album end.
+ */
+export const advanceOnTrackEndAtom = atom(null, (get, set) => {
+  const playlist = get(playlistAtom);
+  if (playlist.length === 0) return;
+  const currentIndex = get(currentTrackIndexAtom);
+  if (currentIndex + 1 < playlist.length) {
+    set(currentTrackIndexAtom, currentIndex + 1);
+    set(isPlayingAtom, true);
+  } else {
+    set(isPlayingAtom, false);
   }
 });
 
@@ -180,6 +200,7 @@ export const removeFromPlaylistAtom = atom(null, (get, set, index: number) => {
 
 export const clearPlaylistAtom = atom(null, (_get, set) => {
   latestPlayRequestId += 1;
+  playlistGeneration += 1;
   set(playlistAtom, []);
   set(currentTrackIndexAtom, -1);
   set(isPlayingAtom, false);

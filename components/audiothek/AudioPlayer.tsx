@@ -4,6 +4,7 @@ import type React from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
+  advanceOnTrackEndAtom,
   currentTrackAtom,
   isPlayingAtom,
   nextTrackAtom,
@@ -31,7 +32,7 @@ interface TimelineProps {
 const TimelineBar: React.FC<TimelineProps> = ({ currentTime, duration, onSeek }) => {
   const { t } = useLanguage();
   const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const safeCurrent = Math.min(currentTime, safeDuration || currentTime);
+  const safeCurrent = safeDuration > 0 ? Math.min(Math.max(currentTime, 0), safeDuration) : 0;
   const currentLabel = formatTime(safeCurrent);
   const totalLabel = formatTime(safeDuration);
 
@@ -55,8 +56,7 @@ const TimelineBar: React.FC<TimelineProps> = ({ currentTime, duration, onSeek })
           current: currentLabel,
           total: totalLabel,
         })}
-        className="h-6 w-full cursor-pointer"
-        style={{ accentColor: 'rgb(var(--accent-600))' }}
+        className="h-11 min-h-11 w-full cursor-pointer accent-board"
       />
       <span className="w-11 flex-shrink-0 text-xs tabular-nums text-soft">{totalLabel}</span>
     </div>
@@ -114,6 +114,7 @@ export const AudioPlayer: React.FC = () => {
   const playlist = useAtomValue(playlistAtom);
   const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
   const next = useSetAtom(nextTrackAtom);
+  const advanceOnTrackEnd = useSetAtom(advanceOnTrackEndAtom);
   const prev = useSetAtom(prevTrackAtom);
   const togglePlayPause = useSetAtom(togglePlayPauseAtom);
   const stopPlayback = useCallback(() => setIsPlaying(false), [setIsPlaying]);
@@ -121,7 +122,7 @@ export const AudioPlayer: React.FC = () => {
   const { audioRef, currentTime, duration, playbackError, seekTo } = useAudioElement({
     trackUrl: currentTrack?.playableUrl ?? null,
     isPlaying,
-    onEnded: next,
+    onEnded: advanceOnTrackEnd,
     onPlaybackStop: stopPlayback,
   });
 
@@ -145,7 +146,7 @@ export const AudioPlayer: React.FC = () => {
               {playbackError && (
                 <p
                   role="status"
-                  className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-brand-rust"
+                  className="mt-0.5 flex items-center gap-1 truncate text-xs font-medium text-ink"
                 >
                   <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
                   <span>{t('audiothek:player.playbackError')}</span>

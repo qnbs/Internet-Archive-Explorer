@@ -78,6 +78,59 @@ describe('audioUtils and mediaUtils', () => {
     );
   });
 
+  it('orders multi-disc folders before per-disc track numbers and avoids duplicate bitrate tiers', () => {
+    const multiDisc: ArchiveFile[] = [
+      {
+        name: 'disc 2/01.mp3',
+        source: 'derivative',
+        format: '128Kbps MP3',
+        track: '1',
+        title: 'D2T1',
+      },
+      {
+        name: 'disc 1/02.mp3',
+        source: 'derivative',
+        format: '128Kbps MP3',
+        track: '2',
+        title: 'D1T2',
+      },
+      {
+        name: 'disc 2/02.mp3',
+        source: 'derivative',
+        format: '128Kbps MP3',
+        track: '2',
+        title: 'D2T2',
+      },
+      {
+        name: 'disc 1/01.mp3',
+        source: 'derivative',
+        format: '128Kbps MP3',
+        track: '1',
+        title: 'D1T1',
+      },
+      {
+        name: 'disc 1/01_64kb.mp3',
+        source: 'derivative',
+        format: '64Kbps MP3',
+        track: '1',
+        title: 'D1T1 Low',
+      },
+    ];
+
+    const tracks = findPlayableAudioFiles(multiDisc, 'box-set');
+    expect(tracks.map((track) => track.title)).toEqual(['D1T1', 'D1T2', 'D2T1', 'D2T2']);
+  });
+
+  it('retains unlabeled same-extension tracks alongside format-labeled VBR MP3 tracks', () => {
+    const mixed = [
+      { name: '01.mp3', source: 'derivative', format: 'VBR MP3', track: '1', title: 'Track 1' },
+      { name: '02.mp3', source: 'original', format: undefined, track: '2', title: 'Track 2' },
+    ] as unknown as ArchiveFile[];
+
+    const tracks = findPlayableAudioFiles(mixed, 'mixed-album');
+    expect(tracks.map((track) => track.title)).toEqual(['Track 1', 'Track 2']);
+  });
+
   it('formats finite durations safely and rejects NaN, Infinity, and negatives', () => {
     expect(formatTime(Number.NaN)).toBe('00:00');
     expect(formatTime(Number.POSITIVE_INFINITY)).toBe('00:00');

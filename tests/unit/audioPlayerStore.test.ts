@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getItemMetadata } from '@/services/archiveService';
 import {
   addToQueueAtom,
+  advanceOnTrackEndAtom,
   clearPlaylistAtom,
   currentTrackAtom,
   currentTrackIndexAtom,
@@ -150,5 +151,65 @@ describe('audioPlayer store', () => {
     expect(store.get(playlistAtom)).toEqual([]);
     expect(store.get(currentTrackIndexAtom)).toBe(-1);
     expect(store.get(isPlayingAtom)).toBe(false);
+  });
+
+  it('does not resurrect a cleared playlist when an in-flight addToQueueAtom resolves later', async () => {
+    let resolveQueued!: (meta: ArchiveMetadata) => void;
+    vi.mocked(getItemMetadata).mockReturnValue(
+      new Promise((resolve) => {
+        resolveQueued = resolve;
+      }),
+    );
+
+    const store = createStore();
+    const pendingQueue = store.set(addToQueueAtom, makeItem('late-item', 'Late Item'));
+    store.set(clearPlaylistAtom);
+
+    resolveQueued(
+      makeMetadata('late-item', [{ name: '01.mp3', source: 'derivative', format: 'VBR MP3' }]),
+    );
+    await pendingQueue;
+
+    expect(store.get(playlistAtom)).toEqual([]);
+    expect(store.get(currentTrackIndexAtom)).toBe(-1);
+  });
+
+  it('preserves pending playItemAtom requests when a track auto-advances and stops at album end', async () => {
+    let resolveNextAlbum!: (meta: ArchiveMetadata) => void;
+    vi.mocked(getItemMetadata).mockImplementation((id) => {
+      if (id === 'new-album') {
+        return new Promise((resolve) => {
+          resolveNextAlbum = resolve;
+        });
+      }
+      return Promise.resolve(
+        makeMetadata('current-album', [
+          { name: '01.mp3', source: 'derivative', format: 'VBR MP3', track: '1', title: 'One' },
+          { name: '02.mp3', source: 'derivative', format: 'VBR MP3', track: '2', title: 'Two' },
+        ]),
+      );
+    });
+
+    const store = createStore();
+    await store.set(playItemAtom, makeItem('current-album', 'Current Album'));
+
+    const pendingPlay = store.set(playItemAtom, makeItem('new-album', 'New Album'));
+    store.set(advanceOnTrackEndAtom);
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
+
+    // Reaching the end of the album pauses playback cleanly instead of looping forever.
+    store.set(advanceOnTrackEndAtom);
+    expect(store.get(isPlayingAtom)).toBe(false);
+
+    resolveNextAlbum(
+      makeMetadata('new-album', [
+        { name: '01.mp3', source: 'derivative', format: 'VBR MP3', track: '1', title: 'Fresh' },
+      ]),
+    );
+    await pendingPlay;
+
+    expect(store.get(currentTrackAtom)?.identifier).toBe('new-album');
+    expect(store.get(isPlayingAtom)).toBe(true);
   });
 });

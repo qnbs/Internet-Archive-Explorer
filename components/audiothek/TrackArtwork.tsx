@@ -43,6 +43,7 @@ export const TrackArtwork: React.FC<TrackArtworkProps> = ({ identifier, size = '
     <img
       src={src}
       alt=""
+      loading="lazy"
       className={`${boxClass} flex-shrink-0 rounded-md border border-line bg-page object-cover`}
       onError={() => setStage((prev) => (prev === 'primary' ? 'fallback' : 'missing'))}
     />

@@ -5,15 +5,16 @@ import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
 import { currentTrackIndexAtom, isPlayingAtom, playlistAtom } from '@/store/audioPlayer';
 import { MediaType, type PlayableTrack } from '@/types';
 
+const formatMockTranslation = (key: string, params?: Record<string, string | number>): string => {
+  if (!params) return key;
+  if ('title' in params) return `${key}:${params.title}`;
+  if ('current' in params) return `${params.current} / ${params.total}`;
+  return key;
+};
+
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({
-    t: (key: string, params?: Record<string, string | number>) => {
-      if (params && 'title' in params) return `${key}:${params.title}`;
-      if (params && 'current' in params && 'total' in params) {
-        return `${params.current} / ${params.total}`;
-      }
-      return key;
-    },
+    t: formatMockTranslation,
     language: 'en',
   }),
 }));
@@ -75,6 +76,11 @@ describe('AudioPlayer and PlaylistPanel', () => {
 
     const slider = screen.getByRole('slider', { name: 'audiothek:player.seek' });
     expect(slider.closest('.hidden')).toBeNull();
+    expect(slider.className).toContain('min-h-11');
+    expect(slider.className).toContain('accent-board');
+    expect(Number(slider.getAttribute('aria-valuenow'))).toBeLessThanOrEqual(
+      Number(slider.getAttribute('aria-valuemax')),
+    );
   });
 
   it('ignores AbortError during rapid track switches and keeps playing the newly selected track', async () => {

@@ -8,8 +8,22 @@ export interface PlayableAudioFile {
   duration?: string;
 }
 
-const AUDIO_FORMAT_PRIORITY = ['vbr mp3', 'mp3', 'mpeg4', 'ogg vorbis', 'flac'] as const;
+const AUDIO_FORMAT_PRIORITY = [
+  'vbr mp3',
+  '320kbps mp3',
+  '256kbps mp3',
+  '192kbps mp3',
+  '128kbps mp3',
+  '64kbps mp3',
+  'mp3',
+  'mpeg4',
+  'ogg vorbis',
+  'flac',
+] as const;
 const AUDIO_EXTENSIONS = ['.mp3', '.m4a', '.ogg', '.flac', '.wav'] as const;
+
+const normalizeFormat = (file: ArchiveFile): string =>
+  typeof file.format === 'string' ? file.format.trim().toLowerCase() : '';
 
 const parseTrackNumber = (track?: string | number): number => {
   if (track === undefined || track === null) return Number.POSITIVE_INFINITY;
@@ -17,8 +31,18 @@ const parseTrackNumber = (track?: string | number): number => {
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 };
 
+const getDirectoryPrefix = (name: string): string => {
+  const slashIndex = name.lastIndexOf('/');
+  return slashIndex === -1 ? '' : name.slice(0, slashIndex);
+};
+
+const getExtension = (name: string): string => {
+  const dotIndex = name.lastIndexOf('.');
+  return dotIndex === -1 ? '' : name.slice(dotIndex).toLowerCase();
+};
+
 const matchesAudioFormat = (file: ArchiveFile, target: string): boolean => {
-  const format = typeof file.format === 'string' ? file.format.trim().toLowerCase() : '';
+  const format = normalizeFormat(file);
   if (!format) return false;
   if (target === 'mp3' || target === 'mpeg4') return format.endsWith(target);
   return format.includes(target);
@@ -38,16 +62,30 @@ const toPlayableAudioFile = (
 
 const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>
   [...files].sort((a, b) => {
+    const dirDiff = getDirectoryPrefix(a.name).localeCompare(
+      getDirectoryPrefix(b.name),
+      undefined,
+      {
+        numeric: true,
+        sensitivity: 'base',
+      },
+    );
+    if (dirDiff !== 0) return dirDiff;
+
     const aTrack = parseTrackNumber(a.track);
     const bTrack = parseTrackNumber(b.track);
     if (aTrack !== bTrack) return aTrack - bTrack;
+
     return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
   });
 
 const findGroupByFormat = (files: ArchiveFile[]): ArchiveFile[] => {
-  for (const format of AUDIO_FORMAT_PRIORITY) {
-    const matching = files.filter((file) => matchesAudioFormat(file, format));
-    if (matching.length > 0) return matching;
+  for (const target of AUDIO_FORMAT_PRIORITY) {
+    const matching = files.filter((file) => matchesAudioFormat(file, target));
+    if (matching.length === 0) continue;
+    if (target !== 'mp3' && target !== 'mpeg4') return matching;
+    const primaryFormat = normalizeFormat(matching[0]);
+    return matching.filter((file) => normalizeFormat(file) === primaryFormat);
   }
   return [];
 };
@@ -60,6 +98,22 @@ const findGroupByExtension = (files: ArchiveFile[]): ArchiveFile[] => {
   return [];
 };
 
+const mergeUnlabeledSameExtension = (
+  primary: ArchiveFile[],
+  validFiles: ArchiveFile[],
+): ArchiveFile[] => {
+  const extensions = new Set(primary.map((file) => getExtension(file.name)).filter(Boolean));
+  if (extensions.size === 0) return primary;
+  const existingNames = new Set(primary.map((file) => file.name));
+  const extras = validFiles.filter(
+    (file) =>
+      !existingNames.has(file.name) &&
+      !normalizeFormat(file) &&
+      extensions.has(getExtension(file.name)),
+  );
+  return extras.length > 0 ? [...primary, ...extras] : primary;
+};
+
 const selectPriorityGroup = (files: ArchiveFile[], itemIdentifier: string): ArchiveFile[] => {
   const validFiles = files.filter(
     (file) =>
@@ -67,7 +121,8 @@ const selectPriorityGroup = (files: ArchiveFile[], itemIdentifier: string): Arch
       Boolean(archiveFileUrl(itemIdentifier, file.name, 'download')),
   );
   const byFormat = findGroupByFormat(validFiles);
-  return byFormat.length > 0 ? byFormat : findGroupByExtension(validFiles);
+  if (byFormat.length > 0) return mergeUnlabeledSameExtension(byFormat, validFiles);
+  return findGroupByExtension(validFiles);
 };
 
 /**
