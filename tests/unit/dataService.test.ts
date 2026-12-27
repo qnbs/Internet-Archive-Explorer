@@ -49,7 +49,7 @@ describe('dataService import/export', () => {
     localStorage.setItem(SCRIPTORIUM_KEY, JSON.stringify([]));
     localStorage.setItem(SEARCH_KEYS.searchHistory, JSON.stringify(['library']));
     localStorage.setItem(AI_ARCHIVE_KEY, JSON.stringify([]));
-    localStorage.setItem(I18N_KEYS.language, 'de');
+    localStorage.setItem(I18N_KEYS.language, JSON.stringify('de'));
 
     const exported = exportAllData();
     localStorage.clear();
@@ -62,7 +62,23 @@ describe('dataService import/export', () => {
     expect(
       Object.keys(JSON.parse(persistStorage.readPersistedRaw(FAVORITES_KEYS.libraryItems) || '{}')),
     ).toEqual(['good-item']);
-    expect(persistStorage.readPersistedRaw(I18N_KEYS.language)).toBe('de');
+    expect(JSON.parse(persistStorage.readPersistedRaw(I18N_KEYS.language) || 'null')).toBe('de');
+  });
+
+  it('round-trips system language preference and migrates legacy unquoted language values', () => {
+    localStorage.setItem(I18N_KEYS.language, JSON.stringify('system'));
+    const exportedSystem = exportAllData();
+    expect(JSON.parse(exportedSystem).language).toBe('system');
+    localStorage.clear();
+    importData(exportedSystem);
+    expect(persistStorage.readPersistedRaw(I18N_KEYS.language)).toBe('"system"');
+
+    localStorage.setItem(I18N_KEYS.language, 'de');
+    const exportedLegacy = exportAllData();
+    expect(JSON.parse(exportedLegacy).language).toBe('de');
+    localStorage.clear();
+    importData(exportedLegacy);
+    expect(persistStorage.readPersistedRaw(I18N_KEYS.language)).toBe('"de"');
   });
 
   it('rejects prototype-pollution identifiers before writing', () => {
