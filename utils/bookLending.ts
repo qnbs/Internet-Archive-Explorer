@@ -122,6 +122,15 @@ const metadataForIdentifier = (
   metadata?: ArchiveMetadata | null,
 ): ArchiveMetadata | null => (metadata?.metadata.identifier === identifier ? metadata : null);
 
+const authoritativeCollection = (
+  item: Pick<ArchiveItemSummary, 'collection'>,
+  matching: ArchiveMetadata | null,
+): string | readonly string[] | undefined =>
+  matching?.metadata.collection !== undefined ? matching.metadata.collection : item.collection;
+
+const openLibraryUrlFor = (editionId: string | null): string | null =>
+  editionId ? `${OPEN_LIBRARY_EDITION_BASE}${editionId}` : null;
+
 export const resolveBookLendingInfo = (
   item: Pick<
     ArchiveItemSummary,
@@ -132,9 +141,7 @@ export const resolveBookLendingInfo = (
   const matching = metadataForIdentifier(item.identifier, metadata);
   const isBook = item.mediatype === MediaType.Texts;
   const isRestricted = isItemRestricted(item, matching);
-  const authoritativeCollection =
-    matching?.metadata.collection !== undefined ? matching.metadata.collection : item.collection;
-  const inLendingCollection = isInLendingCollection(authoritativeCollection);
+  const inLendingCollection = isInLendingCollection(authoritativeCollection(item, matching));
   const openLibraryEditionId = isBook
     ? extractOpenLibraryEditionId(matching?.metadata.openlibrary_edition)
     : null;
@@ -146,9 +153,7 @@ export const resolveBookLendingInfo = (
     showLendingPanel: isBook && (isRestricted || inLendingCollection),
     detailsUrl: buildArchiveDetailsUrl(item.identifier),
     openLibraryEditionId,
-    openLibraryEditionUrl: openLibraryEditionId
-      ? `${OPEN_LIBRARY_EDITION_BASE}${openLibraryEditionId}`
-      : null,
+    openLibraryEditionUrl: openLibraryUrlFor(openLibraryEditionId),
     loansUrl: OPEN_LIBRARY_LOANS_URL,
     helpUrl: ARCHIVE_LENDING_HELP_URL,
   };

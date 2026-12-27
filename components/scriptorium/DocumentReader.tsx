@@ -127,6 +127,17 @@ const beginAbortableRequest = (
   };
 };
 
+const clearLocalRestriction = (
+  worksetId: string,
+  documentId: string,
+  isLocallyRestricted: boolean,
+  update?: (params: { worksetId: string; documentId: string; restricted: boolean }) => void,
+) => {
+  if (isLocallyRestricted) {
+    update?.({ worksetId, documentId, restricted: false });
+  }
+};
+
 function useDocumentText(document: WorksetDocument) {
   const { updateDocumentRestriction } = useWorksets();
   const isLocallyRestricted = document['access-restricted-item'] === 'true';
@@ -147,13 +158,12 @@ function useDocumentText(document: WorksetDocument) {
           if (!isCurrent()) return;
           loadedIdRef.current = document.identifier;
           setState(toSuccessState(text));
-          if (isLocallyRestricted) {
-            updateDocumentRestriction?.({
-              worksetId: document.worksetId,
-              documentId: document.identifier,
-              restricted: false,
-            });
-          }
+          clearLocalRestriction(
+            document.worksetId,
+            document.identifier,
+            isLocallyRestricted,
+            updateDocumentRestriction,
+          );
         })
         .catch((err: unknown) => {
           if (isCurrent()) setState(toErrorState(err));
