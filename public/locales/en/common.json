@@ -126,8 +126,7 @@
   },
   "offline": {
     "offline": "Offline",
-    "message": "You are offline. Some content may be unavailable.",
-    "backOnline": "You are back online."
+    "message": "You are offline. Some content may be unavailable."
   },
   "scrollBack": "Scroll back",
   "scrollOn": "Scroll on",

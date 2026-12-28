@@ -200,12 +200,13 @@ export function useSearchUrlSync(): void {
       if (currentSearchSlice !== '') {
         const queryFromUrl = searchParams.get(QUERY_PARAM) ?? '';
         const facetsFromUrl = facetsFromSearchParams(searchParams);
-        if (queryFromUrl !== searchQuery) {
-          setSearchQuery(queryFromUrl);
-        }
-        if (!isSameFacets(facetsFromUrl, facets)) {
-          setFacets(facetsFromUrl);
-        }
+        const isSameQuery = queryFromUrl === searchQuery;
+        const areSameFacets = isSameFacets(facetsFromUrl, facets);
+        if (!isSameQuery) setSearchQuery(queryFromUrl);
+        if (!areSameFacets) setFacets(facetsFromUrl);
+        // Strict Mode can repeat this effect before the atoms reach this render. Counting the
+        // address as read by then would take the search out of the address again.
+        if (!isSameQuery || !areSameFacets) return;
         lastSynced.current = {
           query: queryFromUrl,
           facets: facetsFromUrl,

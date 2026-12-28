@@ -1,7 +1,6 @@
 /**
  * Archive Explorer — Service Worker
  * Multi-cache LRU (≤50 MiB per cache, ≤200 MiB total), stale-while-revalidate for IA API,
- * Background Sync tag `ia-library-sync` notifies clients to reconcile offline library state.
  */
 const CACHE_VERSION = 'v20';
 const CACHE_SHELL = `ia-explorer-shell-${CACHE_VERSION}`;
@@ -383,18 +382,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   routeFetch(event, request, url);
-});
-
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'ia-library-sync') {
-    event.waitUntil(
-      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-        for (const client of clientList) {
-          client.postMessage({ type: 'IA_LIBRARY_BACKGROUND_SYNC' });
-        }
-      }),
-    );
-  }
 });
 
 self.addEventListener('message', (event) => {

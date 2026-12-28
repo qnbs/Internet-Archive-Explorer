@@ -1,6 +1,8 @@
+import { useAtomValue } from 'jotai';
 import React, { useEffect } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
+import { playlistAtom } from '@/store/audioPlayer';
 import { CloseIcon } from './Icons';
 
 const Toast: React.FC<{
@@ -20,7 +22,7 @@ const Toast: React.FC<{
   }, [onDismiss, duration]);
 
   const baseClasses =
-    'flex items-center w-full max-w-xs p-4 mb-4 rounded-lg shadow-lg bg-white dark:bg-gray-800 border dark:border-gray-700 transition-all transform animate-fade-in';
+    'flex items-center w-full max-w-xs p-4 rounded-lg shadow-lg bg-white dark:bg-gray-800 border dark:border-gray-700 transition-all transform animate-fade-in';
 
   const typeStyles: Record<string, { icon: React.ReactNode }> = {
     success: {
@@ -89,11 +91,19 @@ const Toast: React.FC<{
   );
 };
 
+/** Below the search field and the headings, above the menu and the player at the lower edge. */
+const PLACE = 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4';
+const PLACE_ABOVE_PLAYER =
+  'bottom-[calc(12rem+env(safe-area-inset-bottom))] md:bottom-32 lg:bottom-24';
+
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useToast();
+  const hasPlayer = useAtomValue(playlistAtom).length > 0;
 
   return (
-    <div className="fixed top-20 right-4 z-[60]">
+    <div
+      className={`fixed left-4 right-4 z-[60] flex flex-col gap-2 md:left-64 md:right-auto ${hasPlayer ? PLACE_ABOVE_PLAYER : PLACE}`}
+    >
       {toasts.map((toast) => (
         <Toast
           key={toast.id}
