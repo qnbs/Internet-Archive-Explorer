@@ -2,9 +2,17 @@
 
 Quick reference for AI coding agents working on this project. Expected tools: **pnpm**, **Biome**, **Vite**, **Vitest**, **Playwright**. Detailed rules and current development status are in **CLAUDE.md** and **CONTRIBUTING.md**; deployment details are in **docs/DEPLOYMENT.md**.
 
-## 0. Current Work (handoff, 26 December 2026)
+## 0. Current Work (order set by the owner, 28 December 2026)
 
-Version 1.4.0 is the starting point. Overview and status: issue #40. The open work is in its sub-issues, in this order: #118 players and downloads, #117 remaining areas, #119 AI providers, #120 bugs, #121 README, screenshots and final polish, #123 cleanup. #122 waits for the owner to choose.
+Overview and status: issue #40. Work through the waves in this order, one small pull request at a time. After a merge, go on with the next point.
+
+1. **What the app shows must be true:** honest finds on the start page and "For you", the lending label, the "back online" note, the back button (#129 A and B), sharing to the installed app, smaller bugs.
+2. **The design everywhere** (#117 with #144 02 to 09, #146 C, D2, D3): Web Archive, Storyteller, Settings, Help, For you, everything that opens on top, My Archive, Explore, Images, Library, cleanup. Then the Rec Room (#122: 3 key cards, 4 game nights, 5 personal best, then 6; 7 is dropped).
+3. **AI with your own key** (#119, #47): cancelling, no invented events, then OpenAI, Anthropic and Ollama.
+4. **Checking everything** (#129 to #131, #41, #42, #49): tests and fixes, data loss first.
+5. **Closing** (#121, #123, #44, #66 to #69): README, pictures, walkthrough, cleanup, version 1.5.0 as a pull request.
+
+Decided: remove `DraggableLibrary` with `@dnd-kit/*`. Add a budget for what the first visit to the start page loads; after that the total budget may grow to 500 KB, with a reason in the pull request.
 
 **How the owner wants it**
 
@@ -83,7 +91,7 @@ Version 1.4.0 is the starting point. Overview and status: issue #40. The open wo
 ├── App.tsx                 # Root component: view switch, layout, PWA logic
 ├── index.tsx               # React root, QueryClient setup
 ├── index.html              # HTML template, CSP, SEO, PWA links
-├── types.ts                # Central TypeScript types (monolithic, ~400 lines)
+├── types.ts                # Re-exports the types in types/, which are split by domain
 ├── types/archiveSchemas.ts # Zod schemas for Archive.org and Gemini JSON
 ├── package.json            # Scripts and dependencies
 ├── vite.config.js          # Vite + bundle analyzer, base path, manual chunks
@@ -436,7 +444,6 @@ pnpm run deploy   # gh-pages branch — prefer GitHub Actions
 ## 10. Known Tech Debt (do not enlarge)
 
 - **Toast dual system:** Both `store/toast.ts` (Jotai) and `contexts/ToastContext.tsx` (React Context) exist. Do not add a third system; use whichever is already used in the file you are editing.
-- **`types.ts` monolith:** ~400 lines. If you add more than ~20 new lines, consider a domain split.
 - **No API base client:** `archiveService.ts` builds URLs directly. Do not replicate this pattern; when touching the service, propose an abstraction.
 
 ## 11. Hello-World Smoke

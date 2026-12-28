@@ -4,42 +4,15 @@ This file lives in the **repository root** (`CLAUDE.md`) and describes the expec
 
 ---
 
-## Current Development State (December 2026, 1.4.0)
+## Not Obvious From the Code
 
-| Topic | Status |
-|-------|--------|
-| **Package Manager** | **pnpm@10.6.1** (Corepack; `packageManager` field in `package.json`) |
-| **Lockfile** | `pnpm-lock.yaml` — install with `pnpm install --frozen-lockfile` |
-| **Linter / Formatter** | **Biome only** (`biome.json`) — no ESLint, no Prettier in this project |
-| **Cursor Pro+ / VS Code** | Extension recommendations in `.vscode/extensions.json`: `biomejs.biome`; ESLint/Prettier listed as `unwantedRecommendations`. Workspace `.vscode/settings.json`: `eslint.enable: false`, `eslint.validate: []`, Biome as default formatter, format on save/paste/type |
-| **Security** | `postinstall`: `pnpm audit --audit-level=moderate \|\| true` (warns locally); CI: `pnpm audit --audit-level=moderate` + dedicated pnpm store cache (`actions/cache`); moderate+ fails CI |
-| **Runtime Validation** | `types/archiveSchemas.ts` — Zod for Internet Archive and Gemini JSON; services parse with `.safeParse()` / retry (Archive); error keys under `common:serviceErrors.*` |
-| **Accessibility (WCAG 2.2 AA)** | `index.css` — `forced-colors`, `.touch-target-min`, `.ia-focus-visible-enhanced`; async regions with `aria-busy` / `aria-live`; E2E `tests/e2e/a11y.spec.ts` including `wcag22aa` across multiple hubs |
-| **CI Extras** | **Lighthouse CI** (`lighthouserc.json`, `@lhci/cli` via `npx`) after E2E — Accessibility ≥ 0.95; **PWA manifest** `public/manifest.json` → `dist/manifest.json`; local icons/screenshots under `public/icons/`, `public/screenshots/` (`pnpm run generate:pwa-assets`) |
-| **Cursor** | Project rules `.cursor/rules/internet-archive-explorer.mdc` (`alwaysApply`) complement **CLAUDE.md** / **CONTRIBUTING.md** |
-| **Downloads** | Persistent queue with cap `DOWNLOAD_QUEUE_MAX_ITEMS` (`store/downloads.ts`); oldest `done`/`error`/`queued` entries are evicted |
-| **Fetching Resilience** | `utils/fetchWithRetry.ts` with exponential backoff + jitter; `utils/requestQueue.ts` caps archive.org concurrency; IA TanStack Query defaults use `retry: 0` because the service layer already retries |
-| **Thumbnail Strategy** | `utils/imageUtils.ts` `getArchiveThumbnailUrl()` prefers `__ia_thumb.jpg` to avoid ORB failures; falls back to `get-item-image.php` |
-| **pnpm Overrides** | All dependency overrides live in `pnpm-workspace.yaml`; pnpm v10+ ignores the `pnpm` field in `package.json` |
+- **Dependency overrides** live in `pnpm-workspace.yaml`; pnpm v10+ ignores the `pnpm` field in `package.json`.
+- **Thumbnails**: use `getArchiveThumbnailUrl()` (`utils/imageUtils.ts`); it prefers `__ia_thumb.jpg` to avoid ORB failures.
+- **Archive and Gemini JSON** is validated with Zod `.safeParse()` (`types/archiveSchemas.ts`); error keys live under `common:serviceErrors.*`.
 
-### Important Commands
+### Commands
 
-```bash
-pnpm install --frozen-lockfile   # reproducible
-pnpm run dev                     # Vite dev server
-pnpm run build                   # production build (sync:locales via prebuild)
-pnpm run lint                    # biome check .
-pnpm run lint:ci                 # biome ci (same as CI)
-pnpm run check                   # biome ci + tsc + vitest run
-pnpm run lint:fix                # biome check --write .
-pnpm run format                  # biome format --write .
-pnpm run format:check            # biome format .
-pnpm run test:unit               # Vitest (serial / single worker)
-pnpm run test:e2e                # Playwright — with CI=true: vite preview → run `pnpm run build` + matching VITE_BASE_PATH first
-pnpm audit --audit-level=moderate
-pnpm run audit        # same audit level as CI
-pnpm run audit:fix    # pnpm audit fix --audit-level=moderate
-```
+Scripts are in `package.json`. `pnpm run test:e2e` with `CI=true` runs against `vite preview`: run `pnpm run build` with the matching `VITE_BASE_PATH` first.
 
 Detailed editor guide (global ESLint config vs. workspace): **CONTRIBUTING.md** → *Cursor Pro+ Setup*. Cloud agent guide: **AGENTS.md**.
 
@@ -111,19 +84,9 @@ Namespace-based runtime loading. Translations live in `locales/{en,de}/{namespac
 
 `vite.config.js` reads `VITE_BASE_PATH` (defaults to `/Internet-Archive-Explorer/`). `@/` alias resolves to project root. Manual chunks: `react-core`, `query-core`, `ui-kit`, `state-core`, `vendor`.
 
-### Adding a New Feature
+### Views
 
-Every new feature requires all of:
-
-1. `pages/NewFeatureView.tsx`
-2. `components/newfeature/` for sub-components (see `components/ui/` for primitives)
-3. `store/newfeature.ts` for Jotai atoms (export from `store/index.ts`)
-4. `hooks/useNewFeature.ts`
-5. `locales/en/newFeature.json` + `locales/de/newFeature.json` (both required)
-6. Register namespace in `store/i18n.ts` → `NAMESPACES`
-7. Navigation in `components/navigation/areas.ts` (all menus read from it)
-8. View case in `App.tsx`
-9. Test stub in `tests/e2e/`
+New feature or view: use the `new-feature` skill for the full checklist.
 
 Every view must have: proper loading skeletons, error states with user-facing toast feedback, and reduced-motion variants for animations.
 
@@ -131,7 +94,7 @@ Every view must have: proper loading skeletons, error states with user-facing to
 
 ### TypeScript
 
-Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biome. Path aliases are resolved by Vite. If you add more than ~20 lines to `types.ts`, consider splitting by domain.
+Interfaces and types live in `types/`, split by domain; `types.ts` only re-exports them. **`noExplicitAny`** is enforced by Biome. Path aliases are resolved by Vite.
 
 ## Key Conventions
 
@@ -146,27 +109,7 @@ Interfaces and types live in `types.ts`. **`noExplicitAny`** is enforced by Biom
 ## Known Tech Debt (don't add more)
 
 - **Dual toast system**: both `store/toast.ts` (Jotai atom) and `contexts/ToastContext.tsx` exist — don't add a third approach; use whichever is already used in the file you're editing
-- **`types.ts` monolith**: ~400 lines; flag when adding more than ~20 new lines and consider splitting by domain
 - **No API base client**: `archiveService.ts` constructs URLs directly — don't replicate this pattern; note it and propose an abstraction if touching that service
-
-## Installed Packages — Do Not Re-Add
-
-These are already in `package.json`. Don't suggest installing duplicates:
-
-- **State**: `jotai`, `@tanstack/react-query`
-- **UI**: `lucide-react`, `cmdk`, `@dnd-kit/*`
-- **Routing**: `react-router-dom`
-- **Security**: `dompurify`, `uuid`
-- **Testing**: `@playwright/test`, `@axe-core/playwright`
-- **Build / quality**: `vite`, `@vitejs/plugin-react`, `tailwindcss`, `typescript`, **Biome** (`@biomejs/biome`)
-
-## CI Workflows
-
-| Workflow | Trigger | What it does |
-|----------|---------|--------------|
-| `ci.yml` | push/PR to main | security audit, Biome CI, typecheck, build, bundle budgets, Playwright E2E, Lighthouse CI |
-| `deploy-pages.yml` | push to main | `pnpm run build` → `actions/deploy-pages@v4` |
-| `pages-smoke.yml` | after deploy | live URL smoke check with CDN propagation guard |
 
 ## Working Style
 
