@@ -83,6 +83,22 @@ export const isItemRestricted = (
   return item?.['access-restricted-item'] === 'true';
 };
 
+/**
+ * What a card says about access. The archive marks crawl data, collections and games with the same
+ * flag as lending books, but only books of the lending library can be borrowed.
+ */
+export const accessLabel = (
+  item: Pick<
+    ArchiveItemSummary,
+    'access-restricted-item' | 'collection' | 'emulator' | 'mediatype'
+  >,
+): 'borrow' | 'restricted' | null => {
+  if (item.mediatype === MediaType.Collection || !isItemRestricted(item)) return null;
+  const isLendingBook =
+    item.mediatype === MediaType.Texts && isInLendingCollection(item.collection);
+  return isLendingBook ? 'borrow' : 'restricted';
+};
+
 export const isPrivateArchiveFile = (file: Pick<ArchiveFile, 'private'>): boolean =>
   file.private === true || file.private === 'true';
 
