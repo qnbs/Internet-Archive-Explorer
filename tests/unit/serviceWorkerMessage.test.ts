@@ -32,7 +32,11 @@ function sendMessage(origin: string, data: unknown) {
   return skipWaiting;
 }
 
-describe('service worker update messages', () => {
+describe('service worker messages', () => {
+  it('has no background sync that would announce a connection that was never lost', () => {
+    expect(serviceWorkerScript).not.toMatch(/addEventListener\('sync'/);
+  });
+
   it('ignores SKIP_WAITING messages from another origin', () => {
     const skipWaiting = sendMessage('https://untrusted.example', { type: 'SKIP_WAITING' });
 

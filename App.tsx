@@ -16,7 +16,6 @@ import { PhoneMenu } from './components/navigation/PhoneMenu';
 // Layout Components
 import { SideNav } from './components/navigation/SideNav';
 import { OfflineHubBanner } from './components/pwa/OfflineHubBanner';
-import { PwaWorkerBridge } from './components/pwa/PwaWorkerBridge';
 import { Spinner } from './components/Spinner';
 import { ToastContainer } from './components/Toast';
 import UpdateNotification from './components/UpdateNotification';
@@ -295,7 +294,6 @@ const AppContent: React.FC = () => {
         tabIndex={-1}
         className={`focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board p-4 pt-3 sm:px-6 ${mainContentPadding}`}
       >
-        <PwaWorkerBridge />
         <OfflineHubBanner />
         <HubErrorBoundary key={activeView}>
           <Suspense fallback={<PageSpinner />}>{renderView()}</Suspense>

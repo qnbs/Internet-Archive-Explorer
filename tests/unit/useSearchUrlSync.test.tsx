@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { getDefaultStore, useAtom, useAtomValue } from 'jotai';
+import { StrictMode } from 'react';
 import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
@@ -115,6 +116,18 @@ describe('useSearchUrlSync', () => {
     getDefaultStore().set(searchQueryAtom, '');
     getDefaultStore().set(facetsAtom, defaultFacets);
     getDefaultStore().set(searchNavigationPendingAtom, false);
+  });
+
+  it('keeps the search of a link when Strict Mode runs the effects twice', () => {
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/?q=moon&mediaType=audio']}>
+          <TestComponent />
+        </MemoryRouter>
+      </StrictMode>,
+    );
+    expect(screen.getByTestId('query').textContent).toBe('moon');
+    expect(screen.getByTestId('params').textContent).toBe('q=moon&mediaType=audio');
   });
 
   it('restores the search query from ?q=', () => {
