@@ -1,18 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { PopularFinds } from '@/components/home/PopularFinds';
 import { CompassIcon, SparklesIcon, StarIcon } from '@/components/Icons';
 import { OnThisDay } from '@/components/OnThisDay';
-import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { searchArchive } from '@/services/archiveService';
 import { activeViewAtom } from '@/store';
 import { libraryItemsAtom } from '@/store/favorites';
 import { searchHistoryAtom } from '@/store/search';
 import type { ArchiveItemSummary, View } from '@/types';
-import { loadForYouTrending, persistForYouTrending } from '@/utils/offlineHubCache';
 
 // ─── Hero greeting ────────────────────────────────────────────────
 const ForYouHero: React.FC = () => {
@@ -140,57 +138,6 @@ const ContinueExploring: React.FC = () => {
   );
 };
 
-// ─── Trending Today ───────────────────────────────────────────────
-const TrendingSection: React.FC = () => {
-  const { t } = useLanguage();
-  const online = useOnlineStatus();
-  const [seedTrending, setSeedTrending] = useState<ArchiveItemSummary[] | undefined>();
-  const [hubTrendingSavedAt, setHubTrendingSavedAt] = useState<number | null>(null);
-
-  useEffect(() => {
-    void loadForYouTrending().then((cached) => {
-      if (cached?.items?.length) {
-        setSeedTrending(cached.items);
-        if (!online) {
-          setHubTrendingSavedAt(cached.savedAt);
-        }
-      }
-    });
-  }, [online]);
-
-  const { data, isLoading, error, refetch } = useQuery<ArchiveItemSummary[]>({
-    queryKey: ['forYou', 'trending'],
-    queryFn: async () => {
-      const resp = await searchArchive('', 1, ['-week']);
-      return resp.response?.docs.slice(0, 15) ?? [];
-    },
-    enabled: online,
-    staleTime: 15 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    initialData: seedTrending,
-    placeholderData: seedTrending,
-  });
-
-  useEffect(() => {
-    if (online && data?.length) {
-      void persistForYouTrending(data).then(() => setHubTrendingSavedAt(null));
-    }
-  }, [online, data]);
-
-  return (
-    <div className="mb-6">
-      <ContentCarousel
-        title={t('forYou:trendingToday')}
-        items={data ?? []}
-        isLoading={isLoading}
-        error={error ? t('common:error') : null}
-        onRetry={refetch}
-        headerAddon={<CacheAgeIndicator cacheTimeMs={hubTrendingSavedAt ?? undefined} />}
-      />
-    </div>
-  );
-};
-
 // ─── On This Day wrapper ──────────────────────────────────────────
 const OnThisDaySection: React.FC = () => {
   const { t } = useLanguage();
@@ -214,7 +161,9 @@ const ForYouView: React.FC = () => {
       <ForYouHero />
       <LibraryRecommendations />
       <ContinueExploring />
-      <TrendingSection />
+      <div className="mb-6">
+        <PopularFinds />
+      </div>
       <OnThisDaySection />
     </div>
   );

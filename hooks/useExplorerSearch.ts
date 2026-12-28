@@ -13,7 +13,7 @@ import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
 import type { ArchiveItemSummary, ArchiveSearchResponse } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
-import { buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
+import { ALL_FINDS, buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
 const jotaiStore = getDefaultStore();
@@ -40,7 +40,7 @@ export const useExplorerSearch = () => {
   } = useInfiniteQuery({
     queryKey: ['explorerSearch', queryString, sorts],
     queryFn: async ({ pageParam, signal }) => {
-      const finalQuery = queryString || 'featured';
+      const finalQuery = queryString || ALL_FINDS;
       const page = pageParam as number;
       const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts);
 

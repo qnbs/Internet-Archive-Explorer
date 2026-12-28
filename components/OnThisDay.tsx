@@ -1,68 +1,25 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
-import { searchArchive } from '@/services/archiveService';
-import type { ArchiveItemSummary, ArchiveSearchResponse } from '@/types';
+import { useAddedOnThisDay } from '@/hooks/useStartFinds';
 import { ContentCarousel } from './ContentCarousel';
 
 export const OnThisDay: React.FC = () => {
-  const [items, setItems] = useState<ArchiveItemSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const searchAndGo = useSearchAndGo();
   const { t, language } = useLanguage();
-
-  const formattedDate = new Date().toLocaleDateString(language, { day: 'numeric', month: 'long' });
-
-  const buildOnThisDayQuery = useCallback((): string => {
-    const today = new Date();
-    const month = (today.getMonth() + 1).toString().padStart(2, '0');
-    const day = today.getDate().toString().padStart(2, '0');
-    const currentYear = today.getFullYear();
-    const years = Array.from({ length: 50 }, (_, i) => currentYear - i);
-    const dateClauses = years.map((year) => `publicdate:${year}-${month}-${day}`);
-    return `(${dateClauses.join(' OR ')})`;
-  }, []);
-
-  const fetchOnThisDay = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const query = buildOnThisDayQuery();
-      const data: ArchiveSearchResponse = await searchArchive(query, 1, ['-downloads']);
-
-      if (data && data.response && Array.isArray(data.response.docs)) {
-        setItems(data.response.docs.slice(0, 15));
-      } else {
-        setItems([]);
-      }
-    } catch {
-      setError(t('common:error'));
-      setItems([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [buildOnThisDayQuery, t]);
-
-  useEffect(() => {
-    fetchOnThisDay();
-  }, [fetchOnThisDay]);
-
-  const handleViewMore = () => {
-    const query = buildOnThisDayQuery();
-    searchAndGo(query);
-  };
-
+  const searchAndGo = useSearchAndGo();
+  const { query, items, isLoading, error, refetch } = useAddedOnThisDay();
   if (items.length === 0 && !isLoading && !error) return null;
 
+  const date = new Date().toLocaleDateString(language, { day: 'numeric', month: 'long' });
   return (
     <ContentCarousel
-      title={t('explorer:onThisDay', { date: formattedDate })}
+      title={t('explorer:onThisDay', { date })}
+      note={t('explorer:onThisDayNote')}
       items={items}
       isLoading={isLoading}
       error={error}
-      onRetry={fetchOnThisDay}
-      viewMoreAction={handleViewMore}
+      onRetry={() => void refetch()}
+      viewMoreAction={() => searchAndGo(query)}
       viewMoreLabel={t('common:viewMore')}
     />
   );

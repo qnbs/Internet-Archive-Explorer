@@ -1,7 +1,9 @@
 {
   "searchPlaceholder": "Filme, Musik, Bücher, Spiele",
   "trending": "Beliebt diese Woche",
+  "trendingNote": "Meistgesehen in ausgewählten Sammlungen, quer durch alle Medien.",
   "onThisDay": "Hinzugefügt am {{date}}",
+  "onThisDayNote": "Aus denselben Sammlungen, an diesem Tag in verschiedenen Jahren ins Internet Archive gekommen.",
   "quickSearch": "Schnellsuche",
   "searches": {
     "classicFilms": "Filmklassiker",
