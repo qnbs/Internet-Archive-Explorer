@@ -5,6 +5,7 @@ import { creditOf } from '@/components/shelf/finds';
 import { ItemLanguages } from '@/components/ui/ItemLanguages';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { LibraryItem } from '@/types';
+import { accessLabel } from '@/utils/bookLending';
 
 interface LibraryItemCardProps {
   item: LibraryItem;
@@ -27,14 +28,13 @@ const CheckBox: React.FC<{ isChecked: boolean }> = ({ isChecked }) => (
 
 const Description: React.FC<{ item: LibraryItem }> = ({ item }) => {
   const { t } = useLanguage();
+  const access = accessLabel(item);
   return (
     <span className="min-w-0 flex-1">
       <span className="line-clamp-2 break-words font-semibold leading-snug">{item.title}</span>
       <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
       <ItemLanguages value={item.language} />
-      {item['access-restricted-item'] === 'true' && (
-        <span className="block text-sm text-soft">{t('itemCard:borrow')}</span>
-      )}
+      {access && <span className="block text-sm text-soft">{t(`itemCard:${access}`)}</span>}
       {item.tags.length > 0 && (
         <span className="line-clamp-1 break-all text-sm text-link">{item.tags.join(', ')}</span>
       )}

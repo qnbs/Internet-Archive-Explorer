@@ -4,6 +4,7 @@ import { ItemLanguages } from '@/components/ui/ItemLanguages';
 import { useLanguage } from '@/hooks/useLanguage';
 import { selectItemAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
+import { accessLabel } from '@/utils/bookLending';
 import { Cover } from './Cover';
 import { creditOf, type FindKind, kindOf } from './finds';
 import { KindLabel } from './KindLabel';
@@ -34,7 +35,7 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
   const selectItem = useSetAtom(selectItemAtom);
   const kind = kindOf(item);
   const width = isInGrid ? 'w-full' : WIDTHS[kind];
-  const isRestricted = item['access-restricted-item'] === 'true';
+  const access = accessLabel(item);
   return (
     <article className="relative h-full">
       <button
@@ -49,11 +50,13 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
           />
         </span>
         <span
-          className={`flex items-start gap-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : 'pr-2'}`}
+          className={`flex flex-wrap items-start gap-x-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : `pr-2 ${width} box-content`}`}
         >
           <KindLabel kind={kind} />
-          {isRestricted && (
-            <span className="pt-1 text-[13px] leading-none text-soft">{t('itemCard:borrow')}</span>
+          {access && (
+            <span className="whitespace-nowrap pt-1 text-[13px] leading-none text-soft">
+              {t(`itemCard:${access}`)}
+            </span>
           )}
         </span>
         <span className={`block px-2 pt-1.5 ${isInGrid ? '' : `${width} box-content`}`}>

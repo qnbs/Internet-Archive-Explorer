@@ -14,6 +14,7 @@
     "collection": "Sammlung"
   },
   "borrow": "Zum Ausleihen",
+  "restricted": "Eingeschränkt",
   "views_one": "{{formattedCount}} Aufruf",
   "views_other": "{{formattedCount}} Aufrufe",
   "save": "{{title}} merken"
