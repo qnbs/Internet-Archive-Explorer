@@ -50,11 +50,11 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
           />
         </span>
         <span
-          className={`flex items-start gap-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : 'pr-2'}`}
+          className={`flex flex-wrap items-start gap-x-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : `pr-2 ${width} box-content`}`}
         >
           <KindLabel kind={kind} />
           {access && (
-            <span className="pt-1 text-[13px] leading-none text-soft">
+            <span className="whitespace-nowrap pt-1 text-[13px] leading-none text-soft">
               {t(`itemCard:${access}`)}
             </span>
           )}
