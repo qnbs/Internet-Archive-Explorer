@@ -1,5 +1,5 @@
 import { cleanup, configure } from '@testing-library/react';
-import { beforeEach, vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 
 // Waiting ends as soon as the condition is met. Slow computers only get more time for it.
 configure({ asyncUtilTimeout: 4000 });
@@ -38,6 +38,8 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-beforeEach(() => {
+// After each test, not before: the last one of a file would stay mounted, and its timers would
+// fire once the page is gone.
+afterEach(() => {
   cleanup();
 });
