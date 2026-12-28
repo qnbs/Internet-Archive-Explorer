@@ -160,126 +160,60 @@ export function useSearchUrlSync(): void {
     searchNavigationPendingAtom,
   );
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastSynced = useRef<{
-    query: string;
-    facets: Facets;
-    searchSlice: string;
-    initialized: boolean;
-  }>({
-    query: searchQuery,
-    facets,
-    searchSlice: '',
-    initialized: false,
-  });
+  /** What the address and the atoms agreed on last; `null` until they did for the first time. */
+  const lastSynced = useRef<{ query: string; facets: Facets; searchSlice: string } | null>(null);
 
   useEffect(() => {
     acknowledgeSearchParams(searchParams.toString());
-    const currentSearchSlice = getSearchParamsSlice(searchParams);
+    const searchSlice = getSearchParamsSlice(searchParams);
 
-    if (searchNavigationPending) {
-      const expectedSlice = getStateSearchSlice(searchQuery, facets);
+    const writeAddress = () => {
       patchSearchParams(
         searchParams,
         setSearchParams,
-        (params) => {
-          applySearchStateToParams(params, searchQuery, facets);
-        },
+        (params) => applySearchStateToParams(params, searchQuery, facets),
         { replace: true },
       );
-      setSearchNavigationPending(false);
       lastSynced.current = {
         query: searchQuery,
         facets,
-        searchSlice: expectedSlice,
-        initialized: true,
+        searchSlice: getStateSearchSlice(searchQuery, facets),
       };
-      return;
-    }
-
-    if (!lastSynced.current.initialized) {
-      if (currentSearchSlice !== '') {
-        const queryFromUrl = searchParams.get(QUERY_PARAM) ?? '';
-        const facetsFromUrl = facetsFromSearchParams(searchParams);
-        const isSameQuery = queryFromUrl === searchQuery;
-        const areSameFacets = isSameFacets(facetsFromUrl, facets);
-        if (!isSameQuery) setSearchQuery(queryFromUrl);
-        if (!areSameFacets) setFacets(facetsFromUrl);
-        // Strict Mode can repeat this effect before the atoms reach this render. Counting the
-        // address as read by then would take the search out of the address again.
-        if (!isSameQuery || !areSameFacets) return;
-        lastSynced.current = {
-          query: queryFromUrl,
-          facets: facetsFromUrl,
-          searchSlice: currentSearchSlice,
-          initialized: true,
-        };
-        return;
-      }
-
-      const expectedSlice = getStateSearchSlice(searchQuery, facets);
-      if (expectedSlice !== '') {
-        patchSearchParams(
-          searchParams,
-          setSearchParams,
-          (params) => {
-            applySearchStateToParams(params, searchQuery, facets);
-          },
-          { replace: true },
-        );
-      }
-      lastSynced.current = {
-        query: searchQuery,
-        facets,
-        searchSlice: expectedSlice,
-        initialized: true,
-      };
-      return;
-    }
-
-    const paramsMatch = lastSynced.current.searchSlice === currentSearchSlice;
-    const queryMatch = lastSynced.current.query === searchQuery;
-    const facetsMatch = isSameFacets(lastSynced.current.facets, facets);
-
-    if (paramsMatch && queryMatch && facetsMatch) {
-      return;
-    }
-
-    if (!paramsMatch) {
-      // URL search slice changed (back/forward, external navigation):
-      // update atoms to match the URL.
-      const queryFromUrl = searchParams.get(QUERY_PARAM) ?? '';
-      const facetsFromUrl = facetsFromSearchParams(searchParams);
-      if (queryFromUrl !== searchQuery) {
-        setSearchQuery(queryFromUrl);
-      }
-      if (!isSameFacets(facetsFromUrl, facets)) {
-        setFacets(facetsFromUrl);
-      }
-      lastSynced.current = {
-        query: queryFromUrl,
-        facets: facetsFromUrl,
-        searchSlice: currentSearchSlice,
-        initialized: true,
-      };
-      return;
-    }
-
-    // Atoms changed: update only the search parameters in the URL.
-    const expectedSlice = getStateSearchSlice(searchQuery, facets);
-    patchSearchParams(
-      searchParams,
-      setSearchParams,
-      (params) => {
-        applySearchStateToParams(params, searchQuery, facets);
-      },
-      { replace: true },
-    );
-    lastSynced.current = {
-      query: searchQuery,
-      facets,
-      searchSlice: expectedSlice,
-      initialized: true,
     };
+
+    /** Returns whether the atoms said the same already. */
+    const readAddress = (): boolean => {
+      const query = searchParams.get(QUERY_PARAM) ?? '';
+      const nextFacets = facetsFromSearchParams(searchParams);
+      const isSameQuery = query === searchQuery;
+      const areSameFacets = isSameFacets(nextFacets, facets);
+      if (!isSameQuery) setSearchQuery(query);
+      if (!areSameFacets) setFacets(nextFacets);
+      return isSameQuery && areSameFacets;
+    };
+
+    if (searchNavigationPending) {
+      writeAddress();
+      setSearchNavigationPending(false);
+      return;
+    }
+
+    const synced = lastSynced.current;
+    if (synced?.searchSlice === searchSlice) {
+      if (synced.query !== searchQuery || !isSameFacets(synced.facets, facets)) writeAddress();
+      return;
+    }
+
+    // An address without a search does not clear one that was set before this view opened.
+    if (!synced && searchSlice === '') {
+      writeAddress();
+      return;
+    }
+
+    // A link, or back and forward. The atoms reach this effect only in the next render, and
+    // Strict Mode can repeat it before that. Only when both agree does the address count as read;
+    // otherwise the old atoms would take the search out of the address again.
+    if (readAddress()) lastSynced.current = { query: searchQuery, facets, searchSlice };
   }, [
     searchParams,
     searchQuery,
