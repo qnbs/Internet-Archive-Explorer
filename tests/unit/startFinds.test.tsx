@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
 import ExplorerView from '@/pages/ExplorerView';
@@ -52,9 +51,7 @@ const archive = async (query: string) => {
 const show = (view: React.ReactNode) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: 0 } } })}>
-      <ToastProvider>
-        <MemoryRouter>{view}</MemoryRouter>
-      </ToastProvider>
+      <ToastProvider>{view}</ToastProvider>
     </QueryClientProvider>,
   );
 

@@ -172,7 +172,7 @@ export const useGeminiAuth = () => {
     } finally {
       const cleanedSearch = stripOAuthParamsFromSearch(window.location.search);
       window.history.replaceState(
-        {},
+        window.history.state,
         document.title,
         `${window.location.pathname}${cleanedSearch}${window.location.hash}`,
       );

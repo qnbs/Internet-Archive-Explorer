@@ -22,9 +22,7 @@ import UpdateNotification from './components/UpdateNotification';
 // Providers & Contexts
 import { ToastProvider, useToast } from './contexts/ToastContext';
 // Hooks
-import { useModalUrlSync } from './hooks/useModalUrlSync';
 import { useNavigation } from './hooks/useNavigation';
-import { useUrlSync } from './hooks/useUrlSync';
 import {
   activeViewAtom,
   deferredPromptAtom,
@@ -134,9 +132,6 @@ const AppContent: React.FC = () => {
       loader.addEventListener('transitionend', () => loader.remove());
     }
   }, []);
-
-  useUrlSync();
-  useModalUrlSync();
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);

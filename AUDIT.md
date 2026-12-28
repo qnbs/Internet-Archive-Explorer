@@ -45,7 +45,7 @@ A July 2026 deep audit identified fetching resilience as the highest-priority im
 | Cross-browser CI artifacts | ✅ | Upload `test-results/` on cross-browser smoke failure |
 | `postcss-selector-parser` low advisory | ✅ | pnpm override ≥ 6.1.3 |
 | Backup byte-limit unit tests | ✅ | `tests/unit/backupSchemas.test.ts` |
-| URL deep-link (`?view=`, modals) | ✅ | `useUrlSync`, `useModalUrlSync` + unit/E2E coverage |
+| URL deep-link (`?view=`, modals) | ✅ | `store/appHistory.ts` + unit/E2E coverage |
 | IndexedDB migration for large Jotai stores | ✅ | v1.3.2 — `store/persistStorage.ts`, hydrate before mount; library/collections/worksets/AI archive/download queue |
 | `types.ts` domain split | ✅ | Domain modules under `types/`; root `types.ts` re-exports hub |
 | Real marketing PWA screenshots | ✅ | `pnpm run capture:pwa-screenshots`; CI `check:pwa-screenshots`; prebuild skips overwriting committed captures |
@@ -293,7 +293,7 @@ No critical/blocking issues were identified. The application builds cleanly, has
 
 #### M12: URL-sync for views and modals — addressed (v1.3.0+)
 
-- **Done:** `hooks/useUrlSync.ts`, `hooks/useModalUrlSync.ts`, `getInitialActiveView()` in `store/app.ts`; E2E smoke deep-links.
+- **Done:** `store/appHistory.ts` writes the address and the steps of the back button; `getInitialActiveView()` in `store/app.ts`; E2E in `back.spec.ts` and the smoke deep-links.
 
 ---
 

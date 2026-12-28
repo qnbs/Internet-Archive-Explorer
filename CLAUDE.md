@@ -35,7 +35,7 @@ If a **parent** `CLAUDE.md` exists elsewhere on the machine (for example `/home/
 
 ### Routing and Views
 
-**Single-page app with view-switching via Jotai atoms** — not file-based routing. `App.tsx` switches on `activeViewAtom` from `store/app.ts` to render one of 17 view components in `pages/`. React Router DOM is present but Jotai drives navigation; the `useNavigation` hook wraps view transitions.
+**Single-page app with view-switching via Jotai atoms** — not file-based routing. `App.tsx` switches on `activeViewAtom` from `store/app.ts` to render one of 17 view components in `pages/`. The `useNavigation` hook wraps view transitions. `store/appHistory.ts` alone writes the address and the steps of the back button.
 
 ### State Management
 

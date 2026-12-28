@@ -51,7 +51,6 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `@types/trusted-types` | `2.0.7` | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped | License text included |
 | `aria-hidden` | `1.2.6` | MIT | https://github.com/theKashey/aria-hidden | License text included |
 | `cmdk` | `1.1.1` | MIT | https://github.com/pacocoursey/cmdk | License text included |
-| `cookie` | `1.1.1` | MIT | jshttp/cookie | License text included |
 | `csstype` | `3.2.3` | MIT | https://github.com/frenic/csstype | License text included |
 | `detect-node-es` | `1.1.0` | MIT | https://github.com/thekashey/detect-node | License text included |
 | `dompurify` | `3.5.1` | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify | License text included |
@@ -64,11 +63,8 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `react-dom` | `19.3.0` | MIT | https://github.com/react/react | License text included |
 | `react-remove-scroll` | `2.7.2` | MIT | https://github.com/theKashey/react-remove-scroll | License text included |
 | `react-remove-scroll-bar` | `2.3.8` | MIT | https://github.com/theKashey/react-remove-scroll-bar | License text included |
-| `react-router` | `7.18.7` | MIT | https://github.com/remix-run/react-router | License text included |
-| `react-router-dom` | `7.18.7` | MIT | https://github.com/remix-run/react-router | License text included |
 | `react-style-singleton` | `2.2.3` | MIT | https://github.com/theKashey/react-style-singleton | License text included |
 | `scheduler` | `0.28.0` | MIT | https://github.com/react/react | License text included |
-| `set-cookie-parser` | `2.7.2` | MIT | nfriedly/set-cookie-parser | License text included |
 | `tslib` | `2.8.1` | 0BSD | https://github.com/Microsoft/tslib | License text included |
 | `use-callback-ref` | `1.3.3` | MIT | https://github.com/theKashey/use-callback-ref | License text included |
 | `use-sidecar` | `1.1.3` | MIT | https://github.com/theKashey/use-sidecar | License text included |
@@ -316,38 +312,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-### `cookie@1.1.1`
-
-Source file(s): `LICENSE`.
-Package source/homepage: <jshttp/cookie>.
-Included-text SHA-256: `b970cfe4a7f34ca7455ca2dd6cc4fa3a229c34c67eb62e0e5f746131bead1e70`.
-
-```text
-(The MIT License)
-
-Copyright (c) 2012-2014 Roman Shtylman <shtylman@gmail.com>
-Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ### `csstype@3.2.3`
@@ -1225,68 +1189,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-### `react-router-dom@7.18.7`, `react-router@7.18.7`
-
-Source file(s): `LICENSE.md`.
-Package source/homepage: <https://github.com/remix-run/react-router>.
-Included-text SHA-256: `9bd42e9ab2f84a397e8efd7ba4feedd4956198c0ff6ea6f886fd47fcf8e53df2`.
-
-```text
-MIT License
-
-Copyright (c) React Training LLC 2015-2019
-Copyright (c) Remix Software Inc. 2020-2021
-Copyright (c) Shopify Inc. 2022-2023
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-### `set-cookie-parser@2.7.2`
-
-Source file(s): `LICENSE`.
-Package source/homepage: <nfriedly/set-cookie-parser>.
-Included-text SHA-256: `1798ebfcb7e5db7076851eb61f3101d8117be2dc0408688bd90b842c4f16f3fb`.
-
-```text
-The MIT License (MIT)
-
-Copyright (c) 2015 Nathan Friedly <nathan@nfriedly.com> (http://nfriedly.com/)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 ```
 
 ### `tslib@2.8.1`

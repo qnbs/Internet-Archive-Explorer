@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
+import { addDialogStep } from '@/store/appHistory';
 
 interface UseModalFocusTrapProps {
   modalRef: React.RefObject<HTMLElement | null>;
@@ -9,6 +10,9 @@ interface UseModalFocusTrapProps {
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), iframe';
+
+/** The history knows the dialogs of `modalAtom` already; all others tell it that they are open. */
+export const IsKnownToHistory = createContext(false);
 
 /** Open dialogs, last one on top. Only the top dialog reacts to keys. */
 const openDialogs: symbol[] = [];
@@ -62,7 +66,7 @@ const pushDialog = (id: symbol): (() => void) => {
 };
 
 /**
- * Keeps keyboard focus inside an open dialog, closes it on Escape, locks page
+ * Keeps keyboard focus inside an open dialog, closes it on Escape and on going back, locks page
  * scrolling, and gives focus back to where it was. `data-autofocus` marks the
  * element that receives focus first.
  */
@@ -72,6 +76,12 @@ export const useModalFocusTrap = ({ modalRef, isOpen, onClose }: UseModalFocusTr
   useEffect(() => {
     onCloseRef.current = onClose;
   });
+
+  const isKnownToHistory = useContext(IsKnownToHistory);
+  useEffect(() => {
+    if (!isOpen || isKnownToHistory) return;
+    return addDialogStep(() => onCloseRef.current());
+  }, [isOpen, isKnownToHistory]);
 
   useEffect(() => {
     if (!isOpen) return;

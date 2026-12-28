@@ -1,6 +1,5 @@
 import { atom } from 'jotai';
 import type {
-  AppSettings,
   ArchiveItemSummary,
   ArchiveMetadata,
   ConfirmationOptions,
@@ -33,34 +32,24 @@ export function isValidView(value: string): value is View {
   return KNOWN_VIEWS.has(value as View);
 }
 
-/**
- * Initial route before React effects run. URL `?view=` wins over persisted defaultView.
- * Required so React Strict Mode does not overwrite deep-links after replaceState strips the query.
- */
-export function getInitialActiveView(): View {
-  if (typeof window === 'undefined') {
-    return defaultSettings.defaultView;
-  }
-
-  const raw = new URLSearchParams(window.location.search).get('view');
-  if (raw && isValidView(raw)) {
-    return raw;
-  }
-
+/** The area to start with, as chosen in the settings. */
+export function getDefaultView(): View {
   try {
-    const storedSettings = localStorage.getItem('app-settings-v2');
-    if (!storedSettings) {
-      return defaultSettings.defaultView;
-    }
-    const settings = JSON.parse(storedSettings) as Partial<AppSettings>;
-    const dv = settings.defaultView;
-    if (dv && isValidView(dv)) {
-      return dv;
-    }
-    return defaultSettings.defaultView;
+    const stored = JSON.parse(localStorage.getItem('app-settings-v2') ?? '{}') as {
+      defaultView?: string;
+    };
+    if (stored.defaultView && isValidView(stored.defaultView)) return stored.defaultView;
   } catch {
-    return defaultSettings.defaultView;
+    // Unreadable settings count as none.
   }
+  return defaultSettings.defaultView;
+}
+
+/** The area before `store/appHistory.ts` takes over. `?view=` wins over the chosen start. */
+export function getInitialActiveView(): View {
+  if (typeof window === 'undefined') return defaultSettings.defaultView;
+  const named = new URLSearchParams(window.location.search).get('view');
+  return named && isValidView(named) ? named : getDefaultView();
 }
 
 /**

@@ -71,8 +71,7 @@ export default defineConfig(({ mode }) => {
             if (
               id.includes('/react/') ||
               id.includes('/react-dom/') ||
-              id.includes('/scheduler/') ||
-              id.includes('/react-router-dom/')
+              id.includes('/scheduler/')
             ) {
               return 'react-core';
             }

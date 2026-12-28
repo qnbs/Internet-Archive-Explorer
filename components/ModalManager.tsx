@@ -1,5 +1,6 @@
 import { useAtom } from 'jotai';
 import React, { lazy, Suspense } from 'react';
+import { IsKnownToHistory } from '@/hooks/useModalFocusTrap';
 import { useNavigation } from '@/hooks/useNavigation';
 import type { ArchiveItemSummary } from '@/types';
 import { loadPart } from '@/utils/loadPart';
@@ -153,17 +154,19 @@ export const ModalManager: React.FC = () => {
 
   if (modal.type === 'confirmation') {
     return (
-      <ConfirmationModal
-        {...modal.options}
-        onConfirm={async () => {
-          await modal.options.onConfirm();
-          closeModal();
-        }}
-        onCancel={() => {
-          modal.options.onCancel?.();
-          closeModal();
-        }}
-      />
+      <IsKnownToHistory value>
+        <ConfirmationModal
+          {...modal.options}
+          onConfirm={async () => {
+            await modal.options.onConfirm();
+            closeModal();
+          }}
+          onCancel={() => {
+            modal.options.onCancel?.();
+            closeModal();
+          }}
+        />
+      </IsKnownToHistory>
     );
   }
 
@@ -180,5 +183,9 @@ export const ModalManager: React.FC = () => {
     onEmulate: (item) => setModal({ type: 'emulator', item }),
   });
 
-  return content ? <Suspense fallback={<ModalFallback />}>{content}</Suspense> : null;
+  return content ? (
+    <IsKnownToHistory value>
+      <Suspense fallback={<ModalFallback />}>{content}</Suspense>
+    </IsKnownToHistory>
+  ) : null;
 };

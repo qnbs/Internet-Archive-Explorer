@@ -9,7 +9,6 @@ import { ResultsHeader } from '@/components/search/ResultsHeader';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
 import { usePopularFinds } from '@/hooks/useStartFinds';
 import {
   activeFilterCountAtom,
@@ -64,7 +63,6 @@ const SearchResults: React.FC = () => {
 };
 
 const ExplorerView: React.FC = () => {
-  useSearchUrlSync();
   const showHub = useAtomValue(showExplorerHubAtom);
   const hasActiveSearch = useAtomValue(hasActiveSearchAtom);
   const isBrowsingAll = useAtomValue(isBrowsingAllAtom);
