@@ -176,7 +176,7 @@ export const searchArchive = async (
   query: string,
   page: number,
   /** Empty: best match first. */
-  sorts: string[] = query ? ['-publicdate'] : [],
+  sorts: string[] = ['-publicdate'],
   fields: string[] = [
     'identifier',
     'title',
@@ -197,7 +197,7 @@ export const searchArchive = async (
   options?: ArchiveRequestOptions,
 ): Promise<ArchiveSearchResponse> => {
   const params = new URLSearchParams({
-    q: query || 'featured',
+    q: query,
     fl: fields.join(','),
     rows: limit.toString(),
     page: page.toString(),

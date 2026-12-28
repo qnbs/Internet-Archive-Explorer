@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hubTrendingCache } from '@/services/cacheService';
 import { type ArchiveItemSummary, MediaType } from '@/types';
-import { loadExploreTrending, persistExploreTrending } from '@/utils/offlineHubCache';
+import { loadPopularFinds, persistPopularFinds } from '@/utils/offlineHubCache';
 
 function createMockIdb() {
   const stores: Record<string, Map<string, unknown>> = {};
@@ -124,21 +124,14 @@ describe('offlineHubCache', () => {
     vi.restoreAllMocks();
   });
 
-  it('persists and loads explore trending from IndexedDB', async () => {
-    await persistExploreTrending([sampleItem]);
-    const loaded = await loadExploreTrending();
-    expect(loaded?.items).toHaveLength(1);
-    expect(loaded?.items[0]?.identifier).toBe('test-game');
+  it('keeps the popular finds for a visit without a connection', async () => {
+    expect(await loadPopularFinds()).toBeNull();
+    await persistPopularFinds([sampleItem]);
+    expect((await loadPopularFinds())?.items).toEqual([sampleItem]);
   });
 
-  it('migrates legacy localStorage explore trending into IndexedDB', async () => {
-    localStorage.setItem(
-      'ia-offline-explore-trending-v1',
-      JSON.stringify({ savedAt: 1000, items: [sampleItem] }),
-    );
-    const loaded = await loadExploreTrending();
-    expect(loaded?.savedAt).toBe(1000);
-    expect(localStorage.getItem('ia-offline-explore-trending-v1')).toBeNull();
-    expect(await hubTrendingCache.get('explore-trending-v1')).toBeTruthy();
+  it('does not bring back lists that were stored under the earlier name', async () => {
+    await hubTrendingCache.set('explore-trending-v1', { savedAt: 1000, items: [sampleItem] });
+    expect(await loadPopularFinds()).toBeNull();
   });
 });

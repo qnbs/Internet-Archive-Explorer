@@ -2,6 +2,9 @@ import type { Facets, SearchSort } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { languageClause } from '@/utils/itemLanguages';
 
+/** Everything there is to see, hear, read and play. No collections, crawl data or accounts. */
+export const ALL_FINDS = 'mediatype:(texts OR movies OR audio OR etree OR image OR software)';
+
 interface QueryOptions {
   base?: string;
   text?: string;

@@ -1,17 +1,16 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
-import { ContentCarousel } from '@/components/ContentCarousel';
 import { DailyInsight } from '@/components/home/DailyInsight';
 import { HomeWall } from '@/components/home/HomeWall';
+import { PopularFinds } from '@/components/home/PopularFinds';
 import { OnThisDay } from '@/components/OnThisDay';
 import { ResultsGrid } from '@/components/ResultsGrid';
 import { ResultsHeader } from '@/components/search/ResultsHeader';
-import { CacheAgeIndicator } from '@/components/ui/CacheAgeIndicator';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchUrlSync } from '@/hooks/useSearchUrlSync';
-import { useTrendingItems } from '@/hooks/useTrendingItems';
+import { usePopularFinds } from '@/hooks/useStartFinds';
 import {
   activeFilterCountAtom,
   clearFiltersAtom,
@@ -22,19 +21,11 @@ import { showExplorerHubAtom } from '@/store/settings';
 import { focusMainContent } from '@/utils/focus';
 
 const HomeHub: React.FC = () => {
-  const { t } = useLanguage();
-  const { items, isLoading, error, savedAt, fetchItems } = useTrendingItems();
+  const { items } = usePopularFinds();
   return (
     <div className="space-y-6 md:space-y-10">
       <HomeWall />
-      <ContentCarousel
-        title={t('explorer:trending')}
-        items={items}
-        isLoading={isLoading}
-        error={error}
-        onRetry={fetchItems}
-        headerAddon={savedAt ? <CacheAgeIndicator cacheTimeMs={savedAt} /> : undefined}
-      />
+      <PopularFinds />
       <OnThisDay />
       <DailyInsight items={items} />
     </div>
