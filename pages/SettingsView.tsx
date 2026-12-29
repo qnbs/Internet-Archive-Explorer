@@ -9,9 +9,10 @@ import { ContentSettings } from '@/components/settings/ContentSettings';
 import { DataSettings } from '@/components/settings/DataSettings';
 import { SearchSettings } from '@/components/settings/SearchSettings';
 import { SettingsNav } from '@/components/settings/SettingsNav';
-import { SettingsResults, SettingsSearchField } from '@/components/settings/SettingsSearch';
+import { SettingsResults } from '@/components/settings/SettingsResults';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { ShelfPicker } from '@/components/shelf/ShelfNav';
+import { SearchField } from '@/components/ui/SearchField';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
 import {
@@ -79,7 +80,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ showConfirmation }) => {
       </header>
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <div className="shrink-0 space-y-3 lg:w-64">
-          <SettingsSearchField query={query} onChange={search} />
+          <SearchField label={t('settings:find.label')} query={query} onChange={search} />
           {isWide ? (
             <SettingsNav active={isSearching ? null : section} onPick={open} />
           ) : (

@@ -55,6 +55,8 @@ export const AREA_GROUPS: readonly AreaGroup[] = [
 
 const allAreas = AREA_GROUPS.flatMap(({ areas }) => areas);
 
+export const findArea = (view: View) => allAreas.find((area) => area.view === view);
+
 const BOTTOM_BAR: readonly View[] = ['explore', 'movies', 'audio', 'recroom', 'library'];
 
 /** The areas at the bottom of the phone screen; all others are in the menu. */
