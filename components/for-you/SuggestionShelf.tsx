@@ -43,10 +43,14 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
         <div className="flex border-b-[3px] border-board">
           <LabelHeading>{title}</LabelHeading>
         </div>
-        <p className="py-4 text-soft">{t('forYou:nothingNew')}</p>
-        <button type="button" onClick={showAll} className={SECONDARY_ACTION}>
-          {t('common:shelf.showAll')}
-        </button>
+        <p className="py-4 text-soft">
+          {t(items.length > 0 ? 'forYou:nothingNew' : 'forYou:nothingFound')}
+        </p>
+        {items.length > 0 && (
+          <button type="button" onClick={showAll} className={SECONDARY_ACTION}>
+            {t('common:shelf.showAll')}
+          </button>
+        )}
       </section>
     );
   }

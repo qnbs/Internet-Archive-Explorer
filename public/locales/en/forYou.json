@@ -30,6 +30,7 @@
     "search_other": "This is what you searched for last."
   },
   "nothingNew": "The most popular finds for this are in your library already.",
+  "nothingFound": "The archive has nothing that goes with this.",
   "empty": {
     "title": "The app does not know your taste yet",
     "text": "Save a few finds. Others that go with them will then be here.",

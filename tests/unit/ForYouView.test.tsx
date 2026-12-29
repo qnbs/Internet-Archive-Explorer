@@ -182,6 +182,12 @@ describe('the view', () => {
     expect(screen.getByRole('button', { name: 'common:shelf.showAll' })).toBeTruthy();
   });
 
+  it('does not call finds saved if there are none at all', async () => {
+    open();
+    expect(await screen.findByText('forYou:nothingFound')).toBeTruthy();
+    expect(screen.queryByText('forYou:nothingNew')).toBeNull();
+  });
+
   it('asks for nothing that was taken out, and remembers it', async () => {
     open();
     const clue = screen.getByRole('button', { name: 'forYou:clue.creator Buster Keaton' });
