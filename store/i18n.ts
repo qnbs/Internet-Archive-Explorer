@@ -106,7 +106,7 @@ const NAMESPACES = [
   'pwa',
 ];
 /** Long texts that only one area shows. They load together with it, see `loadAreaTexts`. */
-type AreaNamespace = 'help';
+type AreaNamespace = 'help' | 'sources';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

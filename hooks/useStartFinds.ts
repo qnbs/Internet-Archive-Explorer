@@ -49,8 +49,7 @@ export const usePopularFinds = () => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['startFinds', 'popular'],
     queryFn: ({ signal }) => loadPopular(signal),
-    // Stored finds are shown without a connection, and replaced as soon as there is one.
-    networkMode: 'always',
+    // Stored finds are replaced as soon as there is a connection.
     staleTime: ({ state }) => (state.data?.savedAt ? 0 : HOUR_IN_MS),
     refetchOnReconnect: true,
     retry: 0,

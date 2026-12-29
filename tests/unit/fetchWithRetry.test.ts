@@ -79,6 +79,17 @@ describe('fetchWithRetry', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('does not try again without a connection', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response('', { status: 503 }));
+    await expect(fetchWithRetry('https://example.com')).rejects.toThrow('Failed to fetch');
+    expect((await fetchWithRetry('https://example.com')).status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('waits Retry-After on 429 before retrying', async () => {
     vi.useFakeTimers();
     const fetchMock = vi

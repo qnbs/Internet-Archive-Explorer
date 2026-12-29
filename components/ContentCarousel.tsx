@@ -13,6 +13,8 @@ interface ContentCarouselProps {
   title: string;
   /** One line below the label. */
   note?: string;
+  /** What decides about the finds stands before them. */
+  controls?: React.ReactNode;
   items: ArchiveItemSummary[];
   isLoading: boolean;
   error: string | null;
@@ -62,6 +64,7 @@ const LoadError: React.FC<{ message: string; onRetry?: () => void }> = ({ messag
 export const ContentCarousel: React.FC<ContentCarouselProps> = ({
   title,
   note,
+  controls,
   items,
   isLoading,
   error,
@@ -139,6 +142,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
         </div>
       )}
       {note && <p className="-mt-1 mb-3 max-w-[72ch] text-soft">{note}</p>}
+      {controls && <div className="mb-4">{controls}</div>}
       {renderRow()}
     </section>
   );

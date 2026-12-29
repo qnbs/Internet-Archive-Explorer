@@ -27,6 +27,10 @@ const retryAfterMs = (response: Response, fallbackMs: number, jitterFactor: numb
   return applyJitter(fallbackMs, jitterFactor);
 };
 
+/** Without a connection another try only makes people wait. A worker may answer the first one. */
+const mayRetry = (retries: number): boolean =>
+  retries > 0 && globalThis.navigator?.onLine !== false;
+
 /**
  * HTTP GET with exponential backoff on 408/429/5xx and transient network failures.
  * Used by Internet Archive requests.
@@ -46,13 +50,13 @@ export const fetchWithRetry = async (
       return response;
     }
 
-    if (response.status === 429 && retries > 0) {
+    if (response.status === 429 && mayRetry(retries)) {
       await delay(retryAfterMs(response, backoffMs, jitterFactor));
       const nextBackoff = backoffMs * 2;
       return fetchWithRetry(url, options, retries - 1, nextBackoff, timeoutMs, jitterFactor);
     }
 
-    if ((response.status === 408 || response.status >= 500) && retries > 0) {
+    if ((response.status === 408 || response.status >= 500) && mayRetry(retries)) {
       await delay(applyJitter(backoffMs, jitterFactor));
       const nextBackoff = backoffMs * 2;
       return fetchWithRetry(url, options, retries - 1, nextBackoff, timeoutMs, jitterFactor);
@@ -67,7 +71,7 @@ export const fetchWithRetry = async (
       throw error;
     }
 
-    if (retries > 0) {
+    if (mayRetry(retries)) {
       await delay(applyJitter(backoffMs, jitterFactor));
       const nextBackoff = backoffMs * 2;
       return fetchWithRetry(url, options, retries - 1, nextBackoff, timeoutMs, jitterFactor);
