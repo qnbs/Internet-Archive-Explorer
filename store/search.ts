@@ -104,6 +104,15 @@ export const leaveSearchAtom = atom(null, (_get, set) => {
   set(isBrowsingAllAtom, false);
 });
 
+/** A new search with words that somebody typed outside of the search field. */
+export const startSearchAtom = atom(null, (_get, set, words: string) => {
+  set(leaveSearchAtom);
+  set(typeSearchAtom, words);
+  set(addSearchHistoryAtom, words);
+  set(searchNavigationPendingAtom, true);
+  set(activeViewAtom, 'explore');
+});
+
 // --- Search History ---
 export const searchHistoryAtom = safeAtomWithStorage<string[]>(STORAGE_KEYS.searchHistory, []);
 

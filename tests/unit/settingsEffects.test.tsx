@@ -13,6 +13,7 @@ import {
   facetsAtom,
   leaveSearchAtom,
   searchQueryAtom,
+  startSearchAtom,
   typeSearchAtom,
 } from '@/store/search';
 import { defaultSettings, settingsAtom } from '@/store/settings';
@@ -162,6 +163,16 @@ describe('search settings', () => {
     store.set(typeSearchAtom, 's');
     expect([...store.get(facetsAtom).mediaType]).toEqual([MediaType.Movies]);
     expect(store.get(facetsAtom).yearStart).toBe(1950);
+  });
+
+  it('brings them back for a search from the command palette, too', () => {
+    choose({ rememberFilters: true });
+    act(() => {
+      store.set(changeFacetsAtom, { mediaType: new Set([MediaType.Audio]) });
+      store.set(startSearchAtom, 'whales');
+    });
+    expect(store.get(searchQueryAtom)).toBe('whales');
+    expect([...store.get(facetsAtom).mediaType]).toEqual([MediaType.Audio]);
   });
 
   it('keeps nothing without the setting, and a removed filter stays away', () => {
