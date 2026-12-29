@@ -125,6 +125,7 @@ export const archiveFileSchema = z
     length: z.union([z.string(), z.number()]).optional(),
     track: z.union([z.string(), z.number()]).optional(),
     title: z.string().optional(),
+    height: z.union([z.string(), z.number()]).optional().catch(undefined),
     private: z
       .union([z.boolean(), z.enum(['true', 'false'])])
       .optional()

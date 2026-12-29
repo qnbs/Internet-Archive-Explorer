@@ -312,6 +312,10 @@ function catalog() {
 const entryFor = (value: LanguageIdentifier) =>
   catalog().index.get(value.trim().normalize('NFC').toLowerCase());
 
+/** "de" for "German", "ger" and "Deutsch". */
+export const languageCode = (value: LanguageIdentifier): string | undefined =>
+  entryFor(value)?.code;
+
 export function nameOfLanguage(value: LanguageIdentifier, locale: DisplayLocale): string {
   const entry = entryFor(value);
   if (!entry) {

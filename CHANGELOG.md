@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Show every part of a film find, such as the episodes of a series, with its length and folder. After the end of a part the next one is offered, and starts by itself only if the settings say so (#181).
+- Offer the subtitles of films, also those that the archive made automatically, and the size of the picture if there are several. The same film in two qualities counts as one film (#181).
 - Add the shelf “Free at last” for Public Domain Day: nine works that are free in the United States and in Germany, each checked by hand, with the reason for both countries, and a list of what is missing and why. It stands on the start page through January 2027 and then in Books (#184).
 - Add the Books lending discovery filter (`collection:inlibrary`), validated single Open Library edition links (`OL…M`), safe provider handoff panels (`BookLendingPanel`, `BooksLendingLinks`), restricted file/OCR/AI guards, explicit public metadata refresh, abortable Scriptorium document switching, and updated DE/EN LCP borrowing help (#143).
 - Add scoped Books discovery filters (title/author search, language, publication year range, sort, and clear reset) and an explicit “Add to Scriptorium” handoff with factual file availability preview and duplicate protection (#128).
