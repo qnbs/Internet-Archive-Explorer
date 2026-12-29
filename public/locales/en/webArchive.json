@@ -1,14 +1,24 @@
 {
-  "title": "Wayback Machine",
-  "description": "Explore the history of over 866 billion web pages saved over time. Enter a URL to see a timeline of its archived snapshots.",
-  "urlPlaceholder": "Enter a URL (e.g., google.com)",
-  "searchHistory": "Search History",
-  "errorInvalidUrl": "Please enter a valid URL.",
-  "errorFetch": "Could not fetch history for this URL.",
-  "noSnapshots": "No snapshots found for this URL.",
-  "searchPrompt": "Enter a URL above to see its archived history.",
-  "resultsTable": {
-    "snapshotDate": "Snapshot Date",
-    "originalUrl": "Original URL"
-  }
+  "title": "Web Archive",
+  "description": "See what a web page used to look like. The Internet Archive has been saving pages since 1996.",
+  "address": "Address of the web page",
+  "lookUp": "Look up",
+  "invalidAddress": "This is no web address. Write it like this: example.com",
+  "searching": "Looking for the closest copy…",
+  "lastSavedOn": "Last saved",
+  "firstSavedOn": "Saved for the first time",
+  "savedOn": "Saved",
+  "nothingFrom": "Nothing found for {{date}}. The closest copy:",
+  "openCopy": "Open the saved page",
+  "chosenDate": "Chosen time",
+  "allYears": "All years",
+  "askYear": "From which year?",
+  "askMonth": "From which month?",
+  "askDay": "From which day?",
+  "calendar": "All copies in the calendar of the Wayback Machine",
+  "noCopy": "This page is not saved",
+  "noCopyHint": "Check the spelling, or look at the start page of the site.",
+  "lookUpSite": "Look up the start page",
+  "searchHistory": "Search history",
+  "clearHistory": "Clear history"
 }

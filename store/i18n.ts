@@ -1,4 +1,4 @@
-import { atom } from 'jotai';
+import { atom, getDefaultStore } from 'jotai';
 import { loadable, unwrap } from 'jotai/utils';
 import type { Language, LanguagePreference } from '@/types';
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
@@ -91,7 +91,6 @@ const NAMESPACES = [
   'modals',
   'aiTools',
   'settings',
-  'help',
   'commandPalette',
   'uploaders',
   'storyteller',
@@ -106,6 +105,10 @@ const NAMESPACES = [
   'forYou',
   'pwa',
 ];
+/** Long texts that only one area shows. They load together with it, see `loadAreaTexts`. */
+type AreaNamespace = 'help';
+const openedAreas = new Set<AreaNamespace>();
+
 type TranslationMap = Record<string, unknown>;
 const translationsCache = new Map<Language, TranslationMap>();
 const baseUrl = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
@@ -137,19 +140,43 @@ const fetchTextsOrEnglish = async (
   }
 };
 
-/** Loads all texts of a language. Afterwards the app can show them without a pause. */
-export const loadTranslations = async (lang: Language) => {
-  const results = await Promise.all(NAMESPACES.map((ns) => fetchTextsOrEnglish(ns, lang)));
-  const combined = Object.fromEntries(results);
+const findMissing = (lang: Language): string[] => {
+  const loaded = translationsCache.get(lang) ?? {};
+  return [...NAMESPACES, ...openedAreas].filter((namespace) => !(namespace in loaded));
+};
+
+/** Loads the texts of a language that are missing. Afterwards the app can show them at once. */
+export const loadTranslations = async (lang: Language): Promise<TranslationMap> => {
+  const results = await Promise.all(findMissing(lang).map((ns) => fetchTextsOrEnglish(ns, lang)));
+  const combined = { ...translationsCache.get(lang), ...Object.fromEntries(results) };
 
   translationsCache.set(lang, combined);
   return combined;
 };
 
+/** Counts the areas that brought texts, so that the page notices. */
+const areaTextsAtom = atom(0);
+
 const languageTranslationsAtom = atom((get) => {
+  get(areaTextsAtom);
   const lang = get(languageAtom);
-  return translationsCache.get(lang) ?? loadTranslations(lang);
+  const loaded = translationsCache.get(lang);
+  return loaded && findMissing(lang).length === 0 ? loaded : loadTranslations(lang);
 });
+
+/** Call it while the area loads, so that it never opens without its texts. */
+export const loadAreaTexts = async (namespace: AreaNamespace): Promise<void> => {
+  const store = getDefaultStore();
+  openedAreas.add(namespace);
+  try {
+    await loadTranslations(store.get(languageAtom));
+  } catch (error) {
+    // Otherwise the next change of the language would fail with it.
+    openedAreas.delete(namespace);
+    throw error;
+  }
+  store.set(areaTextsAtom, (count) => count + 1);
+};
 
 const requestedTranslationsAtom = loadable(languageTranslationsAtom);
 

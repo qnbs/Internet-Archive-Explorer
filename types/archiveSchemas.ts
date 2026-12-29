@@ -139,7 +139,11 @@ export const archiveMetadataSchema = z
   .passthrough();
 
 /** CDX API returns a header row plus data rows */
-export const waybackCdxJsonSchema = z.array(z.array(z.union([z.string(), z.number()])));
+export const closestSnapshotSchema = z.object({
+  archived_snapshots: z.object({
+    closest: z.object({ timestamp: z.string().regex(/^\d{14}$/) }).optional(),
+  }),
+});
 
 export const extractedEntitiesSchema = z.object({
   people: z.array(z.string()),

@@ -18,7 +18,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 function queryRetry(failureCount: number, error: unknown): boolean {
   if (failureCount >= 2) return false;
-  if (error instanceof ArchiveServiceError && error.retryable === false) return false;
+  // `archiveService` has tried again already. Doing it here too would multiply the requests.
+  if (error instanceof ArchiveServiceError) return false;
   return true;
 }
 

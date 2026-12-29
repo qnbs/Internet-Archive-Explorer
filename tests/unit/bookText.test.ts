@@ -32,7 +32,6 @@ it('says so when there is no text', async () => {
   answerWith(metadataWith('book.pdf'));
   await expect(getItemPlainText('book')).rejects.toMatchObject({
     i18nKey: 'common:serviceErrors.archiveNoText',
-    retryable: false,
   });
 });
 
@@ -62,7 +61,6 @@ it('refuses to fetch OCR plain text for access-restricted books even if a txt fi
   await expect(getItemPlainText('restricted-book')).rejects.toMatchObject({
     statusCode: 403,
     i18nKey: 'common:serviceErrors.archiveLocked',
-    retryable: false,
   });
   expect(request).toHaveBeenCalledTimes(1);
 });
@@ -93,7 +91,6 @@ it('ignores private txt files when selecting public plain text', async () => {
   await expect(getItemPlainText('private-book')).rejects.toMatchObject({
     statusCode: 404,
     i18nKey: 'common:serviceErrors.archiveNoText',
-    retryable: false,
   });
   expect(request).toHaveBeenCalledTimes(1);
 });

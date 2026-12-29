@@ -35,6 +35,7 @@ import {
   toastAtom,
   waitingWorkerAtom,
 } from './store';
+import { loadAreaTexts } from './store/i18n';
 import type { BeforeInstallPromptEvent } from './store/pwa';
 import type { ConfirmationOptions, View } from './types';
 
@@ -50,7 +51,12 @@ const ImagesHubView = lazy(() => loadPart(() => import('./pages/ImagesHubView'))
 const UploaderHubView = lazy(() => loadPart(() => import('./pages/UploaderHubView')));
 const UploaderDetailView = lazy(() => loadPart(() => import('./pages/UploaderDetailView')));
 const SettingsView = lazy(() => loadPart(() => import('./pages/SettingsView')));
-const HelpView = lazy(() => loadPart(() => import('./pages/HelpView')));
+const HelpView = lazy(() =>
+  loadPart(async () => {
+    const [view] = await Promise.all([import('./pages/HelpView'), loadAreaTexts('help')]);
+    return view;
+  }),
+);
 const StorytellerView = lazy(() => loadPart(() => import('./pages/StorytellerView')));
 const MyArchiveView = lazy(() => loadPart(() => import('./pages/MyArchiveView')));
 const AIArchiveView = lazy(() => loadPart(() => import('./pages/AIArchiveView')));
