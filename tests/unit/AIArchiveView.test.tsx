@@ -64,7 +64,8 @@ it.each([
 
 it('sorts the oldest first', () => {
   show();
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'timestamp_asc' } });
+  fireEvent.click(screen.getByRole('button', { name: 'aiArchive:filters.sort' }));
+  fireEvent.click(screen.getByRole('button', { name: 'aiArchive:sort.oldest' }));
   expect(texts()[0]).toContain('C');
 });
 

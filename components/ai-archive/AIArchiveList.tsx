@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -65,18 +66,12 @@ export const AIArchiveList: React.FC = () => {
           className={`${FIELD} pl-10`}
         />
       </div>
-      <select
+      <ChoiceField
         value={sort}
-        onChange={(event) => setSort(event.target.value as AIArchiveSortOption)}
+        options={SORTS.map(([value, name]) => ({ value, label: t(name) }))}
         aria-label={t('aiArchive:filters.sort')}
-        className={FIELD}
-      >
-        {SORTS.map(([value, name]) => (
-          <option key={value} value={value}>
-            {t(name)}
-          </option>
-        ))}
-      </select>
+        onPick={(next) => setSort(next as AIArchiveSortOption)}
+      />
       <ul className="space-y-1">
         {entries.map((entry) => (
           <li key={entry.id}>

@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useId, useRef, useState } from 'react';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
@@ -78,38 +79,39 @@ export const GeminiModelSelector: React.FC<GeminiModelSelectorProps> = ({
   const effectiveModel = resolveGeminiModel(value);
   const isPreset = PRESET_IDS.has(effectiveModel);
   const [useCustom, setUseCustom] = useState(!isPreset);
-  const selectRef = useRef<HTMLSelectElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const applyModel = (modelId: string) => {
     const isKnownPreset = PRESET_IDS.has(modelId);
     setUseCustom(!isKnownPreset);
     // The custom field disappears with its focused button, so hand the focus over.
-    if (isKnownPreset) selectRef.current?.focus();
+    if (isKnownPreset) triggerRef.current?.focus();
     onChange(modelId);
   };
 
-  const handleSelectChange = (next: string) => {
+  const pick = (next: string) => {
     if (next === CUSTOM_OPTION) setUseCustom(true);
     else applyModel(next);
   };
 
+  const options = [
+    ...GEMINI_MODEL_PRESETS.map(({ id, labelKey }) => ({
+      value: id,
+      label: `${t(labelKey)} (${id})`,
+    })),
+    { value: CUSTOM_OPTION, label: t('settings:ai.geminiModels.custom') },
+  ];
+
   return (
     <div className="flex flex-col gap-2">
-      <select
-        ref={selectRef}
+      <ChoiceField
+        triggerRef={triggerRef}
         id="gemini-model-select"
         value={useCustom ? CUSTOM_OPTION : effectiveModel}
-        onChange={(e) => handleSelectChange(e.target.value)}
-        className={FIELD}
+        options={options}
+        onPick={pick}
         {...ariaProps}
-      >
-        {GEMINI_MODEL_PRESETS.map((preset) => (
-          <option key={preset.id} value={preset.id}>
-            {t(preset.labelKey)} ({preset.id})
-          </option>
-        ))}
-        <option value={CUSTOM_OPTION}>{t('settings:ai.geminiModels.custom')}</option>
-      </select>
+      />
       {useCustom && (
         <CustomModelField initialValue={isPreset ? '' : effectiveModel} onApply={applyModel} />
       )}

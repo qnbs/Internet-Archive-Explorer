@@ -128,6 +128,23 @@ describe('searching for a setting', () => {
 });
 
 describe('the settings view', () => {
+  it('names a provider from elsewhere as unavailable until another one is picked', () => {
+    store.set(settingsAtom, { ...defaultSettings, aiProvider: 'from-a-backup' });
+    store.set(settingsFocusSectionAtom, 'ai');
+    open();
+    const field = () => document.getElementById('ai-provider') as HTMLButtonElement;
+    const unavailable = german('settings:provider.unsupported');
+    expect(field().textContent).toBe(unavailable);
+    fireEvent.click(field());
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole<HTMLButtonElement>('button', { name: unavailable }).disabled).toBe(
+      true,
+    );
+    fireEvent.click(dialog.getByRole('button', { name: 'OpenRouter' }));
+    expect(store.get(settingsAtom).aiProvider).toBe('openrouter');
+    expect(field().textContent).toBe('OpenRouter');
+  });
+
   it('shows a switch that was never stored as off, just as the app treats it', () => {
     const { enableAiFeatures, ...older } = defaultSettings;
     store.set(settingsAtom, older as typeof defaultSettings);

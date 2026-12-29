@@ -5,6 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { Icon } from '@/components/icons/Icon';
 import { creditLine } from '@/components/shelf/finds';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
 import { useItemMetadata } from '@/hooks/useItemMetadata';
@@ -138,20 +139,19 @@ const HandoffForm: React.FC<HandoffFormProps> = ({
         <label htmlFor={selectId} className={FIELD_LABEL}>
           {t('books:handoff.chooseWorkset')}
         </label>
-        <select
+        <ChoiceField
           id={selectId}
           value={selectedId}
           disabled={isSaving}
-          onChange={(event) => onSelectWorkset(event.target.value)}
-          className={FIELD}
-        >
-          {worksets.map((ws) => (
-            <option key={ws.id} value={ws.id}>
-              {ws.name} ({ws.documents.length})
-            </option>
-          ))}
-          <option value={CREATE_NEW_VALUE}>{t('books:handoff.createNewOption')}</option>
-        </select>
+          options={[
+            ...worksets.map(({ id, name, documents }) => ({
+              value: id,
+              label: `${name} (${documents.length})`,
+            })),
+            { value: CREATE_NEW_VALUE, label: t('books:handoff.createNewOption') },
+          ]}
+          onPick={onSelectWorkset}
+        />
       </div>
 
       {isCreatingNew && (

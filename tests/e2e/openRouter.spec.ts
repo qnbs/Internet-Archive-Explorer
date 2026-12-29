@@ -53,7 +53,8 @@ test('OpenRouter only: check key, pick a free model, summarize and find the sour
   await page.goto('./?view=settings');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('KI-Funktionen').click();
-  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-provider').click();
+  await page.getByRole('button', { name: 'OpenRouter', exact: true }).click();
   expect(calls).toEqual([]);
   await page.locator('#openrouter-key').fill('sk-or-v1-' + '0'.repeat(64));
   await button('Prüfen und verbinden').click();
@@ -103,7 +104,8 @@ test('can forget a verified key even while AI is disabled', async ({ page }) => 
   const calls = await mockProvider(page);
   await page.goto('./?view=settings');
   await page.getByRole('button', { name: 'KI-Funktionen', exact: true }).click();
-  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-provider').click();
+  await page.getByRole('button', { name: 'OpenRouter', exact: true }).click();
   await page.locator('#openrouter-key').fill('sk-or-v1-' + '0'.repeat(64));
   await page.getByRole('button', { name: 'Prüfen und verbinden' }).click();
   await expect(page.getByText(/Schlüssel geprüft/)).toBeVisible();

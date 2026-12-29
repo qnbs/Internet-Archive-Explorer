@@ -2,7 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { ApiKeyInput } from '@/components/ApiKeyInput';
 import { GoogleLoginButton } from '@/components/GoogleLoginButton';
-import { FIELD } from '@/components/ui/formStyles';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { useLanguage } from '@/hooks/useLanguage';
 import { setSettingAtom, settingsAtom } from '@/store/settings';
 import { OptionsSetting, SwitchSetting, useSetting } from './controls';
@@ -19,27 +19,23 @@ const ProviderSetting: React.FC<{ provider: string }> = ({ provider }) => {
   const { t } = useLanguage();
   const store = useSetAtom(setSettingAtom);
   const isKnown = PROVIDERS.some(({ id }) => id === provider);
+  const options = [
+    ...PROVIDERS.map(({ id, name }) => ({ value: id, label: name })),
+    // From a backup or a later version. It stays visible until somebody picks another one.
+    ...(isKnown
+      ? []
+      : [{ value: provider, label: t('settings:provider.unsupported'), disabled: true }]),
+  ];
   return (
     <SettingRow id="provider">
       {(labels) => (
-        <select
+        <ChoiceField
           id="ai-provider"
-          className={FIELD}
           value={provider}
-          onChange={(event) => store({ key: 'aiProvider', value: event.target.value })}
+          options={options}
+          onPick={(value) => store({ key: 'aiProvider', value })}
           {...labels}
-        >
-          {PROVIDERS.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-          {!isKnown && (
-            <option value={provider} disabled>
-              {t('settings:provider.unsupported')}
-            </option>
-          )}
-        </select>
+        />
       )}
     </SettingRow>
   );
