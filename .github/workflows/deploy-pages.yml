@@ -178,6 +178,23 @@ jobs:
           overwrite: true
           if-no-files-found: error
 
+      # The upload reports success a moment before other steps can see it. The deployment looks once
+      # and gives up, which left main unpublished twice (#167, #168).
+      - name: Wait until the Pages artifact is visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for _ in {1..24}; do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.total_count' || echo 0)
+            if [[ "$count" -gt 0 ]]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The Pages artifact did not become visible within two minutes. Run this job again."
+          exit 1
+
       - name: Verify main is still the artifact source
         env:
           GH_TOKEN: ${{ github.token }}
