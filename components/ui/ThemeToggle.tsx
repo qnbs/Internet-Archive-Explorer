@@ -58,7 +58,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ showLabel = false, cla
     >
       {/* The key starts the animation again for each theme. */}
       <span key={theme} className="flex h-4 w-4 items-center justify-center animate-pop-in">
-        <ThemeIcon className="h-4 w-4" />
+        <ThemeIcon className="h-4 w-4" aria-hidden="true" />
       </span>
 
       {showLabel && (

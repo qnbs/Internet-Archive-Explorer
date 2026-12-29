@@ -122,7 +122,7 @@ const FilterButton: React.FC = () => {
         }
         className={`flex ${SQUARE}`}
       >
-        <Funnel className="h-5 w-5" />
+        <Funnel className="h-5 w-5" aria-hidden="true" />
       </button>
       {activeCount > 0 && (
         <span

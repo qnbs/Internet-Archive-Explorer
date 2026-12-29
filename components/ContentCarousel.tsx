@@ -124,7 +124,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
                   aria-controls={rowId}
                   className={ARROW}
                 >
-                  <ChevronLeft className="h-6 w-6" />
+                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
                   aria-controls={rowId}
                   className={ARROW}
                 >
-                  <ChevronRight className="h-6 w-6" />
+                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
                 </button>
               </>
             )}

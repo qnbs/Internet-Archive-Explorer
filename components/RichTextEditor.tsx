@@ -69,32 +69,32 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     >
       <div className="flex-shrink-0 flex items-center border-b-2 border-line">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>
-          <Bold className="h-5 w-5" />
+          <Bold className="h-5 w-5" aria-hidden="true" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'italic')}
           title={t('common:richText.italic')}
         >
-          <Italic className="h-5 w-5" />
+          <Italic className="h-5 w-5" aria-hidden="true" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'underline')}
           title={t('common:richText.underline')}
         >
-          <Underline className="h-5 w-5" />
+          <Underline className="h-5 w-5" aria-hidden="true" />
         </ToolbarButton>
         <div className="w-px h-6 bg-line mx-1"></div>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertUnorderedList')}
           title={t('common:richText.unorderedList')}
         >
-          <List className="h-5 w-5" />
+          <List className="h-5 w-5" aria-hidden="true" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertOrderedList')}
           title={t('common:richText.orderedList')}
         >
-          <ListOrdered className="h-5 w-5" />
+          <ListOrdered className="h-5 w-5" aria-hidden="true" />
         </ToolbarButton>
       </div>
       <div
