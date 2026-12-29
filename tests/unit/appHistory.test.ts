@@ -1,7 +1,7 @@
 import { createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getItemMetadata } from '@/services/archiveService';
-import { activeViewAtom, modalAtom, selectedProfileAtom } from '@/store/app';
+import { activeViewAtom, modalAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
 import { addDialogStep, startAppHistory } from '@/store/appHistory';
 import {
   defaultFacets,
@@ -119,6 +119,25 @@ describe('pages', () => {
     await go(-1);
     expect(store.get(activeViewAtom)).toBe('uploaderDetail');
     expect(store.get(selectedProfileAtom)).toEqual(profile);
+  });
+
+  it('brings back where a profile was opened from', async () => {
+    open('/');
+    for (const [from, name] of [
+      ['movies', 'a'],
+      ['audio', 'b'],
+    ] as const) {
+      store.set(activeViewAtom, from);
+      await settle();
+      store.set(profileReturnViewAtom, from);
+      store.set(selectedProfileAtom, { name, searchIdentifier: name, type: 'uploader' });
+      store.set(activeViewAtom, 'uploaderDetail');
+      await settle();
+    }
+    expect(store.get(profileReturnViewAtom)).toBe('audio');
+    await go(-2);
+    expect(store.get(selectedProfileAtom)?.name).toBe('a');
+    expect(store.get(profileReturnViewAtom)).toBe('movies');
   });
 
   it('keeps its step when a link leads to a place on the page', async () => {

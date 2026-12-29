@@ -1,5 +1,11 @@
-import type { Profile } from '@/types';
+import type { Profile, View } from '@/types';
 import { differOnlyInWords } from '@/utils/appAddress';
+
+/** A profile, and the area that its own back button leads to. */
+export interface OpenProfile {
+  profile: Profile;
+  returnView: View | undefined;
+}
 
 /** What this app keeps with every step of the browser history. */
 export interface Step {
@@ -13,7 +19,7 @@ export interface Step {
   dialog: string | null;
   /** The search is still being typed. */
   isTyping: boolean;
-  profile: Profile | null;
+  profile: OpenProfile | null;
 }
 
 /** What the current step should say. */

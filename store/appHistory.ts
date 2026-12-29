@@ -6,6 +6,7 @@ import {
   isValidView,
   type ModalState,
   modalAtom,
+  profileReturnViewAtom,
   selectedProfileAtom,
 } from '@/store/app';
 import {
@@ -185,7 +186,10 @@ class AppHistory {
     return {
       url: query && `?${query}`,
       page: pageKey(params, page),
-      profile: page.profile,
+      profile: page.profile && {
+        profile: page.profile,
+        returnView: this.store.get(profileReturnViewAtom),
+      },
       dialog,
       depth: openViewDialogs().length + (dialog ? 1 : 0),
     };
@@ -280,8 +284,11 @@ class AppHistory {
     let view = page.hasSearch ? 'explore' : unnamed;
     if (page.named !== null) view = isValidView(page.named) ? page.named : 'explore';
     if (view === 'uploaderDetail') {
-      if (profile) store.set(selectedProfileAtom, profile);
-      else view = 'explore';
+      if (!profile) view = 'explore';
+      else {
+        store.set(selectedProfileAtom, profile.profile);
+        store.set(profileReturnViewAtom, profile.returnView);
+      }
     }
     store.set(activeViewAtom, view);
     store.set(searchQueryAtom, page.query);
