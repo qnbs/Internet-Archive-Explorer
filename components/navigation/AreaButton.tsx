@@ -15,7 +15,8 @@ const CURRENT = 'bg-label font-bold text-label-ink shadow-[inset_0_-4px_0_rgb(va
 const OTHER = 'text-on-wall hover:bg-wall-line';
 
 const LAYOUT = {
-  row: 'min-h-11 w-full gap-3 px-3 md:min-h-10',
+  // A mouse gets a denser menu on wide screens, fingers keep 44 px, also on a phone held sideways.
+  row: 'min-h-11 w-full gap-3 px-3 md:[@media(pointer:fine)]:min-h-10',
   tab: 'min-w-0 flex-1 flex-col justify-center gap-0.5 px-1 pb-1.5 pt-1 text-[13px] leading-tight',
 };
 

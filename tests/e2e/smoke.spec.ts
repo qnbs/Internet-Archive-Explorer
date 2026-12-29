@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { mockArchive } from './support/archiveFixtures';
 import { openSettingsSection } from './support/settings';
 
 test.beforeEach(async ({ page }) => {
+  await mockArchive(page);
   await page.addInitScript(() => {
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.register = () =>
