@@ -206,7 +206,7 @@
     "resetSuccess": "Settings reset.",
     "clearDataTitle": "Delete {{name}}?",
     "clearDataSuccess": "{{name}} deleted.",
-    "clearLibraryDesc": "All saved finds, collections and profiles you follow.",
+    "clearLibraryDesc": "All saved finds, collections, saved searches and the profiles you follow.",
     "clearScriptoriumDesc": "All worksets with their notes.",
     "cacheDesc": "Remembers searches and details of finds, so that they are there faster and without a connection.",
     "cacheMetadataCount": "Details of finds: {{count}}",

@@ -27,15 +27,20 @@ const getNestedTranslation = (obj: Record<string, unknown>, path: string): strin
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * For screen readers and hyphenation. Setting it again would make the browser check the styles of
+ * the whole page, and every component with a text comes by here.
+ */
+const tellBrowser = (language: Language): void => {
+  if (document.documentElement.lang !== language) document.documentElement.lang = language;
+};
+
 export const useLanguage = (): LanguageHook => {
   const [language, setLanguage] = useAtom(languageAtom);
   const loadableTranslations = useAtomValue(loadableTranslationsAtom);
   const textLanguage = useAtomValue(textLanguageAtom);
 
-  // Effect to update the HTML lang attribute for accessibility and browser behavior
-  useEffect(() => {
-    document.documentElement.lang = textLanguage;
-  }, [textLanguage]);
+  useEffect(() => tellBrowser(textLanguage), [textLanguage]);
 
   const t = useCallback(
     (key: string, replacements?: Record<string, string | number>): string => {

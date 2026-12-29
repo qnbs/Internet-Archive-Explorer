@@ -1,7 +1,7 @@
 import { type FindKind, kindOf } from '@/components/shelf/finds';
-import type { LibraryFilter, LibraryItem, UserCollection } from '@/types';
+import type { LibraryItem, LibraryShelf, SavedSearch, UserCollection } from '@/types';
 import { toList } from '@/utils/itemFacts';
-import { foldLanguage, languageWords } from '@/utils/itemLanguages';
+import { foldLanguage, hasItemLanguage, languageWords } from '@/utils/itemLanguages';
 
 /** How many finds of each kind there are. A concert counts as audio, like everywhere in the app. */
 export const countKinds = (items: LibraryItem[]): Map<FindKind, number> => {
@@ -10,9 +10,26 @@ export const countKinds = (items: LibraryItem[]): Map<FindKind, number> => {
   return counts;
 };
 
+const ENTITIES: Record<string, string> = {
+  '&nbsp;': ' ',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&amp;': '&',
+};
+
+/** What a formatted note says, for searching and for a preview. */
+export const plainNote = (html: string): string =>
+  html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(?:nbsp|lt|gt|quot|#39|amp);/g, (entity) => ENTITIES[entity])
+    .replace(/\s+/g, ' ')
+    .trim();
+
 const isIn = (
   item: LibraryItem,
-  filter: LibraryFilter,
+  filter: LibraryShelf,
   collections: readonly UserCollection[],
 ): boolean => {
   switch (filter.type) {
@@ -24,6 +41,8 @@ const isIn = (
       return item.tags.includes(filter.tag);
     case 'untagged':
       return item.tags.length === 0;
+    case 'notes':
+      return plainNote(item.notes) !== '';
     case 'mediaType':
       return kindOf(item) === kindOf({ mediatype: filter.mediaType });
     default:
@@ -34,20 +53,44 @@ const isIn = (
 /** The finds behind an entry of the library menu, the latest first. */
 export const filterLibrary = (
   items: LibraryItem[],
-  filter: LibraryFilter,
+  filter: LibraryShelf,
   collections: readonly UserCollection[],
-): LibraryItem[] =>
-  items
+): LibraryItem[] => {
+  const time = ({ notedAt, addedAt }: LibraryItem) =>
+    filter.type === 'notes' ? (notedAt ?? addedAt) : addedAt;
+  return items
     .filter((item) => isIn(item, filter, collections))
-    .sort((first, second) => second.addedAt - first.addedAt);
+    .sort((first, second) => time(second) - time(first));
+};
+
+const searchTexts = new WeakMap<LibraryItem, string>();
+
+/** Everything a find can be found by. Kept, because a large library is searched with every key. */
+const searchTextOf = (item: LibraryItem): string => {
+  const known = searchTexts.get(item);
+  if (known !== undefined) return known;
+  const { title, creator, tags, notes, language } = item;
+  const parts = [title, ...toList(creator), ...tags, plainNote(notes), ...languageWords(language)];
+  // The line break keeps the end of one part and the start of the next from making up a word.
+  const text = parts.map(foldLanguage).join('\n');
+  searchTexts.set(item, text);
+  return text;
+};
 
 /** Looks for a text in title, author, tags and notes. */
 export const searchLibrary = (items: LibraryItem[], text: string): LibraryItem[] => {
   const wanted = foldLanguage(text);
   if (!wanted) return items;
-  return items.filter(({ title, creator, tags, notes, language }) =>
-    [title, ...toList(creator), ...tags, notes, ...languageWords(language)].some((part) =>
-      foldLanguage(part).includes(wanted),
-    ),
-  );
+  return items.filter((item) => searchTextOf(item).includes(wanted));
 };
+
+export const filterByLanguage = (items: LibraryItem[], language?: string): LibraryItem[] =>
+  language ? items.filter((item) => hasItemLanguage(item.language, language)) : items;
+
+/** What a kept search finds today. */
+export const runSavedSearch = (
+  items: LibraryItem[],
+  { shelf, text, language }: SavedSearch,
+  collections: readonly UserCollection[],
+): LibraryItem[] =>
+  searchLibrary(filterByLanguage(filterLibrary(items, shelf, collections), language), text);

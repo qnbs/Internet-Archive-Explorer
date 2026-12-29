@@ -206,7 +206,7 @@
     "resetSuccess": "Einstellungen zurückgesetzt.",
     "clearDataTitle": "{{name}} löschen?",
     "clearDataSuccess": "{{name}} gelöscht.",
-    "clearLibraryDesc": "Alle gemerkten Funde, Sammlungen und Profile, denen du folgst.",
+    "clearLibraryDesc": "Alle gemerkten Funde, Sammlungen, gemerkten Suchen und Profile, denen du folgst.",
     "clearScriptoriumDesc": "Alle Worksets mit ihren Notizen.",
     "cacheDesc": "Merkt sich Suchen und Angaben zu Funden, damit sie schneller und auch ohne Internet da sind.",
     "cacheMetadataCount": "Angaben zu Funden: {{count}}",

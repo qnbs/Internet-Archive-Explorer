@@ -1,13 +1,26 @@
 import { createStore } from 'jotai';
 import { describe, expect, it } from 'vitest';
 import {
+  deleteCollectionAtom,
+  deleteTagAtom,
   libraryItemsAtom,
   removeItemsFromCollectionAtom,
   removeLibraryItemsAtom,
+  renameTagAtom,
+  savedSearchesAtom,
+  saveSearchAtom,
+  updateLibraryItemNotesAtom,
   userCollectionsAtom,
 } from '@/store/favorites';
 import { type LibraryItem, MediaType } from '@/types';
-import { countKinds, filterLibrary, searchLibrary } from '@/utils/library';
+import {
+  countKinds,
+  filterLibrary,
+  plainNote,
+  runSavedSearch,
+  searchLibrary,
+} from '@/utils/library';
+import { sameTags, tagInsights } from '@/utils/tagInsights';
 
 const saved = (identifier: string, extra: Partial<LibraryItem> = {}): LibraryItem => ({
   identifier,
@@ -66,5 +79,92 @@ describe('library', () => {
     store.set(userCollectionsAtom, [{ id: 'c', name: 'Trip', itemIdentifiers: ['song', 'book'] }]);
     store.set(removeLibraryItemsAtom, ['song']);
     expect(store.get(userCollectionsAtom)[0].itemIdentifiers).toEqual(['book']);
+  });
+});
+
+describe('notes', () => {
+  it('stand in a shelf of their own, the latest change first', () => {
+    const store = createStore();
+    store.set(libraryItemsAtom, { song, book, concert });
+    store.set(updateLibraryItemNotesAtom, { id: 'song', notes: '<p>Hum&nbsp;it &amp; sing</p>' });
+    const { song: noted } = store.get(libraryItemsAtom);
+    expect(noted.notedAt).toBeGreaterThan(0);
+    const older = saved('older', { notes: 'Old', addedAt: 9 });
+    // An editor that was emptied leaves tags behind.
+    const empty = saved('empty', { notes: '<p><br></p>' });
+    const found = filterLibrary([older, empty, noted, book], { type: 'notes' }, []);
+    expect(ids(found)).toEqual(['song', 'older']);
+    expect(plainNote(noted.notes)).toBe('Hum it & sing');
+  });
+
+  it('are searched for what they say, not for how they are formatted', () => {
+    const noted = saved('noted', { notes: '<strong>Moon</strong>' });
+    expect(searchLibrary([noted], 'strong')).toEqual([]);
+    expect(searchLibrary([noted], 'moon')).toEqual([noted]);
+  });
+
+  it('keep their date when nothing changed', () => {
+    const store = createStore();
+    store.set(libraryItemsAtom, { song: { ...song, notes: 'Hum', notedAt: 5 } });
+    store.set(updateLibraryItemNotesAtom, { id: 'song', notes: 'Hum' });
+    expect(store.get(libraryItemsAtom).song.notedAt).toBe(5);
+  });
+});
+
+describe('tags', () => {
+  const tagged = [
+    saved('a', { tags: ['Sci-Fi', 'robots', 'space'] }),
+    saved('b', { tags: ['Sci-Fi', 'robots'] }),
+    saved('c', { tags: ['sci fi', 'C++'] }),
+    saved('d', { tags: ['C#', 'café'] }),
+    saved('e', { tags: ['Cafe'] }),
+  ];
+
+  it('are counted, with what often stands beside them', () => {
+    const [first] = tagInsights(tagged);
+    expect(first).toEqual({ tag: 'robots', count: 2, partners: ['Sci-Fi'] });
+    expect(tagInsights(tagged).find(({ tag }) => tag === 'space')?.partners).toEqual([]);
+  });
+
+  it('are the same if only the writing differs', () => {
+    const tags = tagInsights(tagged).map(({ tag }) => tag);
+    expect(sameTags(tags)).toEqual([
+      ['Sci-Fi', 'sci fi'],
+      expect.arrayContaining(['café', 'Cafe']),
+    ]);
+  });
+
+  it('become one if a tag gets the name of another, also in kept searches', () => {
+    const store = createStore();
+    store.set(libraryItemsAtom, { a: saved('a', { tags: ['sci fi', 'Sci-Fi', 'robots'] }) });
+    const search = { name: 'x', text: 'moon' };
+    store.set(saveSearchAtom, { ...search, shelf: { type: 'tag', tag: 'sci fi' } });
+    store.set(renameTagAtom, { from: 'sci fi', to: 'Sci-Fi' });
+    expect(store.get(libraryItemsAtom).a.tags).toEqual(['Sci-Fi', 'robots']);
+    expect(store.get(savedSearchesAtom)[0].shelf).toEqual({ type: 'tag', tag: 'Sci-Fi' });
+    store.set(deleteTagAtom, 'Sci-Fi');
+    expect(store.get(libraryItemsAtom).a.tags).toEqual(['robots']);
+    expect(store.get(savedSearchesAtom)).toEqual([]);
+  });
+});
+
+describe('kept searches', () => {
+  it('find new finds as well, and the same search is kept once', () => {
+    const store = createStore();
+    const search = { name: 'Ada', shelf: { type: 'all' }, text: 'ada' } as const;
+    const first = store.set(saveSearchAtom, search);
+    expect(store.set(saveSearchAtom, { ...search, name: 'Again' })).toBe(first);
+    expect(store.get(savedSearchesAtom)).toHaveLength(1);
+    expect(ids(runSavedSearch(items, first, []))).toEqual(['song']);
+    const newer = saved('newer', { creator: 'Ada', addedAt: 7 });
+    expect(ids(runSavedSearch([...items, newer], first, []))).toEqual(['newer', 'song']);
+  });
+
+  it('go with the collection they looked in', () => {
+    const store = createStore();
+    store.set(userCollectionsAtom, [{ id: 'c', name: 'Trip', itemIdentifiers: [] }]);
+    store.set(saveSearchAtom, { name: 'x', shelf: { type: 'collection', id: 'c' }, text: 'x' });
+    store.set(deleteCollectionAtom, 'c');
+    expect(store.get(savedSearchesAtom)).toEqual([]);
   });
 });

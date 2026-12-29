@@ -14,6 +14,8 @@ interface LibraryItemCardProps {
   isOpen: boolean;
   isSelecting: boolean;
   isSelected: boolean;
+  /** The beginning of the own notes, where they are what the list is about. */
+  note?: string;
 }
 
 /** Only the drawing. The row itself is the checkbox. */
@@ -26,13 +28,16 @@ const CheckBox: React.FC<{ isChecked: boolean }> = ({ isChecked }) => (
   </span>
 );
 
-const Description: React.FC<{ item: LibraryItem }> = ({ item }) => {
+const Description: React.FC<{ item: LibraryItem; note?: string }> = ({ item, note }) => {
   const { t } = useLanguage();
   const access = accessLabel(item);
   return (
     <span className="min-w-0 flex-1">
       <span className="line-clamp-2 break-words font-semibold leading-snug">{item.title}</span>
       <span className="line-clamp-1 break-all text-sm text-soft">{creditOf(item)}</span>
+      {note && (
+        <span className="line-clamp-3 break-words border-l-4 border-stripe pl-2">{note}</span>
+      )}
       <ItemLanguages value={item.language} />
       {access && <span className="block text-sm text-soft">{t(`itemCard:${access}`)}</span>}
       {item.tags.length > 0 && (
@@ -44,7 +49,7 @@ const Description: React.FC<{ item: LibraryItem }> = ({ item }) => {
 
 /** One find as a row. While selecting, the row works like a checkbox. */
 export const LibraryItemCard: React.FC<LibraryItemCardProps> = React.memo(
-  ({ item, onClick, isOpen, isSelecting, isSelected }) => {
+  ({ item, onClick, isOpen, isSelecting, isSelected, note }) => {
     const isMarked = isSelecting ? isSelected : isOpen;
     return (
       <button
@@ -59,7 +64,7 @@ export const LibraryItemCard: React.FC<LibraryItemCardProps> = React.memo(
       >
         {isSelecting && <CheckBox isChecked={isSelected} />}
         <Cover item={item} isSmall className="h-16 w-12 shrink-0 rounded" />
-        <Description item={item} />
+        <Description item={item} note={note} />
       </button>
     );
   },

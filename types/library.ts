@@ -4,16 +4,35 @@ export interface LibraryItem extends ArchiveItemSummary {
   notes: string;
   tags: string[];
   addedAt: number;
+  /** When the notes were last changed. Older entries do not have it. */
+  notedAt?: number;
   collections: string[];
 }
 
-export type LibraryFilter =
-  | { type: 'dashboard' }
+/** A part of the library that finds can be in. */
+export type LibraryShelf =
   | { type: 'all' }
+  | { type: 'notes' }
   | { type: 'untagged' }
   | { type: 'collection'; id: string }
   | { type: 'tag'; tag: string }
   | { type: 'mediaType'; mediaType: MediaType };
+
+/** What can be open in the library. */
+export type LibraryFilter =
+  | LibraryShelf
+  | { type: 'dashboard' }
+  | { type: 'tags' }
+  | { type: 'saved'; id: string };
+
+/** A search in the library that is kept under a name. */
+export interface SavedSearch {
+  id: string;
+  name: string;
+  shelf: LibraryShelf;
+  text: string;
+  language?: string;
+}
 
 export interface UserCollection {
   id: string;

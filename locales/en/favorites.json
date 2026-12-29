@@ -36,12 +36,13 @@
     "deleteMessage_other": "The finds disappear from your library, with their tags and notes. This cannot be undone.",
     "newCollection": "New collection…",
     "createAndAdd": "Create and add",
-    "selectCollection": "Select a collection",
+    "selectCollection": "Collection",
     "addedToCollection_one": "Added {{count}} item to '{{collectionName}}'.",
     "addedToCollection_other": "Added {{count}} items to '{{collectionName}}'.",
     "addTagsPrompt": "Add tags, separated by commas",
     "addTagsPlaceholder": "e.g. research, sci-fi, 1950s",
-    "tagsAdded": "Tags have been added."
+    "tagsAdded": "Tags have been added.",
+    "chooseCollection": "Choose one"
   },
   "magicOrganize": {
     "suggestedTags": "Suggested Tags",
@@ -96,6 +97,33 @@
       "sortUntagged_one": "Sort {{count}} find without tags",
       "sortUntagged_other": "Sort {{count}} finds without tags"
     },
-    "noTags": "No tags yet"
+    "noTags": "No tags yet",
+    "withNotes": "With notes",
+    "searches": {
+      "title": "Saved searches",
+      "name": "Name of the search",
+      "keep": "Save search",
+      "kept": "“{{name}}” is now among your shelves.",
+      "text": "with “{{text}}”"
+    },
+    "tagTools": {
+      "title": "All tags",
+      "often": "Often with: {{tags}}",
+      "finds_one": "{{count}} find",
+      "finds_other": "{{count}} finds",
+      "rename": "Rename tag “{{tag}}”",
+      "newName": "New name for “{{tag}}”",
+      "delete": "Delete tag “{{tag}}”",
+      "deleteTitle": "Delete tag “{{tag}}”?",
+      "deleteText_one": "{{count}} find loses this tag. It stays in your library.",
+      "deleteText_other": "{{count}} finds lose this tag. They stay in your library.",
+      "same": "These tags are nearly the same",
+      "merge": "Merge",
+      "mergeInto": "Merge into “{{tag}}”",
+      "mergeTitle": "Merge into “{{tag}}”?",
+      "mergeText": "All finds with “{{tags}}” get the tag “{{tag}}”. This cannot be undone.",
+      "untagged_one": "Show {{count}} find without tags",
+      "untagged_other": "Show {{count}} finds without tags"
+    }
   }
 }

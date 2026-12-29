@@ -1,16 +1,16 @@
-import { useAtomValue } from 'jotai';
 import type React from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LibraryCollectionView } from '@/components/library/LibraryCollectionView';
 import { LibraryDashboard } from '@/components/library/LibraryDashboard';
 import { LibraryNav } from '@/components/library/LibraryNav';
+import { TagsOverview } from '@/components/library/TagsOverview';
 import { UploaderFavoritesTab } from '@/components/library/UploaderFavoritesTab';
 import { ShelfPicker } from '@/components/shelf/ShelfNav';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
 import { useMediaQuery, WIDE_LAYOUT } from '@/hooks/useMediaQuery';
-import { userCollectionsAtom } from '@/store/favorites';
+import { useIsShelfGone } from '@/hooks/useOpenShelf';
 import type { LibraryFilter } from '@/types';
 
 const OVERVIEW: LibraryFilter = { type: 'dashboard' };
@@ -20,21 +20,32 @@ interface FindsProps {
   setFilter: (filter: LibraryFilter) => void;
 }
 
+const OpenPart: React.FC<{ filter: LibraryFilter; onOpen: (filter: LibraryFilter) => void }> = ({
+  filter,
+  onOpen,
+}) => {
+  if (filter.type === 'dashboard') return <LibraryDashboard onOpen={onOpen} />;
+  if (filter.type === 'tags') return <TagsOverview onOpen={onOpen} />;
+  return <LibraryCollectionView key={JSON.stringify(filter)} filter={filter} />;
+};
+
 const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
   const { t } = useLanguage();
+  const topRef = useRef<HTMLDivElement>(null);
+  const open = (next: LibraryFilter) => {
+    setFilter(next);
+    // The menu is long. Whoever picked something at its end wants to see the start of the shelf.
+    if ((topRef.current?.getBoundingClientRect().top ?? 0) < 0) topRef.current?.scrollIntoView();
+  };
   const isWide = useMediaQuery(WIDE_LAYOUT);
-  const collections = useAtomValue(userCollectionsAtom);
-  // A collection can be deleted while it is open.
-  const isGone =
-    chosen.type === 'collection' && !collections.some((collection) => collection.id === chosen.id);
-  const filter = isGone ? OVERVIEW : chosen;
+  const filter = useIsShelfGone(chosen) ? OVERVIEW : chosen;
   const name = useLibraryFilterName(filter);
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+    <div ref={topRef} className="flex scroll-mt-24 flex-col gap-6 lg:flex-row lg:gap-8">
       <div className="shrink-0 lg:w-60">
         {isWide ? (
-          <LibraryNav filter={filter} onChange={setFilter} />
+          <LibraryNav filter={filter} onChange={open} />
         ) : (
           <ShelfPicker
             label={t('favorites:library.shelfNamed', { name })}
@@ -45,7 +56,7 @@ const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
                 filter={filter}
                 onLeave={close}
                 onChange={(next) => {
-                  setFilter(next);
+                  open(next);
                   close();
                 }}
               />
@@ -54,11 +65,7 @@ const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
         )}
       </div>
       <div className="min-w-0 flex-1">
-        {filter.type === 'dashboard' ? (
-          <LibraryDashboard onOpen={setFilter} />
-        ) : (
-          <LibraryCollectionView key={JSON.stringify(filter)} filter={filter} />
-        )}
+        <OpenPart filter={filter} onOpen={open} />
       </div>
     </div>
   );

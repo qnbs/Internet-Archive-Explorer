@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MediaType } from './archive';
 
 export const BACKUP_VERSION_V1 = 1;
 export const BACKUP_VERSION_V2 = 2;
@@ -68,6 +69,7 @@ export const libraryItemSchema = archiveItemSummarySchema.extend({
   notes: boundedString(),
   tags: z.array(boundedString(128)).max(MAX_BACKUP_TAGS),
   addedAt: z.number().finite(),
+  notedAt: z.number().finite().optional(),
   collections: z.array(boundedString(128)).max(MAX_BACKUP_COLLECTIONS),
 });
 
@@ -180,6 +182,26 @@ export const backupSchemaV1 = z.object({
 export const storyDraftSchema = boundedString();
 export const storySchema = z.object({ draft: boundedString(), text: boundedString(500_000) });
 
+const shelfSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.enum(['all', 'notes', 'untagged']) }),
+  z.object({ type: z.literal('collection'), id: boundedString(128) }),
+  z.object({ type: z.literal('tag'), tag: boundedString(128) }),
+  z.object({ type: z.literal('mediaType'), mediaType: z.enum(MediaType) }),
+]);
+
+/** Searches in the library that are kept under a name. */
+export const savedSearchesSchema = z
+  .array(
+    z.object({
+      id: boundedString(128).refine((id) => !forbiddenKey(id)),
+      name: boundedString(512),
+      shelf: shelfSchema,
+      text: boundedString(512),
+      language: boundedString(96).optional(),
+    }),
+  )
+  .max(MAX_BACKUP_COLLECTIONS);
+
 export const backupSchemaV2 = backupSchemaV1.extend({
   version: z.literal(BACKUP_VERSION_V2),
   userCollections: z
@@ -194,6 +216,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
   language: z.enum(['system', 'en', 'de']).optional(),
+  savedSearches: savedSearchesSchema.optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
 });

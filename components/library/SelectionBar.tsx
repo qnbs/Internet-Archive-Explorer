@@ -4,19 +4,19 @@ import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { modalAtom } from '@/store/app';
 import { removeItemsFromCollectionAtom, removeLibraryItemsAtom } from '@/store/favorites';
-import type { LibraryFilter } from '@/types';
+import type { LibraryShelf } from '@/types';
 
 const TOOL =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-label-ink hover:bg-black/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-label-ink disabled:opacity-40';
 
 interface SelectionBarProps {
   selectedIds: string[];
-  filter: LibraryFilter;
+  shelf: LibraryShelf;
   onDone: () => void;
 }
 
 /** What can be done with several finds at once. */
-export const SelectionBar: React.FC<SelectionBarProps> = ({ selectedIds, filter, onDone }) => {
+export const SelectionBar: React.FC<SelectionBarProps> = ({ selectedIds, shelf, onDone }) => {
   const { t } = useLanguage();
   const setModal = useSetAtom(modalAtom);
   const removeItems = useSetAtom(removeLibraryItemsAtom);
@@ -44,12 +44,12 @@ export const SelectionBar: React.FC<SelectionBarProps> = ({ selectedIds, filter,
       Picture: FolderPlus,
       run: () => setModal({ type: 'addToCollection', itemIds: selectedIds }),
     },
-    filter.type === 'collection' && {
+    shelf.type === 'collection' && {
       key: 'takeOut',
       name: t('favorites:library.takeOut'),
       Picture: FolderMinus,
       run: () => {
-        removeFromCollection({ collectionId: filter.id, itemIds: selectedIds });
+        removeFromCollection({ collectionId: shelf.id, itemIds: selectedIds });
         onDone();
       },
     },

@@ -1,11 +1,16 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ModalManager } from '@/components/ModalManager';
 import { ToastProvider } from '@/contexts/ToastContext';
 import LibraryView from '@/pages/LibraryView';
 import { activeViewAtom, modalAtom } from '@/store/app';
-import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
+import {
+  libraryItemsAtom,
+  savedSearchesAtom,
+  updateLibraryItemNotesAtom,
+  userCollectionsAtom,
+} from '@/store/favorites';
 import { type LibraryItem, MediaType } from '@/types';
 
 const screenSize = vi.hoisted(() => ({ isWide: true }));
@@ -155,4 +160,71 @@ it('gives the focus back to the button after removing some finds', async () => {
   const dialog = await screen.findByRole('dialog');
   fireEvent.click(within(dialog).getByRole('button', { name: 'common:delete' }));
   await waitFor(() => expect(document.activeElement?.textContent).toBe('favorites:library.select'));
+});
+
+it('keeps a search as a shelf of its own', () => {
+  show();
+  press(/^favorites:library.all /);
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'emma' } });
+  press('favorites:library.searches.keep');
+  press(/^emma/);
+  expect(screen.getByRole('heading', { level: 2, name: 'emma' })).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: /^Emma/ })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: /^Dracula/ })).toBeNull();
+  press('common:delete');
+  expect(store.get(savedSearchesAtom)).toEqual([]);
+  expect(screen.getByRole('region', { name: 'favorites:library.latest' })).toBeTruthy();
+});
+
+it('asks before a tag gets the name of another one', async () => {
+  store.set(libraryItemsAtom, {
+    Emma: saved('Emma', ['novel']),
+    Dracula: saved('Dracula', ['book']),
+  });
+  show();
+  press(/^favorites:library.tagTools.title/);
+  fireEvent.click(screen.getAllByRole('button', { name: 'favorites:library.tagTools.rename' })[1]);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'book' } });
+  press('common:save');
+  expect(store.get(libraryItemsAtom).Emma.tags).toEqual(['novel']);
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'favorites:library.tagTools.merge' }));
+  expect(store.get(libraryItemsAtom).Emma.tags).toEqual(['book']);
+});
+
+it('keeps the details open while the last note of a shelf gets replaced', () => {
+  store.set(libraryItemsAtom, { Emma: { ...saved('Emma'), notes: 'Slow' } });
+  show();
+  press(/^favorites:library.withNotes/);
+  press(/^Emma/);
+  act(() => store.set(updateLibraryItemNotesAtom, { id: 'Emma', notes: '' }));
+  expect(screen.getByRole('button', { name: 'favorites:library.open' })).toBeTruthy();
+});
+
+it('shows a long list bit by bit, but selects all of it', () => {
+  let reachEnd = (): void => undefined;
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+        reachEnd = () => callback([{ isIntersecting: true }]);
+      }
+      observe = () => undefined;
+      disconnect = () => undefined;
+    },
+  );
+  const many = Array.from({ length: 250 }, (_, index) => saved(`find-${index}`));
+  store.set(libraryItemsAtom, Object.fromEntries(many.map((item) => [item.identifier, item])));
+  show();
+  press(/^favorites:library.all /);
+  press('favorites:library.select');
+  expect(screen.getAllByRole('checkbox')).toHaveLength(100);
+  act(() => reachEnd());
+  expect(screen.getAllByRole('checkbox')).toHaveLength(200);
+  press('common:selectAll');
+  press('common:delete');
+  vi.unstubAllGlobals();
+  const modal = store.get(modalAtom);
+  if (modal.type === 'confirmation') act(() => modal.options.onConfirm());
+  expect(store.get(libraryItemsAtom)).toEqual({});
 });
