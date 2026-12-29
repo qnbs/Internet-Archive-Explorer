@@ -36,8 +36,9 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
     `${queryOf(interest)} AND ${LOOKED_AFTER}`,
     ASK_FOR,
   );
-  const found = preferTrusted(fitToSuggest(items));
-  const fresh = found.filter(({ identifier }) => !saved.has(identifier)).slice(0, ROW_LENGTH);
+  const found = fitToSuggest(items);
+  const unsaved = found.filter(({ identifier }) => !saved.has(identifier));
+  const fresh = preferTrusted(unsaved).slice(0, ROW_LENGTH);
 
   const showAll = () => searchAndGo(searchFor(interest), { mediaType: mediaTypesOf(interest) });
 

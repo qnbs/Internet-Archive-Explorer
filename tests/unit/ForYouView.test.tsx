@@ -195,6 +195,22 @@ describe('the view', () => {
     expect(titles.map((text) => text.includes('Looked after'))).toEqual([true, false]);
   });
 
+  it('fills up with other finds if most of the looked-after ones are saved already', async () => {
+    const names = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const looked = names.map((name) => saved(name, { creator: 'Buster Keaton' }));
+    store.set(libraryItemsAtom, Object.fromEntries(looked.map((one) => [one.identifier, one])));
+    answers.mockImplementation((query) =>
+      query.startsWith('creator:')
+        ? [
+            ...looked.map((one) => ({ ...one, collection: ['silent_films'] })),
+            { identifier: 'x', title: 'Unknown source', mediatype: 'movies', collection: ['here'] },
+          ]
+        : [],
+    );
+    open();
+    expect(await screen.findByText('Unknown source')).toBeTruthy();
+  });
+
   it('does not call finds saved if there are none at all, and leads to the open uploads', async () => {
     open();
     expect(await screen.findByText('forYou:nothingFound')).toBeTruthy();
