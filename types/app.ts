@@ -1,6 +1,3 @@
-import type React from 'react';
-import type { IconName } from '@/components/icons/iconPaths';
-
 export type View =
   | 'explore'
   | 'forYou'
@@ -36,32 +33,4 @@ export interface ConfirmationOptions {
   confirmClass?: string;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
-}
-
-export interface Command {
-  id: string;
-  section: string;
-  label: string;
-  description?: string;
-  icon?: React.ReactNode;
-  action: () => void;
-  keywords?: string;
-}
-
-export type CommandTranslateFn = (
-  key: string,
-  replacements?: Record<string, string | number>,
-) => string;
-
-export type CommandIconComponent = React.ComponentType<{ className?: string }>;
-
-export interface NavCommandSpec {
-  id: string;
-  labelKey: string;
-  descKey: string;
-  icon?: CommandIconComponent;
-  areaIcon?: IconName;
-  view?: View;
-  externalUrl?: string;
-  keywords: string;
 }

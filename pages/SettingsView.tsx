@@ -40,21 +40,22 @@ const useSection = () => {
   const [section, setSection] = useState<SettingsSection>('ui');
   const [asked, setAsked] = useAtom(settingsFocusSectionAtom);
   const setFound = useSetAtom(foundSettingAtom);
+  const [query, setQuery] = useState('');
   useEffect(() => {
     if (!asked) return;
     setSection(asked);
+    setQuery('');
     setAsked(null);
   }, [asked, setAsked]);
   // The mark on a found setting belongs to this visit.
   useEffect(() => () => setFound(null), [setFound]);
-  return { section, setSection, setFound };
+  return { section, setSection, setFound, query, setQuery };
 };
 
 const SettingsView: React.FC<SettingsViewProps> = ({ showConfirmation }) => {
   const { t } = useLanguage();
   const isWide = useMediaQuery(WIDE_LAYOUT);
-  const { section, setSection, setFound } = useSection();
-  const [query, setQuery] = useState('');
+  const { section, setSection, setFound, query, setQuery } = useSection();
   const isSearching = query.trim() !== '';
   const Panel = PANELS[section];
   const name = t(`settings:sections.${section}`);
