@@ -56,9 +56,12 @@ describe('the credit of a picture', () => {
     const say = (rights?: string) => rightsOf({ ...metadata, rights });
     expect(say('<a href="https://met.example/terms">Terms &amp; Conditions</a>')).toEqual({
       text: 'Terms & Conditions',
-      href: 'https://met.example/terms',
+      links: ['https://met.example/terms'],
     });
-    expect(say('<a href="javascript:alert(1)">Terms</a>')).toEqual({ text: 'Terms' });
+    expect(
+      say('<a href="HTTPS://a.example">Terms</a> or <a href="http://b.example">notes</a>'),
+    ).toEqual({ text: 'Terms or notes', links: ['HTTPS://a.example', 'http://b.example'] });
+    expect(say('<a href="javascript:alert(1)">Terms</a>')).toEqual({ text: 'Terms', links: [] });
     expect(say('<img src=x onerror=alert(1)>')).toBeNull();
     expect(say()).toBeNull();
   });
@@ -116,6 +119,7 @@ describe('comparing two pictures', () => {
     expect(pictures()[0].style.transform).toBe(before);
     fireEvent.keyDown(window, { key: '+' });
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getAllByText('common:imageViewer.movedLeft')).toHaveLength(1);
     fireEvent.keyDown(window, { key: 'r' });
     for (const { style } of pictures()) {
       expect(style.transform).toBe('translate(60px, 0px) scale(1.2) rotate(90deg)');
@@ -130,5 +134,13 @@ describe('comparing two pictures', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Picture three/ }));
     await waitFor(() => expect(pictures()[1].src).toContain('/three/three.jpg'));
     expect(pictures()[0].src).toContain('/one/one.jpg');
+  });
+
+  it('changes places instead of showing one picture twice', async () => {
+    await openBoth();
+    fireEvent.click(screen.getByRole('button', { name: 'imagesHub:compare.second' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Picture one/ }));
+    await waitFor(() => expect(pictures()[1].src).toContain('/one/one.jpg'));
+    expect(pictures()[0].src).toContain('/two/two.jpg');
   });
 });

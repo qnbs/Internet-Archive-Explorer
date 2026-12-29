@@ -20,17 +20,19 @@ export const holderOf = ({ collection }: Pick<Metadata, 'collection'>): string |
 
 export interface RightsNote {
   text: string;
-  href?: string;
+  links: string[];
 }
 
-/** What the holder says about the rights in its own words. Some write it as a link. */
+/** What the holder says about the rights in its own words. Some add links. */
 export const rightsOf = ({ rights }: Metadata): RightsNote | null => {
   if (!rights) return null;
   const page = new DOMParser().parseFromString(rights, 'text/html');
   const text = page.body.textContent?.trim();
   if (!text) return null;
-  const href = page.querySelector('a')?.getAttribute('href') ?? '';
-  return { text, ...(/^https?:\/\//.test(href) && { href }) };
+  const links = [...page.querySelectorAll('a')]
+    .map((link) => link.getAttribute('href') ?? '')
+    .filter((href) => /^https?:\/\//i.test(href));
+  return { text, links: [...new Set(links)] };
 };
 
 /** One line to put below the picture elsewhere, made only of what the archive says. */

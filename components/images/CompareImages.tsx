@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, ZoomIn, ZoomOut } from 'lucide-react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
@@ -8,8 +7,8 @@ import { ChoiceField } from '@/components/ui/ChoiceField';
 import { Modal } from '@/components/ui/Modal';
 import { useImageKeys } from '@/hooks/useImageKeys';
 import { type ImageViewer, useImageViewer } from '@/hooks/useImageViewer';
+import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveItemSummary } from '@/types';
 import { bestImageUrl } from '@/utils/imageUtils';
 
@@ -18,35 +17,26 @@ interface SideProps {
   item: ArchiveItemSummary;
   items: readonly ArchiveItemSummary[];
   viewer: ImageViewer;
+  isSilent: boolean;
   onPick: (identifier: string) => void;
 }
 
-const Side: React.FC<SideProps> = ({ label, item, items, viewer, onPick }) => {
-  const { data, isLoading } = useQuery({
-    queryKey: ['metadata', item.identifier],
-    queryFn: ({ signal }) => getItemMetadata(item.identifier, { signal }),
-  });
+const Side: React.FC<SideProps> = ({ label, item, items, viewer, isSilent, onPick }) => {
+  const { data } = useItemMetadata(item.identifier);
   const options = items.map((one) => ({
     value: one.identifier,
     label: [one.title, creditOf(one)].filter(Boolean).join(', '),
   }));
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-      <ChoiceField
-        value={item.identifier}
-        options={options}
-        aria-label={label}
-        onPick={(identifier) => {
-          viewer.reset();
-          onPick(identifier);
-        }}
-      />
+      <ChoiceField value={item.identifier} options={options} aria-label={label} onPick={onPick} />
       <ImageStage
-        // The small picture of the archive stands in if the large one is not known.
-        imageUrl={isLoading ? undefined : bestImageUrl(data?.files, item.identifier)}
+        // The small picture of the archive stands in until the large one is known.
+        imageUrl={bestImageUrl(data?.files, item.identifier)}
         alt={item.title}
         viewer={viewer}
         hasToolbar={false}
+        isSilent={isSilent}
         className="min-h-[120px] flex-1 rounded"
       />
     </div>
@@ -69,6 +59,17 @@ export const CompareImages: React.FC<CompareImagesProps> = ({ title, items, onCl
   const viewers = useMemo(() => [first, second], [first, second]);
   useImageKeys(viewers);
 
+  const pick = (side: number, identifier: string) => {
+    if (picked[side] === identifier) return;
+    // The picture of the other side changes places, so there are always two different ones.
+    if (picked.includes(identifier)) {
+      setPicked([picked[1], picked[0]]);
+      for (const viewer of viewers) viewer.reset();
+      return;
+    }
+    setPicked(picked.map((old, index) => (index === side ? identifier : old)));
+    viewers[side].reset();
+  };
   const itemOf = (identifier: string) =>
     items.find((item) => item.identifier === identifier) ?? items[0];
   const controls = [
@@ -117,9 +118,9 @@ export const CompareImages: React.FC<CompareImagesProps> = ({ title, items, onCl
           item={itemOf(picked[side])}
           items={items}
           viewer={viewer}
-          onPick={(identifier) =>
-            setPicked((current) => current.map((old, index) => (index === side ? identifier : old)))
-          }
+          // Buttons and keys work on both, once is enough to hear about it.
+          isSilent={side === 1}
+          onPick={(identifier) => pick(side, identifier)}
         />
       ))}
     </Modal>

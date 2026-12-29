@@ -90,6 +90,8 @@ interface ImageStageProps {
   viewer: ImageViewer;
   /** Not needed where other buttons work on the picture. */
   hasToolbar?: boolean;
+  /** Where another picture already says the same. */
+  isSilent?: boolean;
   className?: string;
 }
 
@@ -99,6 +101,7 @@ export const ImageStage: React.FC<ImageStageProps> = ({
   alt,
   viewer,
   hasToolbar = true,
+  isSilent = false,
   className = '',
 }) => {
   const handleFullscreen = () =>
@@ -115,7 +118,7 @@ export const ImageStage: React.FC<ImageStageProps> = ({
       {...viewer.pointerHandlers}
     >
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {viewer.announcement}
+        {!isSilent && viewer.announcement}
       </div>
       <Picture imageUrl={imageUrl} alt={alt} viewer={viewer} />
       {hasToolbar && (

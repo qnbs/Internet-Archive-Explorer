@@ -62,8 +62,12 @@
     "download": "Bild herunterladen",
     "analysisCorsUnavailable": "Dieses Bild kann im Browser nicht direkt für die KI-Analyse geladen werden (durch CORS-Richtlinien oder Zugriffsbeschränkungen des Archivservers blockiert). Ohne eigenen Proxy-Server ist die Analyse für dieses Bild nicht möglich.",
     "zoomed": "Vergrößerung {{percent}} %",
-    "rotated": "Um {{degrees}}° gedreht",
-    "wasReset": "Ansicht zurückgesetzt"
+    "rotated": "Drehung {{degrees}}°",
+    "wasReset": "Ansicht zurückgesetzt",
+    "movedLeft": "Ausschnitt nach links verschoben",
+    "movedRight": "Ausschnitt nach rechts verschoben",
+    "movedUp": "Ausschnitt nach oben verschoben",
+    "movedDown": "Ausschnitt nach unten verschoben"
   },
   "richText": {
     "bold": "Fett",

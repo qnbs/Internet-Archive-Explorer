@@ -1,12 +1,9 @@
 import { useEffect } from 'react';
 import type { ImageViewer } from '@/hooks/useImageViewer';
 
-/** How far an arrow key moves an enlarged picture, in pixels. */
-const STEP = 60;
-
 type Viewer = Pick<
   ImageViewer,
-  'zoom' | 'zoomIn' | 'zoomOut' | 'rotateCW' | 'rotateCCW' | 'reset' | 'moveBy'
+  'zoom' | 'zoomIn' | 'zoomOut' | 'rotateCW' | 'rotateCCW' | 'reset' | 'pan'
 >;
 
 const actionFor = (key: string, viewer: Viewer): (() => void) | undefined => {
@@ -21,10 +18,10 @@ const actionFor = (key: string, viewer: Viewer): (() => void) | undefined => {
   // Until a picture is enlarged there is nothing to move, and the arrows scroll the dialog.
   if (viewer.zoom > 1) {
     Object.assign(actions, {
-      ArrowLeft: () => viewer.moveBy(STEP, 0),
-      ArrowRight: () => viewer.moveBy(-STEP, 0),
-      ArrowUp: () => viewer.moveBy(0, STEP),
-      ArrowDown: () => viewer.moveBy(0, -STEP),
+      ArrowLeft: () => viewer.pan('left'),
+      ArrowRight: () => viewer.pan('right'),
+      ArrowUp: () => viewer.pan('up'),
+      ArrowDown: () => viewer.pan('down'),
     });
   }
   return actions[key];

@@ -1,11 +1,22 @@
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 
 const ZOOM_SENSITIVITY = 0.001;
 const ZOOM_STEP = 1.2;
 const MAX_ZOOM = 10;
 const MIN_ZOOM = 0.5;
+
+/** How far one step moves an enlarged picture, in pixels. */
+const PAN_STEP = 60;
+
+/** Like scrolling: the view goes there, so the picture goes the other way. */
+const PAN = {
+  left: { x: PAN_STEP, y: 0, said: 'common:imageViewer.movedLeft' },
+  right: { x: -PAN_STEP, y: 0, said: 'common:imageViewer.movedRight' },
+  up: { x: 0, y: PAN_STEP, said: 'common:imageViewer.movedUp' },
+  down: { x: 0, y: -PAN_STEP, said: 'common:imageViewer.movedDown' },
+} as const;
 
 interface Point {
   x: number;
@@ -48,7 +59,7 @@ export interface ImageViewer extends ViewState {
   rotateCW: () => void;
   rotateCCW: () => void;
   reset: () => void;
-  moveBy: (x: number, y: number) => void;
+  pan: (direction: keyof typeof PAN) => void;
   pointerHandlers: {
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
@@ -95,6 +106,15 @@ export const useImageViewer = (): ImageViewer => {
     (x: number, y: number) =>
       setView((prev) => ({ ...prev, offset: { x: prev.offset.x + x, y: prev.offset.y + y } })),
     [],
+  );
+
+  const pan = useCallback(
+    (direction: keyof typeof PAN) => {
+      const { x, y, said } = PAN[direction];
+      moveBy(x, y);
+      setAnnouncement(t(said));
+    },
+    [moveBy, t],
   );
 
   /** Position relative to the center of the stage, which is the origin of all transforms. */
@@ -153,21 +173,36 @@ export const useImageViewer = (): ImageViewer => {
     pointers.current.delete(e.pointerId);
   }, []);
 
-  return {
-    ...view,
-    announcement,
-    stageRef,
-    zoomIn,
-    zoomOut,
-    rotateCW,
-    rotateCCW,
-    reset,
-    moveBy,
-    pointerHandlers: {
+  return useMemo(
+    () => ({
+      ...view,
+      announcement,
+      stageRef,
+      zoomIn,
+      zoomOut,
+      rotateCW,
+      rotateCCW,
+      reset,
+      pan,
+      pointerHandlers: {
+        onPointerDown,
+        onPointerMove,
+        onPointerUp: onPointerEnd,
+        onPointerCancel: onPointerEnd,
+      },
+    }),
+    [
+      view,
+      announcement,
+      zoomIn,
+      zoomOut,
+      rotateCW,
+      rotateCCW,
+      reset,
+      pan,
       onPointerDown,
       onPointerMove,
-      onPointerUp: onPointerEnd,
-      onPointerCancel: onPointerEnd,
-    },
-  };
+      onPointerEnd,
+    ],
+  );
 };
