@@ -2,6 +2,7 @@ import React, { ErrorInfo, ReactNode } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
+import { reloadPage } from '@/utils/leavePage';
 import { logger } from '@/utils/logger';
 
 /** React keeps a failed file as failed, so only loading the page again helps. */
@@ -9,7 +10,7 @@ const HubErrorFallback: React.FC = () => {
   const { t } = useLanguage();
   return (
     <EmptyState isError title={t('common:hubError.title')} text={t('common:hubError.description')}>
-      <button type="button" onClick={() => window.location.reload()} className={PRIMARY_ACTION}>
+      <button type="button" onClick={reloadPage} className={PRIMARY_ACTION}>
         {t('common:hubError.retry')}
       </button>
     </EmptyState>

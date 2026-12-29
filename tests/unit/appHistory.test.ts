@@ -12,6 +12,7 @@ import {
   showResultsAtom,
 } from '@/store/search';
 import { type ArchiveItemSummary, type ConfirmationOptions, MediaType } from '@/types';
+import { leavePage } from '@/utils/leavePage';
 
 vi.mock('@/services/archiveService', () => ({ getItemMetadata: vi.fn() }));
 
@@ -328,6 +329,24 @@ describe('dialogs', () => {
     await go(1);
     expect(store.get(modalAtom).type).toBe('none');
     expect(store.get(activeViewAtom)).toBe('library');
+  });
+
+  it('does not call back a page that is being loaded again while its dialog closes', async () => {
+    open('/?view=settings');
+    const options = { onConfirm: vi.fn() } as unknown as ConfirmationOptions;
+    store.set(modalAtom, { type: 'confirmation', options });
+    await settle();
+    const goBack = vi.spyOn(window.history, 'go');
+    // Long ago, so that the next test is not on a page that is being left.
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(-1_000_000);
+    const reload = vi.fn();
+    leavePage(reload);
+    store.set(modalAtom, { type: 'none' });
+    await settle();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(goBack).not.toHaveBeenCalled();
+    goBack.mockRestore();
+    clock.mockRestore();
   });
 
   it('closes the dialogs of a view one by one, the last one first', async () => {

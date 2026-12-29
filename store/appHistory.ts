@@ -38,6 +38,7 @@ import {
   type Target,
   toState,
 } from '@/utils/historySteps';
+import { isLeavingPage } from '@/utils/leavePage';
 import { keepScrollPlace, restoreScrollPlace } from '@/utils/scrollPlaces';
 
 /**
@@ -192,7 +193,7 @@ class AppHistory {
 
   private update() {
     // The step of a closed dialog is being taken away. What changed meanwhile comes afterwards.
-    if (this.returningTo !== null) return;
+    if (this.returningTo !== null || isLeavingPage()) return;
     const isSent = this.store.get(searchNavigationPendingAtom);
     if (isSent) this.store.set(searchNavigationPendingAtom, false);
     const target = this.target();

@@ -1,3 +1,4 @@
+import { reloadPage } from '@/utils/leavePage';
 import { logger } from '@/utils/logger';
 
 const RELOADED_AT_KEY = 'app-reloaded-at';
@@ -27,7 +28,7 @@ export const loadPart = async <Part>(load: () => Promise<Part>): Promise<Part> =
   } catch (error) {
     if (!mayReload()) throw error;
     logger.warn('A part of the app is missing, so the app loads itself again', error);
-    window.location.reload();
+    reloadPage();
     // The page is about to go away. Until then the loading picture stays.
     return new Promise<never>(() => undefined);
   }

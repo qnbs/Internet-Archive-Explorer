@@ -1,6 +1,7 @@
 import React, { ErrorInfo, ReactNode } from 'react';
 import { ErrorBoundaryFallback } from '@/components/ErrorBoundaryFallback';
 import { clearIndexedDbPersistStore, PERSIST_INDEXEDDB_KEYS } from '@/store/persistStorage';
+import { reloadPage } from '@/utils/leavePage';
 import { logger } from '@/utils/logger';
 
 interface Props {
@@ -32,7 +33,7 @@ class ErrorBoundary extends React.Component<Props, State> {
   }
 
   /** React keeps a failed file as failed, so only loading the page again helps. */
-  private handleRetry = () => window.location.reload();
+  private handleRetry = () => reloadPage();
 
   private handleHardReset = (): void => {
     Object.keys(localStorage).forEach((key) => {
@@ -51,7 +52,7 @@ class ErrorBoundary extends React.Component<Props, State> {
     }
     void clearIndexedDbPersistStore().finally(() => {
       sessionStorage.clear();
-      window.location.reload();
+      reloadPage();
     });
   };
 

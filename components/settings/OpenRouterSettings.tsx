@@ -17,9 +17,9 @@ import {
   discardOpenRouterAttempt,
   prepareOpenRouterSignIn,
 } from '@/services/ai/openrouter/signIn';
-
 import { setSettingAtom, settingsAtom } from '@/store/settings';
 import { formatAiError } from '@/utils/aiErrorMessage';
+import { leavePage } from '@/utils/leavePage';
 
 function matches(
   model: Model,
@@ -261,7 +261,7 @@ function navigateToOpenRouter(url: URL) {
   };
   window.addEventListener('pageshow', resetOnBack, { once: true });
   try {
-    window.location.assign(url.href);
+    leavePage(() => window.location.assign(url.href));
   } catch {
     window.removeEventListener('pageshow', resetOnBack);
     discardOpenRouterAttempt();

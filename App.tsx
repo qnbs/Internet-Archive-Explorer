@@ -2,6 +2,7 @@ import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
+import { reloadPage } from '@/utils/leavePage';
 import { loadPart } from '@/utils/loadPart';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
 import { AppearanceManager } from './components/AppearanceManager';
@@ -222,7 +223,7 @@ const AppContent: React.FC = () => {
   }, [setWaitingWorker]);
 
   // The new service worker is already in charge, so loading the page again is all it needs.
-  const handleUpdate = () => window.location.reload();
+  const handleUpdate = reloadPage;
 
   const openCommandPalette = useCallback(() => setModal({ type: 'commandPalette' }), [setModal]);
   useCommandPaletteShortcut(openCommandPalette);
