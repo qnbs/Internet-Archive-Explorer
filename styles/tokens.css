@@ -135,3 +135,49 @@ html.game-room {
   --chart-images: 248 113 113;
   --chart-software: 192 132 252;
 }
+
+/* Stronger contrast from the settings. Has to stand after the themes and the game room. */
+html.high-contrast {
+  --on-wall-soft: 255 241 207;
+  --page: 255 255 255;
+  --raised: 255 255 255;
+  --ink: 0 0 0;
+  --soft: 20 40 38;
+  --line: 102 128 122;
+  --edge: 34 62 58;
+  --board: var(--accent-900);
+  --link: var(--accent-900);
+  --gray-300: 102 128 122;
+  --gray-400: 60 84 80;
+  --gray-500: 20 40 38;
+  --gray-600: 20 40 38;
+}
+
+html.high-contrast.sepia {
+  --page: 255 250 236;
+  --raised: 255 253 245;
+  --soft: 42 36 18;
+  --line: 124 110 72;
+  --edge: 66 56 28;
+  --gray-300: 124 110 72;
+  --gray-400: 84 74 44;
+  --gray-500: 42 36 18;
+  --gray-600: 42 36 18;
+}
+
+html.high-contrast.dark,
+html.high-contrast.game-room {
+  --page: 0 0 0;
+  --raised: 8 24 26;
+  --field: 0 0 0;
+  --ink: 255 255 255;
+  --soft: 226 238 235;
+  --line: 120 158 154;
+  --edge: 190 216 212;
+  --board: var(--accent-300);
+  --link: var(--accent-200);
+  --gray-300: 243 248 246;
+  --gray-400: 226 238 235;
+  --gray-500: 226 238 235;
+  --gray-600: 120 158 154;
+}

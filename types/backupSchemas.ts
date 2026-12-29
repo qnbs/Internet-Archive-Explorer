@@ -93,7 +93,7 @@ export const settingsSchema = z
   .object({
     resultsPerPage: z.number().int().positive().max(1000),
     showExplorerHub: z.boolean(),
-    defaultSort: z.enum(['downloads', 'week', 'publicdate']),
+    searchSort: z.enum(['relevance', 'popular', 'newest', 'oldest']),
     rememberFilters: z.boolean(),
     rememberSort: z.boolean(),
     layoutDensity: z.enum(['comfortable', 'compact']),
@@ -127,7 +127,7 @@ export const settingsSchema = z
       'webArchive',
     ]),
     defaultDetailTabAll: z.enum(['description', 'files', 'related']),
-    openLinksInNewTab: z.boolean(),
+    openLinksInSameTab: z.boolean(),
     autoplayMedia: z.boolean(),
     enableAiFeatures: z.boolean(),
     autoArchiveAI: z.boolean(),

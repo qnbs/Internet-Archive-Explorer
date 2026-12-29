@@ -1,4 +1,4 @@
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { useId, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
@@ -6,7 +6,7 @@ import { KIND_ICONS } from '@/components/shelf/KindLabel';
 import { LanguageField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import { clearFiltersAtom, facetsAtom, showResultsAtom } from '@/store/search';
+import { changeFacetsAtom, clearFiltersAtom, facetsAtom, showResultsAtom } from '@/store/search';
 import type { Facets, MediaType } from '@/types';
 import { CommitField } from './CommitField';
 import { AVAILABILITY_OPTIONS, KIND_OPTIONS } from './filterOptions';
@@ -70,13 +70,13 @@ const AvailabilityFieldset: React.FC<{
 /** All search filters. Every change counts at once; the button leads to the finds. */
 export const FilterPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useLanguage();
-  const [facets, setFacets] = useAtom(facetsAtom);
+  const facets = useAtomValue(facetsAtom);
+  const change = useSetAtom(changeFacetsAtom);
   const clearFilters = useSetAtom(clearFiltersAtom);
   const showResults = useSetAtom(showResultsAtom);
   const languageId = useId();
   const yearHintId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const change = (changes: Partial<Facets>) => setFacets((old) => ({ ...old, ...changes }));
 
   /** Counts up so that the text fields start anew, also when their text was never passed on. */
   const [resets, setResets] = useState(0);

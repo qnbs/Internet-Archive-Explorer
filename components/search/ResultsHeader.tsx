@@ -7,6 +7,7 @@ import { ChoiceField } from '@/components/ui/ChoiceField';
 import { useLanguage } from '@/hooks/useLanguage';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
+import { searchSortAtom } from '@/store/settings';
 import type { SearchSort } from '@/types';
 import { ActiveFilters } from './ActiveFilters';
 import { SORT_OPTIONS } from './filterOptions';
@@ -19,6 +20,7 @@ export const ResultsHeader: React.FC = () => {
   const { t } = useLanguage();
   const query = useAtomValue(searchQueryAtom).trim();
   const [facets, setFacets] = useAtom(facetsAtom);
+  const usualSort = useAtomValue(searchSortAtom);
   const loadedAt = useAtomValue(lastCacheAgeAtom);
   const isStale = loadedAt !== null && Date.now() - loadedAt > FRESH_FOR_MS;
   const sortId = useId();
@@ -36,7 +38,7 @@ export const ResultsHeader: React.FC = () => {
           <ChoiceField
             compact
             id={sortId}
-            value={facets.sort ?? 'relevance'}
+            value={facets.sort ?? usualSort}
             onPick={(next) => setFacets((old) => ({ ...old, sort: next as SearchSort }))}
             options={SORT_OPTIONS.map((value) => ({
               value,

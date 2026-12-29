@@ -1,5 +1,5 @@
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { getDefaultStore, useAtom } from 'jotai';
+import { getDefaultStore, useAtom, useAtomValue } from 'jotai';
 import { useCallback } from 'react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -11,6 +11,7 @@ import {
 } from '@/services/searchCache';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
 import { facetsAtom, searchQueryAtom } from '@/store/search';
+import { resultsPerPageAtom, searchSortAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveSearchResponse } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { ALL_FINDS, buildArchiveQuery, buildArchiveSort } from '@/utils/queryBuilder';
@@ -21,12 +22,15 @@ const jotaiStore = getDefaultStore();
 export const useExplorerSearch = () => {
   const [searchQuery] = useAtom(searchQueryAtom);
   const [facets] = useAtom(facetsAtom);
+  const usualSort = useAtomValue(searchSortAtom);
+  const pageSize = useAtomValue(resultsPerPageAtom);
   const debouncedQuery = useDebounce(searchQuery, 400);
   const { t } = useLanguage();
   const queryClient = useQueryClient();
 
   const queryString = buildArchiveQuery({ text: debouncedQuery, facets });
-  const sorts = buildArchiveSort(facets.sort, debouncedQuery);
+  const sorts = buildArchiveSort(facets.sort ?? usualSort, debouncedQuery);
+  const queryKey = ['explorerSearch', queryString, sorts, pageSize];
 
   const {
     data,
@@ -38,30 +42,27 @@ export const useExplorerSearch = () => {
     refetch,
     isFetchNextPageError,
   } = useInfiniteQuery({
-    queryKey: ['explorerSearch', queryString, sorts],
+    queryKey,
     queryFn: async ({ pageParam, signal }) => {
       const finalQuery = queryString || ALL_FINDS;
       const page = pageParam as number;
-      const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts);
+      const cacheKey = buildSearchCacheKey('explorerSearch', finalQuery, page, sorts, pageSize);
 
       const cachedEntry = await getCachedSearchEntry(cacheKey);
       if (cachedEntry) {
         jotaiStore.set(lastCacheAgeAtom, cachedEntry.cachedAt);
         if (typeof navigator !== 'undefined' && navigator.onLine) {
-          searchArchive(finalQuery, page, sorts, undefined, undefined, { signal })
+          searchArchive(finalQuery, page, sorts, undefined, pageSize, { signal })
             .then((fresh) => {
               setCachedSearchResult(cacheKey, fresh);
-              queryClient.setQueryData<InfiniteData<ArchiveSearchResponse>>(
-                ['explorerSearch', queryString, sorts],
-                (old) => {
-                  if (!old) return old;
-                  const pageIndex = old.pageParams.indexOf(page);
-                  if (pageIndex === -1) return old;
-                  const newPages = [...old.pages];
-                  newPages[pageIndex] = fresh;
-                  return { ...old, pages: newPages };
-                },
-              );
+              queryClient.setQueryData<InfiniteData<ArchiveSearchResponse>>(queryKey, (old) => {
+                if (!old) return old;
+                const pageIndex = old.pageParams.indexOf(page);
+                if (pageIndex === -1) return old;
+                const newPages = [...old.pages];
+                newPages[pageIndex] = fresh;
+                return { ...old, pages: newPages };
+              });
             })
             .catch(() => undefined);
         }
@@ -72,7 +73,7 @@ export const useExplorerSearch = () => {
         throw new Error(t('common:offline.message'));
       }
 
-      const result = await searchArchive(finalQuery, page, sorts, undefined, undefined, {
+      const result = await searchArchive(finalQuery, page, sorts, undefined, pageSize, {
         signal,
       });
       await setCachedSearchResult(cacheKey, result);

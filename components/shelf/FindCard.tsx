@@ -12,16 +12,16 @@ import { SaveButton } from './SaveButton';
 
 /** All covers of a shelf are equally high; the width shows what kind of find it is. */
 export const WIDTHS: Readonly<Record<FindKind, string>> = {
-  film: 'w-[208px] md:w-[248px]',
-  web: 'w-[208px] md:w-[248px]',
-  game: 'w-[176px] md:w-[216px]',
-  audio: 'w-[148px] md:w-[178px]',
-  image: 'w-[148px] md:w-[178px]',
-  collection: 'w-[148px] md:w-[178px]',
-  book: 'w-[122px] md:w-[142px]',
+  film: 'w-[208px] md:w-[248px] compact:w-[156px] compact:md:w-[186px]',
+  web: 'w-[208px] md:w-[248px] compact:w-[156px] compact:md:w-[186px]',
+  game: 'w-[176px] md:w-[216px] compact:w-[132px] compact:md:w-[162px]',
+  audio: 'w-[148px] md:w-[178px] compact:w-[112px] compact:md:w-[134px]',
+  image: 'w-[148px] md:w-[178px] compact:w-[112px] compact:md:w-[134px]',
+  collection: 'w-[148px] md:w-[178px] compact:w-[112px] compact:md:w-[134px]',
+  book: 'w-[122px] md:w-[142px] compact:w-[96px] compact:md:w-[110px]',
 };
 
-export const COVER_HEIGHT = 'h-[148px] md:h-[178px]';
+export const COVER_HEIGHT = 'h-[148px] md:h-[178px] compact:h-[112px] compact:md:h-[134px]';
 
 interface FindCardProps {
   item: ArchiveItemSummary;
@@ -79,7 +79,10 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
         </span>
       </button>
       {isInGrid && (
-        <SaveButton item={item} className="absolute right-1 top-[151px] md:top-[181px]" />
+        <SaveButton
+          item={item}
+          className="absolute right-1 top-[151px] md:top-[181px] compact:top-[115px] compact:md:top-[137px]"
+        />
       )}
     </article>
   );

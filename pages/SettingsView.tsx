@@ -12,6 +12,7 @@ import {
   TrashIcon,
   UploadIcon,
 } from '@/components/Icons';
+import { SORT_OPTIONS } from '@/components/search/filterOptions';
 import { CacheManager } from '@/components/settings/CacheManager';
 import { GeminiModelSelector } from '@/components/settings/GeminiModelSelector';
 import { OpenRouterSettings } from '@/components/settings/OpenRouterSettings';
@@ -24,6 +25,7 @@ import { invalidateAiSession } from '@/services/ai/credentials';
 import { disconnect as disconnectOpenRouter } from '@/services/ai/openrouter/connection';
 import { discardOpenRouterAttempt } from '@/services/ai/openrouter/signIn';
 import { exportAllData, importData } from '@/services/dataService';
+import { defaultSettings } from '@/store/settings';
 import type {
   AccentColor,
   AppSettings,
@@ -79,7 +81,8 @@ const SettingRow = <K extends keyof AppSettings>({
   const { addToast } = useToast();
   const { t } = useLanguage();
 
-  const value = settings[settingKey];
+  // Settings stored before this one existed do not have it.
+  const value = settings[settingKey] ?? defaultSettings[settingKey];
   const handleChange = (newValue: AppSettings[K]) => {
     setSetting({ key: settingKey, value: newValue });
     addToast(t('settings:saved'), 'success', 2000);
@@ -400,18 +403,17 @@ const SearchSettingsPanel: React.FC = () => {
         )}
       />
       <SettingRow
-        settingKey="defaultSort"
-        label={t('settings:search.defaultSort')}
-        description={t('settings:search.defaultSortDesc')}
+        settingKey="searchSort"
+        label={t('settings:search.searchSort')}
+        description={t('settings:search.searchSortDesc')}
         renderControl={(value, onChange, ariaProps) => (
           <Select
             value={value}
             onChange={onChange}
-            options={[
-              { value: 'downloads', label: t('uploaderDetail:sortCriteria.downloads') },
-              { value: 'week', label: t('uploaderDetail:sortCriteria.week') },
-              { value: 'publicdate', label: t('uploaderDetail:sortCriteria.publicdate') },
-            ]}
+            options={SORT_OPTIONS.map((sort) => ({
+              value: sort,
+              label: t(`searchPopover:sorts.${sort}`),
+            }))}
             ariaProps={ariaProps}
           />
         )}
@@ -510,9 +512,9 @@ const ContentSettingsPanel: React.FC = () => {
         )}
       />
       <SettingRow
-        settingKey="openLinksInNewTab"
-        label={t('settings:content.openLinksInNewTab')}
-        description={t('settings:content.openLinksInNewTabDesc')}
+        settingKey="openLinksInSameTab"
+        label={t('settings:content.openLinksInSameTab')}
+        description={t('settings:content.openLinksInSameTabDesc')}
         renderControl={(value, onChange, ariaProps) => (
           <Toggle value={value} onChange={onChange} ariaProps={ariaProps} />
         )}

@@ -2,9 +2,12 @@ import { atom } from 'jotai';
 import type { Facets, MediaType } from '@/types';
 import { activeViewAtom } from './app';
 import { safeAtomWithStorage } from './safeStorage';
+import { rememberFiltersAtom } from './settings';
 
 export const STORAGE_KEYS = {
   searchHistory: 'app-search-history',
+  lastFilters: 'search-last-filters',
+  uploadsOrder: 'uploads-order',
 };
 
 // --- View-Specific Search State Atoms ---
@@ -40,11 +43,51 @@ export const hasActiveSearchAtom = atom(
   (get) => get(searchQueryAtom).trim() !== '' || get(activeFilterCountAtom) > 0,
 );
 
+interface LastFilters {
+  mediaType: MediaType[];
+  yearStart?: number;
+  yearEnd?: number;
+}
+
+const lastFiltersAtom = safeAtomWithStorage<LastFilters | null>(STORAGE_KEYS.lastFilters, null);
+
+/** Somebody picks or removes filters. Kinds and years are kept for later if they asked for it. */
+export const changeFacetsAtom = atom(null, (get, set, changes: Partial<Facets>) => {
+  const facets = { ...get(facetsAtom), ...changes };
+  set(facetsAtom, facets);
+  if (!get(rememberFiltersAtom)) return;
+  const { mediaType, yearStart, yearEnd } = facets;
+  set(lastFiltersAtom, { mediaType: [...mediaType], yearStart, yearEnd });
+});
+
+/** The words of the search field. The first ones of a new search bring the kept filters back. */
+export const typeSearchAtom = atom(
+  (get) => get(searchQueryAtom),
+  (get, set, words: string) => {
+    const isNew = !get(hasActiveSearchAtom) && words.trim() !== '';
+    const last = get(rememberFiltersAtom) ? get(lastFiltersAtom) : null;
+    set(searchQueryAtom, words);
+    if (!isNew || !last) return;
+    set(facetsAtom, (old) => ({ ...old, ...last, mediaType: new Set(last.mediaType) }));
+  },
+);
+
+/** The order of the uploads in a profile, kept if somebody asked for it. */
+export const uploadsOrderAtom = safeAtomWithStorage<{ sort: string; direction: 'asc' | 'desc' }>(
+  STORAGE_KEYS.uploadsOrder,
+  { sort: 'downloads', direction: 'desc' },
+);
+
 /** All finds were asked for, without words or filters. */
 export const isBrowsingAllAtom = atom(false);
 
 export const clearFiltersAtom = atom(null, (_get, set) => {
-  set(facetsAtom, ({ sort }) => ({ ...defaultFacets, sort }));
+  set(changeFacetsAtom, {
+    ...defaultFacets,
+    yearStart: undefined,
+    yearEnd: undefined,
+    collection: undefined,
+  });
 });
 
 /** Goes to the finds from any view. */

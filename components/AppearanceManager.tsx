@@ -1,11 +1,13 @@
 import { useAtomValue } from 'jotai';
 import React, { useEffect, useRef } from 'react';
+import { useLinkTarget } from '@/hooks/useLinkTarget';
 import { ACCENT_COLORS, ACCENT_SHADES, toChannels } from '@/utils/accentColors';
 import {
   accentColorAtom,
   disableAnimationsAtom,
   fontSizeAtom,
   highContrastModeAtom,
+  layoutDensityAtom,
   resolvedThemeAtom,
   scrollbarColorAtom,
   underlineLinksAtom,
@@ -18,10 +20,12 @@ export const AppearanceManager: React.FC = () => {
   const highContrastMode = useAtomValue(highContrastModeAtom);
   const underlineLinks = useAtomValue(underlineLinksAtom);
   const fontSize = useAtomValue(fontSizeAtom);
+  const layoutDensity = useAtomValue(layoutDensityAtom);
   const accentColor = useAtomValue(accentColorAtom);
   const scrollbarThumbColor = useAtomValue(scrollbarColorAtom);
 
   const previousThemeRef = useRef(resolvedTheme);
+  useLinkTarget();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -42,11 +46,12 @@ export const AppearanceManager: React.FC = () => {
     root.style.setProperty('--scrollbar-thumb-color', scrollbarThumbColor);
 
     root.classList.toggle('no-animations', disableAnimations);
-    document.body.classList.toggle('high-contrast', highContrastMode);
+    root.classList.toggle('high-contrast', highContrastMode);
+    root.classList.toggle('compact', layoutDensity === 'compact');
     document.body.classList.toggle('underline-links', underlineLinks);
 
-    const fontSizeMap = { sm: '14px', base: '16px', lg: '18px' };
-    document.body.style.fontSize = fontSizeMap[fontSize];
+    root.classList.toggle('text-small', fontSize === 'sm');
+    root.classList.toggle('text-large', fontSize === 'lg');
 
     return () => clearTimeout(transitionTimeout);
   }, [
@@ -55,6 +60,7 @@ export const AppearanceManager: React.FC = () => {
     highContrastMode,
     underlineLinks,
     fontSize,
+    layoutDensity,
     accentColor,
     scrollbarThumbColor,
   ]);
