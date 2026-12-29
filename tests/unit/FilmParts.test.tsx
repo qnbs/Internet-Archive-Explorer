@@ -73,14 +73,16 @@ describe('FilmParts', () => {
     expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.getByText('tab: parts')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /^2 Part b/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 2 Part b/ }));
     expect(partOf(video)).toBe('2');
-    expect(screen.getByRole('button', { name: /^2 Part b.*partPlaying/ })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^common:pause: 2 Part b.*partPlaying/ }),
+    ).toBeTruthy();
 
     fireEvent.ended(video);
     expect(partOf(video)).toBe('2');
     expect(screen.getByText('partEnded')).toBeTruthy();
-    expect(screen.getByRole('button', { name: /^2 Part b.*partSeen/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^common:play: 2 Part b.*partSeen/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'nextPart 3 Part a' }));
     expect(partOf(video)).toBe('3');
     expect(screen.queryByText('partEnded')).toBeNull();
@@ -92,10 +94,12 @@ describe('FilmParts', () => {
   it('goes on by itself only if the settings say so', async () => {
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
     const video = await openSeries(3);
-    fireEvent.click(screen.getByRole('button', { name: /^1 Part a/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
     fireEvent.ended(video);
     expect(partOf(video)).toBe('2');
-    expect(screen.getByRole('button', { name: /^2 Part b.*partPlaying/ })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /^common:pause: 2 Part b.*partPlaying/ }),
+    ).toBeTruthy();
   });
 
   it('shows twenty parts at first, and always the one that is on', async () => {
@@ -103,7 +107,7 @@ describe('FilmParts', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(20);
     fireEvent.click(screen.getByRole('button', { name: 'allParts 39' }));
     expect(screen.getAllByRole('listitem')).toHaveLength(39);
-    fireEvent.click(screen.getByRole('button', { name: /^30 Part/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 30 Part/ }));
     expect(partOf(video)).toBe('30');
     fireEvent.click(screen.getByRole('button', { name: 'fewerParts' }));
     expect(screen.getAllByRole('listitem')).toHaveLength(30);

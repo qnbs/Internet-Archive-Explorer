@@ -30,6 +30,7 @@ const PartFacts: React.FC<{ part: FilmPart; isRunning: boolean; isSeen: boolean 
 };
 
 const PartRow: React.FC<{ part: FilmPart }> = ({ part }) => {
+  const { t } = useLanguage();
   const { film, isPlaying, handlePlayPause } = useItemDetailContext();
   const isCurrent = part.url === film.part?.url;
   const isRunning = isCurrent && isPlaying;
@@ -50,6 +51,7 @@ const PartRow: React.FC<{ part: FilmPart }> = ({ part }) => {
           <Icon name="play" className="h-5 w-5 shrink-0 text-link" />
         )}
         <span className="min-w-0 flex-1">
+          <span className="sr-only">{t(isRunning ? 'common:pause' : 'common:play')}: </span>
           <span className="block font-semibold [overflow-wrap:anywhere]">{part.title}</span>
           <PartFacts part={part} isRunning={isRunning} isSeen={isSeen} />
         </span>
