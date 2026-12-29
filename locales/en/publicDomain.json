@@ -1,0 +1,47 @@
+{
+  "title": "Free at last",
+  "note": "On 1 January 2027 the protection of many works ended. These are free in the United States and in Germany, each one checked by hand.",
+  "freeInUs": "Free in the US: published in {{year}}",
+  "freeInGermany": "Free in Germany: {{name}} died in {{year}}",
+  "noAdvice": "This is no legal advice. Other countries have other terms.",
+  "sourceUs": "Rules of the US (Duke University)",
+  "sourceGermany": "German law (§ 64 UrhG, in German)",
+  "why": {
+    "gripsholm": "A summer in Sweden: cheerful, in love and suddenly serious. In German. Free in the US only since 2027.",
+    "waves": "Six voices tell their lives, from childhood to old age. Free in the US only since 2027. The scan is a reprint of 1960.",
+    "gunten": "A young man from a good family trains to be a servant and keeps a diary about it. In German.",
+    "peacock": "Verses for children, some funny, some mysterious. Read by Bruce Kachuk for LibriVox.",
+    "trommeln": "A soldier believed dead comes home while his fiancée is getting engaged to another man. In German, second edition.",
+    "trent": "A detective story in which the detective may be wrong and fall in love.",
+    "gehirne": "Five novellas about the young doctor Rönne, who loses his hold on reality. In German, first edition of 1916.",
+    "zuleika": "A conjurer turns the heads of all Oxford. A wicked satire on student life.",
+    "prosa": "Short prose by the master of the small form. In German, printed in 1917."
+  },
+  "notHere": {
+    "title": "What is missing here, and why",
+    "m": {
+      "title": "“M”, film of 1931",
+      "reason": "Free in the US. Not in Germany, because its director Fritz Lang only died in 1976."
+    },
+    "cityLights": {
+      "title": "“City Lights”, film of 1931",
+      "reason": "Free in the US. Not in Germany, because Charlie Chaplin only died in 1977."
+    },
+    "tabu": {
+      "title": "“Tabu”, film of 1931",
+      "reason": "The film itself is free. But the only copy we found in the archive was taken from a new Blu-ray."
+    },
+    "pooh": {
+      "title": "“Winnie-the-Pooh”, book of 1926",
+      "reason": "The text by A. A. Milne is free. But the recordings in the archive show pictures after E. H. Shepard, who only died in 1976."
+    },
+    "baal": {
+      "title": "“Baal”, play of 1922",
+      "reason": "The play by Bertolt Brecht is free. We could not settle whether the drawing on its cover is free too."
+    },
+    "recordings": {
+      "title": "Records of 1926",
+      "reason": "Free in the US. We could not settle whether the musicians still have rights in Germany."
+    }
+  }
+}

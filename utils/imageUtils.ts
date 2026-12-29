@@ -145,6 +145,13 @@ export const getArchiveThumbnailUrl = (identifier: string): string =>
   `https://archive.org/download/${encodeURIComponent(identifier)}/__ia_thumb.jpg`;
 
 /**
+ * For some finds without a picture the archive sends its temple, as if it were one. It is always
+ * 320 by 220 pixels, while a real thumbnail is at most 180 wide.
+ */
+export const isArchiveTemple = ({ naturalWidth, naturalHeight }: HTMLImageElement): boolean =>
+  naturalWidth === 320 && naturalHeight === 220;
+
+/**
  * Fetches an image directly from the browser (without any server-side proxy) and converts it
  * to a base64 payload suitable for multimodal AI requests.
  *

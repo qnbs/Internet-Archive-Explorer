@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add the shelf “Free at last” for Public Domain Day: nine works that are free in the United States and in Germany, each checked by hand, with the reason for both countries, and a list of what is missing and why. It stands on the start page through January 2027 and then in Books (#184).
 - Add the Books lending discovery filter (`collection:inlibrary`), validated single Open Library edition links (`OL…M`), safe provider handoff panels (`BookLendingPanel`, `BooksLendingLinks`), restricted file/OCR/AI guards, explicit public metadata refresh, abortable Scriptorium document switching, and updated DE/EN LCP borrowing help (#143).
 - Add scoped Books discovery filters (title/author search, language, publication year range, sort, and clear reset) and an explicit “Add to Scriptorium” handoff with factual file availability preview and duplicate protection (#128).
 - Add a dedicated **Books** discovery view (`?view=books`) with a daily book pick, curated book shelves, synchronized navigation/command-palette/backup registries, and a localized `BookReaderModal` with a direct link to the original on archive.org while keeping Scriptorium independent (#128).
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Draw a sleeve instead of the temple that the archive sends for some finds without a picture (#184).
 - Open books that only have text, such as the ones of Project Gutenberg, as readable text with a search. The reader of the archive stayed empty for them. Pictures that lie next to the text have a button of their own (#184).
 - Read older text files that are not UTF-8 with all their umlauts, in the book reader and in the Scriptorium (#184).
 - Harden the persistent Audio Player and media file selection: preserve nested subfolder paths in audio/video URLs, queue ordered multi-track albums, isolate stale async requests and `AbortError` track switches, make the timeline slider and touch playlist controls accessible across light, dark, and sepia themes, and align the player bar with the sidebar and mobile bottom bar (#118).

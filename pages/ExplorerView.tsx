@@ -7,6 +7,7 @@ import { PopularFinds } from '@/components/home/PopularFinds';
 import { OnThisDay } from '@/components/OnThisDay';
 import { ResultsGrid } from '@/components/ResultsGrid';
 import { ResultsHeader } from '@/components/search/ResultsHeader';
+import { PublicDomainDay } from '@/components/shelf/PublicDomainDay';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -25,6 +26,7 @@ const HomeHub: React.FC = () => {
   return (
     <div className="space-y-6 md:space-y-10">
       <HomeWall />
+      <PublicDomainDay place="start" />
       <PopularFinds />
       <DailyTrail />
       <OnThisDay />

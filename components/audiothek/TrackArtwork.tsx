@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import type { PlayableTrack } from '@/types';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
+import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
 
 export const formatTrackCreator = (creator: PlayableTrack['creator']): string =>
   Array.isArray(creator) ? creator.join(', ') : (creator ?? '');
@@ -45,6 +45,7 @@ export const TrackArtwork: React.FC<TrackArtworkProps> = ({ identifier, size = '
       alt=""
       loading="lazy"
       className={`${boxClass} flex-shrink-0 rounded-md border border-line bg-page object-cover`}
+      onLoad={({ currentTarget }) => isArchiveTemple(currentTarget) && setStage('missing')}
       onError={() => setStage((prev) => (prev === 'primary' ? 'fallback' : 'missing'))}
     />
   );

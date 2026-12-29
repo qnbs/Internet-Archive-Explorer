@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BooksFilterBar } from '@/components/books/BooksFilterBar';
 import { DailyFind } from '@/components/hub/DailyFind';
 import { ResultsGrid } from '@/components/ResultsGrid';
+import { PublicDomainDay } from '@/components/shelf/PublicDomainDay';
 import { Shelf } from '@/components/shelf/Shelf';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useBooksSearch } from '@/hooks/useBooksSearch';
@@ -56,6 +57,7 @@ const BooksView: React.FC = () => {
               onAction={openItem}
               shape="tall"
             />
+            <PublicDomainDay place="books" />
             {BOOK_SHELVES.map((source) => (
               <Shelf
                 key={source.key}
