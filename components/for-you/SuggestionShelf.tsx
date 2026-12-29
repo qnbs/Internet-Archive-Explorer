@@ -9,6 +9,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { libraryItemIdentifiersAtom } from '@/store/favorites';
 import { type Interest, mediaTypesOf, queryOf, searchFor } from '@/utils/interests';
+import { fitToSuggest, LOOKED_AFTER, preferTrusted } from '@/utils/trust';
 
 const ROW_LENGTH = 15;
 /** Some of them are in the library already and fall out. */
@@ -31,8 +32,13 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
   const { title, reason } = useTexts(interest);
   const searchAndGo = useSearchAndGo();
   const saved = useAtomValue(libraryItemIdentifiersAtom);
-  const { items, isLoading, error, refetch } = useArchivalItems(queryOf(interest), ASK_FOR);
-  const fresh = items.filter(({ identifier }) => !saved.has(identifier)).slice(0, ROW_LENGTH);
+  const { items, isLoading, error, refetch } = useArchivalItems(
+    `${queryOf(interest)} AND ${LOOKED_AFTER}`,
+    ASK_FOR,
+  );
+  const found = fitToSuggest(items);
+  const unsaved = found.filter(({ identifier }) => !saved.has(identifier));
+  const fresh = preferTrusted(unsaved).slice(0, ROW_LENGTH);
 
   const showAll = () => searchAndGo(searchFor(interest), { mediaType: mediaTypesOf(interest) });
 
@@ -44,13 +50,11 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
           <LabelHeading>{title}</LabelHeading>
         </div>
         <p className="py-4 text-soft">
-          {t(items.length > 0 ? 'forYou:nothingNew' : 'forYou:nothingFound')}
+          {t(found.length > 0 ? 'forYou:nothingNew' : 'forYou:nothingFound')}
         </p>
-        {items.length > 0 && (
-          <button type="button" onClick={showAll} className={SECONDARY_ACTION}>
-            {t('common:shelf.showAll')}
-          </button>
-        )}
+        <button type="button" onClick={showAll} className={SECONDARY_ACTION}>
+          {t('common:shelf.showAll')}
+        </button>
       </section>
     );
   }

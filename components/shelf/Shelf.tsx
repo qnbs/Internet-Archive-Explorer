@@ -7,6 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import type { ArchiveItemSummary, MediaType } from '@/types';
 import type { ShelfSource } from '@/utils/shelves';
+import { fitForShelf, fitToSuggest } from '@/utils/trust';
 
 interface ShelfProps {
   title: string;
@@ -25,15 +26,16 @@ const LoadedShelf: React.FC<ShelfProps> = ({ title, source, mediaType, note, ren
     15,
     source.sorts,
   );
+  const { collection, language: shelfLanguage, isTrustedOnly } = source;
+  const finds = isTrustedOnly ? fitToSuggest(items) : fitForShelf(items);
   // The archive renames and empties collections. A shelf without finds helps nobody.
-  if (numFound === 0) return null;
+  if (numFound === 0 || (items.length > 0 && finds.length === 0)) return null;
 
-  const { collection, language: shelfLanguage } = source;
   return (
     <ContentCarousel
       title={title}
       note={note}
-      items={items}
+      items={finds}
       isLoading={isLoading}
       error={error}
       onRetry={() => void refetch()}
