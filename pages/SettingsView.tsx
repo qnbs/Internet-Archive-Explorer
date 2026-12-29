@@ -32,6 +32,7 @@ import type {
   View,
 } from '@/types';
 import { ACCENT_COLORS } from '@/utils/accentColors';
+import { reloadPage } from '@/utils/leavePage';
 import { logger } from '@/utils/logger';
 import { resetAppOfflineCache } from '@/utils/pwaReset';
 import {
@@ -659,7 +660,7 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
         } catch (err) {
           logger.error('[ResetApp]', err);
         } finally {
-          window.location.reload();
+          reloadPage();
         }
       },
     });
@@ -700,7 +701,7 @@ const DataSettingsPanel: React.FC<{ showConfirmation: (options: ConfirmationOpti
             try {
               importData(jsonString);
               addToast(t('settings:data.importSuccess'), 'success');
-              setTimeout(() => window.location.reload(), 1500);
+              setTimeout(reloadPage, 1500);
             } catch (importError) {
               addToast(
                 importError instanceof Error ? importError.message : t('settings:data.importError'),

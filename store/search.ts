@@ -12,6 +12,7 @@ export const searchQueryAtom = atom('');
 export const profileSearchQueryAtom = atom('');
 /** Filters contributors on Uploader Hub (header bar + sidebar stay in sync). */
 export const uploaderHubSearchQueryAtom = atom('');
+/** A search was sent off. The next one gets its own step in the history. */
 export const searchNavigationPendingAtom = atom(false);
 
 // --- Facets for Explorer Search ---
@@ -49,9 +50,8 @@ export const clearFiltersAtom = atom(null, (_get, set) => {
 /** Goes to the finds from any view. */
 export const showResultsAtom = atom(null, (get, set) => {
   set(isBrowsingAllAtom, true);
-  if (get(activeViewAtom) === 'explore') return;
   set(searchNavigationPendingAtom, true);
-  set(activeViewAtom, 'explore');
+  if (get(activeViewAtom) !== 'explore') set(activeViewAtom, 'explore');
 });
 
 /** Back to the start page. */

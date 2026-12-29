@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getDefaultStore } from 'jotai';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './index.css';
@@ -10,6 +9,7 @@ import { completeOpenRouterSignIn } from '@/services/ai/openrouter/completeSignI
 import { takeOpenRouterReturn } from '@/services/ai/openrouter/signIn';
 import { ArchiveServiceError } from '@/services/archiveService';
 import { cleanupExpiredSearchResults } from '@/services/searchCache';
+import { startAppHistory } from '@/store/appHistory';
 import { languageAtom, loadTranslations } from '@/store/i18n';
 import { hydratePersistStorage } from '@/store/persistStorage';
 import { logger } from '@/utils/logger';
@@ -51,21 +51,6 @@ queryClient.setQueryDefaults(['uploaderUploads'], iaQueryDefaults);
 queryClient.setQueryDefaults(['uploaderStats'], iaQueryDefaults);
 
 let openRouterReturn = takeOpenRouterReturn();
-const router = createBrowserRouter(
-  [
-    {
-      path: '/',
-      element: (
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      ),
-    },
-  ],
-  {
-    basename: import.meta.env.BASE_URL,
-  },
-);
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -88,10 +73,13 @@ async function bootstrap(): Promise<void> {
   const pendingSignIn = openRouterReturn;
   openRouterReturn = undefined;
   if (pendingSignIn) void completeOpenRouterSignIn(pendingSignIn, queryClient);
+  startAppHistory(getDefaultStore());
   root.render(
     <React.StrictMode>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </QueryClientProvider>
     </React.StrictMode>,
   );

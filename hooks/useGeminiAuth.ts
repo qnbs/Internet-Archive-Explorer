@@ -7,6 +7,7 @@ import {
   setStoredOAuthToken,
 } from '@/services/geminiAuthStorage';
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
+import { leavePage } from '@/utils/leavePage';
 import { getOAuthRedirectUri, stripOAuthParamsFromSearch } from '@/utils/oauthUrl';
 
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -172,7 +173,7 @@ export const useGeminiAuth = () => {
     } finally {
       const cleanedSearch = stripOAuthParamsFromSearch(window.location.search);
       window.history.replaceState(
-        {},
+        window.history.state,
         document.title,
         `${window.location.pathname}${cleanedSearch}${window.location.hash}`,
       );
@@ -207,7 +208,7 @@ export const useGeminiAuth = () => {
     authUrl.searchParams.set('access_type', 'online');
     authUrl.searchParams.set('prompt', 'consent');
 
-    window.location.assign(authUrl.toString());
+    leavePage(() => window.location.assign(authUrl.toString()));
   }, [clientId, t]);
 
   const logout = useCallback(async () => {

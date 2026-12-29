@@ -2,7 +2,7 @@ import type React from 'react';
 import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
+import { IsKnownToHistory, useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { CloseIcon } from '../Icons';
 
 /**
@@ -173,7 +173,8 @@ export const Modal: React.FC<ModalProps> = ({
           </button>
         </header>
         <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>
-          {children}
+          {/* A dialog that opens from inside this one is a step of its own again. */}
+          <IsKnownToHistory value={false}>{children}</IsKnownToHistory>
         </div>
         {footer && (
           <footer
