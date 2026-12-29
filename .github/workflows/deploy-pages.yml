@@ -185,12 +185,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for _ in {1..24}; do
+          for attempt in {0..24}; do
+            if [[ "$attempt" -gt 0 ]]; then
+              sleep 5
+            fi
             count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.total_count' || echo 0)
             if [[ "$count" -gt 0 ]]; then
               exit 0
             fi
-            sleep 5
           done
           echo "::error::The Pages artifact did not become visible within two minutes. Run this job again."
           exit 1
