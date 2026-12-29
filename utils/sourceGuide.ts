@@ -235,9 +235,9 @@ export const distinctContributions = (items: readonly ArchiveItemSummary[]) => {
   const seen = new Set<string>();
   const ids = new Set<string>();
   return items.filter(({ identifier, uploader }) => {
-    if (!uploader?.trim()) return false;
-    if (seen.has(uploader) || ids.has(identifier)) return false;
-    seen.add(uploader);
+    const name = uploader?.trim().toLowerCase();
+    if (!name || seen.has(name) || ids.has(identifier)) return false;
+    seen.add(name);
     ids.add(identifier);
     return true;
   });

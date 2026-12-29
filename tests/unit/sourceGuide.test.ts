@@ -61,6 +61,11 @@ describe('contributor discovery', () => {
     expect(distinctContributions(rows)).toEqual([first, second]);
   });
 
+  it('counts a contributor once, whatever the spaces and capitals around the name', () => {
+    const rows = [example('a', 'Kay@example.com'), example('b', ' kay@example.com ')];
+    expect(distinctContributions(rows)).toEqual([rows[0]]);
+  });
+
   it('scopes an explicitly selected account to the uploader field', () => {
     const profile = {
       type: 'uploader' as const,
