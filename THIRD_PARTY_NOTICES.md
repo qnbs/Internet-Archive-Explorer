@@ -21,10 +21,6 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `@babel/parser` | `7.29.7` | MIT | https://github.com/babel/babel | License text included |
 | `@babel/template` | `7.28.6` | MIT | https://github.com/babel/babel | License text included |
 | `@babel/types` | `7.29.7` | MIT | https://github.com/babel/babel | License text included |
-| `@dnd-kit/accessibility` | `3.1.1` | MIT | https://github.com/clauderic/dnd-kit | License text included |
-| `@dnd-kit/core` | `6.3.1` | MIT | https://github.com/clauderic/dnd-kit | License text included |
-| `@dnd-kit/sortable` | `10.0.0` | MIT | https://github.com/clauderic/dnd-kit | License text included |
-| `@dnd-kit/utilities` | `3.2.2` | MIT | https://github.com/clauderic/dnd-kit | License text included |
 | `@radix-ui/primitive` | `1.1.3` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-compose-refs` | `1.1.2` | MIT | https://github.com/radix-ui/primitives | License text included |
 | `@radix-ui/react-context` | `1.1.2` | MIT | https://github.com/radix-ui/primitives | License text included |
@@ -71,7 +67,7 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `uuid` | `14.0.2` | MIT | https://github.com/uuidjs/uuid | License text included |
 | `zod` | `4.6.7` | MIT | https://github.com/colinhacks/zod | License text included |
 
-The inventory contains 55 resolved production package records and 22 distinct included license/notice text blocks.
+The inventory contains 51 resolved production package records and 21 distinct included license/notice text blocks.
 
 ## Included license and notice texts
 
@@ -132,36 +128,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-```
-
-### `@dnd-kit/accessibility@3.1.1`, `@dnd-kit/core@6.3.1`, `@dnd-kit/sortable@10.0.0`, `@dnd-kit/utilities@3.2.2`
-
-Source file(s): `LICENSE`.
-Package source/homepage: <https://github.com/clauderic/dnd-kit>.
-Included-text SHA-256: `6fdf84a73d062925aa339ef281196dfee3bd73aa825739c7fdc349b360f46993`.
-
-```text
-MIT License
-
-Copyright (c) 2021, Claudéric Demers
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```
 
 ### `@radix-ui/primitive@1.1.3`, `@radix-ui/react-compose-refs@1.1.2`, `@radix-ui/react-context@1.1.2`, `@radix-ui/react-dialog@1.1.15`, `@radix-ui/react-dismissable-layer@1.1.11`, `@radix-ui/react-focus-guards@1.1.3`, `@radix-ui/react-focus-scope@1.1.7`, `@radix-ui/react-id@1.1.1`, `@radix-ui/react-portal@1.1.9`, `@radix-ui/react-presence@1.1.5`, `@radix-ui/react-primitive@2.1.3`, `@radix-ui/react-primitive@2.1.4`, `@radix-ui/react-slot@1.2.3`, `@radix-ui/react-slot@1.2.4`, `@radix-ui/react-use-callback-ref@1.1.1`, `@radix-ui/react-use-controllable-state@1.2.2`, `@radix-ui/react-use-effect-event@0.0.2`, `@radix-ui/react-use-escape-keydown@1.1.1`, `@radix-ui/react-use-layout-effect@1.1.1`

@@ -84,14 +84,6 @@ export default defineConfig(({ mode }) => {
               return 'ui-kit';
             }
 
-            if (
-              id.includes('/@dnd-kit/core/') ||
-              id.includes('/@dnd-kit/sortable/') ||
-              id.includes('/@dnd-kit/utilities/')
-            ) {
-              return 'dnd-kit';
-            }
-
             if (id.includes('/jotai/')) {
               return 'state-core';
             }
