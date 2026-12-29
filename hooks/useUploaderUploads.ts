@@ -1,11 +1,10 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useEffect, useState } from 'react';
-import { searchArchive } from '@/services/archiveService';
+import { loadProfileUploads } from '@/services/profileUploads';
 import { profileSearchQueryAtom, uploadsOrderAtom } from '@/store/search';
 import { rememberSortAtom, resultsPerPageAtom } from '@/store/settings';
-import type { Facets, MediaType, Profile } from '@/types';
+import type { MediaType, Profile } from '@/types';
 import { getProfileApiQuery } from '@/utils/profileUtils';
-import { buildArchiveQuery } from '@/utils/queryBuilder';
 import { useDebounce } from './useDebounce';
 import { usePagedList } from './usePagedList';
 
@@ -30,18 +29,23 @@ export const useUploaderUploads = (
 
   const toggleSortDirection = () => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
 
-  const baseQuery = getProfileApiQuery(profile);
-  const facets: Partial<Facets> = {
-    language,
-    mediaType: mediaTypeFilter === 'all' ? new Set() : new Set([mediaTypeFilter]),
-  };
-  const queryString = buildArchiveQuery({ base: baseQuery, text: debouncedSearchQuery, facets });
+  const mediaType = mediaTypeFilter === 'all' ? undefined : mediaTypeFilter;
+  const text = debouncedSearchQuery;
   const sortParam = `${sortDirection === 'desc' ? '-' : ''}${sort}`;
 
   const list = usePagedList({
-    queryKey: ['uploaderUploads', queryString, sortParam, resultsPerPage],
+    queryKey: [
+      'uploaderUploads',
+      getProfileApiQuery(profile),
+      { mediaType, language, text, sortParam, resultsPerPage },
+    ],
     pageSize: resultsPerPage,
-    loadPage: (page) => searchArchive(queryString, page, [sortParam], undefined, resultsPerPage),
+    loadPage: (page, signal) =>
+      loadProfileUploads(
+        profile,
+        { page, limit: resultsPerPage, sort: sortParam, mediaType, language, text },
+        { signal },
+      ),
   });
 
   return { ...list, sort, setSort, sortDirection, toggleSortDirection };

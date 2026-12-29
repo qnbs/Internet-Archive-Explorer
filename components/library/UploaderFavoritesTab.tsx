@@ -8,6 +8,7 @@ import { useNavigation } from '@/hooks/useNavigation';
 import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { uploaderFavoritesAtom } from '@/store/favorites';
 import type { Profile } from '@/types';
+import { nameFromIdentifier } from '@/utils/profileUtils';
 import { UploaderProfileCard } from '../UploaderProfileCard';
 
 export const UploaderFavoritesTab: React.FC = () => {
@@ -23,7 +24,7 @@ export const UploaderFavoritesTab: React.FC = () => {
       .map((id) => {
         const curatedUploader = UPLOADER_DATA.find((u) => u.searchUploader === id);
         const profile: Profile = {
-          name: curatedUploader?.username || (id.includes('@') ? id.split('@')[0] : id),
+          name: curatedUploader?.username || nameFromIdentifier(id),
           searchIdentifier: id,
           type: 'uploader',
           curatedData: curatedUploader,

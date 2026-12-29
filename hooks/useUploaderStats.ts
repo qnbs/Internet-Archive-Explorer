@@ -1,10 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemCount } from '@/services/archiveService';
+import { countAccountUploads } from '@/services/profileUploads';
 import type { Profile, UploaderStats } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { getAccount, getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
+import {
+  accountOf,
+  getAccount,
+  getProfileApiQuery,
+  getVerifiedScreenname,
+  reviewerOf,
+} from '@/utils/profileUtils';
 import { promiseAllWithConcurrency } from '@/utils/requestQueue';
 
 const STAT_MEDIA_TYPES: (keyof Pick<
@@ -21,7 +28,6 @@ const buildUploaderStatTasks = (
 ): Array<() => Promise<number>> => {
   const screenname = getVerifiedScreenname(profile);
   const isScanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
-  const escapedSearchId = escapeArchiveQueryLiteral(profile.searchIdentifier);
   const escapedAccount = escapeArchiveQueryLiteral(getAccount(profile));
   const escapedScreenname = screenname ? escapeArchiveQueryLiteral(screenname) : '';
 
@@ -36,8 +42,29 @@ const buildUploaderStatTasks = (
       !isScanner && Boolean(escapedScreenname),
       `collection:("fav-${escapedScreenname}")`,
     ),
-    countOrZero(!isScanner, `reviewer:("${escapedSearchId}")`),
+    countOrZero(!isScanner, `reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`),
   ];
+};
+
+/** The account service counts all media types in one answer. */
+const countAccount = async (profile: Profile, account: string): Promise<UploaderStats> => {
+  const [{ total, counts }, favorites, reviews] = await Promise.all([
+    countAccountUploads(account),
+    getItemCount(`collection:("fav-${escapeArchiveQueryLiteral(account.slice(1))}")`),
+    getItemCount(`reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`),
+  ]);
+  const count = (...types: string[]) => types.reduce((sum, type) => sum + (counts[type] ?? 0), 0);
+  return {
+    total,
+    movies: count('movies'),
+    audio: count('audio', 'etree'),
+    texts: count('texts'),
+    image: count('image'),
+    software: count('software'),
+    collections: count('collection'),
+    favorites,
+    reviews,
+  };
 };
 
 export const useUploaderStats = (profile: Profile) => {
@@ -50,6 +77,8 @@ export const useUploaderStats = (profile: Profile) => {
   } = useQuery<UploaderStats, Error>({
     queryKey: ['uploaderStats', profile.type, getProfileApiQuery(profile)],
     queryFn: async () => {
+      const account = accountOf(profile);
+      if (account) return countAccount(profile, account);
       const tasks = buildUploaderStatTasks(profile, getProfileApiQuery(profile));
       const [total, movies, audio, texts, image, software, collections, favorites, reviews] =
         await promiseAllWithConcurrency(tasks, 3);

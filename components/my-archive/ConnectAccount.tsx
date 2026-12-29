@@ -1,131 +1,46 @@
 import type React from 'react';
 import { useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { Icon } from '@/components/icons/Icon';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { LoadFailed } from '@/components/ui/LoadFailed';
+import { useAccount } from '@/hooks/useAccount';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
-import { UPLOADER_DATA } from '@/pages/uploaderData';
-import type { ArchiveItemSummary, Profile } from '@/types';
+import type { AccountUploads, ArchiveItemSummary, Profile } from '@/types';
+import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { takeLostFocus } from '@/utils/focus';
-import { buildMyArchiveVerificationQuery } from '@/utils/profileUtils';
+import { readAccountName, readName } from '@/utils/profileUtils';
+import { AccountForm } from './AccountForm';
 
-/** The account decides. Only without one the name has to do, because names are not unique. */
-const profileOf = (name: string, account: string): Profile => {
-  const isSame = (first: string | undefined, second: string) =>
-    first?.toLowerCase() === second.toLowerCase();
-  const curatedData =
-    UPLOADER_DATA.find(({ searchUploader }) => isSame(searchUploader, account)) ??
-    (isSame(account, name)
-      ? UPLOADER_DATA.find(
-          (known) => isSame(known.username, name) || isSame(known.screenname, name),
-        )
-      : undefined);
-  return {
-    name: curatedData?.username ?? name,
-    searchIdentifier: account,
-    type: 'uploader',
-    curatedData,
-  };
-};
-
-interface NameFormProps {
-  initialName: string;
-  isSearching: boolean;
-  onSearch: (name: string) => void;
-}
-
-const NameForm: React.FC<NameFormProps> = ({ initialName, isSearching, onSearch }) => {
-  const { t } = useLanguage();
-  const [name, setName] = useState(initialName);
-  const search = (event: React.FormEvent) => {
-    event.preventDefault();
-    if (name.trim() && !isSearching) onSearch(name.trim());
-  };
-  return (
-    <form onSubmit={search} aria-describedby="my-archive-privacy">
-      <label htmlFor="my-archive-name" className={FIELD_LABEL}>
-        {t('myArchive:connect.placeholder')}
-      </label>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          id="my-archive-name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoComplete="username"
-          className={FIELD}
-        />
-        <button
-          type="submit"
-          disabled={!name.trim()}
-          aria-disabled={isSearching}
-          className={`${PRIMARY_ACTION} shrink-0 aria-disabled:opacity-50`}
-        >
-          {t(isSearching ? 'myArchive:connect.searching' : 'myArchive:connect.button')}
-        </button>
-      </div>
-    </form>
-  );
-};
+const HEADING =
+  'text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board';
 
 interface ConfirmProps {
-  name: string;
-  items: ArchiveItemSummary[];
-  onConfirm: (account: string) => void;
+  title: string;
+  text: string;
+  finds: ArchiveItemSummary[];
+  onConfirm: () => void;
   onBack: () => void;
 }
 
-/** Shows finds of that name, because several accounts can share one. */
-const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => {
+/** Shows what was found before anything is kept. */
+const Confirm: React.FC<ConfirmProps> = ({ title, text, finds, onConfirm, onBack }) => {
   const { t } = useLanguage();
-  const accounts = [...new Set(items.flatMap(({ uploader }) => uploader || []))];
-  const [clicked, setClicked] = useState<string | null>(null);
-  // The list can be refreshed in the background, so the clicked account may be gone.
-  const chosen = accounts.find((account) => account === clicked) ?? accounts[0] ?? name;
   return (
     <div className="space-y-6">
       <header>
-        <h1
-          ref={takeLostFocus}
-          tabIndex={-1}
-          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
-        >
-          {t('myArchive:connect.confirmTitle')}
+        <h1 ref={takeLostFocus} tabIndex={-1} className={HEADING}>
+          {title}
         </h1>
-        <p className="mt-2 text-soft">{t('myArchive:connect.confirmDescription')}</p>
+        <p className="mt-2 break-words text-soft">{text}</p>
       </header>
-      <ContentCarousel
-        title={t('myArchive:connect.confirmTitle')}
-        hideTitle
-        items={items}
-        isLoading={false}
-        error={null}
-      />
-      {accounts.length > 0 ? (
-        <fieldset>
-          <legend className={FIELD_LABEL}>{t('myArchive:connect.selectIdentifier')}</legend>
-          {accounts.map((account) => (
-            <label
-              key={account}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-raised"
-            >
-              <input
-                type="radio"
-                name="account"
-                checked={chosen === account}
-                onChange={() => setClicked(account)}
-                className="h-5 w-5 shrink-0 accent-board"
-              />
-              <span className="min-w-0 break-all">{account}</span>
-            </label>
-          ))}
-        </fieldset>
-      ) : (
-        <p>{t('myArchive:connect.noIdentifierFound')}</p>
+      {finds.length > 0 && (
+        <ContentCarousel title={title} hideTitle items={finds} isLoading={false} error={null} />
       )}
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={() => onConfirm(chosen)} className={PRIMARY_ACTION}>
+        <button type="button" onClick={onConfirm} className={PRIMARY_ACTION}>
           {t('myArchive:connect.confirmButton')}
         </button>
         <button type="button" onClick={onBack} className={SECONDARY_ACTION}>
@@ -136,67 +51,171 @@ const Confirm: React.FC<ConfirmProps> = ({ name, items, onConfirm, onBack }) => 
   );
 };
 
-/** Finds the public account of a name. No sign-in, nothing leaves this device but the search. */
-export const ConnectAccount: React.FC<{ onConnect: (profile: Profile) => void }> = ({
-  onConnect,
-}) => {
+/** Who the account is, so that nobody takes the wrong one with a similar name. */
+const useAccountText = () => {
+  const { t, language } = useLanguage();
+  return ({ account, response }: AccountUploads): string => {
+    const count = response.numFound;
+    const uploads = t('myArchive:connect.uploads', { count }).replace(
+      String(count),
+      count.toLocaleString(language),
+    );
+    const year = account.since?.slice(0, 4);
+    return [account.id, year && t('myArchive:connect.since', { year }), uploads]
+      .filter(Boolean)
+      .join(', ');
+  };
+};
+
+interface NothingProps {
+  name: string;
+  /** Works by that name were looked for as well. */
+  isWorks: boolean;
+  onSearchWorks: () => void;
+}
+
+/** Works by that name are only looked for when somebody asks for it. */
+const NothingFound: React.FC<NothingProps> = ({ name, isWorks, onSearchWorks }) => {
   const { t } = useLanguage();
-  const [name, setName] = useState('');
-  const [isAsking, setIsAsking] = useState(true);
-  const { items, numFound, isLoading, isFetching, error, refetch } = useArchivalItems(
-    name && buildMyArchiveVerificationQuery(name),
+  if (isWorks) return <EmptyState isCompact title={t('myArchive:connect.noWorks', { name })} />;
+  return (
+    <EmptyState
+      isCompact
+      title={t('myArchive:connect.missingTitle', { account: readAccountName(name) })}
+      text={t('myArchive:connect.missingText')}
+    >
+      <button type="button" onClick={onSearchWorks} className={SECONDARY_ACTION}>
+        {t('myArchive:connect.searchWorks', { name })}
+      </button>
+    </EmptyState>
+  );
+};
+
+type Step = 'ask' | 'account' | 'works';
+
+/** What the archive says about a name, first as an account and then as a creator. */
+const useNameSearch = (name: string, step: Step) => {
+  const account = useAccount(name && readAccountName(name));
+  const isWorks = step === 'works';
+  const works = useArchivalItems(
+    isWorks ? `creator:("${escapeArchiveQueryLiteral(name)}")` : '',
     8,
   );
+  const isSearching = account.isLoading || works.isLoading;
+  if (step === 'ask') return { account, isSearching };
+  if (isWorks) {
+    const hasWorks = works.items.length > 0;
+    return {
+      account,
+      isSearching,
+      works: hasWorks ? works.items : undefined,
+      // After a failure the last answer is still there, but it does not count any more.
+      isNothing: works.numFound === 0 && !works.error,
+      failed: works.error ? works : undefined,
+    };
+  }
+  return {
+    account,
+    isSearching,
+    uploads: account.uploads,
+    isNothing: account.isMissing && !account.error,
+    failed: account.error ? account : undefined,
+  };
+};
 
-  const search = (next: string) => {
-    setIsAsking(false);
-    if (next === name) refetch();
+interface ConnectAccountProps {
+  onConnect: (profile: Profile) => void;
+  /** Shown instead of nothing while somebody changes the account. */
+  current?: Profile;
+  onKeep?: () => void;
+  takesFocus: boolean;
+}
+
+/** Finds a public account by its name. No sign-in, and nothing is kept before a yes. */
+export const ConnectAccount: React.FC<ConnectAccountProps> = ({
+  onConnect,
+  current,
+  onKeep,
+  takesFocus,
+}) => {
+  const { t } = useLanguage();
+  const accountText = useAccountText();
+  const [name, setName] = useState('');
+  const [step, setStep] = useState<Step>('ask');
+  const { account, isSearching, uploads, works, isNothing, failed } = useNameSearch(name, step);
+
+  const search = (typed: string) => {
+    const next = readName(typed);
+    setStep('account');
+    if (next === name) void account.refetch();
     else setName(next);
   };
+  const askAgain = () => setStep('ask');
 
-  if (!isAsking && items.length > 0) {
+  if (uploads) {
     return (
       <Confirm
-        name={name}
-        items={items}
-        onConfirm={(account) => onConnect(profileOf(name, account))}
-        onBack={() => setIsAsking(true)}
+        title={t('myArchive:connect.confirmTitle', { name: uploads.account.name })}
+        text={accountText(uploads)}
+        finds={uploads.response.docs}
+        onConfirm={() =>
+          onConnect({
+            name: uploads.account.name,
+            searchIdentifier: uploads.account.id,
+            type: 'uploader',
+          })
+        }
+        onBack={askAgain}
       />
     );
   }
+  if (works) {
+    return (
+      <Confirm
+        title={t('myArchive:connect.worksTitle')}
+        text={t('myArchive:connect.worksText', { name })}
+        finds={works}
+        onConfirm={() => onConnect({ name, searchIdentifier: name, type: 'creator' })}
+        onBack={askAgain}
+      />
+    );
+  }
+
   return (
     <div className="mx-auto max-w-2xl space-y-6 py-2 md:py-8">
       <header>
         {/* Nobody presses anything before the first visit, so only the way back moves the focus. */}
-        <h1
-          ref={name ? takeLostFocus : undefined}
-          tabIndex={-1}
-          className="text-2xl font-bold outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
-        >
-          {t('myArchive:connect.title')}
+        <h1 ref={name || takesFocus ? takeLostFocus : undefined} tabIndex={-1} className={HEADING}>
+          {t(current ? 'myArchive:connect.changeTitle' : 'myArchive:connect.title')}
         </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.description')}</p>
-        <p id="my-archive-privacy" className="mt-2 text-soft">
-          {t('myArchive:connect.privacy')}
-        </p>
       </header>
-      <NameForm initialName={name} isSearching={isLoading} onSearch={search} />
+      <AccountForm initialName={name} isSearching={isSearching} onSearch={search} />
       <div aria-live="polite">
-        {!isAsking && !error && numFound === 0 && (
-          <EmptyState
-            isCompact
-            title={t('myArchive:connect.errorTitle')}
-            text={t('myArchive:connect.errorNotFound')}
+        {isNothing && (
+          <NothingFound
+            name={name}
+            isWorks={step === 'works'}
+            onSearchWorks={() => setStep('works')}
           />
         )}
       </div>
-      {!isAsking && error && (
+      {failed?.error && (
         <LoadFailed
           isCompact
-          message={error}
-          isRetrying={isFetching}
-          onRetry={() => void refetch()}
+          message={failed.error}
+          isRetrying={failed.isFetching}
+          onRetry={() => void failed.refetch()}
         />
+      )}
+      <p id="my-archive-privacy" className="flex gap-3 border-t-2 border-line pt-4 text-soft">
+        <Icon name="web" className="mt-0.5 h-5 w-5 shrink-0" />
+        {t('myArchive:connect.privacy')}
+      </p>
+      {current && onKeep && (
+        <button type="button" onClick={onKeep} className={SECONDARY_ACTION}>
+          {t('myArchive:connect.keep', { name: current.name })}
+        </button>
       )}
     </div>
   );

@@ -17,20 +17,21 @@ import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
 import { useUploaderUploads } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
-import type { MediaType, Profile, UploaderTab, View } from '@/types';
+import type { MediaType, OwnAccountActions, Profile, UploaderTab, View } from '@/types';
 
 interface UploaderDetailViewProps {
   profile: Profile;
   onBack: (returnView?: View) => void;
   returnView?: View;
-  isMyArchiveView?: boolean;
+  /** For the own account in My Archive, in place of the way back. */
+  ownAccount?: OwnAccountActions;
 }
 
 const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
   profile,
   onBack,
   returnView,
-  isMyArchiveView,
+  ownAccount,
 }) => {
   const { t } = useLanguage();
   const languageId = useId();
@@ -159,8 +160,8 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
             profile={profile}
             stats={stats}
             isLoadingStats={isLoadingStats}
-            onBack={!isMyArchiveView ? () => onBack(returnView) : undefined}
-            onDisconnect={isMyArchiveView ? () => onBack() : undefined}
+            onBack={ownAccount ? undefined : () => onBack(returnView)}
+            ownAccount={ownAccount}
           />
         </div>
       </aside>

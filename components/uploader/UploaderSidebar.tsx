@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import { ArrowLeftIcon, ExternalLinkIcon, StarIcon } from '@/components/Icons';
+import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
@@ -8,7 +9,8 @@ import {
   removeUploaderFavoriteAtom,
   uploaderFavoriteSetAtom,
 } from '@/store/favorites';
-import type { Profile, UploaderStats } from '@/types';
+import type { OwnAccountActions, Profile, UploaderStats } from '@/types';
+import { takeLostFocus } from '@/utils/focus';
 import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 import { DonutChart } from '../DonutChart';
 
@@ -17,8 +19,26 @@ interface UploaderSidebarProps {
   stats: UploaderStats | null;
   isLoadingStats: boolean;
   onBack?: () => void;
-  onDisconnect?: () => void;
+  ownAccount?: OwnAccountActions;
 }
+
+/** Changing and forgetting are two different things, so each has its own button. */
+const OwnAccount: React.FC<OwnAccountActions> = ({ onChange, onForget }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="space-y-2 border-t border-line pt-4">
+      <p className="text-sm text-soft">{t('myArchive:dashboard.note')}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onChange} className={SECONDARY_ACTION}>
+          {t('myArchive:dashboard.change')}
+        </button>
+        <button type="button" onClick={onForget} className={SECONDARY_ACTION}>
+          {t('myArchive:dashboard.forget')}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const StatDisplay: React.FC<{
   label: string;
@@ -158,70 +178,78 @@ const UploaderStatsSummary: React.FC<{
   );
 };
 
+const useFollowing = (searchIdentifier: string) => {
+  const { t } = useLanguage();
+  const { addToast } = useToast();
+  const isFavorite = useAtomValue(uploaderFavoriteSetAtom).has(searchIdentifier);
+  const follow = useSetAtom(addUploaderFavoriteAtom);
+  const unfollow = useSetAtom(removeUploaderFavoriteAtom);
+  const toggle = () => {
+    if (isFavorite) {
+      unfollow(searchIdentifier);
+      addToast(t('favorites:uploaderRemoved'), 'info');
+      return;
+    }
+    follow(searchIdentifier);
+    addToast(t('favorites:uploaderAdded'), 'success');
+  };
+  return { isFavorite, toggle };
+};
+
+const descriptionOf = ({ curatedData, type }: Profile): string => {
+  if (curatedData?.descriptionKey) return curatedData.descriptionKey;
+  return type === 'creator'
+    ? 'uploaderProfileCard:genericCreatorDescription'
+    : 'uploaderProfileCard:genericDescription';
+};
+
 export const UploaderSidebar: React.FC<UploaderSidebarProps> = ({
   profile,
   stats,
   isLoadingStats,
   onBack,
-  onDisconnect,
+  ownAccount,
 }) => {
   const { t } = useLanguage();
-  const { addToast } = useToast();
-  const favoriteUploaderSet = useAtomValue(uploaderFavoriteSetAtom);
-  const addUploaderFavorite = useSetAtom(addUploaderFavoriteAtom);
-  const removeUploaderFavorite = useSetAtom(removeUploaderFavoriteAtom);
-
-  const isFavorite = favoriteUploaderSet.has(profile.searchIdentifier);
-  const handleFavoriteClick = () => {
-    if (isFavorite) {
-      removeUploaderFavorite(profile.searchIdentifier);
-      addToast(t('favorites:uploaderRemoved'), 'info');
-      return;
-    }
-    addUploaderFavorite(profile.searchIdentifier);
-    addToast(t('favorites:uploaderAdded'), 'success');
-  };
+  const { isFavorite, toggle } = useFollowing(profile.searchIdentifier);
 
   const screen = getVerifiedScreenname(profile);
   const uploaderUrl = screen
     ? `https://archive.org/details/@${screen}`
     : `https://archive.org/search?query=${encodeURIComponent(getProfileApiQuery(profile))}`;
-  const descriptionKey =
-    profile.curatedData?.descriptionKey ||
-    (profile.type === 'creator'
-      ? 'uploaderProfileCard:genericCreatorDescription'
-      : 'uploaderProfileCard:genericDescription');
   const scanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
-  const handleBackOrDisconnect = onDisconnect || onBack;
-  const backOrDisconnectLabel = onDisconnect
-    ? t('myArchive:dashboard.disconnect')
-    : t('uploaderDetail:back');
 
   return (
     <div className="bg-raised p-5 rounded-xl border border-line space-y-4 lg:sticky lg:top-20">
-      {handleBackOrDisconnect && (
+      {onBack && (
         <button
           type="button"
-          onClick={handleBackOrDisconnect}
+          onClick={onBack}
           className="inline-flex min-h-11 items-center space-x-2 text-sm font-semibold text-link hover:underline focus-visible:outline focus-visible:outline-board rounded-md"
         >
           <ArrowLeftIcon className="w-4 h-4" />
-          <span>{backOrDisconnectLabel}</span>
+          <span>{t('uploaderDetail:back')}</span>
         </button>
       )}
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-grow">
-          <h1 className="text-xl font-bold text-ink break-words hyphens-auto">{profile.name}</h1>
+          <h1
+            ref={ownAccount?.takesFocus ? takeLostFocus : undefined}
+            tabIndex={-1}
+            className="text-xl font-bold text-ink break-words hyphens-auto outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board"
+          >
+            {profile.name}
+          </h1>
         </div>
         <UploaderActions
-          showFavorite={profile.type === 'uploader'}
+          showFavorite={profile.type === 'uploader' && !ownAccount}
           isFavorite={isFavorite}
           uploaderUrl={uploaderUrl}
-          onFavoriteClick={handleFavoriteClick}
+          onFavoriteClick={toggle}
         />
       </div>
 
-      <p className="text-sm text-soft">{t(descriptionKey)}</p>
+      {!ownAccount && <p className="text-sm text-soft">{t(descriptionOf(profile))}</p>}
 
       <UploaderStatsSummary
         stats={stats}
@@ -229,6 +257,7 @@ export const UploaderSidebar: React.FC<UploaderSidebarProps> = ({
         scanner={scanner}
         hasScreenname={Boolean(screen)}
       />
+      {ownAccount && <OwnAccount {...ownAccount} />}
     </div>
   );
 };

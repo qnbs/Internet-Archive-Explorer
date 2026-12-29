@@ -7,6 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { usePagedList } from '@/hooks/usePagedList';
 import { getReviewsByUploader } from '@/services/archiveService';
 import type { Profile } from '@/types';
+import { reviewerOf } from '@/utils/profileUtils';
 
 const PAGE_SIZE = 10;
 
@@ -18,11 +19,12 @@ const Waiting: React.FC = () => (
 
 export const UploaderReviewsTab: React.FC<{ profile: Profile }> = ({ profile }) => {
   const { t } = useLanguage();
+  const reviewer = reviewerOf(profile);
   const { results, isLoading, isLoadingMore, error, hasMore, lastElementRef, onRetry } =
     usePagedList({
-      queryKey: ['profileReviews', profile.searchIdentifier],
+      queryKey: ['profileReviews', reviewer],
       pageSize: PAGE_SIZE,
-      loadPage: (page) => getReviewsByUploader(profile.searchIdentifier, page, PAGE_SIZE),
+      loadPage: (page) => getReviewsByUploader(reviewer, page, PAGE_SIZE),
       isEnabled: profile.type === 'uploader',
     });
 

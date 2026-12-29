@@ -13,8 +13,15 @@ interface DonutChartProps {
   strokeWidth?: number;
 }
 
+/** A few finds among thousands are not nothing. */
+const percent = (share: number, language: string): string => {
+  const isTiny = share < 0.005;
+  const text = (isTiny ? 0.01 : share).toLocaleString(language, { style: 'percent' });
+  return isTiny ? `< ${text}` : text;
+};
+
 export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, strokeWidth = 15 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   if (data.length === 0) {
     return <div className="text-center text-sm text-soft py-10">{t('common:noResultsFound')}</div>;
   }
@@ -39,8 +46,8 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
             strokeWidth={strokeWidth}
           />
           {data.map((item) => {
-            const dashoffset = circumference * (1 - filled);
-            const dasharray = (circumference * item.value) / total;
+            const start = circumference * filled;
+            const length = (circumference * item.value) / total;
             filled += item.value / total;
 
             return (
@@ -52,9 +59,9 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
                 fill="none"
                 stroke={item.color}
                 strokeWidth={strokeWidth}
-                strokeDasharray={`${dasharray} ${circumference - dasharray}`}
-                strokeDashoffset={-dashoffset}
-                strokeLinecap="round"
+                strokeDasharray={`${length} ${circumference - length}`}
+                // Each part begins where the one before ends. Round ends would cover small parts.
+                strokeDashoffset={-start}
                 transform={`rotate(-90 ${halfsize} ${halfsize})`}
                 className="transition-all duration-500 motion-reduce:transition-none"
               />
@@ -71,7 +78,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ data, size = 150, stroke
             ></span>
             <span className="text-soft">{item.label}</span>
             <span className="font-semibold text-ink ml-2">
-              {((item.value / total) * 100).toFixed(0)}%
+              {percent(item.value / total, language)}
             </span>
           </div>
         ))}

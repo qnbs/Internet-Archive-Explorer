@@ -2,6 +2,29 @@ import type { Profile } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 
 const SCREENNAME_PATTERN = /^[a-z0-9_-]+$/i;
+// In the address of a profile a slash stands before the `@`. No account name has one inside.
+const EMAIL_PATTERN = /[^\s@/]@[^\s@]/;
+
+/** The account a profile stands for, if it is known for sure. Everything else is found by name. */
+export const accountOf = ({ type, searchIdentifier }: Profile): string | undefined =>
+  type === 'uploader' && /^@[^\s@]+$/.test(searchIdentifier) ? searchIdentifier : undefined;
+
+/** Who a search identifier belongs to, for profiles that are only known by it. */
+export const nameFromIdentifier = (identifier: string): string =>
+  identifier.startsWith('@') ? identifier.slice(1) : identifier.split('@')[0];
+
+/** Nobody should send their email address just to find a public profile. */
+export const isEmail = (text: string): boolean => EMAIL_PATTERN.test(text);
+
+/** The name in what somebody typed: a name, an `@name` or the address of a profile. */
+export const readName = (text: string): string => {
+  const inAddress = /\/details\/@([^/?#\s]+)/.exec(text)?.[1];
+  return (inAddress ?? text).trim().replace(/^@/, '');
+};
+
+/** The archive writes the names of accounts like `@jason_scott`. */
+export const readAccountName = (text: string): string =>
+  `@${readName(text).toLowerCase().replace(/\s+/g, '_')}`;
 
 /**
  * Returns a verified archive.org `@screenname` for public profile links and favorites lists.
@@ -9,21 +32,20 @@ const SCREENNAME_PATTERN = /^[a-z0-9_-]+$/i;
  */
 export const getVerifiedScreenname = (profile: Profile): string | undefined => {
   if (profile.type !== 'uploader') return undefined;
-  const curated = profile.curatedData?.screenname?.trim();
-  if (curated && SCREENNAME_PATTERN.test(curated)) return curated;
-  const id = profile.searchIdentifier.trim();
-  if (!id.includes('@') && SCREENNAME_PATTERN.test(id)) return id;
-  return undefined;
+  // The archive has confirmed this name, whatever characters it has.
+  const confirmed = accountOf(profile);
+  if (confirmed) return confirmed.slice(1);
+  const known = [profile.curatedData?.screenname?.trim(), profile.searchIdentifier.trim()];
+  return known.find((name) => name && SCREENNAME_PATTERN.test(name));
 };
 
 /** The account whose collections and web pages belong to the profile. */
 export const getAccount = (profile: Profile): string =>
   profile.curatedData?.account ?? profile.searchIdentifier;
 
-export const buildMyArchiveVerificationQuery = (name: string): string => {
-  const escapedName = escapeArchiveQueryLiteral(name);
-  return `creator:("${escapedName}") OR uploader:("${escapedName}")`;
-};
+/** Reviews carry the name people see, not the one in the address. */
+export const reviewerOf = (profile: Profile): string =>
+  accountOf(profile) ? profile.name : profile.searchIdentifier;
 
 const buildUploaderVariants = (searchId: string, displayName: string): string => {
   const queries = new Set<string>([`creator:("${displayName}")`, `uploader:("${searchId}")`]);

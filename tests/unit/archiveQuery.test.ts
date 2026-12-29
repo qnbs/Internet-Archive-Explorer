@@ -2,19 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { Profile } from '@/types';
 import { MediaType } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { buildMyArchiveVerificationQuery, getProfileApiQuery } from '@/utils/profileUtils';
+import { getProfileApiQuery } from '@/utils/profileUtils';
 import { buildArchiveQuery } from '@/utils/queryBuilder';
 
 describe('Archive query literals', () => {
   it('escapes backslashes before quotes', () => {
     expect(escapeArchiveQueryLiteral(String.raw`account\name"quoted`)).toBe(
       String.raw`account\\name\"quoted`,
-    );
-  });
-
-  it('keeps entered My Archive names inside literal query values', () => {
-    expect(buildMyArchiveVerificationQuery(String.raw`account\name"quoted`)).toBe(
-      String.raw`creator:("account\\name\"quoted") OR uploader:("account\\name\"quoted")`,
     );
   });
 

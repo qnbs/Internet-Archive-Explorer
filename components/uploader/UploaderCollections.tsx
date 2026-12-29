@@ -1,10 +1,7 @@
 import type React from 'react';
-import type { Profile } from '@/types';
-import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { getAccount } from '@/utils/profileUtils';
-import { ProfileList } from './ProfileList';
+import { MediaType, type Profile } from '@/types';
+import { ProfileHoldings } from './ProfileList';
 
-export const UploaderCollections: React.FC<{ profile: Profile }> = ({ profile }) => {
-  const query = `uploader:("${escapeArchiveQueryLiteral(getAccount(profile))}") AND mediatype:collection`;
-  return <ProfileList query={query} />;
-};
+export const UploaderCollections: React.FC<{ profile: Profile }> = ({ profile }) => (
+  <ProfileHoldings profile={profile} mediaType={MediaType.Collection} />
+);
