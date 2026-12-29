@@ -24,6 +24,9 @@ const LoadingGames: React.FC = () => (
 
 interface GameRowProps {
   title: string;
+  /** One line below the label. */
+  note?: string;
+  controls?: React.ReactNode;
   games: ArchiveItemSummary[];
   isLoading?: boolean;
   error?: string | null;
@@ -35,6 +38,8 @@ interface GameRowProps {
 /** A labelled row of cartridges. */
 export const GameRow: React.FC<GameRowProps> = ({
   title,
+  note,
+  controls,
   games,
   isLoading = false,
   error = null,
@@ -44,6 +49,8 @@ export const GameRow: React.FC<GameRowProps> = ({
 }) => (
   <ContentCarousel
     title={title}
+    note={note}
+    controls={controls}
     items={games}
     isLoading={isLoading}
     error={error}

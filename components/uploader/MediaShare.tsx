@@ -1,4 +1,5 @@
 import type React from 'react';
+import { TOGGLE } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { MediaType, type UploaderStats } from '@/types';
 
@@ -16,9 +17,6 @@ const KINDS = [
     color: 'rgb(var(--chart-software))',
   },
 ] as const;
-
-const BUTTON =
-  'inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-edge px-3 font-semibold text-ink hover:border-board hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink';
 
 interface MediaShareProps {
   stats: UploaderStats | null;
@@ -55,7 +53,7 @@ export const MediaShare: React.FC<MediaShareProps> = ({ stats, isLoading, active
           type="button"
           aria-pressed={active === 'all'}
           onClick={() => onPick('all')}
-          className={BUTTON}
+          className={TOGGLE}
         >
           {t('uploaderDetail:filters.allTypes')}
         </button>
@@ -65,7 +63,7 @@ export const MediaShare: React.FC<MediaShareProps> = ({ stats, isLoading, active
             type="button"
             aria-pressed={active === type}
             onClick={() => onPick(type)}
-            className={BUTTON}
+            className={TOGGLE}
           >
             <span
               aria-hidden

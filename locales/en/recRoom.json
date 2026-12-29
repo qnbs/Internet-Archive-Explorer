@@ -97,5 +97,20 @@
     "placeholder": "12,400 points, level 7",
     "hint": "Is kept with this game in your library.",
     "savesGame": "If you enter something, the game goes into your library."
+  },
+  "night": {
+    "title": "Game night",
+    "names": {
+      "two": "For two",
+      "short": "Ten minutes",
+      "puzzle": "Brain teasers",
+      "story": "A long story"
+    },
+    "notes": {
+      "two": "Taking turns or both at once, on one keyboard.",
+      "short": "Quickly learned, and one more round always fits.",
+      "puzzle": "Think first, then move.",
+      "story": "Adventures for a whole evening."
+    }
   }
 }

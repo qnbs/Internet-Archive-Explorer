@@ -97,5 +97,20 @@
     "placeholder": "12.400 Punkte, Level 7",
     "hint": "Steht bei diesem Spiel in deiner Bibliothek.",
     "savesGame": "Trägst du etwas ein, kommt das Spiel in deine Bibliothek."
+  },
+  "night": {
+    "title": "Spieleabend",
+    "names": {
+      "two": "Zu zweit",
+      "short": "Zehn Minuten",
+      "puzzle": "Knobeln",
+      "story": "Lange Geschichte"
+    },
+    "notes": {
+      "two": "Abwechselnd oder gleichzeitig, an einer Tastatur.",
+      "short": "Schnell verstanden, und eine Runde geht immer noch.",
+      "puzzle": "Erst denken, dann ziehen.",
+      "story": "Abenteuer für einen ganzen Abend."
+    }
   }
 }

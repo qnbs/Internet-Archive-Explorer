@@ -3,6 +3,7 @@ import React from 'react';
 import { AIInsightPanel } from '@/components/AIInsightPanel';
 import { GameFilterBar } from '@/components/games/GameFilterBar';
 import { GameFinder } from '@/components/games/GameFinder';
+import { GameNightShelf } from '@/components/games/GameNightShelf';
 import { GameResults } from '@/components/games/GameResults';
 import { GameRow, GameShelf } from '@/components/games/GameShelf';
 import { GameSlot } from '@/components/games/GameSlot';
@@ -106,6 +107,7 @@ const RecRoomView: React.FC = () => {
         ) : (
           <>
             <OwnShelves />
+            <GameNightShelf />
             {GAME_SYSTEMS.map((system) => (
               <GameShelf key={system} system={system} onShowAll={() => showAll(system)} />
             ))}
