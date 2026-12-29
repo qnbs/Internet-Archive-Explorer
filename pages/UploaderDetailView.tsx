@@ -10,14 +10,14 @@ import { UploaderFavorites } from '@/components/uploader/UploaderFavorites';
 import { UploaderHeader } from '@/components/uploader/UploaderHeader';
 import { UploaderPostsTab } from '@/components/uploader/UploaderPostsTab';
 import { UploaderReviewsTab } from '@/components/uploader/UploaderReviewsTab';
-import { type OwnAccountActions, UploaderSidebar } from '@/components/uploader/UploaderSidebar';
+import { UploaderSidebar } from '@/components/uploader/UploaderSidebar';
 import { UploaderWebArchiveTab } from '@/components/uploader/UploaderWebArchiveTab';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
 import { useUploaderUploads } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
-import type { MediaType, Profile, UploaderTab, View } from '@/types';
+import type { MediaType, OwnAccountActions, Profile, UploaderTab, View } from '@/types';
 
 interface UploaderDetailViewProps {
   profile: Profile;

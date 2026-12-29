@@ -62,3 +62,12 @@ export interface Profile {
   exactUploader?: boolean;
   curatedData?: Uploader;
 }
+
+/** What the page of the own account offers in place of the way back. */
+export interface OwnAccountActions {
+  /** After a yes or a change, but not when the page has just been opened. */
+  takesFocus: boolean;
+  /** Looks for another account. This one stays until then. */
+  onChange: () => void;
+  onForget: () => void;
+}

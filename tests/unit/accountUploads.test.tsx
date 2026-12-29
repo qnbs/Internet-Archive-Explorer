@@ -6,7 +6,13 @@ import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { getAccountUploads } from '@/services/archiveService';
 import { loadProfileHoldings, loadProfileUploads } from '@/services/profileUploads';
 import { MediaType, type Profile } from '@/types';
-import { accountOf, isEmail, nameFromIdentifier, readAccountName } from '@/utils/profileUtils';
+import {
+  accountOf,
+  getVerifiedScreenname,
+  isEmail,
+  nameFromIdentifier,
+  readAccountName,
+} from '@/utils/profileUtils';
 
 const details = { screenname: 'Ada L', user_item_identifier: '@ada_l', user_since: '2014-02-03' };
 const uploads = {
@@ -152,6 +158,12 @@ describe('the name of an account', () => {
     expect(isEmail('@ada_l')).toBe(false);
     expect(isEmail('https://archive.org/details/@ada_l')).toBe(false);
     expect(isEmail('https://archive.org/details/@ada_l?version=1.5')).toBe(false);
+  });
+
+  it('may have a dot once the archive has confirmed it', () => {
+    const john: Profile = { name: 'John', searchIdentifier: '@john.doe', type: 'uploader' };
+    expect(getVerifiedScreenname(john)).toBe('john.doe');
+    expect(getVerifiedScreenname({ ...john, searchIdentifier: 'john.doe' })).toBeUndefined();
   });
 
   it('is only sure for a profile that was found by it', () => {

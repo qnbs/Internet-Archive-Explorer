@@ -101,20 +101,24 @@ const useNameSearch = (name: string, step: Step) => {
     isWorks ? `creator:("${escapeArchiveQueryLiteral(name)}")` : '',
     8,
   );
-  if (step === 'ask') return { account };
+  const isSearching = account.isLoading || works.isLoading;
+  if (step === 'ask') return { account, isSearching };
   if (isWorks) {
     const hasWorks = works.items.length > 0;
     return {
       account,
+      isSearching,
       works: hasWorks ? works.items : undefined,
-      isNothing: works.numFound === 0,
+      // After a failure the last answer is still there, but it does not count any more.
+      isNothing: works.numFound === 0 && !works.error,
       failed: works.error ? works : undefined,
     };
   }
   return {
     account,
+    isSearching,
     uploads: account.uploads,
-    isNothing: account.isMissing,
+    isNothing: account.isMissing && !account.error,
     failed: account.error ? account : undefined,
   };
 };
@@ -138,7 +142,7 @@ export const ConnectAccount: React.FC<ConnectAccountProps> = ({
   const accountText = useAccountText();
   const [name, setName] = useState('');
   const [step, setStep] = useState<Step>('ask');
-  const { account, uploads, works, isNothing, failed } = useNameSearch(name, step);
+  const { account, isSearching, uploads, works, isNothing, failed } = useNameSearch(name, step);
 
   const search = (typed: string) => {
     const next = readName(typed);
@@ -186,7 +190,7 @@ export const ConnectAccount: React.FC<ConnectAccountProps> = ({
         </h1>
         <p className="mt-2 text-soft">{t('myArchive:connect.description')}</p>
       </header>
-      <AccountForm initialName={name} isSearching={account.isLoading} onSearch={search} />
+      <AccountForm initialName={name} isSearching={isSearching} onSearch={search} />
       <div aria-live="polite">
         {isNothing && (
           <NothingFound

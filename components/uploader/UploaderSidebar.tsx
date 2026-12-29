@@ -9,7 +9,7 @@ import {
   removeUploaderFavoriteAtom,
   uploaderFavoriteSetAtom,
 } from '@/store/favorites';
-import type { Profile, UploaderStats } from '@/types';
+import type { OwnAccountActions, Profile, UploaderStats } from '@/types';
 import { takeLostFocus } from '@/utils/focus';
 import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 import { DonutChart } from '../DonutChart';
@@ -20,14 +20,6 @@ interface UploaderSidebarProps {
   isLoadingStats: boolean;
   onBack?: () => void;
   ownAccount?: OwnAccountActions;
-}
-
-export interface OwnAccountActions {
-  /** After a yes or a change, but not when the page has just been opened. */
-  takesFocus: boolean;
-  /** Looks for another account. This one stays until then. */
-  onChange: () => void;
-  onForget: () => void;
 }
 
 /** Changing and forgetting are two different things, so each has its own button. */

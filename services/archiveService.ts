@@ -22,6 +22,11 @@ import { SW_CACHE_TIME_HEADER } from '@/utils/swCacheHeaders';
 const jotaiStore = getDefaultStore();
 
 const API_BASE_URL = 'https://archive.org';
+
+/** Every address of the archive is built here. */
+const archiveUrl = (path: string, params?: URLSearchParams): string =>
+  `${API_BASE_URL}/${path}${params ? `?${params}` : ''}`;
+
 const SEARCH_PAGE_SIZE = 24;
 /** Slightly above service worker `API_NETWORK_TIMEOUT_MS` so the client does not abort first */
 const REQUEST_TIMEOUT_MS = 32000;
@@ -201,7 +206,7 @@ export const searchArchive = async (
 
   for (const sort of sorts) params.append('sort[]', sort);
 
-  const url = `${API_BASE_URL}/advancedsearch.php?${params.toString()}`;
+  const url = archiveUrl('advancedsearch.php', params);
   const data = await fetchValidated(url, 'search results', archiveSearchResponseSchema, options);
   // Zod infers string unions for mediatype; runtime values match `MediaType` / `ArchiveItemSummary`.
   return data as ArchiveSearchResponse;
@@ -259,7 +264,7 @@ export const getAccountUploads = async (
   // The service refuses an empty filter.
   const filters = accountFilters(request);
   if (Object.keys(filters).length > 0) params.set('filter_map', JSON.stringify(filters));
-  const url = `${API_BASE_URL}/services/search/beta/page_production/?${params}`;
+  const url = archiveUrl('services/search/beta/page_production/', params);
   try {
     const { response } = await fetchValidated(
       url,
@@ -305,7 +310,7 @@ export const getItemMetadata = async (
   const cached = await readCachedMetadata(identifier, options);
   if (cached) return cached;
 
-  const url = `${API_BASE_URL}/metadata/${identifier}`;
+  const url = archiveUrl(`metadata/${identifier}`);
   const data = await fetchValidated(
     url,
     `metadata for ${identifier}`,
@@ -379,7 +384,7 @@ export const getItemPlainText = async (
   const item = await getItemMetadata(identifier, options);
   const name = resolvePublicPlainTextName(item);
   const path = name.split('/').map(encodeURIComponent).join('/');
-  const url = `${API_BASE_URL}/cors/${encodeURIComponent(identifier)}/${path}`;
+  const url = archiveUrl(`cors/${encodeURIComponent(identifier)}/${path}`);
 
   return withArchiveOrgConcurrency(async () => {
     try {
@@ -403,7 +408,7 @@ export const getClosestSnapshot = async (
   const params = new URLSearchParams({ url: address });
   if (date) params.set('timestamp', date);
   const { archived_snapshots: found } = await fetchValidated(
-    `${API_BASE_URL}/wayback/available?${params}`,
+    archiveUrl('wayback/available', params),
     `saved copies of ${address}`,
     closestSnapshotSchema,
     options,
@@ -418,7 +423,7 @@ export const getItemCount = async (query: string): Promise<number> => {
     output: 'json',
   });
 
-  const url = `${API_BASE_URL}/advancedsearch.php?${params.toString()}`;
+  const url = archiveUrl('advancedsearch.php', params);
   const data = await fetchValidated(
     url,
     `item count for query "${query}"`,

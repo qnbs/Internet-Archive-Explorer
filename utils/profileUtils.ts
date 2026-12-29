@@ -32,11 +32,10 @@ export const readAccountName = (text: string): string =>
  */
 export const getVerifiedScreenname = (profile: Profile): string | undefined => {
   if (profile.type !== 'uploader') return undefined;
-  const known = [
-    profile.curatedData?.screenname?.trim(),
-    accountOf(profile)?.slice(1),
-    profile.searchIdentifier.trim(),
-  ];
+  // The archive has confirmed this name, whatever characters it has.
+  const confirmed = accountOf(profile);
+  if (confirmed) return confirmed.slice(1);
+  const known = [profile.curatedData?.screenname?.trim(), profile.searchIdentifier.trim()];
   return known.find((name) => name && SCREENNAME_PATTERN.test(name));
 };
 

@@ -1,12 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { OwnAccountActions } from '@/components/uploader/UploaderSidebar';
 import MyArchiveView from '@/pages/MyArchiveView';
 import { getAccountUploads, searchArchive } from '@/services/archiveService';
 import { myArchiveProfileAtom } from '@/store/archive';
-import type { AccountUploads, Profile } from '@/types';
+import type { AccountUploads, OwnAccountActions, Profile } from '@/types';
 
 vi.mock('@/services/archiveService', () => ({
   searchArchive: vi.fn(),
@@ -131,6 +130,36 @@ it('does not claim that the account is missing when the archive is out of reach'
   vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
   press('common:retry');
   expect(await screen.findByText('myArchive:connect.confirmTitle')).toBeTruthy();
+});
+
+it('says only that it failed when the same name is out of reach the second time', async () => {
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(null);
+  open();
+  searchFor('ada_l');
+  await screen.findByText('myArchive:connect.missingTitle');
+  vi.mocked(getAccountUploads).mockRejectedValueOnce(new Error('offline'));
+  press('myArchive:connect.button');
+  expect(await screen.findByText('common:loadFailed')).toBeTruthy();
+  expect(screen.queryByText('myArchive:connect.missingTitle')).toBeNull();
+});
+
+it('shows that it looks for works and does not start over', async () => {
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(null);
+  let answer: (found: Awaited<ReturnType<typeof searchArchive>>) => void = () => undefined;
+  vi.mocked(searchArchive).mockReturnValueOnce(
+    new Promise((resolve) => {
+      answer = resolve;
+    }),
+  );
+  open();
+  searchFor('Ada');
+  await screen.findByText('myArchive:connect.missingTitle');
+  press('myArchive:connect.searchWorks');
+  await waitFor(() => expect(searchArchive).toHaveBeenCalled());
+  press('myArchive:connect.searching');
+  expect(getAccountUploads).toHaveBeenCalledTimes(1);
+  answer(works(docs));
+  await screen.findByRole('heading', { name: 'myArchive:connect.worksTitle' });
 });
 
 it('searches again when the same name is sent once more', async () => {
