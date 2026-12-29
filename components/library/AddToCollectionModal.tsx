@@ -8,6 +8,8 @@ import {
   createCollectionAtom,
   userCollectionsAtom,
 } from '@/store/favorites';
+import { MAX_NAME_LENGTH } from '@/types';
+import { ChoiceField } from '../ui/ChoiceField';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
 
@@ -72,23 +74,17 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({ item
             <label htmlFor="collection-select" className={FIELD_LABEL}>
               {t('favorites:bulkActions.selectCollection')}
             </label>
-            <select
+            <ChoiceField
               id="collection-select"
               data-autofocus
               value={chosenId}
-              onChange={(event) => setChosenId(event.target.value)}
-              className={FIELD}
-            >
-              <option value="" disabled>
-                -- {t('favorites:bulkActions.selectCollection')} --
-              </option>
-              {collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.name}
-                </option>
-              ))}
-              <option value={NEW}>{t('favorites:bulkActions.newCollection')}</option>
-            </select>
+              placeholder={t('favorites:bulkActions.chooseCollection')}
+              options={[
+                { value: NEW, label: t('favorites:bulkActions.newCollection') },
+                ...collections.map((entry) => ({ value: entry.id, label: entry.name })),
+              ]}
+              onPick={setChosenId}
+            />
           </div>
         )}
         {isNew && (
@@ -100,6 +96,7 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({ item
               id="collection-name"
               data-autofocus
               value={name}
+              maxLength={MAX_NAME_LENGTH}
               onChange={(event) => setName(event.target.value)}
               placeholder={t('favorites:modals.newCollectionPlaceholder')}
               className={FIELD}

@@ -1,12 +1,19 @@
 import { atom } from 'jotai';
 import { v4 as uuidv4 } from 'uuid';
-import { type ArchiveItemSummary, type LibraryItem, type UserCollection } from '@/types';
+import {
+  type ArchiveItemSummary,
+  type LibraryItem,
+  MAX_TAG_LENGTH,
+  type SavedSearch,
+  type UserCollection,
+} from '@/types';
 import { safeAtomWithStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
   libraryItems: 'app-library-items-v2',
   uploaderFavorites: 'app-uploader-favorites-v1',
   userCollections: 'app-user-collections-v1',
+  savedSearches: 'app-library-searches-v1',
 };
 
 // --- Library Items (Favorited Items) ---
@@ -50,10 +57,8 @@ export const updateLibraryItemNotesAtom = atom(
   null,
   (_get, set, { id, notes }: { id: string; notes: string }) => {
     set(libraryItemsAtom, (items) => {
-      if (items[id]) {
-        return { ...items, [id]: { ...items[id], notes } };
-      }
-      return items;
+      if (!items[id] || items[id].notes === notes) return items;
+      return { ...items, [id]: { ...items[id], notes, notedAt: Date.now() } };
     });
   },
 );
@@ -122,6 +127,10 @@ export const createCollectionAtom = atom(null, (_get, set, name: string): UserCo
 
 export const deleteCollectionAtom = atom(null, (_get, set, id: string) => {
   set(userCollectionsAtom, (collections) => collections.filter((c) => c.id !== id));
+  // A search in a shelf that is gone would never find anything again.
+  set(savedSearchesAtom, (searches) =>
+    searches.filter(({ shelf }) => shelf.type !== 'collection' || shelf.id !== id),
+  );
 });
 
 export const updateCollectionNameAtom = atom(
@@ -160,14 +169,8 @@ export const removeItemsFromCollectionAtom = atom(
 );
 
 // --- User Tags ---
-export const allTagsAtom = atom((get) => {
-  const items = Object.values(get(libraryItemsAtom)) as LibraryItem[];
-  const tags = new Set<string>();
-  items.forEach((item) => {
-    item.tags.forEach((tag) => tags.add(tag));
-  });
-  return Array.from(tags).sort();
-});
+/** Several tags come out of one field, or from the AI, so a field cannot limit each of them. */
+const shorten = (tag: string) => tag.slice(0, MAX_TAG_LENGTH);
 
 export const addTagsToItemsAtom = atom(
   null,
@@ -178,7 +181,7 @@ export const addTagsToItemsAtom = atom(
       let changed = false;
       idSet.forEach((id) => {
         if (newItems[id]) {
-          const newTags = new Set([...newItems[id].tags, ...tags]);
+          const newTags = new Set([...newItems[id].tags, ...tags.map(shorten)]);
           newItems[id] = { ...newItems[id], tags: Array.from(newTags) };
           changed = true;
         }
@@ -188,9 +191,75 @@ export const addTagsToItemsAtom = atom(
   },
 );
 
+/** Renames a tag everywhere. If the new name exists already, both become one. */
+export const renameTagAtom = atom(null, (_get, set, { from, to }: { from: string; to: string }) => {
+  set(libraryItemsAtom, (items) => changeTags(items, from, to));
+  set(savedSearchesAtom, (searches) =>
+    searches.map((search) =>
+      isAboutTag(search, from) ? { ...search, shelf: { type: 'tag', tag: to } } : search,
+    ),
+  );
+});
+
+/** Takes a tag off all finds. The finds stay. */
+export const deleteTagAtom = atom(null, (_get, set, tag: string) => {
+  set(libraryItemsAtom, (items) => changeTags(items, tag));
+  set(savedSearchesAtom, (searches) => searches.filter((search) => !isAboutTag(search, tag)));
+});
+
+// --- Kept Searches ---
+export const savedSearchesAtom = safeAtomWithStorage<SavedSearch[]>(STORAGE_KEYS.savedSearches, []);
+
+const isAboutTag = ({ shelf }: SavedSearch, tag: string): boolean =>
+  shelf.type === 'tag' && shelf.tag === tag;
+
+const changeTags = (
+  items: Record<string, LibraryItem>,
+  from: string,
+  to?: string,
+): Record<string, LibraryItem> =>
+  Object.fromEntries(
+    Object.entries(items).map(([id, item]) => {
+      if (!item.tags.includes(from)) return [id, item];
+      const tags = item.tags.flatMap((tag) => (tag === from ? (to ?? []) : tag));
+      return [id, { ...item, tags: [...new Set(tags)] }];
+    }),
+  );
+
+const conditionsOf = ({ shelf, text, language }: Omit<SavedSearch, 'id' | 'name'>) =>
+  JSON.stringify([shelf, text, language ?? '']);
+
+/** Keeps a search. The same one is not kept twice. Returns the entry in the list. */
+export const saveSearchAtom = atom(
+  null,
+  (get, set, search: Omit<SavedSearch, 'id'>): SavedSearch => {
+    const known = get(savedSearchesAtom).find(
+      (other) => conditionsOf(other) === conditionsOf(search),
+    );
+    if (known) return known;
+    const saved = { ...search, id: uuidv4() };
+    set(savedSearchesAtom, (searches) => [...searches, saved]);
+    return saved;
+  },
+);
+
+export const renameSavedSearchAtom = atom(
+  null,
+  (_get, set, { id, newName }: { id: string; newName: string }) => {
+    set(savedSearchesAtom, (searches) =>
+      searches.map((search) => (search.id === id ? { ...search, name: newName } : search)),
+    );
+  },
+);
+
+export const deleteSavedSearchAtom = atom(null, (_get, set, id: string) => {
+  set(savedSearchesAtom, (searches) => searches.filter((search) => search.id !== id));
+});
+
 // --- Global Library Actions ---
 export const clearLibraryAtom = atom(null, (_get, set) => {
   set(libraryItemsAtom, {});
   set(userCollectionsAtom, []);
+  set(savedSearchesAtom, []);
   set(uploaderFavoritesAtom, []);
 });

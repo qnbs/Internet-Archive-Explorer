@@ -63,7 +63,6 @@ export {
   addLibraryItemAtom,
   addTagsToItemsAtom,
   addUploaderFavoriteAtom,
-  allTagsAtom,
   clearLibraryAtom,
   createCollectionAtom,
   deleteCollectionAtom,

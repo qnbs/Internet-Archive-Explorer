@@ -77,6 +77,72 @@ describe('dataService import/export', () => {
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.story) ?? '')).toEqual(story);
   });
 
+  it('keeps searches of the library and the time of a note', () => {
+    const searches = [
+      {
+        id: '1',
+        name: 'Moon',
+        shelf: { type: 'tag', tag: 'space' },
+        text: 'moon',
+        language: 'eng',
+      },
+      { id: '2', name: 'Films', shelf: { type: 'mediaType', mediaType: 'movies' }, text: '' },
+    ];
+    localStorage.setItem(FAVORITES_KEYS.savedSearches, JSON.stringify(searches));
+    localStorage.setItem(
+      FAVORITES_KEYS.libraryItems,
+      JSON.stringify({ 'good-item': { ...sampleLibraryItem, notes: 'Hum', notedAt: 7 } }),
+    );
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    const read = (key: string) => JSON.parse(persistStorage.readPersistedRaw(key) ?? 'null');
+    expect(read(FAVORITES_KEYS.savedSearches)).toEqual(searches);
+    expect(read(FAVORITES_KEYS.libraryItems)['good-item']).toMatchObject({ notedAt: 7 });
+  });
+
+  it('can be read however many searches and collections there are', () => {
+    const many = <Entry>(make: (id: string) => Entry) =>
+      Array.from({ length: 501 }, (_, index) => make(String(index)));
+    const searches = many((id) => ({ id, name: id, shelf: { type: 'all' }, text: id }));
+    const collections = many((id) => ({ id, name: id, itemIdentifiers: [] }));
+    localStorage.setItem(FAVORITES_KEYS.savedSearches, JSON.stringify(searches));
+    localStorage.setItem(FAVORITES_KEYS.userCollections, JSON.stringify(collections));
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    const read = (key: string) => JSON.parse(persistStorage.readPersistedRaw(key) ?? 'null');
+    expect(read(FAVORITES_KEYS.savedSearches)).toEqual(searches);
+    expect(read(FAVORITES_KEYS.userCollections)).toEqual(collections);
+  });
+
+  it('is not spoiled by a long name or by one search that does not fit', () => {
+    const search = { id: '1', name: 'Moon', shelf: { type: 'all' }, text: 'moon' };
+    const tooLong = 'x'.repeat(600);
+    localStorage.setItem(
+      FAVORITES_KEYS.savedSearches,
+      JSON.stringify([search, { ...search, id: '2', text: tooLong }, { ...search, name: tooLong }]),
+    );
+    localStorage.setItem(
+      FAVORITES_KEYS.userCollections,
+      JSON.stringify([{ id: 'c', name: tooLong, itemIdentifiers: [] }]),
+    );
+    localStorage.setItem(
+      FAVORITES_KEYS.libraryItems,
+      JSON.stringify({
+        'good-item': { ...sampleLibraryItem, tags: ['sea', tooLong, `${tooLong}y`] },
+      }),
+    );
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    const read = (key: string) => JSON.parse(persistStorage.readPersistedRaw(key) ?? 'null');
+    const name = 'x'.repeat(512);
+    expect(read(FAVORITES_KEYS.savedSearches)).toEqual([search, { ...search, name }]);
+    expect(read(FAVORITES_KEYS.userCollections)).toMatchObject([{ id: 'c', name }]);
+    expect(read(FAVORITES_KEYS.libraryItems)['good-item'].tags).toEqual(['sea', 'x'.repeat(128)]);
+  });
+
   it('exports the rest when a stored story is damaged', () => {
     localStorage.setItem(STORY_KEYS.draft, 'not json');
     localStorage.setItem(STORY_KEYS.story, JSON.stringify({ text: 7 }));

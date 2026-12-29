@@ -12,6 +12,8 @@ interface Props {
   options: readonly Choice[];
   onPick: (next: string) => void;
   disabled?: boolean;
+  /** On the button while nothing is chosen. */
+  placeholder?: string;
   compact?: boolean;
   languages?: boolean;
   triggerRef?: React.Ref<HTMLButtonElement>;
@@ -318,7 +320,7 @@ export function ChoiceField(props: Props) {
   const [title, setTitle] = useState('');
   const description = useId();
   const current = props.options.find((item) => item.value === props.value);
-  const label = current?.label ?? props.value;
+  const label = current?.label ?? (props.value || props.placeholder || '');
   const describedBy = [props['aria-describedby'], description].filter(Boolean).join(' ');
   const isDisabled = Boolean(props.disabled) || !props.options.length;
   const widthClass = props.compact ? 'w-auto' : 'w-full';

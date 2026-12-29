@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AddToCollectionModal } from '@/components/library/AddToCollectionModal';
@@ -30,6 +30,12 @@ const show = (names: string[]) => {
   );
 };
 const submit = (label: string) => fireEvent.click(screen.getByRole('button', { name: label }));
+const pick = (name: string) => {
+  fireEvent.click(screen.getByLabelText(SELECT));
+  fireEvent.click(
+    within(screen.getByRole('group', { name: SELECT })).getByRole('button', { name }),
+  );
+};
 const nameIt = (name: string) =>
   fireEvent.change(screen.getByLabelText(NAME), { target: { value: name } });
 
@@ -61,7 +67,7 @@ describe('AddToCollectionModal', () => {
   it('adds to a chosen collection', () => {
     show(['Space', 'Trains']);
     expect(screen.queryByLabelText(NAME)).toBeNull();
-    fireEvent.change(screen.getByLabelText(SELECT), { target: { value: 'Trains' } });
+    pick('Trains');
     submit('favorites:bulkActions.addToCollection');
     const [space, trains] = store.get(userCollectionsAtom);
     expect(space.itemIdentifiers).toEqual([]);
@@ -70,11 +76,7 @@ describe('AddToCollectionModal', () => {
 
   it('offers a new collection next to the ones there are', () => {
     show(['Space']);
-    const options = [...screen.getByLabelText(SELECT).querySelectorAll('option')];
-    const create = options.find(
-      ({ textContent }) => textContent === 'favorites:bulkActions.newCollection',
-    );
-    fireEvent.change(screen.getByLabelText(SELECT), { target: { value: create?.value } });
+    pick('favorites:bulkActions.newCollection');
     nameIt('Trains');
     submit('favorites:bulkActions.createAndAdd');
     expect(store.get(userCollectionsAtom)).toMatchObject([

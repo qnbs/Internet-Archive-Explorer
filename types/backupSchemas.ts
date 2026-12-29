@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { MediaType } from './archive';
+import { MAX_NAME_LENGTH, MAX_TAG_LENGTH } from './library';
 
 export const BACKUP_VERSION_V1 = 1;
 export const BACKUP_VERSION_V2 = 2;
@@ -64,10 +66,14 @@ const archiveItemSummarySchema = z.object({
   avg_rating: z.number().finite().optional(),
 });
 
+/** Cut and not refused, like the names further down. */
+const tagSchema = z.string().transform((tag) => tag.slice(0, MAX_TAG_LENGTH));
+
 export const libraryItemSchema = archiveItemSummarySchema.extend({
   notes: boundedString(),
-  tags: z.array(boundedString(128)).max(MAX_BACKUP_TAGS),
+  tags: z.array(tagSchema).transform((tags) => [...new Set(tags)].slice(0, MAX_BACKUP_TAGS)),
   addedAt: z.number().finite(),
+  notedAt: z.number().finite().optional(),
   collections: z.array(boundedString(128)).max(MAX_BACKUP_COLLECTIONS),
 });
 
@@ -180,20 +186,40 @@ export const backupSchemaV1 = z.object({
 export const storyDraftSchema = boundedString();
 export const storySchema = z.object({ draft: boundedString(), text: boundedString(500_000) });
 
+const shelfSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.enum(['all', 'notes', 'untagged']) }),
+  z.object({ type: z.literal('collection'), id: boundedString(128) }),
+  z.object({ type: z.literal('tag'), tag: tagSchema }),
+  z.object({ type: z.literal('mediaType'), mediaType: z.enum(MediaType) }),
+]);
+
+/** Cut and not refused: one long name must not make the whole backup unreadable. */
+const nameSchema = z.string().transform((name) => name.slice(0, MAX_NAME_LENGTH));
+
+/** A search in the library that is kept under a name. */
+export const savedSearchSchema = z.object({
+  id: boundedString(128).refine((id) => !forbiddenKey(id)),
+  name: nameSchema,
+  shelf: shelfSchema,
+  text: boundedString(MAX_NAME_LENGTH),
+  language: boundedString(96).optional(),
+});
+
 export const backupSchemaV2 = backupSchemaV1.extend({
   version: z.literal(BACKUP_VERSION_V2),
   userCollections: z
     .array(
       z.object({
         id: boundedString(128).refine((id) => !forbiddenKey(id)),
-        name: boundedString(512),
+        name: nameSchema,
         itemIdentifiers: z.array(safeIdentifierSchema).max(MAX_BACKUP_LIBRARY_ITEMS),
       }),
     )
-    .max(MAX_BACKUP_COLLECTIONS)
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
   language: z.enum(['system', 'en', 'de']).optional(),
+  // No limit to their number: the app sets none, and the size of the file is limited.
+  savedSearches: z.array(savedSearchSchema).optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
 });

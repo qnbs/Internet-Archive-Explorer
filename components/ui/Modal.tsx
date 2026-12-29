@@ -154,7 +154,7 @@ export const Modal: React.FC<ModalProps> = ({
         className={`flex w-full flex-col overflow-hidden shadow-dialog ${SIZES[size]} ${colors.panel} ${layout.panel}`}
         style={layout.panelStyle}
       >
-        <header className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 ${layout.header}`}>
+        <div className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 ${layout.header}`}>
           {leading}
           <div className="min-w-0 flex-1">
             <h2
@@ -174,7 +174,7 @@ export const Modal: React.FC<ModalProps> = ({
           >
             <CloseIcon className="h-6 w-6" />
           </button>
-        </header>
+        </div>
         <div
           tabIndex={isTextOnly ? 0 : undefined}
           className={`min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board ${bodyClassName}`}

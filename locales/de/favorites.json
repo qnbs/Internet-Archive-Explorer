@@ -36,12 +36,13 @@
     "deleteMessage_other": "Die Funde verschwinden aus deiner Bibliothek, mit ihren Tags und Notizen. Das lässt sich nicht rückgängig machen.",
     "newCollection": "Neue Sammlung …",
     "createAndAdd": "Erstellen und hinzufügen",
-    "selectCollection": "Sammlung auswählen",
+    "selectCollection": "Sammlung",
     "addedToCollection_one": "{{count}} Eintrag zu '{{collectionName}}' hinzugefügt.",
     "addedToCollection_other": "{{count}} Einträge zu '{{collectionName}}' hinzugefügt.",
     "addTagsPrompt": "Tags hinzufügen, getrennt durch Kommas",
     "addTagsPlaceholder": "z. B. Forschung, Science-Fiction, 1950er",
-    "tagsAdded": "Tags wurden hinzugefügt."
+    "tagsAdded": "Tags wurden hinzugefügt.",
+    "chooseCollection": "Bitte wählen"
   },
   "magicOrganize": {
     "suggestedTags": "Vorgeschlagene Tags",
@@ -96,6 +97,33 @@
       "sortUntagged_one": "{{count}} Fund ohne Tags einordnen",
       "sortUntagged_other": "{{count}} Funde ohne Tags einordnen"
     },
-    "noTags": "Noch keine Tags"
+    "noTags": "Noch keine Tags",
+    "withNotes": "Mit Notizen",
+    "searches": {
+      "title": "Gemerkte Suchen",
+      "name": "Name der Suche",
+      "keep": "Suche merken",
+      "kept": "„{{name}}“ steht jetzt bei deinen Regalen.",
+      "text": "mit „{{text}}“"
+    },
+    "tagTools": {
+      "title": "Alle Tags",
+      "often": "Oft mit: {{tags}}",
+      "finds_one": "{{count}} Fund",
+      "finds_other": "{{count}} Funde",
+      "rename": "Tag „{{tag}}“ umbenennen",
+      "newName": "Neuer Name für „{{tag}}“",
+      "delete": "Tag „{{tag}}“ löschen",
+      "deleteTitle": "Tag „{{tag}}“ löschen?",
+      "deleteText_one": "{{count}} Fund verliert diesen Tag. Er bleibt in deiner Bibliothek.",
+      "deleteText_other": "{{count}} Funde verlieren diesen Tag. Sie bleiben in deiner Bibliothek.",
+      "same": "Diese Tags sind fast gleich",
+      "merge": "Zusammenlegen",
+      "mergeInto": "Zu „{{tag}}“ zusammenlegen",
+      "mergeTitle": "Zu „{{tag}}“ zusammenlegen?",
+      "mergeText": "Alle Funde mit „{{tags}}“ bekommen den Tag „{{tag}}“. Das lässt sich nicht rückgängig machen.",
+      "untagged_one": "{{count}} Fund ohne Tags zeigen",
+      "untagged_other": "{{count}} Funde ohne Tags zeigen"
+    }
   }
 }

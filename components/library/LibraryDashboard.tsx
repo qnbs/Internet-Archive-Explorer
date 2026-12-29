@@ -10,7 +10,7 @@ import { useNavigation } from '@/hooks/useNavigation';
 import { findLibraryConnections } from '@/services/aiService';
 import { modalAtom } from '@/store/app';
 import { libraryItemsAtom, userCollectionsAtom } from '@/store/favorites';
-import { AIGenerationType, type LibraryFilter, type LibraryItem } from '@/types';
+import { AIGenerationType, type LibraryFilter, type LibraryItem, type LibraryShelf } from '@/types';
 import { filterLibrary } from '@/utils/library';
 
 const ROW_LENGTH = 15;
@@ -69,7 +69,7 @@ export const LibraryDashboard: React.FC<{ onOpen: (filter: LibraryFilter) => voi
   const collections = useAtomValue(userCollectionsAtom);
   if (allItems.length === 0) return <EmptyLibrary />;
 
-  const shelf = (title: string, filter: LibraryFilter) => {
+  const shelf = (title: string, filter: LibraryShelf) => {
     const items = filterLibrary(allItems, filter, collections);
     if (items.length === 0) return null;
     return (

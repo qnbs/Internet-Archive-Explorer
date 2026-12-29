@@ -3,6 +3,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { useAutosavedText } from '@/hooks/useAutosavedText';
 import { useLanguage } from '@/hooks/useLanguage';
+import { MAX_TAG_LENGTH } from '@/types';
 import { RichTextEditor } from '../RichTextEditor';
 import { FIELD } from '../ui/formStyles';
 
@@ -50,6 +51,7 @@ export const TagsEditor: React.FC<TagsEditorProps> = ({ tags, onChange }) => {
       <input
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
+        maxLength={MAX_TAG_LENGTH}
         onKeyDown={handleKeyDown}
         placeholder={t('favorites:details.addTagPlaceholder')}
         aria-label={t('favorites:details.addTagPlaceholder')}

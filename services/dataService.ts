@@ -16,6 +16,7 @@ import {
   exportPreferences,
   type ParsedBackupV2,
   parseBackupJson,
+  savedSearchSchema,
   storyDraftSchema,
   storySchema,
 } from '@/types/backupSchemas';
@@ -26,6 +27,7 @@ const MANAGED_STORAGE_KEYS = [
   FAVORITES_KEYS.libraryItems,
   FAVORITES_KEYS.uploaderFavorites,
   FAVORITES_KEYS.userCollections,
+  FAVORITES_KEYS.savedSearches,
   SCRIPTORIUM_KEY,
   SEARCH_KEYS.searchHistory,
   AI_ARCHIVE_KEY,
@@ -96,6 +98,7 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
   const values = [
     [FAVORITES_KEYS.uploaderFavorites, data.uploaderFavorites],
     [FAVORITES_KEYS.userCollections, data.userCollections],
+    [FAVORITES_KEYS.savedSearches, data.savedSearches],
     [SCRIPTORIUM_KEY, data.scriptoriumWorksets],
     [SEARCH_KEYS.searchHistory, data.searchHistory],
     [AI_ARCHIVE_KEY, data.aiArchive],
@@ -158,6 +161,9 @@ export const exportAllData = (): string => {
     );
     data.uploaderFavorites = readList(FAVORITES_KEYS.uploaderFavorites);
     data.userCollections = readList(FAVORITES_KEYS.userCollections);
+    data.savedSearches = readList(FAVORITES_KEYS.savedSearches).filter(
+      (search: unknown) => savedSearchSchema.safeParse(search).success,
+    );
     data.scriptoriumWorksets = readList(SCRIPTORIUM_KEY);
     data.searchHistory = readList(SEARCH_KEYS.searchHistory);
     data.aiArchive = readList(AI_ARCHIVE_KEY);
