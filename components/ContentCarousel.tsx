@@ -1,9 +1,9 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type React from 'react';
 import { useId } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useScrollRow } from '@/hooks/useScrollRow';
 import type { ArchiveItemSummary } from '@/types';
-import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { COVER_HEIGHT, FindCard, WIDTHS } from './shelf/FindCard';
 import type { FindKind } from './shelf/finds';
 import { LabelHeading } from './shelf/LabelHeading';
@@ -124,7 +124,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
                   aria-controls={rowId}
                   className={ARROW}
                 >
-                  <ChevronLeftIcon className="h-6 w-6" />
+                  <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -134,7 +134,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
                   aria-controls={rowId}
                   className={ARROW}
                 >
-                  <ChevronRightIcon className="h-6 w-6" />
+                  <ChevronRight className="h-6 w-6" aria-hidden="true" />
                 </button>
               </>
             )}

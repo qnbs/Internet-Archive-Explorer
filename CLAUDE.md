@@ -98,7 +98,7 @@ Types that several modules share live in `types/`, split by domain; `types.ts` o
 
 ## Key Conventions
 
-- **Icons**: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else; `components/Icons.tsx` is legacy, do not add to it
+- **Icons**: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else
 - **XSS**: all HTML content → `DOMPurify` via `utils/sanitizer.ts`
 - **Animations**: CSS only (`animate-*` classes in `index.css`, Tailwind transitions); always pair with `motion-reduce:`
 - **Design**: follow **DESIGN.md**. Colors come from `styles/tokens.css` through Tailwind (`bg-page`, `text-ink`, `border-edge`, `bg-wall`, `bg-label`, `bg-stripe`), never as raw hex. No glass, neon or decorative gradients

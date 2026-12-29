@@ -1,6 +1,6 @@
 import { useAtomValue, useSetAtom } from 'jotai';
+import { X } from 'lucide-react';
 import type React from 'react';
-import { CloseIcon } from '@/components/Icons';
 import { kindOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
 import { changeFacetsAtom, facetsAtom } from '@/store/search';
@@ -92,7 +92,7 @@ export const ActiveFilters: React.FC = () => {
             className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border-2 border-board bg-label px-3 font-semibold text-label-ink hover:brightness-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board"
           >
             {label}
-            <CloseIcon className="h-4 w-4" />
+            <X className="h-4 w-4" />
           </button>
         </li>
       ))}

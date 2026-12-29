@@ -1,4 +1,5 @@
 import { useAtom, useAtomValue, useSetAtom, type WritableAtom } from 'jotai';
+import { X } from 'lucide-react';
 import type React from 'react';
 import { useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -13,7 +14,6 @@ import {
   uploaderHubSearchQueryAtom,
 } from '@/store/search';
 import type { View } from '@/types';
-import { CloseIcon } from './Icons';
 import { Icon } from './icons/Icon';
 
 interface SearchTarget {
@@ -90,7 +90,7 @@ export const SearchBar: React.FC = () => {
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-board"
           aria-label={t('common:clearSearch')}
         >
-          <CloseIcon className="w-4 h-4 shrink-0" aria-hidden />
+          <X className="w-4 h-4 shrink-0" aria-hidden />
         </button>
       )}
     </form>

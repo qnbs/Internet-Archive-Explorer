@@ -413,18 +413,7 @@ for (const [hash, block] of [...licenseBlocks.entries()].sort((a, b) => {
   );
 }
 
-lines.push(
-  '## Copied icons',
-  '',
-  'Many outline icons in `components/Icons.tsx` and a few other components are copied from',
-  'Heroicons 1.0 or changed versions of them. Source: <https://github.com/tailwindlabs/heroicons>.',
-  'The icons in `components/icons` were drawn for this project.',
-  '',
-  '```text',
-  readFileSync(path.join(root, 'assets/LICENSE-heroicons.txt'), 'utf8').trim(),
-  '```',
-  '',
-);
+lines.push('## Icons', '', 'The icons in `components/icons` were drawn for this project.', '');
 
 const bundledFonts = [
   ['Atkinson Hyperlegible Next', 'assets/fonts/LICENSE-atkinson-hyperlegible-next.txt'],

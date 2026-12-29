@@ -1,6 +1,6 @@
+import { X } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useRef } from 'react';
-import { CloseIcon } from '@/components/Icons';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useLanguage } from '@/hooks/useLanguage';
 import { SIDE_NAV_LAYOUT, useMediaQuery } from '@/hooks/useMediaQuery';
@@ -43,7 +43,7 @@ export const PhoneMenu: React.FC<NavigationProps & { onClose: () => void }> = ({
           aria-label={t('sideMenu:closeMenu')}
           className="flex h-11 w-11 items-center justify-center rounded-md hover:bg-wall-line focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-brand-bright"
         >
-          <CloseIcon />
+          <X className="h-6 w-6" />
         </button>
       </div>
       <nav
