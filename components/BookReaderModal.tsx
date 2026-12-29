@@ -7,9 +7,10 @@ import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePlainText } from '@/hooks/usePlainText';
 import { modalAtom } from '@/store/app';
-import type { ArchiveItemSummary } from '@/types';
+import type { ArchiveFile, ArchiveItemSummary } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { hasLoosePictures, isTextOnly } from '@/utils/bookAvailability';
+import { isItemRestricted } from '@/utils/bookLending';
 import { Spinner } from './Spinner';
 import { ReadableText } from './scriptorium/ReadableText';
 import { LoadFailed } from './ui/LoadFailed';
@@ -96,16 +97,15 @@ const Layer: React.FC<{ isShown: boolean; children: React.ReactNode }> = ({
 }) => <div className={`absolute inset-0 ${isShown ? '' : 'invisible'}`}>{children}</div>;
 
 /** Whether the text or the pages are shown. Pictures only load once somebody asks for them. */
-const useBookView = ({ identifier }: ArchiveItemSummary, isRestricted: boolean) => {
-  const { data: metadata } = useItemMetadata(identifier);
+const useBookView = (files?: ArchiveFile[]) => {
   const [pictures, setPictures] = useState<'unopened' | 'shown' | 'hidden'>('unopened');
-  const hasText = !isRestricted && isTextOnly(metadata?.files);
+  const hasText = isTextOnly(files);
   const isText = hasText && pictures !== 'shown';
   return {
     isText,
     hasText,
     hasPages: !hasText || pictures !== 'unopened',
-    hasSwitch: hasText && hasLoosePictures(metadata?.files),
+    hasSwitch: hasText && hasLoosePictures(files),
     onSwitch: () => setPictures(isText ? 'shown' : 'hidden'),
   };
 };
@@ -123,8 +123,13 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
   const { t } = useLanguage();
   const setModal = useSetAtom(modalAtom);
 
-  const restricted = isRestricted ?? item['access-restricted-item'] === 'true';
-  const { isText, hasText, hasPages, hasSwitch, onSwitch } = useBookView(item, restricted);
+  const { data: metadata } = useItemMetadata(item.identifier);
+  // The full record is newer than what the place knew from which the book was opened.
+  const restricted = metadata
+    ? isItemRestricted(item, metadata)
+    : (isRestricted ?? isItemRestricted(item));
+  const files = restricted ? undefined : metadata?.files;
+  const { isText, hasText, hasPages, hasSwitch, onSwitch } = useBookView(files);
   const hint = hintFor(restricted, isText);
   const encodedId = encodeURIComponent(item.identifier);
   const detailsUrl = `https://archive.org/details/${encodedId}`;

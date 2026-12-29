@@ -213,6 +213,20 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     expect(screen.queryByRole('button', { name: 'modals:bookReader.toPictures' })).toBeNull();
   });
 
+  it('leaves a book to the archive if its record says that it can only be borrowed', async () => {
+    const { metadata } = makeMetadata('lent');
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      metadata: { ...metadata, 'access-restricted-item': 'true' },
+      files: [{ name: 'lent.txt', source: 'original', format: 'Text' }],
+    });
+    renderWithProviders(
+      <BookReaderModal item={makeBook('lent')} isRestricted={false} onClose={vi.fn()} />,
+    );
+    expect(await screen.findByText('modals:bookReader.restrictedHint')).toBeTruthy();
+    expect(document.querySelector('iframe')).toBeTruthy();
+    expect(getItemPlainText).not.toHaveBeenCalled();
+  });
+
   it('goes only by files that everybody may open', () => {
     const file = (name: string, isPrivate = false) => ({
       name,
