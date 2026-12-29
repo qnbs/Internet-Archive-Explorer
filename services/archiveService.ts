@@ -353,9 +353,9 @@ const readTextFile = async (
   }
 };
 
-const noTextError = (identifier: string) =>
+const noTextError = ({ metadata }: ArchiveMetadata) =>
   new ArchiveServiceError(
-    `There is no plain text for ${identifier}.`,
+    `There is no plain text for ${metadata.identifier}.`,
     404,
     SERVICE_I18N.archive.noText,
   );
@@ -375,7 +375,7 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
   }
   const name = findPlainTextFile(item.files);
   if (!name) {
-    throw noTextError(id);
+    throw noTextError(item);
   }
   return name;
 };
@@ -392,7 +392,7 @@ export const getItemPlainText = async (
   return withArchiveOrgConcurrency(async () => {
     try {
       const text = (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
-      if (!text) throw noTextError(identifier);
+      if (!text) throw noTextError(item);
       return text;
     } catch (error) {
       return handleFetchError(error, `plain text for ${identifier}`);
