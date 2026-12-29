@@ -229,6 +229,18 @@ describe('search', () => {
     expect(store.get(searchQueryAtom)).toBe('sun');
   });
 
+  it('goes back to all finds in another order', async () => {
+    open('/');
+    store.set(isBrowsingAllAtom, true);
+    for (const sort of ['popular', 'newest'] as const) {
+      store.set(facetsAtom, { ...defaultFacets, sort });
+      await settle();
+    }
+    await go(-1);
+    expect(store.get(facetsAtom).sort).toBe('popular');
+    expect(store.get(isBrowsingAllAtom)).toBe(true);
+  });
+
   it('goes back from all finds to the start page', async () => {
     open('/');
     store.set(showResultsAtom);
@@ -265,6 +277,25 @@ describe('dialogs', () => {
     await vi.waitFor(() => expect(address()).toBe('?view=audio'));
     await go(-1);
     expect(store.get(activeViewAtom)).toBe('movies');
+  });
+
+  it('stays on the page when a dialog closes whose step the browser refused', async () => {
+    open('/?view=movies');
+    await settle();
+    const goBack = vi.spyOn(window.history, 'go');
+    const refuse = vi.spyOn(window.history, 'pushState').mockImplementation(() => {
+      throw new DOMException('Too many calls', 'SecurityError');
+    });
+    store.set(modalAtom, { type: 'commandPalette' });
+    await settle();
+    expect(refuse).toHaveBeenCalled();
+    refuse.mockRestore();
+    store.set(modalAtom, { type: 'none' });
+    await settle();
+    expect(goBack).not.toHaveBeenCalled();
+    goBack.mockRestore();
+    expect(await count(() => store.set(activeViewAtom, 'audio'))).toBe(1);
+    expect(address()).toBe('?view=audio');
   });
 
   it('goes from find to find and back, and closes all at once', async () => {

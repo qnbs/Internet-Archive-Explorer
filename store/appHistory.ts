@@ -89,6 +89,8 @@ class AppHistory {
   /** A dialog from the address whose find is still loading. */
   private loading: { dialog: string; abort: AbortController } | null = null;
   private returningTo: number | null = null;
+  /** Differs from the page of the step if the browser refused to write that page. */
+  private shownPage = '';
   private returnTimer: number | undefined;
   private closingTimer: number | undefined;
   private isScheduled = false;
@@ -207,29 +209,33 @@ class AppHistory {
   }
 
   private write(target: Target, move: Move) {
-    const before = this.step;
+    const { step, shownPage } = this;
     const isPush = move.how === 'push';
-    if (isPush) keepScrollPlace(before.key);
+    if (isPush && shownPage === step.page) keepScrollPlace(step.key);
     this.keepDialog(target.dialog);
-    this.step = nextStep(before, target, move);
-    this.writeAddress(target.url, isPush);
+    const next = nextStep(step, target, move);
+    // A step that does not exist must not be taken away later. The next change writes it.
+    if (this.writeAddress(next, target.url, isPush)) this.step = next;
+    this.shownPage = target.page;
     // The first address of a visit is no change of page.
-    const isOtherPage = before.page !== '' && before.page !== target.page;
-    const isTypingOn = this.step.isTyping && !isPush;
+    const isOtherPage = shownPage !== '' && shownPage !== target.page;
+    const isTypingOn = next.isTyping && !isPush;
     if (isOtherPage && !isTypingOn) window.scrollTo(0, 0);
   }
 
-  private writeAddress(url: string, isPush: boolean) {
+  /** Safari allows only a limited number of changes in a short time and refuses the others. */
+  private writeAddress(step: Step, url: string, isPush: boolean): boolean {
     const { pathname, hash } = window.location;
-    const state = toState(this.step);
+    const state = toState(step);
     try {
       if (isPush) window.history.pushState(state, '', pathname + url);
       else {
         const known = { ...window.history.state, ...state };
         window.history.replaceState(known, '', pathname + url + hash);
       }
+      return true;
     } catch {
-      // Safari allows only a limited number of changes in a short time. The app works without.
+      return false;
     }
   }
 
@@ -257,10 +263,11 @@ class AppHistory {
     const step = readStep();
     if (!step) {
       this.step = samePageStep(from);
-      window.history.replaceState(toState(this.step), '');
+      this.writeAddress(this.step, window.location.search, false);
       return;
     }
     this.step = step;
+    this.shownPage = step.page;
     if (step.index !== expected) this.showStep(step, from);
     this.schedule();
   };

@@ -11,6 +11,13 @@ export interface Page {
   profile: Profile | null;
 }
 
+/** An order alone is no search: all finds can be shown in any order. */
+const namesFinds = (params: URLSearchParams): boolean => {
+  const search = new URLSearchParams(searchPart(params));
+  search.delete('sort');
+  return search.toString() !== '';
+};
+
 /** Writes the page into the address and leaves the parameters of others alone. */
 export const writePage = (params: URLSearchParams, page: Page, defaultView: View): void => {
   const isDiscover = page.view === 'explore';
@@ -20,7 +27,7 @@ export const writePage = (params: URLSearchParams, page: Page, defaultView: View
 
   // The other areas do not show the search, so it only counts once Discover is open.
   if (isDiscover) writeSearch(params, page.query, page.facets);
-  const isBrowsingAll = isDiscover && page.isBrowsingAll && !searchPart(params);
+  const isBrowsingAll = isDiscover && page.isBrowsingAll && !namesFinds(params);
   if (isBrowsingAll) params.set('browse', 'all');
   else params.delete('browse');
 };
