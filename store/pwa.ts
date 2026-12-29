@@ -1,4 +1,5 @@
 import { atom } from 'jotai';
+import { safeAtomWithStorage } from './safeStorage';
 
 // BeforeInstallPromptEvent is not in standard TS lib, so we define it here for use in the atom.
 export interface BeforeInstallPromptEvent extends Event {
@@ -21,6 +22,9 @@ export const deferredPromptAtom = atom<BeforeInstallPromptEvent | null>(null);
  * This is updated by listeners in the main App component.
  */
 export const isAppInstalledAtom = atom<boolean>(false);
+
+/** When somebody last put off installing the app. It is not offered again for a while. */
+export const installRefusedAtAtom = safeAtomWithStorage<number>('install-refused-at', 0);
 
 /**
  * Stores the waiting ServiceWorker instance when an update is available.

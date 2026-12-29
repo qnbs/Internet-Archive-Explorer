@@ -30,7 +30,6 @@ export interface ConfirmationOptions {
   title: string;
   message: string;
   confirmLabel?: string;
-  confirmClass?: string;
   onConfirm: () => void | Promise<void>;
   onCancel?: () => void;
 }

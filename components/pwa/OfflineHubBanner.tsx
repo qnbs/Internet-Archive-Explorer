@@ -35,11 +35,11 @@ export const OfflineHubBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="mb-4 rounded-xl border border-amber-500/40 bg-amber-950/40 px-4 py-3 text-sm text-amber-100 shadow-sm dark:bg-amber-950/60 dark:text-amber-50"
+      className="mb-4 rounded-md border-l-[6px] border-stripe bg-raised px-4 py-3 text-ink"
     >
-      <p className="leading-relaxed">{t(`pwa:offline.${key}`)}</p>
+      <p className="max-w-[66ch]">{t(`pwa:offline.${key}`)}</p>
       {swCacheTime ? (
-        <p className="mt-2 text-xs text-amber-200/90 dark:text-amber-100/90">
+        <p className="mt-1">
           <CacheAgeIndicator cacheTimeMs={swCacheTime} />
         </p>
       ) : null}

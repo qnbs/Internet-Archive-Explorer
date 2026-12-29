@@ -60,6 +60,8 @@ export interface ModalProps {
   /** Id of the element that describes the dialog. */
   describedBy?: string;
   closeLabel?: string;
+  /** Nothing in the body takes the focus, so the body itself does and can be scrolled by keys. */
+  isTextOnly?: boolean;
 }
 
 /** Space left by the on-screen keyboard; `undefined` while nothing covers the page. */
@@ -121,6 +123,7 @@ export const Modal: React.FC<ModalProps> = ({
   bodyClassName = 'p-4 sm:p-6',
   describedBy,
   closeLabel,
+  isTextOnly = false,
 }) => {
   const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -156,7 +159,7 @@ export const Modal: React.FC<ModalProps> = ({
           <div className="min-w-0 flex-1">
             <h2
               id={titleId}
-              className="line-clamp-5 hyphens-auto break-words [@media(max-height:480px)]:line-clamp-2 font-title text-[17px] font-bold leading-tight sm:text-xl"
+              className="line-clamp-5 hyphens-auto break-words [hyphenate-limit-chars:16_6_6] [@media(max-height:480px)]:line-clamp-2 font-title text-[17px] font-bold leading-tight sm:text-xl"
             >
               {title}
             </h2>
@@ -172,7 +175,10 @@ export const Modal: React.FC<ModalProps> = ({
             <CloseIcon className="h-6 w-6" />
           </button>
         </header>
-        <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${bodyClassName}`}>
+        <div
+          tabIndex={isTextOnly ? 0 : undefined}
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board ${bodyClassName}`}
+        >
           {/* A dialog that opens from inside this one is a step of its own again. */}
           <IsKnownToHistory value={false}>{children}</IsKnownToHistory>
         </div>

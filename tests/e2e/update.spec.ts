@@ -57,7 +57,8 @@ test('the button of the update notice loads the new version', async ({ page }) =
     window.dispatchEvent(new CustomEvent('swUpdateReady'));
   });
   const reloaded = page.waitForEvent('load');
-  await page.getByRole('alert').getByRole('button').first().click();
+  const notice = page.getByRole('status').filter({ hasText: /^(Neue Version|New version)/ });
+  await notice.getByRole('button').first().click();
   await reloaded;
-  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(notice).toHaveCount(0);
 });

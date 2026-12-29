@@ -1,8 +1,8 @@
 {
   "offline": {
-    "library": "Du bist offline. Deine Bibliothek bleibt auf diesem Gerät — gespeicherte Inhalte kannst du weiter öffnen. Neue Suchen brauchen eine Verbindung.",
-    "trendingHub": "Du bist offline. Wo möglich zeigen wir die zuletzt zwischengespeicherten Trending-Einträge; zum Aktualisieren bitte wieder online gehen.",
-    "mediaHub": "Du bist offline. Content-Hubs zeigen gespeicherte Regal- und Karussell-Listen, sofern vorhanden; zum Nachladen neu verbinden.",
-    "generic": "Du bist offline. Öffne Inhalte aus der Bibliothek oder besuche zwischengespeicherte Seiten. Live-Suche und neue Listen brauchen eine Verbindung."
+    "library": "Du bist offline. Was du gemerkt hast, bleibt sichtbar. Suchen und Abspielen brauchen eine Verbindung.",
+    "trendingHub": "Du bist offline. Hier stehen die Funde vom letzten Besuch, soweit dein Gerät sie noch hat.",
+    "mediaHub": "Du bist offline. Regale, die du schon geöffnet hast, bleiben sichtbar. Neue brauchen eine Verbindung.",
+    "generic": "Du bist offline. Deine Bibliothek bleibt sichtbar. Suchen und neue Listen brauchen eine Verbindung."
   }
 }

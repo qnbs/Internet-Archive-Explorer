@@ -17,18 +17,13 @@
     "askPlaceholder": "Ask a follow-up question...",
     "askButton": "Ask"
   },
-  "loadingMessages": {
-    "connecting": "Connecting to the AI…",
-    "analyzing": "Analyzing text structure...",
-    "identifyingThemes": "Identifying key themes...",
-    "craftingSummary": "Crafting a concise summary...",
-    "scanningEntities": "Scanning for people, places, and organizations...",
-    "compilingList": "Compiling entity list...",
-    "consultingMuse": "Consulting the digital muse...",
-    "weavingNarrative": "Weaving the narrative threads...",
-    "findingWords": "Finding the perfect words...",
-    "finishing": "Finishing up...",
-    "readingContext": "Reading the document context...",
-    "formulatingAnswer": "Formulating an answer..."
+  "working": {
+    "summary": "The AI is summarizing the text …",
+    "entities": "The AI is looking for people, places and organizations …",
+    "story": "The AI is writing your story …",
+    "insight": "The AI is looking for connections …",
+    "image": "The AI is looking at the picture …",
+    "collections": "The AI is sorting your finds …",
+    "long": "Some models take a little longer."
   }
 }

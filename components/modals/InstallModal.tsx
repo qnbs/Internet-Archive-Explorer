@@ -1,106 +1,58 @@
-import { useAtom } from 'jotai';
+import { Check, Download } from 'lucide-react';
 import type React from 'react';
-import { useMemo } from 'react';
-import { BrandLogo } from '@/components/BrandLogo';
-import { CheckIcon, DownloadIcon, PlusSquareIcon, ShareIOSIcon } from '@/components/Icons';
+import { PRIMARY_ACTION } from '@/components/ui/formStyles';
+import { isAppleMobile, useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { useLanguage } from '@/hooks/useLanguage';
-import { deferredPromptAtom } from '@/store/pwa';
 import { Modal } from '../ui/Modal';
+
+/** For browsers that let nobody but the user open their install question. */
+const BrowserSteps: React.FC<{ browser: 'ios' | 'desktop' }> = ({ browser }) => {
+  const { t } = useLanguage();
+  return (
+    <section>
+      <h3 className="font-sans font-semibold">{t(`pwaModal:${browser}.title`)}</h3>
+      <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <li>{t(`pwaModal:${browser}.step1`)}</li>
+        <li>{t(`pwaModal:${browser}.step2`)}</li>
+      </ol>
+    </section>
+  );
+};
 
 export const InstallModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useLanguage();
-
-  const [deferredPrompt, setDeferredPrompt] = useAtom(deferredPromptAtom);
-
-  const isIOS = useMemo(() => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream, []);
-
-  const handleInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
+  const { canInstall, install } = useInstallPrompt();
+  const start = async () => {
+    await install();
     onClose();
   };
 
-  const renderAction = () => {
-    if (isIOS) {
-      return (
-        <div className="mt-6 text-left p-4 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700/50 dark:border-gray-600">
-          <h3 className="font-semibold mb-3">{t('pwaModal:ios.title')}</h3>
-          <ol className="space-y-3 text-sm">
-            <li className="flex items-center gap-3">
-              <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gray-200 dark:bg-gray-600 rounded-md">
-                <ShareIOSIcon className="w-5 h-5 text-accent-700 dark:text-accent-300" />
-              </span>
-              <span>{t('pwaModal:ios.step1')}</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gray-200 dark:bg-gray-600 rounded-md">
-                <PlusSquareIcon className="w-5 h-5 text-accent-700 dark:text-accent-300" />
-              </span>
-              <span>{t('pwaModal:ios.step2')}</span>
-            </li>
-          </ol>
-        </div>
-      );
-    }
-
-    if (deferredPrompt) {
-      return (
-        <button
-          onClick={handleInstall}
-          className="mt-6 w-full flex items-center justify-center gap-2 px-4 py-3 text-lg font-bold bg-accent-700 hover:bg-accent-600 text-white rounded-lg transition-colors shadow-lg"
-          type="button"
-        >
-          <DownloadIcon />
-          <span>{t('pwaModal:installButton')}</span>
-        </button>
-      );
-    }
-
-    // Desktop browsers (Chrome/Edge/Samsung) may suppress the native prompt.
-    // Show a fallback hint that points users to the browser menu.
-    return (
-      <div className="mt-6 text-left p-4 bg-gray-100 rounded-lg border border-gray-200 dark:bg-gray-700/50 dark:border-gray-600">
-        <h3 className="font-semibold mb-3">{t('pwaModal:desktop.title')}</h3>
-        <ol className="space-y-3 text-sm">
-          <li className="flex items-start gap-3">
-            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gray-200 dark:bg-gray-600 rounded-md">
-              <span className="text-accent-700 dark:text-accent-300 font-bold">1</span>
-            </span>
-            <span>{t('pwaModal:desktop.step1')}</span>
-          </li>
-          <li className="flex items-start gap-3">
-            <span className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gray-200 dark:bg-gray-600 rounded-md">
-              <span className="text-accent-700 dark:text-accent-300 font-bold">2</span>
-            </span>
-            <span>{t('pwaModal:desktop.step2')}</span>
-          </li>
-        </ol>
-      </div>
-    );
-  };
-
   return (
-    <Modal title={t('pwaModal:title')} onClose={onClose} size="sm">
-      <div className="text-center">
-        <BrandLogo className="mx-auto mb-4 h-24 w-24" />
-        <p className="text-gray-700 dark:text-gray-300">{t('pwaModal:description')}</p>
-        <ul className="mt-6 space-y-2 text-left text-sm">
-          <li className="flex items-start gap-3">
-            <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent-700 dark:text-accent-400" />
-            <span>{t('pwaModal:benefits.item1')}</span>
-          </li>
-          <li className="flex items-start gap-3">
-            <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent-700 dark:text-accent-400" />
-            <span>{t('pwaModal:benefits.item2')}</span>
-          </li>
-          <li className="flex items-start gap-3">
-            <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-accent-700 dark:text-accent-400" />
-            <span>{t('pwaModal:benefits.item3')}</span>
-          </li>
+    <Modal
+      title={t('pwaModal:title')}
+      onClose={onClose}
+      size="sm"
+      isChoice
+      isTextOnly
+      footer={
+        canInstall && (
+          <button type="button" onClick={() => void start()} className={PRIMARY_ACTION}>
+            <Download className="h-5 w-5" aria-hidden="true" />
+            {t('pwaModal:installButton')}
+          </button>
+        )
+      }
+    >
+      <div className="space-y-5">
+        <ul className="space-y-2">
+          {['window', 'start', 'offline'].map((benefit) => (
+            <li key={benefit} className="flex items-start gap-3">
+              <Check className="mt-0.5 h-5 w-5 shrink-0 text-link" aria-hidden="true" />
+              {t(`pwaModal:benefits.${benefit}`)}
+            </li>
+          ))}
         </ul>
-        {renderAction()}
+        {!canInstall && <BrowserSteps browser={isAppleMobile() ? 'ios' : 'desktop'} />}
       </div>
     </Modal>
   );

@@ -195,7 +195,7 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
             </button>
           </div>
         )}
-        {ready && isLoading && <AILoadingIndicator type="summary" />}
+        {ready && isLoading && <AILoadingIndicator type="collections" />}
         {error && (
           <p role="alert" className="text-ink">
             {error}

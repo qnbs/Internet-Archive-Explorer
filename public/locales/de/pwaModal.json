@@ -1,22 +1,19 @@
 {
   "title": "Archive Explorer installieren",
-  "description": "Installieren Sie die App auf Ihrem Gerät für ein besseres, schnelleres und integrierteres Erlebnis.",
   "benefits": {
-    "title": "Vorteile der Installation:",
-    "item1": "App-ähnliches Erlebnis ohne Browser-Tabs.",
-    "item2": "Schnelleres Starten direkt von Ihrem Startbildschirm oder Desktop.",
-    "item3": "Offline-Zugriff auf zuvor angesehene Inhalte und Ihre Bibliothek."
+    "window": "Die App bekommt ihr eigenes Fenster, ohne Tabs und Adresszeile.",
+    "start": "Du startest sie vom Startbildschirm oder Desktop.",
+    "offline": "Deine Bibliothek öffnet sich auch ohne Verbindung."
   },
   "installButton": "App installieren",
   "ios": {
-    "title": "Anleitung zur Installation unter iOS",
-    "step1": "Tippen Sie auf die 'Teilen'-Schaltfläche in Ihrer Browser-Symbolleiste.",
-    "step2": "Scrollen Sie nach unten und tippen Sie auf 'Zum Home-Bildschirm'."
+    "title": "So geht es auf iPhone und iPad",
+    "step1": "Tippe im Browser auf „Teilen“, das Quadrat mit dem Pfeil nach oben.",
+    "step2": "Tippe auf „Zum Home-Bildschirm“."
   },
   "desktop": {
-    "title": "Über das Browser-Menü installieren",
-    "step1": "Klicken Sie auf das Menü-Symbol (⋮) oben rechts im Browser.",
-    "step2": "Wählen Sie 'Archive Explorer installieren' oder 'Verknüpfung erstellen'."
-  },
-  "notAvailable": "Die Installation wird von Ihrem Browser derzeit nicht unterstützt."
+    "title": "So geht es über das Browser-Menü",
+    "step1": "Öffne das Menü des Browsers.",
+    "step2": "Wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. Der genaue Name hängt vom Browser ab, und nicht jeder kann es."
+  }
 }

@@ -73,7 +73,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
     return (
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         {isWorking ? (
-          <AILoadingIndicator type="story" />
+          <AILoadingIndicator type="insight" />
         ) : (
           <p className="text-soft" role={error ? 'alert' : undefined}>
             {error ? formatAiError(error, t) : t('explorer:generateInsightPrompt')}

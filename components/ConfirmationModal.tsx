@@ -1,7 +1,7 @@
 import type React from 'react';
 import { useId } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { SECONDARY_ACTION } from './ui/formStyles';
+import { PRIMARY_ACTION, SECONDARY_ACTION } from './ui/formStyles';
 import { Modal } from './ui/Modal';
 
 interface ConfirmationModalProps {
@@ -10,7 +10,6 @@ interface ConfirmationModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   confirmLabel?: string;
-  confirmClass?: string;
 }
 
 export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
@@ -19,7 +18,6 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   onConfirm,
   onCancel,
   confirmLabel,
-  confirmClass,
 }) => {
   const { t } = useLanguage();
   const messageId = useId();
@@ -29,25 +27,23 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
       title={title}
       onClose={onCancel}
       size="sm"
+      isChoice
+      isTextOnly
       describedBy={messageId}
       closeLabel={t('common:cancel')}
       footer={
         <>
-          <button type="button" onClick={onCancel} className={SECONDARY_ACTION}>
+          {/* Most of these questions are about deleting, so Enter must not say yes by itself. */}
+          <button type="button" data-autofocus onClick={onCancel} className={SECONDARY_ACTION}>
             {t('common:cancel')}
           </button>
-          <button
-            type="button"
-            data-autofocus
-            onClick={onConfirm}
-            className={`min-h-11 rounded-lg px-4 py-2 font-semibold text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-800 ${confirmClass || 'bg-red-600 hover:bg-red-700 focus:ring-red-500'}`}
-          >
+          <button type="button" onClick={onConfirm} className={PRIMARY_ACTION}>
             {confirmLabel || t('common:confirm')}
           </button>
         </>
       }
     >
-      <p id={messageId} className="break-words text-gray-700 dark:text-gray-300">
+      <p id={messageId} className="whitespace-pre-line text-ink [overflow-wrap:anywhere]">
         {message}
       </p>
     </Modal>

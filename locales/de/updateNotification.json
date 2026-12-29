@@ -1,6 +1,5 @@
 {
-  "title": "Update verfügbar",
-  "message": "Eine neue Version von Archive Explorer ist bereit.",
-  "refresh": "Jetzt neu laden",
-  "later": "Später"
+  "title": "Neue Version",
+  "message": "Lade die Seite neu, um sie zu bekommen. Was du gespeichert hast, bleibt.",
+  "refresh": "Neu laden"
 }

@@ -1,6 +1,6 @@
 {
-  "title": "Get the Full Experience",
-  "description": "Install the app for faster access and offline capabilities.",
+  "title": "Install it as an app?",
+  "description": "Archive Explorer then starts in a window of its own.",
   "install": "Install",
-  "dismiss": "Later"
+  "showHow": "Show me how"
 }
