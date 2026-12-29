@@ -61,6 +61,16 @@ describe('StorytellerView', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
+  it('adds no suggestion to a draft that has no room for it', () => {
+    show();
+    const long = 'x'.repeat(3990);
+    type(long);
+    const suggestion = screen.getByRole('button', { name: 'suggestions.tape' });
+    expect(suggestion.hasAttribute('disabled')).toBe(true);
+    press('suggestions.tape');
+    expect(field().value).toBe(long);
+  });
+
   it('keeps the draft and the story on this device', async () => {
     show();
     type('Ein Leuchtturm');
