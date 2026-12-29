@@ -1,5 +1,5 @@
 import { atom } from 'jotai';
-import { loadable } from 'jotai/utils';
+import { loadable, unwrap } from 'jotai/utils';
 import type { Language, LanguagePreference } from '@/types';
 import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
 import { logger } from '@/utils/logger';
@@ -151,4 +151,34 @@ const languageTranslationsAtom = atom((get) => {
   return translationsCache.get(lang) ?? loadTranslations(lang);
 });
 
-export const loadableTranslationsAtom = loadable(languageTranslationsAtom);
+const requestedTranslationsAtom = loadable(languageTranslationsAtom);
+
+/** The texts that were shown last. Without a connection another language may not load at all. */
+let shownTranslations: { language: Language; texts: TranslationMap } | undefined;
+
+const shownTranslationsAtom = unwrap(
+  atom(async (get) => {
+    try {
+      const language = get(languageAtom);
+      shownTranslations = { language, texts: await get(languageTranslationsAtom) };
+    } catch {
+      // `requestedTranslationsAtom` reports it if there is nothing to show instead.
+    }
+    return shownTranslations;
+  }),
+  (previous) => previous,
+);
+
+/** While another language loads, the texts before it stay, so that the page never goes empty. */
+export const loadableTranslationsAtom = atom((get) => {
+  const requested = get(requestedTranslationsAtom);
+  const shown = get(shownTranslationsAtom);
+  if (requested.state === 'hasData' || !shown) return requested;
+  return { state: 'hasData' as const, data: shown.texts };
+});
+
+/** The language of the texts on the page. It differs from the chosen one while that one loads. */
+export const textLanguageAtom = atom((get) => {
+  const isRequested = get(requestedTranslationsAtom).state === 'hasData';
+  return (!isRequested && get(shownTranslationsAtom)?.language) || get(languageAtom);
+});

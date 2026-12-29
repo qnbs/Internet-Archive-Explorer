@@ -12,22 +12,25 @@ const AccordionItem: React.FC<{
   const highlight = (text: string) => {
     if (!searchQuery.trim()) return text;
     const regex = new RegExp(`(${searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-    return text.replace(regex, '<mark class="bg-yellow-400/50 text-white rounded px-1">$1</mark>');
+    return text.replace(
+      regex,
+      '<mark class="rounded-[3px] bg-label px-1 text-label-ink">$1</mark>',
+    );
   };
 
   return (
-    <div className="border-b border-gray-700">
+    <div className="border-b border-line">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex justify-between items-center text-left py-4"
+        className="flex w-full items-center justify-between gap-3 py-4 text-left focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
         aria-expanded={isOpen}
       >
         <h3
-          className="font-semibold text-lg text-gray-200"
+          className="text-lg font-semibold text-ink"
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(highlight(title)) }}
         />
         <svg
-          className={`w-6 h-6 text-accent-400 transform transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-6 w-6 shrink-0 text-link transform motion-reduce:transition-none transition-transform ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -40,7 +43,7 @@ const AccordionItem: React.FC<{
       >
         <div className="overflow-hidden">
           <div
-            className="p-4 pt-0 text-gray-300 leading-relaxed space-y-3 prose-a:text-accent-400 hover:prose-a:underline prose-ul:list-disc prose-ul:pl-6 prose-li:mb-1 prose-code:bg-gray-700 prose-code:px-1 prose-code:rounded prose-strong:text-gray-200"
+            className="space-y-3 p-4 pt-0 leading-relaxed text-ink [&_a]:text-link [&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded-[3px] [&_code]:bg-page [&_code]:px-1 [&_li]:mb-1 [&_ul]:list-disc [&_ul]:pl-6"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(highlight(children as string)) }}
           />
         </div>
@@ -64,13 +67,13 @@ export const HelpContent: React.FC = () => {
 
   return (
     <section
-      className="flex-1 p-6 bg-white dark:bg-gray-800/60 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700/50 min-h-[50vh]"
+      className="flex-1 p-6 rounded-[10px] border-2 border-edge bg-raised min-h-[50vh]"
       role="region"
       aria-label={t('help:contentRegion')}
     >
       {activeTopic ? (
         <div>
-          <h2 className="text-2xl font-bold text-white mb-4">{activeTopic.title}</h2>
+          <h2 className="mb-4 text-2xl font-bold text-ink">{activeTopic.title}</h2>
           <div className="space-y-2">
             {filteredQuestions.map((qa, index) => (
               <AccordionItem key={index} title={qa.q} searchQuery={searchQuery}>
@@ -81,7 +84,7 @@ export const HelpContent: React.FC = () => {
         </div>
       ) : (
         <div className="flex items-center justify-center h-full">
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-soft">
             {searchQuery ? t('common:noResultsFound') : t('help:selectTopic')}
           </p>
         </div>

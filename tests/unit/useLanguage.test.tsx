@@ -8,6 +8,7 @@ vi.mock('@/store/i18n', async () => {
   const { atom } = await import('jotai');
   return {
     languageAtom: atom('en'),
+    textLanguageAtom: atom('en'),
     loadableTranslationsAtom: atom({
       state: 'hasData',
       data: {

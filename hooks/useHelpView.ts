@@ -1,5 +1,6 @@
 import { useAtomValue } from 'jotai';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import {
   AudioIcon,
   BookIcon,
@@ -38,36 +39,23 @@ export const useHelpView = () => {
   const { t } = useLanguage();
   const loadableTranslations = useAtomValue(loadableTranslationsAtom);
 
-  const [allTopics, setAllTopics] = useState<HelpTopic[]>([]);
-  const [activeTopic, setActiveTopic] = useState<HelpTopic | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    if (loadableTranslations.state === 'hasData') {
-      const rootData = loadableTranslations.data as Record<string, unknown>;
-      const helpData = rootData.help as HelpTranslationNamespace | undefined;
-      const topicData = helpData?.topics;
-
-      if (!Array.isArray(topicData)) {
-        logger.error('Help topics data is not an array:', topicData);
-        return;
-      }
-
-      const translatedTopics: HelpTopic[] = topicData.map((topic) => ({
-        ...topic,
-        title: t(`help:${topic.id}.title`),
-        questions: topic.questions.map((qa) => ({
-          q: t(`help:${qa.q}`),
-          a: t(`help:${qa.a}`),
-        })),
-      }));
-
-      setAllTopics(translatedTopics);
-      if (translatedTopics.length > 0 && !activeTopic) {
-        setActiveTopic(translatedTopics[0]);
-      }
+  const allTopics = useMemo<HelpTopic[]>(() => {
+    if (loadableTranslations.state !== 'hasData') return [];
+    const rootData = loadableTranslations.data as Record<string, unknown>;
+    const topics = (rootData.help as HelpTranslationNamespace | undefined)?.topics;
+    if (!Array.isArray(topics)) {
+      logger.error('Help topics data is not an array:', topics);
+      return [];
     }
-  }, [loadableTranslations, t, activeTopic]);
+    return topics.map((topic) => ({
+      ...topic,
+      title: t(`help:${topic.id}.title`),
+      questions: topic.questions.map((qa) => ({ q: t(`help:${qa.q}`), a: t(`help:${qa.a}`) })),
+    }));
+  }, [loadableTranslations, t]);
 
   const filteredSidebarTopics = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -84,27 +72,9 @@ export const useHelpView = () => {
     );
   }, [allTopics, searchQuery]);
 
-  const selectTopic = useCallback(
-    (topicId: string) => {
-      const topic = allTopics.find((t) => t.id === topicId);
-      if (topic) {
-        setActiveTopic(topic);
-      }
-    },
-    [allTopics],
-  );
-
-  useEffect(() => {
-    if (
-      filteredSidebarTopics.length > 0 &&
-      activeTopic &&
-      !filteredSidebarTopics.find((t) => t.id === activeTopic.id)
-    ) {
-      setActiveTopic(filteredSidebarTopics[0]);
-    } else if (filteredSidebarTopics.length === 0) {
-      setActiveTopic(null);
-    }
-  }, [filteredSidebarTopics, activeTopic]);
+  // Kept by its id, so that the open topic changes its language too.
+  const activeTopic =
+    filteredSidebarTopics.find(({ id }) => id === chosenId) ?? filteredSidebarTopics[0] ?? null;
 
   type IconComponent = React.ComponentType<{ className?: string }>;
   const iconMap: Record<string, IconComponent> = useMemo(
@@ -131,7 +101,7 @@ export const useHelpView = () => {
   return {
     t,
     activeTopic,
-    selectTopic,
+    selectTopic: setChosenId,
     searchQuery,
     setSearchQuery,
     filteredSidebarTopics,
