@@ -19,13 +19,14 @@ export const useLinkTarget = (): void => {
   useEffect(() => {
     if (!isSameTab) return;
     const follow = (event: MouseEvent) => {
-      if (event.defaultPrevented || !isPlainClick(event)) return;
+      if (!isPlainClick(event)) return;
       const link = findOutsideLink(event.target);
       if (!link) return;
       event.preventDefault();
       leavePage(() => window.location.assign(link.href));
     };
-    document.addEventListener('click', follow);
-    return () => document.removeEventListener('click', follow);
+    // On the way down, because dialogs keep clicks from getting back up to the document.
+    document.addEventListener('click', follow, true);
+    return () => document.removeEventListener('click', follow, true);
   }, [isSameTab]);
 };

@@ -4,6 +4,7 @@ import { getDefaultStore } from 'jotai';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppearanceManager } from '@/components/AppearanceManager';
+import { Modal } from '@/components/ui/Modal';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useItemDetail } from '@/hooks/useItemDetail';
 import { useUploaderUploads } from '@/hooks/useUploaderUploads';
@@ -106,6 +107,17 @@ describe('links to other websites', () => {
   it('open in the same tab on request', () => {
     choose({ openLinksInSameTab: true });
     expect(press(archive)).toBe(true);
+    expect(leavePage).toHaveBeenCalledTimes(1);
+  });
+
+  it('do so inside a dialog, too', () => {
+    choose({ openLinksInSameTab: true });
+    const inDialog = (
+      <Modal title="Details" onClose={() => undefined}>
+        {archive}
+      </Modal>
+    );
+    expect(press(inDialog)).toBe(true);
     expect(leavePage).toHaveBeenCalledTimes(1);
   });
 
