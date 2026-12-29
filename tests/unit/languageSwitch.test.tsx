@@ -53,10 +53,13 @@ describe('switching the language', () => {
     const { result, seen } = await start();
     act(() => result.current.setLanguage('de'));
     expect(result.current.t('common:hello')).toBe('Hello');
+    // A screen reader takes the pronunciation from here.
+    expect(document.documentElement.lang).toBe('en');
     act(() => {
       for (const { answer } of german) answer();
     });
     await waitFor(() => expect(result.current.t('common:hello')).toBe('Hallo'));
+    expect(document.documentElement.lang).toBe('de');
     expect(new Set(seen)).toEqual(new Set(['Hello', 'Hallo']));
   });
 
@@ -66,5 +69,6 @@ describe('switching the language', () => {
     act(() => result.current.setLanguage('de'));
     await act(() => new Promise((done) => setTimeout(done, 50)));
     expect(new Set(seen)).toEqual(new Set(['Hello']));
+    expect(document.documentElement.lang).toBe('en');
   });
 });

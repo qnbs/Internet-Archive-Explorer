@@ -154,12 +154,13 @@ const languageTranslationsAtom = atom((get) => {
 const requestedTranslationsAtom = loadable(languageTranslationsAtom);
 
 /** The texts that were shown last. Without a connection another language may not load at all. */
-let shownTranslations: TranslationMap | undefined;
+let shownTranslations: { language: Language; texts: TranslationMap } | undefined;
 
 const shownTranslationsAtom = unwrap(
   atom(async (get) => {
     try {
-      shownTranslations = await get(languageTranslationsAtom);
+      const language = get(languageAtom);
+      shownTranslations = { language, texts: await get(languageTranslationsAtom) };
     } catch {
       // `requestedTranslationsAtom` reports it if there is nothing to show instead.
     }
@@ -173,5 +174,11 @@ export const loadableTranslationsAtom = atom((get) => {
   const requested = get(requestedTranslationsAtom);
   const shown = get(shownTranslationsAtom);
   if (requested.state === 'hasData' || !shown) return requested;
-  return { state: 'hasData' as const, data: shown };
+  return { state: 'hasData' as const, data: shown.texts };
+});
+
+/** The language of the texts on the page. It differs from the chosen one while that one loads. */
+export const textLanguageAtom = atom((get) => {
+  const isRequested = get(requestedTranslationsAtom).state === 'hasData';
+  return (!isRequested && get(shownTranslationsAtom)?.language) || get(languageAtom);
 });

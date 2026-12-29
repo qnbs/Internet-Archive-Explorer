@@ -1,6 +1,6 @@
 import { useAtom, useAtomValue } from 'jotai';
 import { useCallback, useEffect } from 'react';
-import { languageAtom, loadableTranslationsAtom } from '@/store/i18n';
+import { languageAtom, loadableTranslationsAtom, textLanguageAtom } from '@/store/i18n';
 import type { Language, LanguagePreference } from '@/types';
 import { logger } from '@/utils/logger';
 
@@ -30,11 +30,12 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export const useLanguage = (): LanguageHook => {
   const [language, setLanguage] = useAtom(languageAtom);
   const loadableTranslations = useAtomValue(loadableTranslationsAtom);
+  const textLanguage = useAtomValue(textLanguageAtom);
 
   // Effect to update the HTML lang attribute for accessibility and browser behavior
   useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
+    document.documentElement.lang = textLanguage;
+  }, [textLanguage]);
 
   const t = useCallback(
     (key: string, replacements?: Record<string, string | number>): string => {
