@@ -86,5 +86,3 @@ export interface ArchiveMetadata {
     };
   };
 }
-
-export type WaybackResponse = [string, string][];

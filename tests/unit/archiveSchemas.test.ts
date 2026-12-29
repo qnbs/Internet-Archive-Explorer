@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   archiveMetadataSchema,
   archiveSearchResponseSchema,
+  closestSnapshotSchema,
   extractedEntitiesSchema,
   imageAnalysisResultSchema,
   magicOrganizeResultSchema,
-  waybackCdxJsonSchema,
 } from '@/types/archiveSchemas';
 
 describe('archiveSchemas', () => {
@@ -90,12 +90,13 @@ describe('archiveSchemas', () => {
     }
   });
 
-  it('waybackCdxJsonSchema accepts header + row arrays', () => {
-    const result = waybackCdxJsonSchema.safeParse([
-      ['urlkey', 'timestamp'],
-      ['com,example)/', '20200101000000'],
-    ]);
-    expect(result.success).toBe(true);
+  it('closestSnapshotSchema accepts a copy, no copy, and nothing else', () => {
+    const isValid = (value: unknown) => closestSnapshotSchema.safeParse(value).success;
+    const closest = { status: '200', available: true, timestamp: '20100615232831' };
+    expect(isValid({ url: 'example.com', archived_snapshots: { closest } })).toBe(true);
+    expect(isValid({ url: 'example.com', archived_snapshots: {} })).toBe(true);
+    expect(isValid({ archived_snapshots: { closest: { timestamp: 'x' } } })).toBe(false);
+    expect(isValid([])).toBe(false);
   });
 
   it('extractedEntitiesSchema requires all entity arrays', () => {

@@ -2,12 +2,12 @@ import { getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { metadataCache } from '@/services/cacheService';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
-import type { ArchiveMetadata, ArchiveSearchResponse, WaybackResponse } from '@/types';
+import type { ArchiveMetadata, ArchiveSearchResponse } from '@/types';
 import {
   archiveMetadataSchema,
   archiveSearchResponseSchema,
+  closestSnapshotSchema,
   SERVICE_I18N,
-  waybackCdxJsonSchema,
 } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { findPlainTextFile } from '@/utils/bookAvailability';
@@ -319,26 +319,25 @@ export const getItemPlainText = async (
   });
 };
 
-export const searchWaybackMachine = async (url: string): Promise<WaybackResponse> => {
-  const cdxUrl = `https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&fl=timestamp,original&collapse=digest`;
-  const data = await fetchValidated(cdxUrl, 'Wayback Machine results', waybackCdxJsonSchema);
-
-  if (!Array.isArray(data) || data.length === 0) {
-    return [];
-  }
-
-  const rows = data.slice(1);
-  const snapshots: WaybackResponse = rows
-    .filter(
-      (row): row is [string, string] =>
-        Array.isArray(row) &&
-        row.length >= 2 &&
-        typeof row[0] === 'string' &&
-        typeof row[1] === 'string',
-    )
-    .map((row) => [row[0], row[1]]);
-
-  return snapshots;
+/**
+ * The time stamp of the saved copy of a page that is closest to a date, such as "20100614".
+ * Without a date it is the newest one. The full index at web.archive.org/cdx does not let web
+ * pages of others read its answers, so this is the only way without a server.
+ */
+export const getClosestSnapshot = async (
+  address: string,
+  date: string,
+  options?: ArchiveRequestOptions,
+): Promise<string | null> => {
+  const params = new URLSearchParams({ url: address });
+  if (date) params.set('timestamp', date);
+  const { archived_snapshots: found } = await fetchValidated(
+    `${API_BASE_URL}/wayback/available?${params}`,
+    `saved copies of ${address}`,
+    closestSnapshotSchema,
+    options,
+  );
+  return found.closest?.timestamp ?? null;
 };
 
 export const getItemCount = async (query: string): Promise<number> => {

@@ -42,9 +42,7 @@ export const ScriptoriumHub: React.FC<ScriptoriumHubProps> = ({
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-label text-label-ink shadow-[inset_0_-3px_0_rgb(var(--stripe))]">
             <Icon name="scriptorium" className="h-6 w-6" />
           </span>
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            {t('scriptorium:title')}
-          </h1>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('scriptorium:title')}</h1>
         </div>
         <p className="max-w-[66ch] text-soft">{t('scriptorium:description')}</p>
       </header>

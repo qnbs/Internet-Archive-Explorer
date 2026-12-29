@@ -5,7 +5,7 @@ test('a page shared from the phone opens in the web archive', async ({ page }) =
   await page.route(
     (url) => url.hostname !== '127.0.0.1' && url.hostname !== 'localhost',
     (route) => {
-      if (route.request().url().includes('/cdx/')) asked.push(route.request().url());
+      if (route.request().url().includes('/wayback/available')) asked.push(route.request().url());
       return route.fulfill({ status: 404, body: '' });
     },
   );

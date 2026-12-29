@@ -37,7 +37,7 @@ An independent, client-side application for discovering, exploring, and organizi
 | UI and build | React 19, TypeScript 6, and Vite 8 |
 | Navigation | React Router provides the app base path; Jotai `activeViewAtom` selects the main view |
 | State and requests | Jotai for client state; TanStack Query for Archive API data |
-| Archive access | Services call public `archive.org` and `web.archive.org` endpoints, validate responses, and apply retry/concurrency controls |
+| Archive access | Services call public `archive.org` endpoints, validate responses, and apply retry/concurrency controls |
 | Browser storage | Preferences and personal data stay in browser storage; IndexedDB and local-storage recovery support persistence, with no project backend or cloud sync |
 | Caching | IndexedDB caches selected Archive responses; the service worker caches the app shell, configured API responses, images, and static assets |
 | Optional AI | The browser connects directly to the selected provider, Gemini or OpenRouter |
