@@ -1,97 +1,53 @@
-import React, { useEffect, useRef } from 'react';
-import { Spinner } from '@/components/Spinner';
+import type React from 'react';
+import { useId } from 'react';
+import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useGeminiAuth } from '@/hooks/useGeminiAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 
+/** Signing in with Google in place of a Gemini key. */
 export const GoogleLoginButton: React.FC = () => {
-  const {
-    isAuthenticated,
-    isLoading,
-    error,
-    statusMessage,
-    login,
-    logout,
-    isConfigured,
-    clientId,
-    setOAuthClientId,
-  } = useGeminiAuth();
-  const statusRef = useRef<HTMLParagraphElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    statusRef.current?.focus();
-    if (isAuthenticated) {
-      const firstInteractive = document.querySelector<HTMLElement>(
-        '#main-content button, #main-content a, #main-content input, #main-content [tabindex]:not([tabindex="-1"])',
-      );
-      firstInteractive?.focus();
-    }
-  }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (!isConfigured) {
-      inputRef.current?.focus();
-    }
-  }, [isConfigured]);
+  const { t } = useLanguage();
+  const auth = useGeminiAuth();
+  const clientIdField = useId();
+  const signInLabel = auth.isLoading ? 'signingIn' : 'signIn';
 
   return (
-    <section aria-labelledby="google-auth-title" className="space-y-2">
-      <h3 id="google-auth-title" className="text-sm font-semibold text-gray-900 dark:text-gray-200">
-        Google OAuth (Gemini)
-      </h3>
-
-      {!isConfigured && (
-        <div className="space-y-2 rounded-lg border border-amber-300/60 bg-amber-50/70 p-3 dark:border-amber-700/60 dark:bg-amber-900/20">
-          <p className="text-xs text-amber-800 dark:text-amber-200">
-            OAuth Client-ID fehlt im Deploy. Trage eine Google OAuth Client-ID (Web) ein.
-          </p>
-          <div className="flex gap-2">
-            <input
-              ref={inputRef}
-              type="text"
-              value={clientId}
-              onChange={(e) => setOAuthClientId(e.target.value)}
-              placeholder="1234567890-xxxxx.apps.googleusercontent.com"
-              className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:border-amber-700 dark:bg-gray-800 dark:text-gray-100"
-            />
-          </div>
+    <div className="space-y-3">
+      {/* A site that brings its own ID needs no field. */}
+      {(!auth.isConfigured || !import.meta.env.VITE_GOOGLE_CLIENT_ID) && (
+        <div>
+          <label htmlFor={clientIdField} className={FIELD_LABEL}>
+            {t('settings:googleOAuth.clientId')}
+          </label>
+          <input
+            id={clientIdField}
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            value={auth.clientId}
+            onChange={(event) => auth.setOAuthClientId(event.target.value)}
+            placeholder="1234567890-xxxxx.apps.googleusercontent.com"
+            className={FIELD}
+          />
         </div>
       )}
-
-      {!isAuthenticated ? (
-        <button
-          type="button"
-          role="button"
-          aria-label="Mit Google anmelden"
-          onClick={() => void login()}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && void login()}
-          disabled={isLoading || !isConfigured}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-        >
-          {isLoading ? <Spinner /> : null}
-          <span>{isLoading ? 'Anmeldung läuft…' : 'Mit Google anmelden'}</span>
+      {auth.isAuthenticated ? (
+        <button type="button" onClick={() => void auth.logout()} className={SECONDARY_ACTION}>
+          {t('settings:googleOAuth.signOut')}
         </button>
       ) : (
         <button
           type="button"
-          role="button"
-          aria-label="Von Google abmelden"
-          onClick={() => void logout()}
-          className="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          onClick={() => void auth.login()}
+          disabled={auth.isLoading || !auth.isConfigured}
+          className={SECONDARY_ACTION}
         >
-          Logout
+          {t(`settings:googleOAuth.${signInLabel}`)}
         </button>
       )}
-
-      <p
-        ref={statusRef}
-        tabIndex={-1}
-        aria-live="polite"
-        className={`text-sm ${error ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-300'}`}
-      >
-        {error || statusMessage}
+      <p role="status" className={`text-sm ${auth.error ? 'font-semibold text-ink' : 'text-soft'}`}>
+        {auth.error || auth.statusMessage}
       </p>
-    </section>
+    </div>
   );
 };
-
-export default GoogleLoginButton;

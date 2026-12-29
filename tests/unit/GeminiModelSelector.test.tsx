@@ -69,7 +69,7 @@ describe('GeminiModelSelector', () => {
   it('gives the apply button a visible focus ring', async () => {
     render(<Harness onChange={vi.fn()} />);
     await userEvent.selectOptions(screen.getByRole('combobox'), '__custom__');
-    expect(screen.getByRole('button').className).toContain('focus-visible:ring-2');
+    expect(screen.getByRole('button').className).toContain('focus-visible:outline');
   });
 
   it.each([42, 'bad id'])(

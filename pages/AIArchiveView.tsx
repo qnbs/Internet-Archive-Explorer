@@ -98,7 +98,12 @@ const AIArchiveView: React.FC = () => {
           {isWide ? (
             <AIArchiveNav />
           ) : (
-            <ShelfPicker name={name}>{(close) => <AIArchiveNav onChosen={close} />}</ShelfPicker>
+            <ShelfPicker
+              label={t('favorites:library.shelfNamed', { name })}
+              title={t('favorites:library.shelves')}
+            >
+              {(close) => <AIArchiveNav onChosen={close} />}
+            </ShelfPicker>
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-5">

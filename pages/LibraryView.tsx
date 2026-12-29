@@ -21,6 +21,7 @@ interface FindsProps {
 }
 
 const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
+  const { t } = useLanguage();
   const isWide = useMediaQuery(WIDE_LAYOUT);
   const collections = useAtomValue(userCollectionsAtom);
   // A collection can be deleted while it is open.
@@ -35,7 +36,10 @@ const Finds: React.FC<FindsProps> = ({ chosen, setFilter }) => {
         {isWide ? (
           <LibraryNav filter={filter} onChange={setFilter} />
         ) : (
-          <ShelfPicker name={name}>
+          <ShelfPicker
+            label={t('favorites:library.shelfNamed', { name })}
+            title={t('favorites:library.shelves')}
+          >
             {(close) => (
               <LibraryNav
                 filter={filter}

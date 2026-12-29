@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useId, useRef, useState } from 'react';
+import { FIELD, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   GEMINI_MODEL_PRESETS,
@@ -34,7 +35,7 @@ const CustomModelField: React.FC<CustomModelFieldProps> = ({ initialValue, onApp
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+      <div className="flex w-full flex-col gap-2 sm:flex-row">
         <input
           id="gemini-custom-model-input"
           type="text"
@@ -47,18 +48,14 @@ const CustomModelField: React.FC<CustomModelFieldProps> = ({ initialValue, onApp
           aria-label={t('settings:ai.geminiModels.custom')}
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? errorId : undefined}
-          className="bg-white text-gray-900 dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
+          className={`${FIELD} min-w-0`}
         />
-        <button
-          type="button"
-          onClick={handleApply}
-          className="px-3 py-1.5 text-sm font-semibold bg-accent-600 text-white rounded-md hover:bg-accent-700 transition-colors touch-target-min focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
-        >
+        <button type="button" onClick={handleApply} className={SECONDARY_ACTION}>
           {t('settings:ai.customModelSave')}
         </button>
       </div>
       {isInvalid && (
-        <p id={errorId} role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p id={errorId} role="alert" className="text-sm font-semibold text-ink">
           {t('settings:ai.customModelInvalid')}
         </p>
       )}
@@ -97,13 +94,13 @@ export const GeminiModelSelector: React.FC<GeminiModelSelectorProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-stretch sm:items-end gap-2">
+    <div className="flex flex-col gap-2">
       <select
         ref={selectRef}
         id="gemini-model-select"
         value={useCustom ? CUSTOM_OPTION : effectiveModel}
         onChange={(e) => handleSelectChange(e.target.value)}
-        className="bg-white text-gray-900 dark:bg-gray-700 dark:text-white border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:ring-accent-500 focus:border-accent-500"
+        className={FIELD}
         {...ariaProps}
       >
         {GEMINI_MODEL_PRESETS.map((preset) => (

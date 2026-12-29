@@ -10,7 +10,7 @@ test('resetting the app preserves caches and registrations of other apps on the 
   await seedStorage(page);
   await mockArchive(page);
   await page.goto('./?view=settings');
-  await page.getByRole('button', { name: 'Daten & Datenschutz' }).click();
+  await page.getByRole('button', { name: 'Daten und App' }).click();
   await page.evaluate(async () => {
     await caches.open('ia-explorer-shell-v1');
     await caches.open('internet-archive-explorer-v5');
@@ -40,10 +40,10 @@ test('resetting the app preserves caches and registrations of other apps on the 
     });
   });
 
-  const reset = 'Zurücksetzen & Neu laden';
-  await page.getByRole('button', { name: reset }).click();
+  const reset = 'Neu laden';
+  await page.getByRole('button', { name: reset, exact: true }).click();
   const reloaded = page.waitForEvent('load');
-  await page.getByRole('dialog').getByRole('button', { name: reset }).click();
+  await page.getByRole('dialog').getByRole('button', { name: reset, exact: true }).click();
   await reloaded;
 
   expect(
