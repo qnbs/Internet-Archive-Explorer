@@ -64,6 +64,7 @@ export interface ArchiveMetadata {
     mediatype: MediaType;
     description?: string | string[];
     licenseurl?: string;
+    rights?: string;
     /** Year and date of the work. */
     year?: string;
     date?: string;

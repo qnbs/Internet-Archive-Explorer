@@ -3,6 +3,7 @@ import type React from 'react';
 import { AIInsightPanel } from '@/components/AIInsightPanel';
 import { AiCorner } from '@/components/hub/AiCorner';
 import { DailyFind } from '@/components/hub/DailyFind';
+import { MotifShelf } from '@/components/images/MotifShelf';
 import { Shelf } from '@/components/shelf/Shelf';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -27,6 +28,7 @@ const ImagesHubView: React.FC = () => {
           shape="wide"
           isWhole
         />
+        <MotifShelf />
         {IMAGE_SHELVES.map((source) => (
           <Shelf
             key={source.key}

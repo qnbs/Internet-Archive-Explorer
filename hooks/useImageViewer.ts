@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
 
 const ZOOM_SENSITIVITY = 0.001;
 const ZOOM_STEP = 1.2;
@@ -47,6 +48,7 @@ export interface ImageViewer extends ViewState {
   rotateCW: () => void;
   rotateCCW: () => void;
   reset: () => void;
+  moveBy: (x: number, y: number) => void;
   pointerHandlers: {
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
     onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
@@ -57,6 +59,7 @@ export interface ImageViewer extends ViewState {
 
 /** Zoom, rotation and dragging of an image with mouse, wheel, touch and buttons. */
 export const useImageViewer = (): ImageViewer => {
+  const { t } = useLanguage();
   const [view, setView] = useState(INITIAL_VIEW);
   const [announcement, setAnnouncement] = useState('');
   const stageRef = useRef<HTMLDivElement>(null);
@@ -66,18 +69,18 @@ export const useImageViewer = (): ImageViewer => {
     (factor: number) => {
       const next = zoomAround(view, view.zoom * factor, { x: 0, y: 0 });
       setView(next);
-      setAnnouncement(`Zoom ${Math.round(next.zoom * 100)}%`);
+      setAnnouncement(t('common:imageViewer.zoomed', { percent: Math.round(next.zoom * 100) }));
     },
-    [view],
+    [view, t],
   );
 
   const rotateBy = useCallback(
     (degrees: number) => {
       const rotation = (view.rotation + degrees + 360) % 360;
       setView({ ...view, rotation });
-      setAnnouncement(`Rotation ${rotation}°`);
+      setAnnouncement(t('common:imageViewer.rotated', { degrees: rotation }));
     },
-    [view],
+    [view, t],
   );
 
   const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
@@ -86,8 +89,13 @@ export const useImageViewer = (): ImageViewer => {
   const rotateCCW = useCallback(() => rotateBy(-90), [rotateBy]);
   const reset = useCallback(() => {
     setView(INITIAL_VIEW);
-    setAnnouncement('View reset');
-  }, []);
+    setAnnouncement(t('common:imageViewer.wasReset'));
+  }, [t]);
+  const moveBy = useCallback(
+    (x: number, y: number) =>
+      setView((prev) => ({ ...prev, offset: { x: prev.offset.x + x, y: prev.offset.y + y } })),
+    [],
+  );
 
   /** Position relative to the center of the stage, which is the origin of all transforms. */
   const toStagePoint = useCallback((e: { clientX: number; clientY: number }): Point => {
@@ -136,15 +144,9 @@ export const useImageViewer = (): ImageViewer => {
         setView((prev) => zoomAround(prev, prev.zoom * factor, midpoint(after)));
         return;
       }
-      setView((prev) => ({
-        ...prev,
-        offset: {
-          x: prev.offset.x + current.x - previous.x,
-          y: prev.offset.y + current.y - previous.y,
-        },
-      }));
+      moveBy(current.x - previous.x, current.y - previous.y);
     },
-    [toStagePoint],
+    [toStagePoint, moveBy],
   );
 
   const onPointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
@@ -160,6 +162,7 @@ export const useImageViewer = (): ImageViewer => {
     rotateCW,
     rotateCCW,
     reset,
+    moveBy,
     pointerHandlers: {
       onPointerDown,
       onPointerMove,

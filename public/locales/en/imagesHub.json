@@ -15,5 +15,39 @@
     "title": "Exhibition with AI",
     "description": "A small exhibition made of these pictures, with title and theme.",
     "button": "Make up an exhibition"
+  },
+  "motif": {
+    "title": "One motif: {{motif}}",
+    "note": "From three museums, across times and countries.",
+    "choose": "Motif",
+    "today": "Today: {{motif}}",
+    "goOn": "Search further",
+    "cats": "Cats",
+    "winter": "Snow",
+    "music": "Music",
+    "moon": "Moonlight",
+    "horses": "Horses",
+    "flowers": "Flowers",
+    "bridges": "Bridges",
+    "masks": "Masks",
+    "birds": "Birds",
+    "letters": "Reading and letters",
+    "storm": "Rain and storm",
+    "dragons": "Dragons",
+    "tea": "Tea"
+  },
+  "compare": {
+    "open": "Compare pictures",
+    "first": "First picture",
+    "second": "Second picture",
+    "hint": "Buttons and keys (+, -, 0, R, arrows) work on both pictures. Dragging and the mouse wheel move only one."
+  },
+  "credit": {
+    "title": "Credit",
+    "rights": "What the source says about the rights:",
+    "unknown": "Nothing is said about the rights here. Check them before you use the picture.",
+    "copy": "Copy credit",
+    "copied": "Credit copied",
+    "copyFailed": "Copying did not work. Select the text and copy it yourself."
   }
 }

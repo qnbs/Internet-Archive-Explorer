@@ -144,6 +144,7 @@ export const archiveMetadataSchema = z
         mediatype: mediaTypeSchema,
         description: optionalStringOrStringArray,
         licenseurl: z.string().optional(),
+        rights: z.string().optional().catch(undefined),
         emulator: z.string().optional().catch(undefined),
         year: z.coerce.string().optional(),
         date: z.string().optional(),

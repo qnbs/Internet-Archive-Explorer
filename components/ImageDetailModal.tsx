@@ -1,10 +1,11 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAiOperation } from '@/hooks/useAiOperation';
 // FIX: Corrected import from useItemMetadata to useItemDetail, which is the correct hook.
+import { useImageKeys } from '@/hooks/useImageKeys';
 import { useImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
@@ -22,11 +23,12 @@ import {
 } from '@/types';
 import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
-import { findBestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
+import { bestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { AILoadingIndicator } from './AILoadingIndicator';
 import { ItemFacts } from './detail/ItemFacts';
 import { ChevronDownIcon, ChevronUpIcon, SparklesIcon } from './Icons';
 import { ImageStage } from './ImageStage';
+import { ImageCredit } from './images/ImageCredit';
 import { Spinner } from './Spinner';
 import { creditLine } from './shelf/finds';
 import { SaveButton } from './shelf/SaveButton';
@@ -282,25 +284,6 @@ interface ImageDetailModalProps {
   onUploaderSelect: (uploader: string) => void;
 }
 
-function useImageShortcuts(viewer: ReturnType<typeof useImageViewer>) {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Typing a question must not zoom or rotate the image.
-      if ((e.target as Element | null)?.closest?.('input, textarea')) return;
-      const actions: Record<string, () => void> = {
-        '+': viewer.zoomIn,
-        '=': viewer.zoomIn,
-        '-': viewer.zoomOut,
-        r: viewer.rotateCW,
-        R: viewer.rotateCCW,
-        '0': viewer.reset,
-      };
-      actions[e.key]?.();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [viewer]);
-}
 const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = ({
   onClose,
   onCreatorSelect,
@@ -312,11 +295,8 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
   const { item, metadata, isLoading, isFetching, error, fetchMetadata } = useItemDetailContext();
   const viewer = useImageViewer();
 
-  useImageShortcuts(viewer);
-  const imageUrl =
-    (metadata?.files && findBestImageUrl(metadata.files, item.identifier)) ||
-    'https://archive.org/services/get-item-image.php?identifier=' +
-      encodeURIComponent(item.identifier);
+  useImageKeys(useMemo(() => [viewer], [viewer]));
+  const imageUrl = bestImageUrl(metadata?.files, item.identifier);
   return (
     <Modal
       title={item.title}
@@ -348,6 +328,7 @@ const ImageDetailModalContent: React.FC<Omit<ImageDetailModalProps, 'item'>> = (
         {metadata && (
           <>
             <ItemFacts onCreatorSelect={onCreatorSelect} onUploaderSelect={onUploaderSelect} />
+            <ImageCredit record={metadata} />
             {enableAiFeatures && (
               <ImageAnalysis
                 key={JSON.stringify([item.identifier, language, route])}

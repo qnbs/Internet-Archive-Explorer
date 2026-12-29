@@ -1,6 +1,7 @@
 import { Download, Maximize, RefreshCw, RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
+import { Spinner } from '@/components/Spinner';
 import type { ImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
 import { logger } from '@/utils/logger';
@@ -47,10 +48,48 @@ const ViewerToolbar: React.FC<{
   );
 };
 
+const Picture: React.FC<Pick<ImageStageProps, 'imageUrl' | 'alt' | 'viewer'>> = ({
+  imageUrl,
+  alt,
+  viewer: { offset, zoom, rotation },
+}) => {
+  const { t } = useLanguage();
+  const [failedUrl, setFailedUrl] = useState<string>();
+  if (!imageUrl) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+  if (failedUrl === imageUrl) {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-4 text-center text-on-wall">
+        {t('common:imageViewer.loadingError')}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={imageUrl}
+      alt={alt}
+      draggable={false}
+      onError={() => setFailedUrl(imageUrl)}
+      className="absolute inset-0 h-full w-full object-contain"
+      style={{
+        transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotation}deg)`,
+      }}
+    />
+  );
+};
+
 interface ImageStageProps {
-  imageUrl: string;
+  /** Not known yet while it is missing. */
+  imageUrl?: string;
   alt: string;
   viewer: ImageViewer;
+  /** Not needed where other buttons work on the picture. */
+  hasToolbar?: boolean;
   className?: string;
 }
 
@@ -59,11 +98,9 @@ export const ImageStage: React.FC<ImageStageProps> = ({
   imageUrl,
   alt,
   viewer,
+  hasToolbar = true,
   className = '',
 }) => {
-  const { t } = useLanguage();
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-
   const handleFullscreen = () =>
     viewer.stageRef.current?.requestFullscreen?.().catch((err) => logger.error(err));
 
@@ -80,27 +117,14 @@ export const ImageStage: React.FC<ImageStageProps> = ({
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {viewer.announcement}
       </div>
-      {failedUrl === imageUrl ? (
-        <div className="flex h-full w-full items-center justify-center p-4 text-center text-on-wall">
-          {t('common:imageViewer.loadingError')}
-        </div>
-      ) : (
-        <img
-          src={imageUrl}
-          alt={alt}
-          draggable={false}
-          onError={() => setFailedUrl(imageUrl)}
-          className="absolute inset-0 h-full w-full object-contain"
-          style={{
-            transform: `translate(${viewer.offset.x}px, ${viewer.offset.y}px) scale(${viewer.zoom}) rotate(${viewer.rotation}deg)`,
-          }}
+      <Picture imageUrl={imageUrl} alt={alt} viewer={viewer} />
+      {hasToolbar && (
+        <ViewerToolbar
+          viewer={viewer}
+          onDownload={() => window.open(imageUrl, '_blank', 'noopener')}
+          onFullscreen={handleFullscreen}
         />
       )}
-      <ViewerToolbar
-        viewer={viewer}
-        onDownload={() => window.open(imageUrl, '_blank', 'noopener')}
-        onFullscreen={handleFullscreen}
-      />
     </div>
   );
 };

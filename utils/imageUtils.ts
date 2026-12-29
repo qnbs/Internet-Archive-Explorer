@@ -178,3 +178,8 @@ export const urlToBase64 = async (
 
   throw new ImageCorsFetchError();
 };
+
+/** The best picture of a find, or the one that the archive shows for it. */
+export const bestImageUrl = (files: ArchiveFile[] | undefined, identifier: string): string =>
+  findBestImageUrl(files ?? [], identifier) ??
+  `https://archive.org/services/get-item-image.php?identifier=${encodeURIComponent(identifier)}`;

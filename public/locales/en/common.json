@@ -60,7 +60,10 @@
     "resetView": "Reset View (0)",
     "fullscreen": "Fullscreen",
     "download": "Download Image",
-    "analysisCorsUnavailable": "This image cannot be loaded directly in the browser for AI analysis (blocked by server CORS policy or access restrictions). Static hosting does not use a proxy server."
+    "analysisCorsUnavailable": "This image cannot be loaded directly in the browser for AI analysis (blocked by server CORS policy or access restrictions). Static hosting does not use a proxy server.",
+    "zoomed": "Zoom {{percent}}%",
+    "rotated": "Rotated by {{degrees}}°",
+    "wasReset": "View reset"
   },
   "richText": {
     "bold": "Bold",

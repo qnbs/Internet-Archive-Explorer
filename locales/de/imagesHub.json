@@ -15,5 +15,39 @@
     "title": "Ausstellung mit KI",
     "description": "Eine kleine Ausstellung aus diesen Bildern, mit Titel und Thema.",
     "button": "Ausstellung ausdenken"
+  },
+  "motif": {
+    "title": "Ein Motiv: {{motif}}",
+    "note": "Aus drei Museen, quer durch Zeiten und Länder.",
+    "choose": "Motiv",
+    "today": "Heute: {{motif}}",
+    "goOn": "Weitersuchen",
+    "cats": "Katzen",
+    "winter": "Schnee",
+    "music": "Musik",
+    "moon": "Mondlicht",
+    "horses": "Pferde",
+    "flowers": "Blumen",
+    "bridges": "Brücken",
+    "masks": "Masken",
+    "birds": "Vögel",
+    "letters": "Lesen und Briefe",
+    "storm": "Regen und Sturm",
+    "dragons": "Drachen",
+    "tea": "Tee"
+  },
+  "compare": {
+    "open": "Bilder vergleichen",
+    "first": "Erstes Bild",
+    "second": "Zweites Bild",
+    "hint": "Knöpfe und Tasten (+, -, 0, R, Pfeile) wirken auf beide Bilder. Ziehen und Mausrad bewegen nur eines."
+  },
+  "credit": {
+    "title": "Bildnachweis",
+    "rights": "Das sagt die Quelle zu den Rechten:",
+    "unknown": "Zu den Rechten steht hier nichts. Prüfe sie, bevor du das Bild verwendest.",
+    "copy": "Nachweis kopieren",
+    "copied": "Nachweis kopiert",
+    "copyFailed": "Kopieren ging nicht. Markiere den Text und kopiere ihn selbst."
   }
 }
