@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { mockArchive } from './support/archiveFixtures';
+
+test.beforeEach(({ page }) => mockArchive(page));
 
 /** WCAG 2.0 / 2.1 / 2.2 — axe tags must all be listed (tags do not cascade across WCAG versions). */
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
