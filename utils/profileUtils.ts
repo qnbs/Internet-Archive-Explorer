@@ -2,7 +2,8 @@ import type { Profile } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 
 const SCREENNAME_PATTERN = /^[a-z0-9_-]+$/i;
-const EMAIL_PATTERN = /[^\s@]@[^\s@]+\.[^\s@]/;
+// In the address of a profile a slash stands before the `@`. No account name has one inside.
+const EMAIL_PATTERN = /[^\s@/]@[^\s@]/;
 
 /** The account a profile stands for, if it is known for sure. Everything else is found by name. */
 export const accountOf = ({ type, searchIdentifier }: Profile): string | undefined =>
@@ -15,12 +16,15 @@ export const nameFromIdentifier = (identifier: string): string =>
 /** Nobody should send their email address just to find a public profile. */
 export const isEmail = (text: string): boolean => EMAIL_PATTERN.test(text);
 
-/** Reads a name, an `@name` or the address of a profile. The archive writes names like `@jason_scott`. */
-export const readAccountName = (text: string): string => {
+/** The name in what somebody typed: a name, an `@name` or the address of a profile. */
+export const readName = (text: string): string => {
   const inAddress = /\/details\/@([^/?#\s]+)/.exec(text)?.[1];
-  const name = (inAddress ?? text).trim().replace(/^@/, '');
-  return `@${name.toLowerCase().replace(/\s+/g, '_')}`;
+  return (inAddress ?? text).trim().replace(/^@/, '');
 };
+
+/** The archive writes the names of accounts like `@jason_scott`. */
+export const readAccountName = (text: string): string =>
+  `@${readName(text).toLowerCase().replace(/\s+/g, '_')}`;
 
 /**
  * Returns a verified archive.org `@screenname` for public profile links and favorites lists.

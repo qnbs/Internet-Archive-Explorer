@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import { isEmail } from '@/utils/profileUtils';
+import { isEmail, readName } from '@/utils/profileUtils';
 
 interface AccountFormProps {
   initialName: string;
@@ -20,7 +20,7 @@ export const AccountForm: React.FC<AccountFormProps> = ({ initialName, isSearchi
     event.preventDefault();
     if (isSearching) return;
     setHasEmail(isEmail(name));
-    if (name.trim() && !isEmail(name)) onSearch(name.trim());
+    if (readName(name) && !isEmail(name)) onSearch(name);
   };
 
   return (
@@ -48,7 +48,7 @@ export const AccountForm: React.FC<AccountFormProps> = ({ initialName, isSearchi
         />
         <button
           type="submit"
-          disabled={!name.trim()}
+          disabled={!readName(name)}
           aria-disabled={isSearching}
           className={`${PRIMARY_ACTION} shrink-0 aria-disabled:opacity-50`}
         >

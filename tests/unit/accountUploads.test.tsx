@@ -148,8 +148,10 @@ describe('the name of an account', () => {
 
   it('is not an email address', () => {
     expect(isEmail('ada@example.org')).toBe(true);
+    expect(isEmail('ada@example')).toBe(true);
     expect(isEmail('@ada_l')).toBe(false);
     expect(isEmail('https://archive.org/details/@ada_l')).toBe(false);
+    expect(isEmail('https://archive.org/details/@ada_l?version=1.5')).toBe(false);
   });
 
   it('is only sure for a profile that was found by it', () => {

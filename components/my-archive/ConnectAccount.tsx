@@ -11,7 +11,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import type { AccountUploads, ArchiveItemSummary, Profile } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { takeLostFocus } from '@/utils/focus';
-import { readAccountName } from '@/utils/profileUtils';
+import { readAccountName, readName } from '@/utils/profileUtils';
 import { AccountForm } from './AccountForm';
 
 const HEADING =
@@ -140,7 +140,8 @@ export const ConnectAccount: React.FC<ConnectAccountProps> = ({
   const [step, setStep] = useState<Step>('ask');
   const { account, uploads, works, isNothing, failed } = useNameSearch(name, step);
 
-  const search = (next: string) => {
+  const search = (typed: string) => {
+    const next = readName(typed);
     setStep('account');
     if (next === name) void account.refetch();
     else setName(next);

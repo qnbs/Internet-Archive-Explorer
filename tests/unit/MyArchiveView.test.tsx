@@ -111,6 +111,17 @@ it('looks for works by that name only when somebody asks for it', async () => {
   expect(store.get(myArchiveProfileAtom)).toMatchObject({ name: 'Ada "L"', type: 'creator' });
 });
 
+it('looks for the name in a pasted address, not for the address', async () => {
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(null);
+  vi.mocked(searchArchive).mockResolvedValueOnce(works(docs));
+  open();
+  searchFor('https://archive.org/details/@ada_l?tab=uploads');
+  await screen.findByText('myArchive:connect.missingTitle');
+  press('myArchive:connect.searchWorks');
+  await screen.findByRole('heading', { name: 'myArchive:connect.worksTitle' });
+  expect(vi.mocked(searchArchive).mock.calls[0][0]).toBe('creator:("ada_l")');
+});
+
 it('does not claim that the account is missing when the archive is out of reach', async () => {
   vi.mocked(getAccountUploads).mockRejectedValueOnce(new Error('offline'));
   open();
