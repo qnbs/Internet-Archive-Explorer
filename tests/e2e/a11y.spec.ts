@@ -130,3 +130,38 @@ test('a11y: Mindest-Zielgröße 24×24 px für sichtbare Bedienelemente im Haupt
 
   expect(undersized, undersized.join('\n')).toEqual([]);
 });
+
+test.describe('touch targets', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+  ]) {
+    test(`controls are at least 44 px on a phone (${viewport.width}x${viewport.height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+
+      for (const url of ['./', './?view=settings', './?view=library', './?view=recroom']) {
+        await page.goto(url);
+        await page.locator('#main-content h1').first().waitFor({ state: 'attached' });
+        // The button that clears the search only exists while there is a text.
+        await page.locator('#header-search').fill('moon');
+
+        const small = await page.locator('button:visible').evaluateAll((buttons) =>
+          buttons
+            .filter((button) => !button.closest('.sr-only'))
+            .map((button) => ({
+              name: button.getAttribute('aria-label') ?? button.textContent?.trim(),
+              box: button.getBoundingClientRect(),
+            }))
+            // Browsers round half pixels differently.
+            .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
+            .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`),
+        );
+        expect(small, url).toEqual([]);
+      }
+    });
+  }
+});

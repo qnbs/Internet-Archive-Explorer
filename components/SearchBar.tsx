@@ -65,7 +65,7 @@ export const SearchBar: React.FC = () => {
     <form
       onSubmit={handleSearchSubmit}
       role="search"
-      className="flex h-12 w-full items-center gap-3 rounded-lg border-2 border-board bg-field pl-3.5 pr-1 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-1 focus-within:outline-board md:h-11"
+      className="flex h-12 w-full items-center gap-3 rounded-lg border-2 border-board bg-field pl-3.5 pr-1 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-1 focus-within:outline-board md:[@media(pointer:fine)]:h-11"
     >
       <label htmlFor="header-search" className="sr-only">
         {t(placeholder)}
@@ -87,7 +87,7 @@ export const SearchBar: React.FC = () => {
         <button
           type="button"
           onClick={handleClearSearch}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-board"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-page hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-board md:[@media(pointer:fine)]:h-10 md:[@media(pointer:fine)]:w-10"
           aria-label={t('common:clearSearch')}
         >
           <X className="w-4 h-4 shrink-0" aria-hidden />
