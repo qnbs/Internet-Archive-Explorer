@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { ChoiceField, LanguageField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useContributionSample } from '@/hooks/useContributionSample';
@@ -102,7 +103,7 @@ function SelectedSource({ source }: { source: Source }) {
   const [language, setLanguage] = useState<string>();
   const [show, setShow] = useState(false);
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <p>{t(`sources:tips.${source.id}`)}</p>
       <div className="max-w-sm">
         <label htmlFor={languageId} className={FIELD_LABEL}>
@@ -154,22 +155,20 @@ export function SourceGuide({ query }: { query: string }) {
   );
   const current = found.find((entry) => entry.id === chosen) ?? found[0];
   return (
-    <section
-      aria-labelledby={id}
-      className="min-w-0 space-y-3 rounded-lg border border-line bg-raised p-4 text-ink"
-    >
-      <h2 id={id} className="font-title text-xl font-bold">
-        {t('uploaderHub:guide.title')}
-      </h2>
+    <section aria-label={t('uploaderHub:guide.title')} className="min-w-0 space-y-4 text-ink">
+      <div className="flex border-b-[3px] border-board">
+        <LabelHeading>{t('uploaderHub:guide.title')}</LabelHeading>
+      </div>
       {!current ? (
         <p>{t('uploaderHub:guide.empty')}</p>
       ) : (
         <>
-          <div className="block space-y-2">
-            <span className="font-semibold">
+          <div className="max-w-xl">
+            <label htmlFor={id} className={FIELD_LABEL}>
               {t('uploaderHub:guide.count', { count: found.length })}
-            </span>
+            </label>
             <ChoiceField
+              id={id}
               aria-label={t('searchPopover:collection')}
               value={current.id}
               onPick={setChosen}

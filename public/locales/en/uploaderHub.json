@@ -1,11 +1,11 @@
 {
   "links": {
-    "original": "View on archive.org"
+    "original": "On archive.org"
   },
   "guide": {
     "title": "Who uploads here?",
     "examples": "One find per uploader",
-    "count": "Collections to explore · {{count}}",
+    "count": "{{count}} collections to choose from",
     "load": "Show contributions",
     "close": "Hide contributions",
     "browse": "Browse collection",
@@ -25,19 +25,18 @@
     "scanner": "Scanner search"
   },
   "title": "Uploader Hub",
-  "description": "Find profiles and collections by name, topic or medium. Categories only filter profiles.",
-  "featured": "Featured Contributors",
-  "moreContributors": "More contributors",
-  "allUploaders": "All contributors",
-  "categoryTitle": "Contributors in: {{category}}",
+  "description": "Meet the people and institutions who fill the archive, and browse collections.",
+  "featured": "Featured profiles",
+  "moreContributors": "More profiles",
+  "allUploaders": "All profiles",
+  "categoryTitle": "Profiles: {{category}}",
   "searchPlaceholder": "Search profiles and collections",
   "noResults": {
     "title": "No contributors match your filters",
     "hint": "Try another name or choose all categories."
   },
   "filters": {
-    "title": "Find Contributors",
-    "categories": "Categories"
+    "category": "Profile category"
   },
   "categories": {
     "all": "All Categories",
@@ -48,9 +47,5 @@
     "software": "Software",
     "video": "Video",
     "history": "History"
-  },
-  "comingSoon": {
-    "title": "Under Construction",
-    "description": "This section is currently being revamped to bring you an even better experience. Check back soon to discover the amazing contributors to the archive!"
   }
 }

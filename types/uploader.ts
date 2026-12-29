@@ -20,8 +20,10 @@ export type UploaderCategory =
 export interface Uploader {
   username: string;
   screenname?: string;
+  /** The name of an account, such as `@jason_scott`, or what `searchField` looks for. */
   searchUploader: string;
-  searchField?: 'uploader' | 'creator' | 'scanner';
+  /** Without it, `searchUploader` is an account or an uploader. */
+  searchField?: 'creator' | 'scanner' | 'collection';
   /** Holds the collections, if `searchUploader` is not the account itself. */
   account?: string;
   descriptionKey: string;

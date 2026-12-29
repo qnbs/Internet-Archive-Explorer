@@ -8,6 +8,7 @@ import {
   getAccount,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isSearchOnly,
   reviewerOf,
 } from '@/utils/profileUtils';
 
@@ -29,12 +30,12 @@ const ACCOUNT_WITH_FAVORITES: UploaderTab[] = ['uploads', 'collections', 'favori
 const ACCOUNT_NO_FAVORITES: UploaderTab[] = ['uploads', 'collections'];
 
 export const useUploaderTabCounts = (profile: Profile) => {
-  const scanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
+  const isSearch = isSearchOnly(profile);
   const hasVerifiedScreenname = Boolean(getVerifiedScreenname(profile));
   const baseTabs = hasVerifiedScreenname ? ACCOUNT_WITH_FAVORITES : ACCOUNT_NO_FAVORITES;
   const { data, isLoading } = useQuery({
     queryKey: ['profileTabs', profile.type, getProfileApiQuery(profile)],
-    enabled: !scanner,
+    enabled: !isSearch,
     staleTime: 300_000,
     refetchOnWindowFocus: false,
     queryFn: async () => {
@@ -53,5 +54,8 @@ export const useUploaderTabCounts = (profile: Profile) => {
       ];
     },
   });
-  return { visibleTabs: scanner ? UPLOADS : (data ?? baseTabs), isLoading: !scanner && isLoading };
+  return {
+    visibleTabs: isSearch ? UPLOADS : (data ?? baseTabs),
+    isLoading: !isSearch && isLoading,
+  };
 };

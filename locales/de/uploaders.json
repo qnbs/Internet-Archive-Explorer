@@ -1,6 +1,6 @@
 {
   "internet_archive": {
-    "description": "Das offizielle Uploader-Konto des Internet Archive mit einer riesigen Auswahl an digitalisierten Büchern, Filmen, Musik und Web-Archiven."
+    "description": "Mitschnitte von Veranstaltungen und Daten aus dem eigenen Betrieb, die das Internet Archive unter seinem Namen veröffentlicht."
   },
   "smithsonian_libraries": {
     "description": "Die Bibliotheken und Archive der Smithsonian Institution mit zehntausenden digitalisierten naturkundlichen, technischen und kulturgeschichtlichen Werken."
@@ -18,18 +18,18 @@
     "description": "Filme, Vorträge und Sammlungen des Archivars Jason Scott (textfiles.com) zur Computergeschichte und zur frühen Softwarekultur."
   },
   "jeff_kaplan": {
-    "description": "Ein produktiver Archivar, der sich auf die Erhaltung historischer Software spezialisiert hat und besonders für umfangreiche Sammlungen von MS-DOS-Spielen und -Anwendungen bekannt ist."
+    "description": "Ein Konto mit über 100.000 Einträgen: vor allem Texte, dazu Tonaufnahmen, Bilder und viele Sammlungen."
   },
   "jakej": {
-    "description": "Ein Community-Mitglied, das eine vielfältige Auswahl an Audioaufnahmen und historischen digitalen Materialien hochlädt."
+    "description": "Ein Konto mit fast drei Millionen Einträgen, vor allem Texte und Tonaufnahmen."
   },
   "lego_archive": {
     "description": "Diese Suche zeigt Einträge mit dem Scanner-Vermerk „The LEGO Archive“. Das Feld belegt keine Kontoinhaberschaft."
   },
-  "jvaneerden": {
-    "description": "Ein engagierter Mitwirkender des Live Music Archive mit hochwertigen Konzert-Audioaufnahmen."
-  },
   "librivox": {
     "description": "Eine weltweite Gemeinschaft von Freiwilligen, die gemeinfreie Gedichte, Kurzgeschichten, Romane und Theaterstücke in vielen Sprachen einliest."
+  },
+  "archivo_nacional_aruba": {
+    "description": "Das Nationalarchiv von Aruba mit über 90.000 Fotos, Karten, Registern und Büchern zur Geschichte der Insel."
   }
 }

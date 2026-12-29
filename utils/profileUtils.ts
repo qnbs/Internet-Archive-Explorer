@@ -9,6 +9,20 @@ const EMAIL_PATTERN = /[^\s@/]@[^\s@]/;
 export const accountOf = ({ type, searchIdentifier }: Profile): string | undefined =>
   type === 'uploader' && /^@[^\s@]+$/.test(searchIdentifier) ? searchIdentifier : undefined;
 
+/** Curated profiles that are found by another name today. Older lists and backups have the old one. */
+const RENAMED_PROFILES: ReadonlyMap<string, string> = new Map([
+  ['jason@textfiles.com', 'Jason Scott'],
+  ['internetarchive@archive.org', 'The Internet Archive'],
+  ['associate-jeff-kaplan@archive.org', '@jeff_kaplan'],
+  ['brewster@archive.org', '@brewster'],
+  ['jakej@archive.org', '@jakej'],
+  ['jvaneerden@archive.org', '@jvaneerden'],
+  ['librivox-api@archive.org', 'librivoxaudio'],
+]);
+
+export const currentIdentifier = (identifier: string): string =>
+  RENAMED_PROFILES.get(identifier) ?? identifier;
+
 /** Who a search identifier belongs to, for profiles that are only known by it. */
 export const nameFromIdentifier = (identifier: string): string =>
   identifier.startsWith('@') ? identifier.slice(1) : identifier.split('@')[0];
@@ -26,12 +40,16 @@ export const readName = (text: string): string => {
 export const readAccountName = (text: string): string =>
   `@${readName(text).toLowerCase().replace(/\s+/g, '_')}`;
 
+/** A search that stands for no account, so nobody can say what else belongs to it. */
+export const isSearchOnly = ({ curatedData, exactUploader }: Profile): boolean =>
+  Boolean(curatedData?.searchField) && !curatedData?.account && !exactUploader;
+
 /**
  * Returns a verified archive.org `@screenname` for public profile links and favorites lists.
  * Never derives a screenname by blindly splitting an email address before `@`.
  */
 export const getVerifiedScreenname = (profile: Profile): string | undefined => {
-  if (profile.type !== 'uploader') return undefined;
+  if (profile.type !== 'uploader' || isSearchOnly(profile)) return undefined;
   // The archive has confirmed this name, whatever characters it has.
   const confirmed = accountOf(profile);
   if (confirmed) return confirmed.slice(1);
@@ -87,4 +105,12 @@ export const getProfileApiQuery = (profile: Profile): string => {
     return buildUploaderVariants(searchId, displayName);
   }
   return `uploader:("${searchId}")`;
+};
+
+/** The key of a sentence about the profile. */
+export const describeProfile = ({ curatedData, type }: Profile): string => {
+  if (curatedData) return curatedData.descriptionKey;
+  return type === 'creator'
+    ? 'uploaderProfileCard:genericCreatorDescription'
+    : 'uploaderProfileCard:genericDescription';
 };

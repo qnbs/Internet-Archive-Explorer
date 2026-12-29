@@ -2,6 +2,7 @@ import { useAtomValue } from 'jotai';
 import React, { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FIELD, PRIMARY_ACTION } from '@/components/ui/formStyles';
+import { ProfileCard } from '@/components/uploader/ProfileCard';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
@@ -9,7 +10,6 @@ import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { uploaderFavoritesAtom } from '@/store/favorites';
 import type { Profile } from '@/types';
 import { nameFromIdentifier } from '@/utils/profileUtils';
-import { UploaderProfileCard } from '../UploaderProfileCard';
 
 export const UploaderFavoritesTab: React.FC = () => {
   const { t } = useLanguage();
@@ -62,27 +62,17 @@ export const UploaderFavoritesTab: React.FC = () => {
         type="search"
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder={t('favorites:searchUploadersPlaceholder', {
-          count: favoriteUploaderProfiles.length,
-        })}
-        aria-label={t('favorites:searchUploadersPlaceholder', {
-          count: favoriteUploaderProfiles.length,
-        })}
+        placeholder={t('favorites:searchUploadersPlaceholder')}
+        aria-label={t('favorites:searchUploadersPlaceholder')}
         className={FIELD}
       />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filteredProfiles.map(
-          (profile, index) =>
-            profile && (
-              <UploaderProfileCard
-                key={profile.searchIdentifier}
-                profile={profile}
-                index={index}
-                onSelect={navigation.navigateToProfile}
-              />
-            ),
-        )}
-      </div>
+      <ul className="grid gap-x-8 md:grid-cols-2">
+        {filteredProfiles.map((profile) => (
+          <li key={profile.searchIdentifier}>
+            <ProfileCard heading="h2" profile={profile} onSelect={navigation.navigateToProfile} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 {
   "internet_archive": {
-    "description": "The official uploader for the Internet Archive itself, providing a vast array of digitized books, films, music, and archived websites."
+    "description": "Recordings of events and data from its own operations that the Internet Archive publishes under its name."
   },
   "smithsonian_libraries": {
     "description": "Smithsonian Libraries and Archives sharing tens of thousands of digitized natural history, science, technology, and cultural heritage volumes."
@@ -18,18 +18,18 @@
     "description": "Films, talks and collections by archivist Jason Scott (textfiles.com) on computing history and early software culture."
   },
   "jeff_kaplan": {
-    "description": "A prolific archivist specializing in the preservation of historical software, particularly known for curating massive collections of MS-DOS games and applications."
+    "description": "An account with more than 100,000 items: mostly texts, plus sound recordings, images and many collections."
   },
   "jakej": {
-    "description": "A community member known for uploading a diverse range of content, including audio recordings and various digital materials."
+    "description": "An account with almost three million items, mostly texts and sound recordings."
   },
   "lego_archive": {
     "description": "Find records with “The LEGO Archive” in the scanner field. This label does not establish account ownership."
   },
-  "jvaneerden": {
-    "description": "A dedicated contributor to the Live Music Archive, specializing in recording and uploading high-quality concert audio."
-  },
   "librivox": {
     "description": "A community of volunteers from all over the world who record public domain texts: poetry, short stories, whole books, even dramatic works, in many different languages."
+  },
+  "archivo_nacional_aruba": {
+    "description": "The national archive of Aruba with more than 90,000 photos, maps, registers and books on the history of the island."
   }
 }

@@ -4,7 +4,7 @@ import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { activeViewAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
 import { isBrowsingAllAtom, leaveSearchAtom } from '@/store/search';
 import type { Profile, View } from '@/types';
-import { nameFromIdentifier } from '@/utils/profileUtils';
+import { currentIdentifier, nameFromIdentifier } from '@/utils/profileUtils';
 
 export const useNavigation = () => {
   const setActiveView = useSetAtom(activeViewAtom);
@@ -34,11 +34,12 @@ export const useNavigation = () => {
   );
 
   const navigateToUploader = useCallback(
-    (searchIdentifier: string) => {
+    (uploader: string) => {
+      const searchIdentifier = currentIdentifier(uploader);
       const curatedData = UPLOADER_DATA.find((u) => u.searchUploader === searchIdentifier);
       const profile: Profile = {
         name: curatedData?.username || nameFromIdentifier(searchIdentifier),
-        searchIdentifier: searchIdentifier,
+        searchIdentifier,
         type: 'uploader',
         curatedData: curatedData,
       };

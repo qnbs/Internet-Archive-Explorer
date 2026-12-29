@@ -1,8 +1,7 @@
 {
-  "favorite": "Uploader folgen",
-  "unfavorite": "Uploader nicht mehr folgen",
-  "viewProfile": "Profil öffnen: {{name}}",
-  "viewOnArchive": "Auf Archive.org ansehen",
-  "genericDescription": "Ein Uploader von Inhalten für das Internet Archive.",
-  "genericCreatorDescription": "Ein Ersteller, dessen Werke im Internet Archive verfügbar sind."
+  "followName": "{{name}} folgen",
+  "follow": "Folgen",
+  "following": "Du folgst",
+  "genericDescription": "Ein Konto, das Dateien ins Internet Archive lädt.",
+  "genericCreatorDescription": "Werke unter diesem Namen im Internet Archive."
 }

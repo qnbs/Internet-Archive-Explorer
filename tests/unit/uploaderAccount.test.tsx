@@ -11,6 +11,12 @@ import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { getReviewsByUploader } from '@/services/archiveService';
 import { removeUploaderFavoriteAtom, uploaderFavoritesAtom } from '@/store/favorites';
 import { MediaType, type Profile } from '@/types';
+import {
+  accountOf,
+  getProfileApiQuery,
+  getVerifiedScreenname,
+  isSearchOnly,
+} from '@/utils/profileUtils';
 
 const asked: string[] = [];
 let docs: Record<string, unknown>[] = [];
@@ -55,13 +61,40 @@ describe('a profile of what somebody made', () => {
   });
 });
 
+describe('the profiles of the hub', () => {
+  const profileOf = (username: string): Profile => {
+    const curatedData = UPLOADER_DATA.find((uploader) => uploader.username === username);
+    return {
+      name: username,
+      searchIdentifier: curatedData?.searchUploader ?? '',
+      type: 'uploader',
+      curatedData,
+    };
+  };
+
+  it('ask the account where there is one', () => {
+    for (const name of ['Jeff Kaplan', 'Brewster Kahle', 'jakej', 'Archivo Nacional Aruba']) {
+      expect(accountOf(profileOf(name))).toMatch(/^@/);
+    }
+  });
+
+  it('claim no account for a mere search', () => {
+    for (const name of ['The Internet Archive', 'LibriVox', 'The LEGO Archive']) {
+      expect(isSearchOnly(profileOf(name))).toBe(true);
+      expect(getVerifiedScreenname(profileOf(name))).toBeUndefined();
+    }
+    expect(isSearchOnly(profile)).toBe(false);
+    expect(getProfileApiQuery(profileOf('LibriVox'))).toBe('collection:("librivoxaudio")');
+  });
+});
+
 describe('people who followed him before', () => {
   it('still do, and can stop', () => {
     const store = createStore();
     store.set(uploaderFavoritesAtom, ['jason@textfiles.com', 'jakej@archive.org', 'Jason Scott']);
-    expect(store.get(uploaderFavoritesAtom)).toEqual(['Jason Scott', 'jakej@archive.org']);
+    expect(store.get(uploaderFavoritesAtom)).toEqual(['Jason Scott', '@jakej']);
     store.set(removeUploaderFavoriteAtom, 'Jason Scott');
-    expect(store.get(uploaderFavoritesAtom)).toEqual(['jakej@archive.org']);
+    expect(store.get(uploaderFavoritesAtom)).toEqual(['@jakej']);
   });
 
   it('leaves every other name as it is', () => {

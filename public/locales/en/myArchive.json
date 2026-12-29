@@ -27,8 +27,7 @@
     "change": "Change account",
     "forget": "Forget account",
     "note": "Your name is only kept on this device. Nothing changes for your account at archive.org.",
-    "forgotten": "{{name}} is forgotten on this device.",
-    "statsTitle": "In numbers"
+    "forgotten": "{{name}} is forgotten on this device."
   },
   "searchMyUploads": "Search your uploads"
 }
