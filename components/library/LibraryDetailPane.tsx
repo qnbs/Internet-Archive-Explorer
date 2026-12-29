@@ -1,5 +1,6 @@
 import { useSetAtom } from 'jotai';
 import type React from 'react';
+import { BestResult } from '@/components/games/GamePanel';
 import { Cover } from '@/components/shelf/Cover';
 import { creditOf, kindOf } from '@/components/shelf/finds';
 import { KindLabel } from '@/components/shelf/KindLabel';
@@ -47,6 +48,7 @@ export const LibraryDetailContent: React.FC<LibraryDetailContentProps> = ({
           </button>
         </div>
       </div>
+      {selectedItem.emulator && <BestResult key={`${id}-result`} game={selectedItem} />}
       <TagsEditor tags={selectedItem.tags} onChange={(tags) => updateTags({ id, tags })} />
       <NotesEditor
         key={id}

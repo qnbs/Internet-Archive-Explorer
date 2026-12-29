@@ -27,19 +27,32 @@ export const libraryItemIdentifiersAtom = atom(
   (get) => new Set(Object.keys(get(libraryItemsAtom))),
 );
 
+const newLibraryItem = (item: ArchiveItemSummary): LibraryItem => ({
+  ...item,
+  notes: '',
+  tags: [],
+  addedAt: Date.now(),
+  collections: [],
+});
+
 export const addLibraryItemAtom = atom(null, (get, set, item: ArchiveItemSummary) => {
   const currentItems = get(libraryItemsAtom);
   if (currentItems[item.identifier]) return;
-
-  const newItem: LibraryItem = {
-    ...item,
-    notes: '',
-    tags: [],
-    addedAt: Date.now(),
-    collections: [],
-  };
-  set(libraryItemsAtom, { ...currentItems, [item.identifier]: newItem });
+  set(libraryItemsAtom, { ...currentItems, [item.identifier]: newLibraryItem(item) });
 });
+
+/** Saves the game too if it is not in the library yet. */
+export const updateBestResultAtom = atom(
+  null,
+  (_get, set, { game, result }: { game: ArchiveItemSummary; result: string }) => {
+    const bestResult = result.trim() || undefined;
+    set(libraryItemsAtom, (items) => {
+      const saved = items[game.identifier];
+      if (saved?.bestResult === bestResult) return items;
+      return { ...items, [game.identifier]: { ...(saved ?? newLibraryItem(game)), bestResult } };
+    });
+  },
+);
 
 /** Takes finds out of the library, and out of all collections with them. */
 export const removeLibraryItemsAtom = atom(null, (_get, set, identifiers: string[]) => {
