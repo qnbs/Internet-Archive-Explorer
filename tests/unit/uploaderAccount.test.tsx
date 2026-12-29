@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import { createStore } from 'jotai';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReviewCard } from '@/components/ReviewCard';
 import { UploaderCollections } from '@/components/uploader/UploaderCollections';
+import { UploaderReviewsTab } from '@/components/uploader/UploaderReviewsTab';
 import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { getReviewsByUploader } from '@/services/archiveService';
+import { removeUploaderFavoriteAtom, uploaderFavoritesAtom } from '@/store/favorites';
 import { MediaType, type Profile } from '@/types';
 
 const asked: string[] = [];
@@ -52,6 +55,16 @@ describe('a profile of what somebody made', () => {
   });
 });
 
+describe('people who followed him before', () => {
+  it('still do, and can stop', () => {
+    const store = createStore();
+    store.set(uploaderFavoritesAtom, ['jason@textfiles.com', 'jakej@archive.org', 'Jason Scott']);
+    expect(store.get(uploaderFavoritesAtom)).toEqual(['Jason Scott', 'jakej@archive.org']);
+    store.set(removeUploaderFavoriteAtom, 'Jason Scott');
+    expect(store.get(uploaderFavoritesAtom)).toEqual(['jakej@archive.org']);
+  });
+});
+
 describe('reviews by one person', () => {
   const tetris = {
     identifier: 'msdos_Tetris_1986',
@@ -79,6 +92,31 @@ describe('reviews by one person', () => {
     docs = [{ ...tetris, reviewtitle: ['Keys'] }];
     const [review] = await load();
     expect([review.reviewtitle, review.reviewbody]).toEqual([undefined, 'Use the arrow keys.']);
+  });
+
+  it('goes on if the first page only has similar names', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private readonly tell: (entries: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          queueMicrotask(() => this.tell([{ isIntersecting: true }]));
+        }
+        disconnect() {
+          return undefined;
+        }
+      },
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (address: string) => {
+        const isFirst = new URL(address, 'https://archive.org').searchParams.get('page') === '1';
+        const find = isFirst ? { ...tetris, reviewer: ['Jason Scott Smith'] } : tetris;
+        return new Response(JSON.stringify({ response: { numFound: 25, start: 0, docs: [find] } }));
+      }),
+    );
+    render(<UploaderReviewsTab profile={profile} />, { wrapper });
+    expect(await screen.findByText('Use the arrow keys.')).toBeTruthy();
   });
 
   it('keeps the date of a single review and drops finds of similar names', async () => {
