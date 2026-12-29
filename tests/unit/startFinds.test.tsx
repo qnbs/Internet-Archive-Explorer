@@ -65,12 +65,22 @@ const titlesIn = (region: HTMLElement) =>
     .getAllByRole('article')
     .map((card) => card.querySelector('[title]')?.getAttribute('title'));
 
+/** Like a browser where nothing further down has come close to the screen yet. */
+class FarAway {
+  observe = vi.fn();
+  disconnect = vi.fn();
+}
+
 beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', FarAway);
   localStorage.clear();
   stored.clear();
   searchArchive.mockReset().mockImplementation(archive);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe.each([
   ['the start page', <ExplorerView key="start" />],
@@ -85,7 +95,7 @@ describe.each([
     expect([...popular, ...added].join()).not.toMatch(/collection|Crawl/);
   });
 
-  it('shows no find twice and asks the archive six times', async () => {
+  it('shows no find twice and asks the archive six times before anybody scrolls', async () => {
     show(view);
     const popular = titlesIn(await row('explorer:trending'));
     const added = titlesIn(await row('explorer:onThisDay'));

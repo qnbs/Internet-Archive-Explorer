@@ -45,7 +45,12 @@ const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
 const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
 const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
 const ImagesHubView = lazy(() => loadPart(() => import('./pages/ImagesHubView')));
-const UploaderHubView = lazy(() => loadPart(() => import('./pages/UploaderHubView')));
+const UploaderHubView = lazy(() =>
+  loadPart(async () => {
+    const [view] = await Promise.all([import('./pages/UploaderHubView'), loadAreaTexts('sources')]);
+    return view;
+  }),
+);
 const UploaderDetailView = lazy(() => loadPart(() => import('./pages/UploaderDetailView')));
 const SettingsView = lazy(() => loadPart(() => import('./pages/SettingsView')));
 const HelpView = lazy(() =>

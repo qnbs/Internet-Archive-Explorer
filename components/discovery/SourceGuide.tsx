@@ -103,7 +103,7 @@ function SelectedSource({ source }: { source: Source }) {
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-3">
-      <p>{t(`uploaderHub:tips.${source.id}`)}</p>
+      <p>{t(`sources:tips.${source.id}`)}</p>
       <div className="max-w-sm">
         <label htmlFor={languageId} className={FIELD_LABEL}>
           {t('searchPopover:language')}
@@ -149,7 +149,7 @@ export function SourceGuide({ query }: { query: string }) {
       entry.title,
       entry.id,
       t(`uploaderHub:guide.${entry.media}`),
-      t(`uploaderHub:tips.${entry.id}`),
+      t(`sources:tips.${entry.id}`),
     ]),
   );
   const current = found.find((entry) => entry.id === chosen) ?? found[0];
@@ -179,7 +179,7 @@ export function SourceGuide({ query }: { query: string }) {
                   .map((entry) => ({
                     value: entry.id,
                     label: `${displayTitle(entry)} · ${t(`uploaderHub:guide.${section}`)}`,
-                    keywords: `${entry.title} ${t(`uploaderHub:tips.${entry.id}`)}`,
+                    keywords: `${entry.title} ${t(`sources:tips.${entry.id}`)}`,
                   })),
               )}
             />

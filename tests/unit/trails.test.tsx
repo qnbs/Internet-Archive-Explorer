@@ -106,13 +106,26 @@ describe('on the start page', () => {
     expect(screen.queryByText('explorer:trail.empty')).toBeNull();
   });
 
+  it('asks for nothing before it comes close to the screen', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    open();
+    expect(screen.getByRole('region').getAttribute('aria-busy')).toBe('true');
+    expect(asked()).toEqual([]);
+  });
+
   it('leads to every other trail, and on to the search', async () => {
     const other = TRAILS.find((trail) => trail !== today) ?? today;
     open();
     fireEvent.click(screen.getByLabelText('explorer:trail.choose'));
     fireEvent.click(screen.getByRole('button', { name: `explorer:trail.${other.key}.title` }));
     await waitFor(() => expect(asked()).toEqual(expect.arrayContaining([...other.stops])));
-    expect(await screen.findByText('explorer:trail.empty')).toBeTruthy();
+    expect(await screen.findByText('common:noResultsFound')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'explorer:trail.goOn' }));
     expect(getDefaultStore().get(searchQueryAtom)).toBe(other.words);
   });
@@ -126,5 +139,6 @@ describe('on the start page', () => {
     fireEvent.click(screen.getByText('German'));
     await waitFor(() => expect(asked()).toHaveLength(today.stops.length));
     for (const query of asked()) expect(query).toMatch(/ AND language:\(.*"ger"/);
+    expect(await screen.findByText('explorer:trail.empty')).toBeTruthy();
   });
 });

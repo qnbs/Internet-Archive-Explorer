@@ -34,17 +34,18 @@ const loadTrail = async (
 };
 
 /** The finds of a trail, all kinds mixed, if wanted in one language only. */
-export const useTrail = (trail: Trail, language?: string) => {
+export const useTrail = (trail: Trail, language: string | undefined, isEnabled: boolean) => {
   const { t } = useLanguage();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['trail', trail.key, language],
     queryFn: ({ signal }) => loadTrail(trail, language, signal),
     staleTime: HOUR_IN_MS,
+    enabled: isEnabled,
     retry: 0,
   });
   return {
     items: data ?? [],
-    isLoading,
+    isLoading: isLoading || !isEnabled,
     error: error ? formatArchiveError(error, t) : null,
     refetch,
   };

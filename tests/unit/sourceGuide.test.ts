@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import deUploaderHub from '@/locales/de/uploaderHub.json';
+import deSources from '@/locales/de/sources.json';
 import deUploaders from '@/locales/de/uploaders.json';
-import enUploaderHub from '@/locales/en/uploaderHub.json';
+import enSources from '@/locales/en/sources.json';
 import enUploaders from '@/locales/en/uploaders.json';
 import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { MediaType } from '@/types';
@@ -93,15 +93,15 @@ describe('contributor discovery', () => {
   });
 
   it('ships complete DE/EN tips for every verified collection', () => {
-    const deTips = deUploaderHub.tips as Record<string, string>;
-    const enTips = enUploaderHub.tips as Record<string, string>;
+    const deTips = deSources.tips as Record<string, string>;
+    const enTips = enSources.tips as Record<string, string>;
     expect(SOURCES.length).toBeGreaterThanOrEqual(67);
     for (const source of SOURCES) {
       expect(Boolean(deTips[source.id]?.trim())).toBe(true);
       expect(Boolean(enTips[source.id]?.trim())).toBe(true);
     }
-    const deTitles = deUploaderHub.titles as Record<string, string>;
-    const enTitles = enUploaderHub.titles as Record<string, string>;
+    const deTitles = deSources.titles as Record<string, string>;
+    const enTitles = enSources.titles as Record<string, string>;
     for (const source of SOURCES.filter((entry) => entry.titleKey)) {
       expect(Boolean(deTitles[source.id]?.trim())).toBe(true);
       expect(Boolean(enTitles[source.id]?.trim())).toBe(true);
