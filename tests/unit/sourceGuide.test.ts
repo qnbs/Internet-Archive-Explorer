@@ -120,6 +120,17 @@ describe('contributor discovery', () => {
     }
   });
 
+  it('shows what Jason Scott made, not everything that passed through an account', () => {
+    const curatedData = UPLOADER_DATA.find(({ screenname }) => screenname === 'jason_scott');
+    const query = getProfileApiQuery({
+      type: 'uploader',
+      name: curatedData?.username ?? '',
+      searchIdentifier: curatedData?.searchUploader ?? '',
+      curatedData,
+    });
+    expect(query).toBe('creator:("Jason Scott")');
+  });
+
   it('only derives verified screennames and never blindly splits emails before @', () => {
     expect(
       getVerifiedScreenname({
