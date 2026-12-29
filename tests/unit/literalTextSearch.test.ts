@@ -15,6 +15,19 @@ describe('literalTextSearch', () => {
     expect(findLiteralMatchStarts(text, 'hello')).toEqual([0, 6, 12]);
   });
 
+  it('takes every sign literally and tells accents apart', () => {
+    expect(findLiteralMatchStarts('Was? (Ja.) [1] a\\b', '(ja.)')).toEqual([5]);
+    expect(findLiteralMatchStarts('Was? (Ja.) [1] a\\b', 'a\\B')).toEqual([15]);
+    expect(findLiteralMatchStarts('Café CAFÉ cafe', 'café')).toEqual([0, 5]);
+  });
+
+  it('searches a whole book while people type', () => {
+    const book = 'Der Wal war weiß und groß. '.repeat(40_000);
+    const start = performance.now();
+    expect(findLiteralMatchStarts(book, 'wal')).toHaveLength(40_000);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('ignores overly long queries', () => {
     const text = 'abc';
     const longQuery = 'a'.repeat(201);

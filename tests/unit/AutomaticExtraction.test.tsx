@@ -29,6 +29,8 @@ it('does not silently retry extraction on a language change, but uses that langu
         textContent="Text"
         isLoadingText={false}
         textError={null}
+        isRetrying={false}
+        onRetry={vi.fn()}
         onClose={vi.fn()}
       />
     </StrictMode>

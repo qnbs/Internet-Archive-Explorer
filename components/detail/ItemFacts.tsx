@@ -13,7 +13,7 @@ interface ItemFactsProps {
 }
 
 const LINK =
-  'inline-flex min-h-11 items-center text-right font-semibold underline decoration-stripe decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-label-ink';
+  'inline-flex min-h-11 min-w-11 items-center text-right font-semibold underline decoration-stripe decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-label-ink';
 
 const Fact: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
   <div className="flex min-h-11 items-center justify-between gap-4 border-b border-label-ink/20 last:border-0">

@@ -79,6 +79,8 @@ export const WorkspacePanel: React.FC<WorkspacePanelProps> = ({
       <div
         className={`h-full min-w-0 flex-col overflow-hidden rounded-[10px] border-2 border-edge bg-raised lg:flex lg:flex-1 ${selectedDocument ? 'flex' : 'hidden'}`}
       >
+        {/* The visible one is hidden on small screens while a document is open. */}
+        {selectedDocument && <h1 className="sr-only lg:hidden">{workset.name}</h1>}
         {selectedDocument ? (
           <DocumentReader
             key={JSON.stringify([selectedDocument.worksetId, selectedDocument.identifier])}

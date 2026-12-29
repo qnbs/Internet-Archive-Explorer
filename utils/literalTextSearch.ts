@@ -7,9 +7,6 @@ export interface TextHighlightSegment {
 
 const MAX_LITERAL_QUERY_LENGTH = 200;
 
-const slicesMatchCaseInsensitive = (textSlice: string, query: string): boolean =>
-  textSlice.localeCompare(query, undefined, { sensitivity: 'accent' }) === 0;
-
 /** Case-insensitive literal search indices aligned to the original UTF-16 string. */
 export function findLiteralMatchStarts(text: string, query: string): number[] {
   const trimmed = query.trim();
@@ -17,18 +14,9 @@ export function findLiteralMatchStarts(text: string, query: string): number[] {
     return [];
   }
 
-  const qLen = trimmed.length;
-  const indices: number[] = [];
-
-  for (let i = 0; i <= text.length - qLen; i += 1) {
-    const slice = text.slice(i, i + qLen);
-    if (slicesMatchCaseInsensitive(slice, trimmed)) {
-      indices.push(i);
-      i += qLen - 1;
-    }
-  }
-
-  return indices;
+  // A whole book has to be searched while people type. Comparing letter by letter is far too slow.
+  const pattern = new RegExp(trimmed.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'), 'gi');
+  return Array.from(text.matchAll(pattern), ({ index }) => index);
 }
 
 export function buildHighlightSegments(text: string, query: string): TextHighlightSegment[] {

@@ -75,9 +75,9 @@ test('OpenRouter only: check key, pick a free model, summarize and find the sour
     .getByRole('button', { name: new RegExp(LONG_TITLE) })
     .first()
     .click();
-  await button('KI-Zusammenfassung').click();
+  await button('KI').click();
+  await button('Zusammenfassen').click();
   await expect(page.getByText('Ein Test im Lesesaal.')).toBeVisible();
-  await page.keyboard.press('Escape');
   await button('KI-Archiv').click();
   await page.getByRole('button', { name: /Ein Test im Lesesaal/ }).click();
   await expect(page.getByText('openrouter · ' + id, { exact: false })).toBeVisible();
@@ -140,7 +140,7 @@ test('keeps long document text and the AI controls inside the landscape reading 
   const text = page.getByText(/^Full text Pneumonoultra/);
   await expect(text).toBeVisible();
   expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-  await expect(page.getByRole('button', { name: 'KI-Zusammenfassung' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'KI', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: 'Notizen', exact: true }).click();
   await expect(text).not.toBeVisible();
   expect(calls).toEqual([]);

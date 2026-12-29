@@ -24,9 +24,8 @@
     "width": "Reading pane width",
     "notes": "My Notes",
     "notesPlaceholder": "Write your notes here…",
-    "tabReader": "Reader",
+    "tabReader": "Read",
     "tabNotes": "Notes",
-    "entityAnalysis": "Entity Analysis",
     "clearSearch": "Clear search",
     "previousMatch": "Previous match",
     "nextMatch": "Next match",
@@ -35,33 +34,15 @@
     "matchCount_other": "{{current}} of {{total}} matches",
     "noMatches": "No matches",
     "backToDocumentList": "Back to document list",
-    "restrictedTitle": "Saved as reference — restricted book",
-    "restrictedDescription": "This book has restricted access on archive.org, so Explorer does not load its OCR text. Your own notes remain editable and saved locally."
-  },
-  "dashboard": {
-    "title": "Workspace Dashboard",
-    "documents": "Documents in this Workset"
-  },
-  "overview": {
-    "title": "Workset Overview",
-    "description": "Get an AI-generated thematic summary of all documents in this workset.",
-    "button": "Generate Summary",
-    "generating": "Analyzing documents…",
-    "error": "Could not generate summary."
-  },
-  "suggestions": {
-    "title": "AI Suggestions",
-    "description": "Discover related documents from the archive that might fit your workset.",
-    "generating": "Finding suggestions…",
-    "error": "Could not find suggestions.",
-    "add": "Add to Workset"
+    "restrictedTitle": "Only for borrowing",
+    "restrictedDescription": "This book can only be borrowed on archive.org, so it cannot be read here. You can still write notes, they stay on this device.",
+    "tabAi": "AI"
   },
   "toast": {
     "worksetCreated": "Workset “{{name}}” created!",
     "worksetDeleted": "Workset “{{name}}” deleted.",
     "documentAlreadyInWorkset": "Document is already in this workset.",
     "documentAdded": "Document added to workset.",
-    "documentRemoved": "Document removed from workset.",
-    "analysisError": "An error occurred during analysis."
+    "documentRemoved": "Document removed from workset."
   }
 }

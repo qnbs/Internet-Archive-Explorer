@@ -1,21 +1,25 @@
 {
-  "summaryTitle": "AI Summary",
-  "entityAnalysisTitle": "Entity Analysis",
-  "extract": "Extract",
-  "extracting": "Extracting...",
-  "extractPrompt": "Click 'Extract' to identify people, places, and more from the text.",
-  "generate": "Generate",
-  "generating": "Generating...",
-  "generatePrompt": "Click 'Generate' to create an AI-powered summary of this text.",
-  "summaryErrorShort": "Text is too short to generate a meaningful summary.",
-  "summaryErrorApi": "The AI summary could not be created. Please try again later.",
-  "entityErrorApi": "Entities could not be extracted. Please try again later.",
-  "askAboutText": "Ask about this document",
+  "summary": {
+    "title": "Summary",
+    "hint": "The AI reads the text and tells you briefly what it says.",
+    "start": "Summarize",
+    "again": "Write a new one",
+    "tooShort": "This text is so short that you have read it before the AI has."
+  },
+  "names": {
+    "title": "Names, places and dates",
+    "hint": "The AI looks for people, places, organizations and dates in the text. Each one leads to more finds.",
+    "start": "Find names",
+    "again": "Look again",
+    "none": "The AI found no names, places or dates in this text."
+  },
+  "noText": "There is no readable version of this text.",
   "ask": "Ask",
-  "askPlaceholder": "e.g., 'What was the main conclusion of this text?'",
+  "question": "Your question",
+  "askPlaceholder": "What is the main point of this text?",
+  "askAboutText": "Ask about this text",
   "image": {
-    "askPlaceholder": "Ask a follow-up question...",
-    "askButton": "Ask"
+    "askPlaceholder": "Ask something about this picture"
   },
   "working": {
     "summary": "The AI is summarizing the text …",
@@ -24,6 +28,7 @@
     "insight": "The AI is looking for connections …",
     "image": "The AI is looking at the picture …",
     "collections": "The AI is sorting your finds …",
+    "answer": "The AI is looking for the answer in the text …",
     "long": "Some models take a little longer."
   }
 }

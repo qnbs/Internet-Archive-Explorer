@@ -42,7 +42,7 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
   };
 
   return (
-    <div className="flex-shrink-0 px-2 border-t border-line bg-page flex flex-wrap items-center justify-between text-sm gap-x-2">
+    <div className="flex-shrink-0 px-2 border-t border-line bg-field flex flex-wrap items-center justify-between text-sm gap-x-2">
       <div className="flex items-center gap-2 flex-grow min-w-0 basis-36">
         <Search className="h-4 w-4 shrink-0 text-soft" aria-hidden="true" />
         <input
