@@ -176,6 +176,10 @@ export const backupSchemaV1 = z.object({
   searchHistory: z.array(boundedString(512)).max(500).optional(),
 });
 
+/** Texts of the Storyteller. A damaged one is left out and does not prevent the backup. */
+export const storyDraftSchema = boundedString();
+export const storySchema = z.object({ draft: boundedString(), text: boundedString(500_000) });
+
 export const backupSchemaV2 = backupSchemaV1.extend({
   version: z.literal(BACKUP_VERSION_V2),
   userCollections: z
@@ -190,6 +194,8 @@ export const backupSchemaV2 = backupSchemaV1.extend({
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
   language: z.enum(['system', 'en', 'de']).optional(),
+  storyDraft: storyDraftSchema.optional(),
+  story: storySchema.optional(),
 });
 
 export type ParsedBackupV2 = z.infer<typeof backupSchemaV2>;

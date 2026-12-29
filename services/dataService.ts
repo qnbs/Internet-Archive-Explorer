@@ -1,4 +1,5 @@
 import { getDefaultStore } from 'jotai';
+import type { z } from 'zod';
 import { disconnect as disconnectOpenRouter } from '@/services/ai/openrouter/connection';
 import { discardOpenRouterAttempt } from '@/services/ai/openrouter/signIn';
 import { STORAGE_KEY as AI_ARCHIVE_KEY } from '@/store/aiArchive';
@@ -8,12 +9,15 @@ import { readPersistedRaw, writePersistedRaw } from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
 import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
+import { STORAGE_KEYS as STORY_KEYS } from '@/store/storyteller';
 import type { AppSettings, LibraryItem } from '@/types';
 import {
   BACKUP_CURRENT_VERSION,
   exportPreferences,
   type ParsedBackupV2,
   parseBackupJson,
+  storyDraftSchema,
+  storySchema,
 } from '@/types/backupSchemas';
 import { logger } from '@/utils/logger';
 
@@ -26,6 +30,8 @@ const MANAGED_STORAGE_KEYS = [
   SEARCH_KEYS.searchHistory,
   AI_ARCHIVE_KEY,
   I18N_KEYS.language,
+  STORY_KEYS.draft,
+  STORY_KEYS.story,
 ] as const;
 
 const snapshotManagedStorage = (): Record<string, string | null> => {
@@ -87,15 +93,17 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
     );
   }
 
-  const lists = [
+  const values = [
     [FAVORITES_KEYS.uploaderFavorites, data.uploaderFavorites],
     [FAVORITES_KEYS.userCollections, data.userCollections],
     [SCRIPTORIUM_KEY, data.scriptoriumWorksets],
     [SEARCH_KEYS.searchHistory, data.searchHistory],
     [AI_ARCHIVE_KEY, data.aiArchive],
+    [STORY_KEYS.draft, data.storyDraft],
+    [STORY_KEYS.story, data.story],
   ] as const;
-  for (const [key, items] of lists) {
-    if (items !== undefined) writePersistedRaw(key, JSON.stringify(items));
+  for (const [key, value] of values) {
+    if (value !== undefined) writePersistedRaw(key, JSON.stringify(value));
   }
 
   if (data.language) {
@@ -122,6 +130,15 @@ function readList(key: string) {
   return JSON.parse(readPersistedRaw(key) || '[]');
 }
 
+/** What the schema does not accept is left out, so that it cannot spoil the whole backup. */
+function readValid<Value>(key: string, schema: z.ZodType<Value>): Value | undefined {
+  try {
+    return schema.safeParse(JSON.parse(readPersistedRaw(key) ?? 'null')).data;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Gathers managed user data from persistent storage for export (no session secrets).
  */
@@ -144,6 +161,8 @@ export const exportAllData = (): string => {
     data.scriptoriumWorksets = readList(SCRIPTORIUM_KEY);
     data.searchHistory = readList(SEARCH_KEYS.searchHistory);
     data.aiArchive = readList(AI_ARCHIVE_KEY);
+    data.storyDraft = readValid(STORY_KEYS.draft, storyDraftSchema);
+    data.story = readValid(STORY_KEYS.story, storySchema);
     const lang = readStoredLanguage();
     if (lang) {
       data.language = lang;

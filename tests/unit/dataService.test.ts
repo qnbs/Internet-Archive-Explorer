@@ -18,6 +18,7 @@ import * as persistStorage from '@/store/persistStorage';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
 import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
+import { STORAGE_KEYS as STORY_KEYS } from '@/store/storyteller';
 import { MediaType } from '@/types';
 import { BACKUP_VERSION_V2 } from '@/types/backupSchemas';
 
@@ -63,6 +64,27 @@ describe('dataService import/export', () => {
       Object.keys(JSON.parse(persistStorage.readPersistedRaw(FAVORITES_KEYS.libraryItems) || '{}')),
     ).toEqual(['good-item']);
     expect(JSON.parse(persistStorage.readPersistedRaw(I18N_KEYS.language) || 'null')).toBe('de');
+  });
+
+  it('keeps the draft and the story of the Storyteller', () => {
+    const story = { draft: 'A lighthouse', text: 'It was dark.\n\nThen it was not.' };
+    localStorage.setItem(STORY_KEYS.draft, JSON.stringify('Another idea'));
+    localStorage.setItem(STORY_KEYS.story, JSON.stringify(story));
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    expect(JSON.parse(localStorage.getItem(STORY_KEYS.draft) ?? '')).toBe('Another idea');
+    expect(JSON.parse(localStorage.getItem(STORY_KEYS.story) ?? '')).toEqual(story);
+  });
+
+  it('exports the rest when a stored story is damaged', () => {
+    localStorage.setItem(STORY_KEYS.draft, 'not json');
+    localStorage.setItem(STORY_KEYS.story, JSON.stringify({ text: 7 }));
+    localStorage.setItem(SEARCH_KEYS.searchHistory, JSON.stringify(['library']));
+    const exported = JSON.parse(exportAllData());
+    expect(exported).toMatchObject({ searchHistory: ['library'] });
+    expect(exported).not.toHaveProperty('storyDraft');
+    expect(exported).not.toHaveProperty('story');
   });
 
   it('round-trips system language preference and migrates legacy unquoted language values', () => {
