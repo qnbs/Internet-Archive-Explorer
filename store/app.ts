@@ -52,6 +52,9 @@ export function getInitialActiveView(): View {
   return named && isValidView(named) ? named : getDefaultView();
 }
 
+/** A page that another app shared, until the web archive has looked it up. */
+export const sharedAddressAtom = atom<string | null>(null);
+
 /**
  * Defines the shape of all possible modal states in the application.
  * The modal is controlled by a single atom, and its 'type' property

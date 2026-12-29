@@ -8,6 +8,7 @@ import {
   modalAtom,
   profileReturnViewAtom,
   selectedProfileAtom,
+  sharedAddressAtom,
 } from '@/store/app';
 import {
   facetsAtom,
@@ -41,6 +42,7 @@ import {
 } from '@/utils/historySteps';
 import { isLeavingPage } from '@/utils/leavePage';
 import { keepScrollPlace, restoreScrollPlace } from '@/utils/scrollPlaces';
+import { takeShare } from '@/utils/sharedLink';
 
 /**
  * The one place that writes the address and the steps of the back button.
@@ -112,6 +114,7 @@ class AppHistory {
 
   private readFirstAddress() {
     const known = readStep();
+    if (!known) this.readShare();
     const dialog = readDialog(new URLSearchParams(window.location.search));
     if (known) this.step = known;
     this.showPage(this.store.get(activeViewAtom));
@@ -126,6 +129,21 @@ class AppHistory {
     if (dialog) this.openDialog(dialog);
     this.write({ ...this.target(), depth: known.below.length }, { how: 'replace' });
     restoreScrollPlace(known.key);
+  }
+
+  /** Turns what another app shared into an address of this app. */
+  private readShare() {
+    const params = new URLSearchParams(window.location.search);
+    const share = takeShare(params);
+    if (!share) return;
+    if (share.address) {
+      this.store.set(sharedAddressAtom, share.address);
+      params.set('view', 'webArchive');
+    } else if (share.words) {
+      params.set('view', 'explore');
+      params.set('q', share.words);
+    }
+    window.history.replaceState(window.history.state, '', `?${params}`);
   }
 
   private listen(): () => void {

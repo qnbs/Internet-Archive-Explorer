@@ -4,6 +4,7 @@ import { HistoryIcon, SearchIcon, WebIcon } from '@/components/Icons';
 import { Spinner } from '@/components/Spinner';
 import { useLanguage } from '@/hooks/useLanguage';
 import { searchWaybackMachine } from '@/services/archiveService';
+import { sharedAddressAtom } from '@/store/app';
 import { safeAtomWithStorage } from '@/store/safeStorage';
 import type { WaybackResponse } from '@/types';
 import { parseSnapshotTime, toWebAddress } from '@/utils/webAddress';
@@ -17,6 +18,7 @@ const WebArchiveView: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useAtom(waybackHistoryAtom);
+  const [sharedAddress, setSharedAddress] = useAtom(sharedAddressAtom);
 
   const performSearch = useCallback(
     async (searchUrl: string) => {
@@ -54,13 +56,11 @@ const WebArchiveView: React.FC = () => {
   );
 
   useEffect(() => {
-    const sharedUrl = sessionStorage.getItem('sharedUrl');
-    if (sharedUrl) {
-      sessionStorage.removeItem('sharedUrl'); // Consume the shared URL
-      setUrl(sharedUrl);
-      performSearch(sharedUrl);
-    }
-  }, [performSearch]);
+    if (!sharedAddress) return;
+    setSharedAddress(null);
+    setUrl(sharedAddress);
+    performSearch(sharedAddress);
+  }, [sharedAddress, setSharedAddress, performSearch]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

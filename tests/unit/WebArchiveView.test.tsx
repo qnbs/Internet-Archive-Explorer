@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { getDefaultStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebArchiveView from '@/pages/WebArchiveView';
 import { searchWaybackMachine } from '@/services/archiveService';
+import { sharedAddressAtom } from '@/store/app';
 
 vi.mock('@/hooks/useLanguage', () => {
   const t = (key: string) => key;
@@ -90,7 +92,7 @@ describe('WebArchiveView', () => {
   });
 
   it('opens an address that was shared with the app', async () => {
-    sessionStorage.setItem('sharedUrl', 'https://example.com/100%');
+    getDefaultStore().set(sharedAddressAtom, 'https://example.com/100%');
     render(<WebArchiveView />);
     await screen.findByRole('link', { name: /1997/ });
     expect(search).toHaveBeenCalledWith('https://example.com/100%');
