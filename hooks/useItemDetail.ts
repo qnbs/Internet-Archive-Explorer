@@ -1,9 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
-import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
+import { usePlainText } from '@/hooks/usePlainText';
+import { getItemMetadata } from '@/services/archiveService';
 import {
   autoplayMediaAtom,
   defaultAiTabAtom,
@@ -156,11 +157,10 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     isFetching: isFetchingText,
     error: textQueryError,
     refetch: refetchText,
-  } = useQuery({
-    queryKey: ['plaintext', item.identifier],
-    queryFn: ({ signal }) => getItemPlainText(item.identifier, { signal }),
-    enabled: activeTab === 'ai' && item.mediatype === 'texts' && Boolean(metadata) && !isRestricted,
-  });
+  } = usePlainText(
+    item.identifier,
+    activeTab === 'ai' && item.mediatype === 'texts' && Boolean(metadata) && !isRestricted,
+  );
 
   const playback = useDetailMediaPlayback(item, metadata, autoplayMedia);
   const combinedMetaError = refreshError ?? metaError;

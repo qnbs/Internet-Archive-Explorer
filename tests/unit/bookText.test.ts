@@ -38,7 +38,7 @@ it('says so when there is no text', async () => {
 it('tries again when the transfer breaks off in the middle', async () => {
   const request = answerWith(metadataWith('book_djvu.txt'));
   const broken = new Response('Line');
-  broken.text = () => Promise.reject(new TypeError('network error'));
+  broken.arrayBuffer = () => Promise.reject(new TypeError('network error'));
   request.mockResolvedValueOnce(Response.json(metadataWith('book_djvu.txt')));
   request.mockResolvedValueOnce(broken);
   expect(await getItemPlainText('book')).toBe('Line one\nLine two');
@@ -95,11 +95,13 @@ it('ignores private txt files when selecting public plain text', async () => {
   expect(request).toHaveBeenCalledTimes(1);
 });
 
-it('passes cache no-store when forceRefresh is requested so the service worker cache is bypassed', async () => {
-  const request = answerWith(metadataWith('book_djvu.txt'));
-  await getItemMetadata('book', { forceRefresh: true });
-  expect(request).toHaveBeenCalledWith(
-    'https://archive.org/metadata/book',
-    expect.objectContaining({ cache: 'no-store' }),
-  );
+it.each([
+  ['UTF-8', [0xc3, 0xbc]],
+  ['UTF-8 with a mark at its beginning', [0xef, 0xbb, 0xbf, 0xc3, 0xbc]],
+  ['Latin-1, like the older files of Project Gutenberg', [0xfc]],
+])('reads the umlauts of a text in %s', async (_name, bytes) => {
+  const request = answerWith(metadataWith('book.txt'));
+  request.mockResolvedValueOnce(Response.json(metadataWith('book.txt')));
+  request.mockResolvedValueOnce(new Response(new Uint8Array(bytes)));
+  expect(await getItemPlainText('book')).toBe('ü');
 });

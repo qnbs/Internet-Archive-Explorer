@@ -27,6 +27,21 @@ export const findPlainTextFile = (files: readonly ArchiveFile[] = []): string | 
   return (scanned ?? texts[0])?.name ?? null;
 };
 
+/** What is only there if a book was scanned. Its recognized text ends with `_djvu.txt`. */
+const PAGES =
+  /(?:_scandata\.xml|_djvu\.txt|_(?:jp2|tif|images)\.(?:zip|tar)|\.(?:pdf|djvu|cbz|cbr))$/i;
+
+/**
+ * Whether a book has only text, such as the ones of Project Gutenberg. The reader of the archive
+ * shows pages, so it stays empty for them.
+ */
+export const isTextOnly = (files: readonly ArchiveFile[] = []): boolean =>
+  !files.some(({ name }) => PAGES.test(name)) && findPlainTextFile(files) !== null;
+
+/** Whether pictures lie next to the text. The reader of the archive shows them one by one. */
+export const hasLoosePictures = (files: readonly ArchiveFile[] = []): boolean =>
+  files.some(({ name }) => /\.(?:jpe?g|png|gif)$/i.test(name) && !/_thumb\.jpg$/i.test(name));
+
 const EBOOK_FORMAT_RULES: readonly { label: string; formatToken: string; ext?: string }[] = [
   { label: 'PDF', formatToken: 'pdf', ext: '.pdf' },
   { label: 'EPUB', formatToken: 'epub', ext: '.epub' },

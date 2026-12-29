@@ -54,6 +54,9 @@
     "frame": "Buchansicht: {{title}}",
     "openOriginal": "Auf archive.org öffnen",
     "hint": "Die Buchansicht lädt beim Internet Archive. Wenn sie hier blockiert ist oder langsam lädt, kannst du das Original direkt öffnen.",
+    "textHint": "Zu diesem Buch gibt es keine gescannten Seiten. Du liest hier den reinen Text.",
+    "toPictures": "Bilder ansehen",
+    "toText": "Text lesen",
     "restrictedHint": "Eingebettete Vorschau von archive.org. Für Anmeldung, Ausleihe oder blockierte Ansichten öffne die Buchseite direkt auf archive.org."
   },
   "theaterModeOn": "Große Ansicht",

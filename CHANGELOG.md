@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Open books that only have text, such as the ones of Project Gutenberg, as readable text with a search. The reader of the archive stayed empty for them. Pictures that lie next to the text have a button of their own (#184).
+- Read older text files that are not UTF-8 with all their umlauts, in the book reader and in the Scriptorium (#184).
 - Harden the persistent Audio Player and media file selection: preserve nested subfolder paths in audio/video URLs, queue ordered multi-track albums, isolate stale async requests and `AbortError` track switches, make the timeline slider and touch playlist controls accessible across light, dark, and sepia themes, and align the player bar with the sidebar and mobile bottom bar (#118).
 - OpenRouter rechecks catalog pricing before generation and stops when the catalog reports an error or lists a model ID more than once (#119).
 - Restoring a backup or resetting settings cancels in-flight AI work and clears ephemeral OpenRouter connections and pending sign-in attempts without affecting active sessions on failed imports (#119, #41).

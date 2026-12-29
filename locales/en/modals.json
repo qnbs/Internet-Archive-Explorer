@@ -54,6 +54,9 @@
     "frame": "Book reader: {{title}}",
     "openOriginal": "Open on archive.org",
     "hint": "The reader loads from the Internet Archive. If it is slow or blocked here, you can open the original directly.",
+    "textHint": "This book has no scanned pages. You are reading its plain text.",
+    "toPictures": "View pictures",
+    "toText": "Read the text",
     "restrictedHint": "Embedded preview from archive.org. Sign-in, borrowing, or full pages may require opening the original book page directly on archive.org."
   },
   "theaterModeOn": "Large view",

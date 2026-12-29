@@ -8,7 +8,7 @@ import { AddToScriptoriumModal } from '@/components/books/AddToScriptoriumModal'
 import { AREA_GROUPS, BOTTOM_AREAS } from '@/components/navigation/areas';
 import { ToastProvider } from '@/contexts/ToastContext';
 import BooksView from '@/pages/BooksView';
-import { getItemMetadata, searchArchive } from '@/services/archiveService';
+import { getItemMetadata, getItemPlainText, searchArchive } from '@/services/archiveService';
 import { activeViewAtom, isValidView, modalAtom } from '@/store/app';
 import { selectedDocumentIdAtom, selectedWorksetIdAtom, worksetsAtom } from '@/store/scriptorium';
 import { facetsAtom } from '@/store/search';
@@ -19,6 +19,7 @@ import { BOOK_SHELVES, GUTENBERG } from '@/utils/shelves';
 vi.mock('@/services/archiveService', () => ({
   searchArchive: vi.fn(),
   getItemMetadata: vi.fn(),
+  getItemPlainText: vi.fn(),
 }));
 vi.mock('@/services/searchCache', () => ({
   buildSearchCacheKey: () => 'key',
@@ -72,6 +73,8 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     store.set(worksetsAtom, []);
     vi.stubGlobal('IntersectionObserver', undefined);
     vi.mocked(searchArchive).mockReset();
+    vi.mocked(getItemMetadata).mockReset();
+    vi.mocked(getItemPlainText).mockReset();
     vi.mocked(getItemMetadata).mockReset();
   });
 
@@ -190,6 +193,60 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
       item: { identifier: 'book/id 1' },
     });
   });
+
+  it('shows the text itself if a book has no scanned pages, because the reader of the archive stays empty', async () => {
+    const files = ['24176-8.txt', '24176-8.zip', 'pg24176.epub', '__ia_thumb.jpg'];
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      ...makeMetadata('gunten'),
+      files: files.map((name) => ({ name, source: 'original', format: 'Unknown' })),
+    });
+    vi.mocked(getItemPlainText)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue('Man lernt hier sehr wenig');
+    renderWithProviders(<BookReaderModal item={makeBook('gunten')} onClose={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'common:retry' }));
+    expect(await screen.findByText('Man lernt hier sehr wenig')).toBeTruthy();
+    expect(screen.getByLabelText('scriptorium:reader.searchDocument')).toBeTruthy();
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'modals:bookReader.toPictures' })).toBeNull();
+  });
+
+  it('still leads to the pictures that lie next to such a text', async () => {
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      ...makeMetadata('leech'),
+      files: ['46349-8.txt', '46349-h/images/i_001.png'].map((name) => ({
+        name,
+        source: 'original',
+        format: 'Unknown',
+      })),
+    });
+    vi.mocked(getItemPlainText).mockResolvedValue('Pictures of life');
+    renderWithProviders(<BookReaderModal item={makeBook('leech')} onClose={vi.fn()} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'modals:bookReader.toPictures' }));
+    expect(document.querySelector('iframe')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'modals:bookReader.toText' }));
+    expect(await screen.findByText('Pictures of life')).toBeTruthy();
+  });
+
+  it.each(['gunten_scandata.xml', 'gunten_jp2.zip', 'gunten.pdf', 'gunten_djvu.txt'])(
+    'keeps the reader of the archive for a book with %s',
+    async (name) => {
+      vi.mocked(getItemMetadata).mockResolvedValue({
+        ...makeMetadata('gunten'),
+        files: ['notes.txt', name].map((file) => ({
+          name: file,
+          source: 'original',
+          format: 'Unknown',
+        })),
+      });
+      renderWithProviders(<BookReaderModal item={makeBook('gunten')} onClose={vi.fn()} />);
+      await waitFor(() => expect(getItemMetadata).toHaveBeenCalled());
+      expect(document.querySelector('iframe')).toBeTruthy();
+      expect(getItemPlainText).not.toHaveBeenCalled();
+    },
+  );
 
   it('adds a book explicitly to a new workset, blocks duplicates, and preserves state on cancel and storage failure', async () => {
     const book = makeBook('pride-1813', 'Pride and Prejudice');

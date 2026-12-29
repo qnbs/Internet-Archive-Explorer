@@ -12,6 +12,7 @@ import {
 } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { findPlainTextFile } from '@/utils/bookAvailability';
+import { decodeText } from '@/utils/decodeText';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
 import { languageVariants } from '@/utils/itemLanguages';
 import { logger } from '@/utils/logger';
@@ -345,7 +346,7 @@ const readTextFile = async (
     );
   }
   try {
-    return await response.text();
+    return decodeText(await response.arrayBuffer());
   } catch (error) {
     if (triesLeft === 0 || !(error instanceof TypeError)) throw error;
     await delay(VALIDATION_BACKOFF_MS);
