@@ -161,7 +161,7 @@ describe('AudioPlayer and PlaylistPanel', () => {
     const store = createStore();
     store.set(playlistAtom, TRACKS);
     store.set(currentTrackIndexAtom, 0);
-    const { container } = render(
+    const { container, unmount } = render(
       <Provider store={store}>
         <AudioPlayer />
       </Provider>,
@@ -178,7 +178,17 @@ describe('AudioPlayer and PlaylistPanel', () => {
       target: { value: '0.25' },
     });
     expect(audio.volume).toBe(0.25);
-    expect(localStorage.getItem('audio-volume')).toBe('0.25');
+    unmount();
+
+    const nextVisit = createStore();
+    nextVisit.set(playlistAtom, TRACKS);
+    nextVisit.set(currentTrackIndexAtom, 0);
+    const { container: next } = render(
+      <Provider store={nextVisit}>
+        <AudioPlayer />
+      </Provider>,
+    );
+    expect(next.querySelector('audio')?.volume).toBe(0.25);
   });
 
   it('also follows a recording that was only queued before', () => {

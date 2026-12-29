@@ -270,16 +270,33 @@ describe('audioPlayer store', () => {
 
   it('does not start a slow recording after something else has begun', async () => {
     let resolveSlow!: (meta: ArchiveMetadata) => void;
-    vi.mocked(getItemMetadata).mockReturnValue(
-      new Promise((resolve) => {
-        resolveSlow = resolve;
-      }),
+    vi.mocked(getItemMetadata).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSlow = resolve;
+        }),
     );
+    const slowFiles = makeMetadata('slow', [
+      { name: 's.mp3', source: 'original', format: 'VBR MP3' },
+    ]);
     const store = createStore();
     const slowPlay = store.set(playItemAtom, makeItem('slow'));
+    // A film or a game.
     store.set(pausePlayerAtom);
-    resolveSlow(makeMetadata('slow', [{ name: 's.mp3', source: 'original', format: 'VBR MP3' }]));
+    resolveSlow(slowFiles);
     await slowPlay;
     expect(store.get(isPlayingAtom)).toBe(false);
+    expect(store.get(playlistAtom)).toEqual([]);
+
+    const slowAgain = store.set(playItemAtom, makeItem('slow'));
+    // Another recording, with files that are known already.
+    void store.set(playItemAtom, makeItem('other'), [
+      { name: 'o.mp3', source: 'original', format: 'VBR MP3' },
+    ]);
+    resolveSlow(slowFiles);
+    await slowAgain;
+    expect(store.get(currentTrackAtom)?.identifier).toBe('other');
+    expect(store.get(playlistAtom)).toHaveLength(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
   });
 });

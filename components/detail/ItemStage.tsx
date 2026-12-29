@@ -51,8 +51,8 @@ export const ItemStage: React.FC = () => {
         </div>
       )}
       {isInPlayer && (
-        <div className="flex items-center gap-4">
-          <PlayerTimeline className="min-w-0 flex-1" />
+        <div className="flex flex-wrap items-center gap-x-4">
+          <PlayerTimeline className="min-w-48 flex-1" />
           <PlayerVolume />
         </div>
       )}

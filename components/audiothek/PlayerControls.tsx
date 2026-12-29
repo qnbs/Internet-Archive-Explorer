@@ -5,7 +5,8 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { playerTimeAtom, playerVolumeAtom, seekAtom } from '@/store/audioPlayer';
 import { formatTime } from '@/utils/audioUtils';
 
-const SLIDER = 'h-11 min-h-11 w-full cursor-pointer accent-board';
+const SLIDER =
+  'h-11 min-h-11 w-full min-w-0 cursor-pointer accent-board focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board';
 
 /** Where the player is in its recording. The same line in the player and in the details of a find. */
 export const PlayerTimeline: React.FC<{ className?: string }> = ({ className = '' }) => {
@@ -19,7 +20,7 @@ export const PlayerTimeline: React.FC<{ className?: string }> = ({ className = '
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <span className="w-11 flex-shrink-0 text-right text-xs tabular-nums text-soft">
+      <span className="min-w-11 flex-shrink-0 text-right text-xs tabular-nums text-soft">
         {currentLabel}
       </span>
       <input
@@ -39,7 +40,7 @@ export const PlayerTimeline: React.FC<{ className?: string }> = ({ className = '
         })}
         className={SLIDER}
       />
-      <span className="w-11 flex-shrink-0 text-xs tabular-nums text-soft">{totalLabel}</span>
+      <span className="min-w-11 flex-shrink-0 text-xs tabular-nums text-soft">{totalLabel}</span>
     </div>
   );
 };
