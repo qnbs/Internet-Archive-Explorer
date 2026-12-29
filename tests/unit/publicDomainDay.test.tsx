@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -96,6 +96,13 @@ describe('the works on the shelf', () => {
       expect(Object.keys(texts.why).sort()).toEqual(FREED_WORKS.map(({ key }) => key).sort());
       for (const key of NOT_HERE) expect(texts.notHere[key].reason).toBeTruthy();
     }
+  });
+
+  it('do not wait for a connection, because they may be stored', async () => {
+    onlineManager.setOnline(false);
+    show(new Date(2027, 0, 1));
+    expect(await screen.findByRole('region', { name: 'publicDomain:title' })).toBeTruthy();
+    onlineManager.setOnline(true);
   });
 
   it('can be asked for again if they did not load', async () => {

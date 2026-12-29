@@ -20,6 +20,8 @@ const LoadedDay: React.FC = () => {
     queryFn: loadShelf,
     staleTime: Number.POSITIVE_INFINITY,
     retry: 0,
+    // Without a connection it may still come from the offline cache, or else say that it failed.
+    networkMode: 'always',
   });
   if (data) return <data.Shelf />;
   if (error) {
