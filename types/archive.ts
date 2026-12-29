@@ -22,6 +22,8 @@ export interface ArchiveItemSummary {
   mediatype: MediaType;
   uploader?: string;
   collection?: string | string[];
+  /** Key words. A search only delivers them if it asks for them. */
+  subject?: string | string[];
   'access-restricted-item'?: 'true' | 'false';
   downloads?: number;
   week?: number;

@@ -62,6 +62,7 @@ export const archiveItemSummarySchema = z
     mediatype: mediaTypeSchema.optional(),
     uploader: z.string().optional(),
     collection: optionalStringOrStringArray,
+    subject: optionalStringOrStringArray.catch(undefined),
     'access-restricted-item': z.enum(['true', 'false']).optional().catch(undefined),
     downloads: optionalNumber,
     week: optionalNumber,

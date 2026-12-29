@@ -1,0 +1,193 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { getDefaultStore } from 'jotai';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import ForYouView from '@/pages/ForYouView';
+import { libraryItemsAtom } from '@/store/favorites';
+import { pickedInterestsAtom } from '@/store/forYou';
+import { searchHistoryAtom } from '@/store/search';
+import { type LibraryItem, MediaType } from '@/types';
+import { chooseInterests, findInterests, queryOf, searchFor } from '@/utils/interests';
+
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: () => ({
+    t: (key: string, values: Record<string, unknown> = {}) =>
+      [key, ...Object.values(values)].join(' '),
+    language: 'en',
+  }),
+}));
+vi.mock('@/components/home/PopularFinds', () => ({ PopularFinds: () => null }));
+vi.mock('@/components/OnThisDay', () => ({ OnThisDay: () => null }));
+
+const saved = (identifier: string, more: Partial<LibraryItem> = {}): LibraryItem => ({
+  identifier,
+  title: `Title of ${identifier}`,
+  mediatype: MediaType.Movies,
+  publicdate: '2020-01-01',
+  notes: '',
+  tags: [],
+  collections: [],
+  addedAt: 1,
+  ...more,
+});
+const terms = (interests: ReturnType<typeof findInterests>) =>
+  interests.map(({ kind, term }) => `${kind} ${term}`);
+
+describe('what the library says about a taste', () => {
+  it('finds creators, own tags and the topics that several finds share', () => {
+    const items = [
+      saved('general', { creator: ['Buster Keaton', 'Unknown'], tags: ['Movie night'] }),
+      saved('cops', { creator: 'Buster Keaton' }),
+      saved('nosferatu', { creator: 'F. W. Murnau' }),
+    ];
+    const topics = new Map([
+      ['general', ['Silent', 'Comedy', 'Buster Keaton', 'Movies']],
+      ['cops', ['silent; Slapstick', 'Movies']],
+      ['nosferatu', ['Horror']],
+    ]);
+    const found = findInterests(items, topics, ' trains ');
+    expect(terms(found)).toEqual([
+      'search trains',
+      'creator Buster Keaton',
+      'tag Movie night',
+      'creator F. W. Murnau',
+      'topic Silent',
+    ]);
+    expect(found[1]).toMatchObject({ count: 2, example: 'Title of general' });
+  });
+
+  it('takes up the last search only if it is new and in plain words', () => {
+    const items = [saved('general', { tags: ['Horror'] })];
+    const after = (search: string) => findInterests(items, new Map(), search);
+    expect(terms(after('horror'))).toEqual(['tag Horror']);
+    expect(terms(after('creator:("Buster Keaton")'))).toEqual(['tag Horror']);
+    expect(terms(after(' ?! '))).toEqual(['tag Horror']);
+    const [trains] = after('Steam trains: (1920s)');
+    expect(queryOf(trains)).toBe(
+      '(subject:(steam trains 1920s) OR title:(steam trains 1920s)) AND NOT mediatype:collection',
+    );
+  });
+
+  it('chooses at most two of a kind, and five in all', () => {
+    const items = ['a', 'b', 'c'].map((name) =>
+      saved(name, { creator: `Maker ${name}`, tags: [`tag ${name}`] }),
+    );
+    const chosen = chooseInterests(findInterests(items, new Map(), 'trains'));
+    expect(chosen.filter((key) => key.startsWith('creator:'))).toHaveLength(2);
+    expect(chosen.filter((key) => key.startsWith('tag:'))).toHaveLength(2);
+    expect(chosen).toHaveLength(5);
+  });
+
+  it('keeps quotation marks in a name from breaking the search', () => {
+    const interest = { key: '', kind: 'creator', term: 'Al "Fuzzy" St. John', count: 1 } as const;
+    expect(searchFor(interest)).toBe('creator:("Al \\"Fuzzy\\" St. John")');
+    expect(queryOf(interest)).toBe(`${searchFor(interest)} AND NOT mediatype:collection`);
+  });
+
+  it('suggests films for a tag on films, and no propaganda unless it was the topic', () => {
+    const items = [
+      saved('general', { tags: ['Silent'] }),
+      saved('cops', { tags: ['silent', 'Propaganda'] }),
+    ];
+    const [silent, propaganda] = findInterests(items, new Map());
+    expect(queryOf(silent)).toContain('AND mediatype:(movies) AND NOT (title:NSDAP');
+    expect(queryOf(propaganda)).toMatch(/mediatype:\(movies\)$/);
+    expect(searchFor(silent)).toBe('Silent');
+  });
+});
+
+const store = getDefaultStore();
+const answers = vi.fn<(query: string) => Record<string, unknown>[]>();
+const open = () =>
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <ForYouView />
+    </QueryClientProvider>,
+  );
+const askedFor = () => answers.mock.calls.map(([query]) => query);
+
+describe('the view', () => {
+  beforeEach(() => {
+    answers.mockReset().mockReturnValue([]);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (address: string) => {
+        const query = new URL(address, 'https://archive.org').searchParams.get('q') ?? '';
+        const docs = answers(query);
+        return new Response(
+          JSON.stringify({ response: { numFound: docs.length, start: 0, docs } }),
+        );
+      }),
+    );
+    store.set(pickedInterestsAtom, null);
+    store.set(searchHistoryAtom, []);
+    store.set(libraryItemsAtom, { general: saved('general', { creator: 'Buster Keaton' }) });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('gives a reason, and leaves out what is saved already', async () => {
+    answers.mockReturnValue([
+      { identifier: 'general', title: 'The General', mediatype: 'movies' },
+      { identifier: 'goat', title: 'The Goat', mediatype: 'movies' },
+    ]);
+    open();
+    expect(await screen.findByText('The Goat')).toBeTruthy();
+    expect(screen.queryByText('The General')).toBeNull();
+    expect(screen.getByText('forYou:reason.creator 1 Title of general')).toBeTruthy();
+    expect(askedFor()).toEqual(['creator:("Buster Keaton") AND NOT mediatype:collection']);
+  });
+
+  it('says so if everything is saved already', async () => {
+    answers.mockReturnValue([{ identifier: 'general', title: 'The General', mediatype: 'movies' }]);
+    open();
+    expect(await screen.findByText('forYou:nothingNew')).toBeTruthy();
+  });
+
+  it('asks for nothing that was taken out, and remembers it', async () => {
+    open();
+    const clue = screen.getByRole('button', { name: 'forYou:clue.creator Buster Keaton' });
+    expect(clue.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(clue);
+    expect(clue.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByRole('heading', { name: /forYou:shelf/ })).toBeNull();
+    expect(store.get(pickedInterestsAtom)).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'forYou:letAppChoose' }));
+    expect(clue.getAttribute('aria-pressed')).toBe('true');
+    expect(store.get(pickedInterestsAtom)).toBeNull();
+  });
+
+  it('asks once for the topics of all finds together', async () => {
+    store.set(libraryItemsAtom, {
+      general: saved('general', { addedAt: 2 }),
+      cops: saved('cops'),
+    });
+    answers.mockImplementation((query) =>
+      query.startsWith('identifier:')
+        ? [
+            { identifier: 'general', subject: ['Silent'] },
+            { identifier: 'cops', subject: 'Silent' },
+          ]
+        : [],
+    );
+    open();
+    expect(await screen.findByRole('button', { name: 'forYou:clue.topic Silent' })).toBeTruthy();
+    await waitFor(() =>
+      expect(askedFor()).toEqual([
+        'identifier:("general" OR "cops")',
+        expect.stringMatching(/^subject:\("Silent"\) AND mediatype:\(movies\)/),
+      ]),
+    );
+  });
+
+  it('explains what to do while nothing is known, without asking the archive', () => {
+    store.set(libraryItemsAtom, {});
+    open();
+    expect(screen.getByText('forYou:empty.title')).toBeTruthy();
+    expect(askedFor()).toEqual([]);
+  });
+});

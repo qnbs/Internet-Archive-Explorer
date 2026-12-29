@@ -1,24 +1,38 @@
 {
   "title": "Für dich",
-  "subtitle": "Personalisierte Empfehlungen aus dem Internet-Archiv",
-  "basedOnLibrary": "Basierend auf deiner Bibliothek",
-  "continueExploring": "Weiter erkunden",
-  "onThisDay": "An diesem Tag",
-  "noLibraryItems": "Füge Einträge zu deiner Bibliothek hinzu, um Empfehlungen zu erhalten.",
-  "noSearchHistory": "Starte eine Suche, um die Verlauf-Empfehlungen zu sehen.",
-  "goToLibrary": "Zur Bibliothek",
-  "exploreNow": "Jetzt entdecken",
-  "viewAll": "Alle anzeigen",
-  "mediaTypes": {
-    "audio": "Audiodateien",
-    "movies": "Filme & Video",
-    "texts": "Bücher & Texte",
-    "image": "Bilder",
-    "software": "Software",
-    "data": "Datensätze"
+  "description": "Vorschläge zu dem, was du gemerkt und gesucht hast. Welche passen, entscheidet die App auf diesem Gerät. Gesucht wird wie sonst auch im Internet Archive.",
+  "basedOn": "Darauf bauen die Vorschläge auf",
+  "letAppChoose": "Automatisch wählen",
+  "clue": {
+    "creator": "Von {{term}}",
+    "topic": "Thema: {{term}}",
+    "tag": "Dein Tag: {{term}}",
+    "search": "Gesucht: {{term}}"
   },
-  "emptyState": {
-    "title": "Willkommen beim Internet-Archiv!",
-    "message": "Entdecke Millionen historischer Bücher, Filme, Musiktitel und mehr. Fange an zu erkunden!"
+  "shelf": {
+    "creator": "Mehr von {{term}}",
+    "topic": "Zum Thema {{term}}",
+    "tag": "Zu deinem Tag „{{term}}“",
+    "search": "Weiter mit „{{term}}“"
+  },
+  "reason": {
+    "creator": "Du hast {{count}} Funde davon gemerkt, zum Beispiel „{{example}}“.",
+    "creator_one": "Du hast „{{example}}“ gemerkt.",
+    "creator_other": "Du hast {{count}} Funde davon gemerkt, zum Beispiel „{{example}}“.",
+    "topic": "Das kommt in {{count}} deiner Funde vor, zum Beispiel in „{{example}}“.",
+    "topic_one": "Das kommt in „{{example}}“ vor.",
+    "topic_other": "Das kommt in {{count}} deiner Funde vor, zum Beispiel in „{{example}}“.",
+    "tag": "Diesen Tag tragen {{count}} deiner Funde, zum Beispiel „{{example}}“.",
+    "tag_one": "Diesen Tag trägt „{{example}}“.",
+    "tag_other": "Diesen Tag tragen {{count}} deiner Funde, zum Beispiel „{{example}}“.",
+    "search": "Danach hast du zuletzt gesucht.",
+    "search_one": "Danach hast du zuletzt gesucht.",
+    "search_other": "Danach hast du zuletzt gesucht."
+  },
+  "nothingNew": "Dazu gibt es nichts, was du nicht schon gemerkt hast.",
+  "empty": {
+    "title": "Noch kennt die App deinen Geschmack nicht",
+    "text": "Merk dir ein paar Funde. Dann stehen hier andere, die dazu passen.",
+    "action": "Funde entdecken"
   }
 }

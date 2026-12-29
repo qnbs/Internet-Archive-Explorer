@@ -28,7 +28,7 @@ interface ContentCarouselProps {
 
 const FOCUS =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
-const ARROW = `hidden h-11 w-9 items-center justify-center rounded-md text-link hover:bg-raised disabled:opacity-30 md:inline-flex ${FOCUS}`;
+const ARROW = `hidden h-11 w-11 items-center justify-center rounded-md text-link hover:bg-raised disabled:opacity-30 md:inline-flex ${FOCUS}`;
 
 const LOADING_KINDS: readonly FindKind[] = ['film', 'audio', 'book', 'film', 'image', 'film'];
 
