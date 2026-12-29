@@ -30,8 +30,6 @@
     "sortBy": "Sortieren nach"
   },
   "dailyInsight": "Was haben diese Fundstücke gemeinsam?",
-  "generatingInsight": "Einblick wird generiert...",
-  "noInsight": "Für die heutigen Trends ist kein historischer Einblick verfügbar.",
   "generateInsightButton": "Roten Faden suchen",
   "generateInsightPrompt": "Lass deine KI einen roten Faden durch die beliebten Fundstücke der Woche suchen.",
   "welcome": "Worauf bist du neugierig?",

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DailyInsight } from '@/components/home/DailyInsight';
-import { generateDailyHistoricalEvent } from '@/services/aiService';
+import { findCommonThread } from '@/services/aiService';
 import { aiArchiveAtom } from '@/store/aiArchive';
 import { geminiApiKeyAtom } from '@/store/geminiApiKey';
 import { settingsAtom } from '@/store/settings';
@@ -12,7 +12,7 @@ vi.mock('@/hooks/useLanguage', () => {
   const t = (key: string) => key;
   return { useLanguage: () => ({ language: 'en', t }) };
 });
-vi.mock('@/services/aiService', () => ({ generateDailyHistoricalEvent: vi.fn() }));
+vi.mock('@/services/aiService', () => ({ findCommonThread: vi.fn() }));
 
 const finds: ArchiveItemSummary[] = [
   { identifier: 'moon', title: 'A Trip to the Moon', publicdate: '', mediatype: MediaType.Movies },
@@ -43,7 +43,7 @@ const renderInsight = ({ key = 'not-a-real-key', enabled = true, saved = false }
 const ask = () => screen.queryByRole('button', { name: 'explorer:generateInsightButton' });
 
 beforeEach(() => {
-  vi.mocked(generateDailyHistoricalEvent).mockReset();
+  vi.mocked(findCommonThread).mockReset();
 });
 
 describe('DailyInsight', () => {
@@ -64,12 +64,12 @@ describe('DailyInsight', () => {
   });
 
   it('asks only after a click and shows the answer', async () => {
-    vi.mocked(generateDailyHistoricalEvent).mockResolvedValue('All of them travel.');
+    vi.mocked(findCommonThread).mockResolvedValue('All of them travel.');
     renderInsight();
-    expect(generateDailyHistoricalEvent).not.toHaveBeenCalled();
+    expect(findCommonThread).not.toHaveBeenCalled();
     fireEvent.click(ask() as HTMLElement);
     expect(await screen.findByText('All of them travel.')).toBeTruthy();
-    expect(generateDailyHistoricalEvent).toHaveBeenCalledWith(
+    expect(findCommonThread).toHaveBeenCalledWith(
       ['A Trip to the Moon'],
       'en',
       expect.any(Function),

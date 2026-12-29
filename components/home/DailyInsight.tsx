@@ -2,7 +2,7 @@ import { useAtomValue } from 'jotai';
 import type React from 'react';
 import { AIInsightPanel, findToday } from '@/components/AIInsightPanel';
 import { useLanguage } from '@/hooks/useLanguage';
-import { generateDailyHistoricalEvent } from '@/services/aiService';
+import { findCommonThread } from '@/services/aiService';
 import { aiReadyAtom } from '@/store/aiAccess';
 import { aiArchiveAtom } from '@/store/aiArchive';
 import { enableAiFeaturesAtom } from '@/store/settings';
@@ -26,7 +26,7 @@ export const DailyInsight: React.FC<{ items: ArchiveItemSummary[] }> = ({ items 
         hint={t('explorer:generateInsightPrompt')}
         buttonLabel={t('explorer:generateInsightButton')}
         items={items}
-        generationFn={generateDailyHistoricalEvent}
+        generationFn={findCommonThread}
         generationType={AIGenerationType.DailyInsight}
       />
     </section>

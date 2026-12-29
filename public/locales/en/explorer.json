@@ -30,8 +30,6 @@
     "sortBy": "Sort by"
   },
   "dailyInsight": "What do these finds have in common?",
-  "generatingInsight": "Generating insight...",
-  "noInsight": "No historical insight available for today's trends.",
   "generateInsightButton": "Find the thread",
   "generateInsightPrompt": "Let your AI look for a thread through this week’s popular finds.",
   "welcome": "What are you curious about?",

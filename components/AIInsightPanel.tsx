@@ -92,6 +92,7 @@ interface AIInsightPanelProps extends InsightSource {
 
 /** One text by the AI, made when asked for. */
 export const AIInsightPanel: React.FC<AIInsightPanelProps> = ({ buttonLabel, hint, ...source }) => {
+  const { t } = useLanguage();
   const hasKey = useAtomValue(aiReadyAtom);
   const { text, isFresh, pending, failure, ask, cancel } = useInsight(source);
 
@@ -111,6 +112,7 @@ export const AIInsightPanel: React.FC<AIInsightPanelProps> = ({ buttonLabel, hin
           onCancel={cancel}
         />
       )}
+      {(text || hasKey) && <p className="mt-2 text-sm text-soft">{t('aiTools:onlyTitles')}</p>}
     </>
   );
 };

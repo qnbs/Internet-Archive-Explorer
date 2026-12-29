@@ -37,7 +37,7 @@ export const getSummary = (
   generateText({
     onReply,
     signal,
-    system: `You are a helpful assistant that summarizes text. The user will provide a block of text. ${SUMMARY_TONES[tone]} The summary should be in ${language}.`,
+    system: `You are a helpful assistant that summarizes text. The user will provide a block of text. ${SUMMARY_TONES[tone]} Rely on the text alone and add nothing to it. The summary should be in ${language}.`,
     prompt: textContent,
   });
 
@@ -51,7 +51,7 @@ export const extractEntities = (
     {
       onReply,
       signal,
-      system: `You are an entity extraction expert. Analyze the text and identify key people, places, organizations, and dates. Respond only with a valid JSON object with the keys "people", "places", "organizations" and "dates", each a list of strings. The response must be in ${language}.`,
+      system: `You are an entity extraction expert. Analyze the text and identify the key people, places, organizations, and dates it mentions. Respond only with a valid JSON object with the keys "people", "places", "organizations" and "dates", each a list of strings. The response must be in ${language}.`,
       prompt: textContent,
       schema: {
         type: 'object',
@@ -92,7 +92,8 @@ export const generateStory = (
     prompt,
   });
 
-function insightTask(topic: string, instruction: string) {
+/** The model knows nothing but the titles, so it must not tell stories about what is behind them. */
+function titlesTask(instruction: string) {
   return (
     titles: string[],
     language: Language,
@@ -102,39 +103,33 @@ function insightTask(topic: string, instruction: string) {
     generateText({
       onReply,
       signal,
-      system: `You are an expert in ${topic}. Based on the following list of titles, generate ${instruction}. The response should be a single, concise paragraph in ${language}.`,
+      system: `You get a list of titles from the Internet Archive and nothing else. ${instruction} Rely on the titles alone. Do not add events, dates, people, places or plots that they do not name, and do not present a guess as a fact. If the titles do not say enough, say so. Name the titles you mean. The response should be a single, concise paragraph in ${language}.`,
       prompt: `TITLES:\n- ${titles.join('\n- ')}`,
     });
 }
 
-export const generateDailyHistoricalEvent = insightTask(
-  'history',
-  'a plausible historical event or trend that connects some of these items for "On This Day in History"',
+export const findCommonThread = titlesTask(
+  'Describe one thread that runs through some of these titles.',
 );
 
-export const generateRetroGamingNote = insightTask(
-  'retro gaming',
-  'a compelling note about the significance or shared history of some of these classic games',
+export const generateRetroGamingNote = titlesTask(
+  'Write a short note on what the titles of some of these classic games have in common.',
 );
 
-export const generateMuseumExhibitConcept = insightTask(
-  'museum curation',
-  'a creative concept for a museum exhibit that connects some of these images or artworks',
+export const generateMuseumExhibitConcept = titlesTask(
+  'Suggest an idea for a small exhibition made of some of these pictures, with a name and a theme.',
 );
 
-export const generateFilmDoubleFeatureConcept = insightTask(
-  'film history',
-  'an interesting "double feature" pairing from these films and explain the thematic connection',
+export const generateFilmDoubleFeatureConcept = titlesTask(
+  'Suggest two of these films for one evening and explain the connection that their titles suggest.',
 );
 
-export const generateRadioShowConcept = insightTask(
-  'radio programming',
-  'a concept for a radio show block or segment that incorporates some of these audio titles',
+export const generateRadioShowConcept = titlesTask(
+  'Suggest an idea for a radio show made of some of these recordings, with a name and a theme.',
 );
 
-export const findLibraryConnections = insightTask(
-  'archives and libraries',
-  'two or three titles from this personal library that belong together although it is not obvious, and explain the connection',
+export const findLibraryConnections = titlesTask(
+  'Pick two or three titles from this personal library that belong together although it is not obvious, and explain the connection.',
 );
 
 export const analyzeImage = (
@@ -147,7 +142,7 @@ export const analyzeImage = (
     {
       onReply,
       signal,
-      system: `Analyze the image and provide a one-sentence description and a list of relevant tags. Respond only with a valid JSON object with the keys "description" (a string) and "tags" (a list of strings). The response must be in ${language}.`,
+      system: `Analyze the image and provide a one-sentence description of what can be seen and a list of relevant tags. Do not guess who a person is or when and where the image was made. Respond only with a valid JSON object with the keys "description" (a string) and "tags" (a list of strings). The response must be in ${language}.`,
       prompt: 'Describe this image and provide relevant tags.',
       image: { data: base64Data, mimeType },
       schema: {
@@ -173,7 +168,7 @@ export const askAboutImage = (
   generateText({
     onReply,
     signal,
-    system: `You are a helpful assistant answering questions about an image. Respond in ${language}.`,
+    system: `You are a helpful assistant answering questions about an image. Answer from what can be seen. If the image does not show it, say so. Respond in ${language}.`,
     prompt: question,
     image,
   });

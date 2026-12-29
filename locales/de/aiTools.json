@@ -21,6 +21,7 @@
   "image": {
     "askPlaceholder": "Frag etwas zu diesem Bild"
   },
+  "onlyTitles": "Die KI bekommt nur die Titel und kann sich irren.",
   "working": {
     "summary": "Die KI fasst den Text zusammen …",
     "entities": "Die KI sucht Personen, Orte und Organisationen …",

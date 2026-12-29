@@ -6,8 +6,8 @@ import {
   answerFromText,
   askAboutImage,
   extractEntities,
+  findCommonThread,
   findLibraryConnections,
-  generateDailyHistoricalEvent,
   generateFilmDoubleFeatureConcept,
   generateMuseumExhibitConcept,
   generateRadioShowConcept,
@@ -85,7 +85,7 @@ it.each([
   () => answerFromText('question', 'text', 'de'),
   () => generateStory('story', 'de'),
   ...[
-    generateDailyHistoricalEvent,
+    findCommonThread,
     generateRetroGamingNote,
     generateMuseumExhibitConcept,
     generateFilmDoubleFeatureConcept,

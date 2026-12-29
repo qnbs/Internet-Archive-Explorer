@@ -21,6 +21,7 @@
   "image": {
     "askPlaceholder": "Ask something about this picture"
   },
+  "onlyTitles": "The AI only gets the titles, and it can be wrong.",
   "working": {
     "summary": "The AI is summarizing the text …",
     "entities": "The AI is looking for people, places and organizations …",
