@@ -30,11 +30,10 @@ export const StoryForm: React.FC<StoryFormProps> = ({
   const id = useId();
   const suggestions = SUGGESTIONS.map((name) => t(`storyteller:suggestions.${name}`));
 
-  const add = (suggestion: string) => {
-    // Own words stay. Only a suggestion that nobody touched makes room for the next.
-    const isOwn = draft.trim() !== '' && !suggestions.includes(draft);
-    onChange(isOwn ? `${draft.trimEnd()}\n${suggestion}` : suggestion);
-  };
+  // Own words stay. Only a suggestion that nobody touched makes room for the next.
+  const isOwn = draft.trim() !== '' && !suggestions.includes(draft);
+  const withIdea = (suggestion: string) =>
+    isOwn ? `${draft.trimEnd()}\n${suggestion}` : suggestion;
 
   return (
     <form
@@ -85,8 +84,9 @@ export const StoryForm: React.FC<StoryFormProps> = ({
             <li key={suggestion}>
               <button
                 type="button"
-                onClick={() => add(suggestion)}
-                className="h-full min-h-11 w-full rounded-md border-2 border-edge px-3 py-2 text-left text-ink hover:border-board hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board"
+                disabled={withIdea(suggestion).length > MAX_LENGTH}
+                onClick={() => onChange(withIdea(suggestion))}
+                className="h-full min-h-11 w-full rounded-md border-2 border-edge px-3 py-2 text-left text-ink enabled:hover:border-board enabled:hover:bg-raised disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board"
               >
                 {suggestion}
               </button>
