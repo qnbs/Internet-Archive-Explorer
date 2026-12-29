@@ -12,26 +12,22 @@ export interface FreedWork {
   died: number;
 }
 
-const work = (
-  key: string,
-  identifier: string,
-  title: string,
-  [author, died]: [string, number],
-  published: number,
-  mediatype = MediaType.Texts,
-): FreedWork => ({
-  key,
+type Facts = Omit<FreedWork, 'item'> & {
+  identifier: string;
+  title: string;
+  mediatype?: MediaType;
+};
+
+const work = ({ identifier, title, mediatype = MediaType.Texts, ...facts }: Facts): FreedWork => ({
+  ...facts,
   item: {
     identifier,
     title,
-    creator: author,
-    year: String(published),
+    creator: facts.author,
+    year: String(facts.published),
     mediatype,
     publicdate: '',
   },
-  published,
-  author,
-  died,
 });
 
 /**
@@ -40,22 +36,79 @@ const work = (
  * query. Dates of death from Wikidata, years from the title pages.
  */
 export const FREED_WORKS: readonly FreedWork[] = [
-  work('gripsholm', 'in.ernet.dli.2015.168245', 'Schloß Gripsholm', ['Kurt Tucholsky', 1935], 1931),
-  work('waves', 'in.ernet.dli.2015.2478', 'The Waves', ['Virginia Woolf', 1941], 1931),
-  work('gunten', 'jakobvonguntenei24176gut', 'Jakob von Gunten', ['Robert Walser', 1956], 1909),
-  work(
-    'peacock',
-    'peacock_pie_bk_2110_librivox',
-    'Peacock Pie',
-    ['Walter de la Mare', 1956],
-    1913,
-    MediaType.Audio,
-  ),
-  work('trommeln', 'trommeln01bb', 'Trommeln in der Nacht', ['Bertolt Brecht', 1956], 1922),
-  work('trent', 'trentslastcase02568gut', 'Trent’s Last Case', ['E. C. Bentley', 1956], 1913),
-  work('gehirne', 'gehirnenovellen35435gut', 'Gehirne', ['Gottfried Benn', 1956], 1916),
-  work('zuleika', 'zuleikadobsonora01845gut', 'Zuleika Dobson', ['Max Beerbohm', 1956], 1911),
-  work('prosa', 'prosastcke33548gut', 'Prosastücke', ['Robert Walser', 1956], 1917),
+  work({
+    key: 'gripsholm',
+    identifier: 'in.ernet.dli.2015.168245',
+    title: 'Schloß Gripsholm',
+    author: 'Kurt Tucholsky',
+    died: 1935,
+    published: 1931,
+  }),
+  work({
+    key: 'waves',
+    identifier: 'in.ernet.dli.2015.2478',
+    title: 'The Waves',
+    author: 'Virginia Woolf',
+    died: 1941,
+    published: 1931,
+  }),
+  work({
+    key: 'gunten',
+    identifier: 'jakobvonguntenei24176gut',
+    title: 'Jakob von Gunten',
+    author: 'Robert Walser',
+    died: 1956,
+    published: 1909,
+  }),
+  work({
+    key: 'peacock',
+    identifier: 'peacock_pie_bk_2110_librivox',
+    title: 'Peacock Pie',
+    author: 'Walter de la Mare',
+    died: 1956,
+    published: 1913,
+    mediatype: MediaType.Audio,
+  }),
+  work({
+    key: 'trommeln',
+    identifier: 'trommeln01bb',
+    title: 'Trommeln in der Nacht',
+    author: 'Bertolt Brecht',
+    died: 1956,
+    published: 1922,
+  }),
+  work({
+    key: 'trent',
+    identifier: 'trentslastcase02568gut',
+    title: 'Trent’s Last Case',
+    author: 'E. C. Bentley',
+    died: 1956,
+    published: 1913,
+  }),
+  work({
+    key: 'gehirne',
+    identifier: 'gehirnenovellen35435gut',
+    title: 'Gehirne',
+    author: 'Gottfried Benn',
+    died: 1956,
+    published: 1916,
+  }),
+  work({
+    key: 'zuleika',
+    identifier: 'zuleikadobsonora01845gut',
+    title: 'Zuleika Dobson',
+    author: 'Max Beerbohm',
+    died: 1956,
+    published: 1911,
+  }),
+  work({
+    key: 'prosa',
+    identifier: 'prosastcke33548gut',
+    title: 'Prosastücke',
+    author: 'Robert Walser',
+    died: 1956,
+    published: 1917,
+  }),
 ];
 
 /** Named with the reason why they cannot be opened here. Parts of the translation keys. */
