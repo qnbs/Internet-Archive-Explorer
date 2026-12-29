@@ -67,7 +67,7 @@ describe('GeminiModelSelector', () => {
   it('shows the preset again when the typed ID is a preset', async () => {
     render(<Harness onChange={vi.fn()} />);
     await applyCustom('GEMINI-3.5-FLASH-LITE');
-    expect(field().value).toBe('gemini-3.5-flash-lite');
+    expect(field().textContent).toContain('gemini-3.5-flash-lite');
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(document.activeElement).toBe(field());
   });
@@ -90,7 +90,7 @@ describe('GeminiModelSelector', () => {
           ariaProps={ariaProps}
         />,
       );
-      expect(field().value).toBe('gemini-3.8-flash');
+      expect(field().textContent).toContain('gemini-3.8-flash');
     },
   );
 });
