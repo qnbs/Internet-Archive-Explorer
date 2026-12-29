@@ -215,11 +215,11 @@ export const backupSchemaV2 = backupSchemaV1.extend({
         itemIdentifiers: z.array(safeIdentifierSchema).max(MAX_BACKUP_LIBRARY_ITEMS),
       }),
     )
-    .max(MAX_BACKUP_COLLECTIONS)
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
   language: z.enum(['system', 'en', 'de']).optional(),
-  savedSearches: z.array(savedSearchSchema).max(MAX_BACKUP_COLLECTIONS).optional(),
+  // No limit to their number: the app sets none, and the size of the file is limited.
+  savedSearches: z.array(savedSearchSchema).optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
 });

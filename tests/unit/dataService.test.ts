@@ -101,6 +101,21 @@ describe('dataService import/export', () => {
     expect(read(FAVORITES_KEYS.libraryItems)['good-item']).toMatchObject({ notedAt: 7 });
   });
 
+  it('can be read however many searches and collections there are', () => {
+    const many = <Entry>(make: (id: string) => Entry) =>
+      Array.from({ length: 501 }, (_, index) => make(String(index)));
+    const searches = many((id) => ({ id, name: id, shelf: { type: 'all' }, text: id }));
+    const collections = many((id) => ({ id, name: id, itemIdentifiers: [] }));
+    localStorage.setItem(FAVORITES_KEYS.savedSearches, JSON.stringify(searches));
+    localStorage.setItem(FAVORITES_KEYS.userCollections, JSON.stringify(collections));
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    const read = (key: string) => JSON.parse(persistStorage.readPersistedRaw(key) ?? 'null');
+    expect(read(FAVORITES_KEYS.savedSearches)).toEqual(searches);
+    expect(read(FAVORITES_KEYS.userCollections)).toEqual(collections);
+  });
+
   it('is not spoiled by a long name or by one search that does not fit', () => {
     const search = { id: '1', name: 'Moon', shelf: { type: 'all' }, text: 'moon' };
     const tooLong = 'x'.repeat(600);
