@@ -7,7 +7,13 @@ import { libraryItemsAtom } from '@/store/favorites';
 import { pickedInterestsAtom } from '@/store/forYou';
 import { searchHistoryAtom } from '@/store/search';
 import { type LibraryItem, MediaType } from '@/types';
-import { chooseInterests, findInterests, queryOf, searchFor } from '@/utils/interests';
+import {
+  chooseInterests,
+  findInterests,
+  mediaTypesOf,
+  queryOf,
+  searchFor,
+} from '@/utils/interests';
 
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({
@@ -56,6 +62,15 @@ describe('what the library says about a taste', () => {
     expect(found[1]).toMatchObject({ count: 2, example: 'Title of general' });
   });
 
+  it('counts a find once, however often it says the same', () => {
+    const items = [saved('general', { tags: ['Horror', 'horror'] }), saved('cops')];
+    const topics = new Map([
+      ['general', ['Silent', 'silent']],
+      ['cops', ['Comedy']],
+    ]);
+    expect(findInterests(items, topics)).toMatchObject([{ term: 'Horror', count: 1 }]);
+  });
+
   it('takes up the last search only if it is new and in plain words', () => {
     const items = [saved('general', { tags: ['Horror'] })];
     const after = (search: string) => findInterests(items, new Map(), search);
@@ -64,7 +79,7 @@ describe('what the library says about a taste', () => {
     expect(terms(after(' ?! '))).toEqual(['tag Horror']);
     const [trains] = after('Steam trains: (1920s)');
     expect(queryOf(trains)).toBe(
-      '(subject:(steam trains 1920s) OR title:(steam trains 1920s)) AND NOT mediatype:collection',
+      '(subject:(steam trains 1920s) OR title:(steam trains 1920s)) AND NOT mediatype:collection AND NOT (title:NSDAP OR subject:(NSDAP OR "nazi propaganda"))',
     );
   });
 
@@ -93,6 +108,9 @@ describe('what the library says about a taste', () => {
     expect(queryOf(silent)).toContain('AND mediatype:(movies) AND NOT (title:NSDAP');
     expect(queryOf(propaganda)).toMatch(/mediatype:\(movies\)$/);
     expect(searchFor(silent)).toBe('Silent');
+    expect([...mediaTypesOf(silent)]).toEqual(['movies']);
+    expect([...mediaTypesOf({ ...silent, mediatypes: ['etree', 'audio'] })]).toEqual(['audio']);
+    expect(mediaTypesOf({ ...silent, kind: 'creator' }).size).toBe(0);
   });
 });
 
@@ -142,10 +160,11 @@ describe('the view', () => {
     expect(askedFor()).toEqual(['creator:("Buster Keaton") AND NOT mediatype:collection']);
   });
 
-  it('says so if everything is saved already', async () => {
+  it('says so if everything is saved already, and still leads to all of it', async () => {
     answers.mockReturnValue([{ identifier: 'general', title: 'The General', mediatype: 'movies' }]);
     open();
     expect(await screen.findByText('forYou:nothingNew')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common:shelf.showAll' })).toBeTruthy();
   });
 
   it('asks for nothing that was taken out, and remembers it', async () => {
@@ -182,6 +201,36 @@ describe('the view', () => {
         expect.stringMatching(/^subject:\("Silent"\) AND mediatype:\(movies\)/),
       ]),
     );
+  });
+
+  const twoWithoutNames = { general: saved('general', { addedAt: 2 }), cops: saved('cops') };
+
+  it('waits for the topics before it says that nothing is known', async () => {
+    store.set(libraryItemsAtom, twoWithoutNames);
+    open();
+    expect(screen.queryByText('forYou:empty.title')).toBeNull();
+    expect(await screen.findByText('forYou:empty.title')).toBeTruthy();
+  });
+
+  it('says so if the topics could not be loaded, and tries again', async () => {
+    store.set(libraryItemsAtom, twoWithoutNames);
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 403 }));
+    open();
+    expect(await screen.findByText('common:loadFailed')).toBeTruthy();
+    expect(screen.queryByText('forYou:empty.title')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
+    expect(await screen.findByText('forYou:empty.title')).toBeTruthy();
+  });
+
+  it('keeps a chosen topic if something else changes before the topics are there', () => {
+    store.set(libraryItemsAtom, {
+      ...twoWithoutNames,
+      goat: saved('goat', { creator: 'Buster Keaton' }),
+    });
+    store.set(pickedInterestsAtom, ['topic:silent', 'tag:gone']);
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'forYou:clue.creator Buster Keaton' }));
+    expect(store.get(pickedInterestsAtom)).toEqual(['topic:silent', 'creator:buster keaton']);
   });
 
   it('explains what to do while nothing is known, without asking the archive', () => {

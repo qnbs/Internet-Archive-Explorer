@@ -1,4 +1,5 @@
 import type React from 'react';
+import { ContentCarousel } from '@/components/ContentCarousel';
 import { InterestPicker } from '@/components/for-you/InterestPicker';
 import { SuggestionShelf } from '@/components/for-you/SuggestionShelf';
 import { PopularFinds } from '@/components/home/PopularFinds';
@@ -6,6 +7,7 @@ import { Icon } from '@/components/icons/Icon';
 import { OnThisDay } from '@/components/OnThisDay';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PRIMARY_ACTION } from '@/components/ui/formStyles';
+import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useInterests } from '@/hooks/useInterests';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
@@ -22,9 +24,26 @@ const NothingKnown: React.FC = () => {
   );
 };
 
+interface NoInterestsProps {
+  isLoading: boolean;
+  failure: string | null;
+  isRetrying: boolean;
+  retry: () => void;
+}
+
+/** What saved finds have in common may still be on its way. */
+const NoInterests: React.FC<NoInterestsProps> = ({ isLoading, failure, isRetrying, retry }) => {
+  const { t } = useLanguage();
+  if (isLoading) {
+    return <ContentCarousel title={t('forYou:basedOn')} items={[]} isLoading error={null} />;
+  }
+  if (failure) return <LoadFailed message={failure} isRetrying={isRetrying} onRetry={retry} />;
+  return <NothingKnown />;
+};
+
 const ForYouView: React.FC = () => {
   const { t } = useLanguage();
-  const { interests, chosen, isOwnChoice, toggle, letAppChoose } = useInterests();
+  const { interests, chosen, isOwnChoice, toggle, letAppChoose, ...topics } = useInterests();
   return (
     <div className="space-y-8 pt-2 animate-page-fade-in motion-reduce:animate-none">
       <header>
@@ -37,7 +56,7 @@ const ForYouView: React.FC = () => {
         <p className="mt-3 max-w-prose text-soft">{t('forYou:description')}</p>
       </header>
       {interests.length === 0 ? (
-        <NothingKnown />
+        <NoInterests {...topics} />
       ) : (
         <>
           <InterestPicker

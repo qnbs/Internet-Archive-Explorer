@@ -2,12 +2,13 @@ import { useAtomValue } from 'jotai';
 import type React from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
+import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { WhenNear } from '@/components/ui/WhenNear';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import { libraryItemIdentifiersAtom } from '@/store/favorites';
-import { type Interest, queryOf, searchFor } from '@/utils/interests';
+import { type Interest, mediaTypesOf, queryOf, searchFor } from '@/utils/interests';
 
 const ROW_LENGTH = 15;
 /** Some of them are in the library already and fall out. */
@@ -33,6 +34,8 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
   const { items, isLoading, error, refetch } = useArchivalItems(queryOf(interest), ASK_FOR);
   const fresh = items.filter(({ identifier }) => !saved.has(identifier)).slice(0, ROW_LENGTH);
 
+  const showAll = () => searchAndGo(searchFor(interest), { mediaType: mediaTypesOf(interest) });
+
   const isAnswered = !isLoading && !error;
   if (isAnswered && fresh.length === 0) {
     return (
@@ -41,6 +44,9 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
           <LabelHeading>{title}</LabelHeading>
         </div>
         <p className="py-4 text-soft">{t('forYou:nothingNew')}</p>
+        <button type="button" onClick={showAll} className={SECONDARY_ACTION}>
+          {t('common:shelf.showAll')}
+        </button>
       </section>
     );
   }
@@ -52,7 +58,7 @@ const LoadedSuggestions: React.FC<SuggestionShelfProps> = ({ interest }) => {
       isLoading={isLoading}
       error={error}
       onRetry={() => void refetch()}
-      viewMoreAction={() => searchAndGo(searchFor(interest))}
+      viewMoreAction={showAll}
       viewMoreLabel={t('common:shelf.showAll')}
     />
   );

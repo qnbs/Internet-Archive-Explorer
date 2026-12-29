@@ -1,4 +1,4 @@
-import type { LibraryItem } from '@/types';
+import type { LibraryItem, MediaType } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { toList } from '@/utils/itemFacts';
 
@@ -56,6 +56,8 @@ const EMPTY_WORDS = new Set([
 
 const toKey = (kind: InterestKind, term: string) => `${kind}:${term.trim().toLowerCase()}`;
 
+export const isTopicKey = (key: string): boolean => key.startsWith(toKey('topic', ''));
+
 const isTelling = (term: string) =>
   term.length > 1 && term.length <= 60 && !EMPTY_WORDS.has(term.toLowerCase());
 
@@ -74,9 +76,12 @@ const countTerms = (
 ): Counted[] => {
   const found = new Map<string, Counted>();
   for (const item of items) {
-    const terms = termsOf(item).map((term) => term.trim());
-    for (const term of new Set(terms.filter(isTelling))) {
+    const seen = new Set<string>();
+    for (const term of termsOf(item).map((text) => text.trim())) {
       const key = toKey(kind, term);
+      // One find speaks once for "Silent film", even if it also says "silent film".
+      if (seen.has(key) || !isTelling(term)) continue;
+      seen.add(key);
       const known = found.get(key);
       if (!known) {
         found.set(key, {
@@ -156,6 +161,14 @@ const asPhrase = (term: string) => `"${escapeArchiveQueryLiteral(term)}"`;
 export const searchFor = ({ kind, term }: Interest): string =>
   kind === 'creator' ? `creator:(${asPhrase(term)})` : term;
 
+/** The kinds of finds a shelf shows, if it is not open to all. */
+export const mediaTypesOf = ({ kind, mediatypes = [] }: Interest): Set<MediaType> => {
+  const isTheme = kind === 'topic' || kind === 'tag';
+  // The search has no filter of its own for concerts.
+  const types = mediatypes.map((type) => (type === 'etree' ? 'audio' : type));
+  return new Set(isTheme ? (types as MediaType[]) : []);
+};
+
 /** Finds the suggestions for an interest in the archive. */
 export const queryOf = ({ kind, term, mediatypes = [] }: Interest): string => {
   const phrase = asPhrase(term);
@@ -171,6 +184,8 @@ export const queryOf = ({ kind, term, mediatypes = [] }: Interest): string => {
     isTheme && mediatypes.length > 0
       ? `AND mediatype:(${mediatypes.join(' OR ')})`
       : 'AND NOT mediatype:collection',
-    ...(isTheme && !/nsdap|nazi|propaganda/i.test(term) ? [`AND NOT (${NAZI_PROPAGANDA})`] : []),
+    ...(kind !== 'creator' && !/nsdap|nazi|propaganda/i.test(term)
+      ? [`AND NOT (${NAZI_PROPAGANDA})`]
+      : []),
   ].join(' ');
 };
