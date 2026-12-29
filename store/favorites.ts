@@ -71,9 +71,24 @@ export const updateLibraryItemTagsAtom = atom(
 );
 
 // --- Uploader Favorites ---
-export const uploaderFavoritesAtom = safeAtomWithStorage<string[]>(
+const storedUploaderFavoritesAtom = safeAtomWithStorage<string[]>(
   STORAGE_KEYS.uploaderFavorites,
   [],
+);
+
+/** Curated profiles that are found by another name today. Older lists and backups have the old one. */
+const RENAMED_PROFILES: ReadonlyMap<string, string> = new Map([
+  ['jason@textfiles.com', 'Jason Scott'],
+]);
+
+export const uploaderFavoritesAtom = atom(
+  (get) => [
+    ...new Set(get(storedUploaderFavoritesAtom).map((id) => RENAMED_PROFILES.get(id) ?? id)),
+  ],
+  (get, set, update: string[] | ((followed: string[]) => string[])) => {
+    const next = typeof update === 'function' ? update(get(uploaderFavoritesAtom)) : update;
+    set(storedUploaderFavoritesAtom, next);
+  },
 );
 
 export const uploaderFavoriteSetAtom = atom((get) => new Set(get(uploaderFavoritesAtom)));

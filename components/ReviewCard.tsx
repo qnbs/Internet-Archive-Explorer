@@ -12,7 +12,6 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
   const { t, language } = useLanguage();
   const setModal = useSetAtom(modalAtom);
 
-  // FIX: Access reviewdate property which is now available on the extended ArchiveItemSummary type.
   const reviewDate = review.reviewdate
     ? new Date(review.reviewdate).toLocaleDateString(language, {
         year: 'numeric',
@@ -38,7 +37,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
         </blockquote>
       )}
       <div className="text-xs text-soft mt-3">
-        <span>{t('reviewCard:reviewedOn', { date: reviewDate })}</span>
+        {reviewDate && <span>{t('reviewCard:reviewedOn', { date: reviewDate })}</span>}
         <p className="mt-1">
           {t('reviewCard:regarding')}{' '}
           <button

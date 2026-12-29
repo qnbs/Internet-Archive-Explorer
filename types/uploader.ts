@@ -20,6 +20,8 @@ export interface Uploader {
   screenname?: string;
   searchUploader: string;
   searchField?: 'uploader' | 'creator' | 'scanner';
+  /** Holds the collections, if `searchUploader` is not the account itself. */
+  account?: string;
   descriptionKey: string;
   category: UploaderCategory;
   featured?: boolean;

@@ -3,9 +3,16 @@ import type React from 'react';
 import { useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import { addItemsToCollectionAtom, userCollectionsAtom } from '@/store/favorites';
+import {
+  addItemsToCollectionAtom,
+  createCollectionAtom,
+  userCollectionsAtom,
+} from '@/store/favorites';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
+
+/** The choice to create a collection. No real one has this id. */
+const NEW = 'new';
 
 interface AddToCollectionModalProps {
   itemIds: string[];
@@ -17,16 +24,24 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({ item
   const collections = useAtomValue(userCollectionsAtom);
   const addItemsToCollection = useSetAtom(addItemsToCollectionAtom);
   const { addToast } = useToast();
-  const [selectedCollectionId, setSelectedCollectionId] = useState<string>('');
+  const createCollection = useSetAtom(createCollectionAtom);
+  const [chosenId, setChosenId] = useState(collections.length > 0 ? '' : NEW);
+  const [name, setName] = useState('');
+  const isNew = chosenId === NEW;
 
-  const handleSubmit = () => {
-    if (!selectedCollectionId) return;
-    addItemsToCollection({ collectionId: selectedCollectionId, itemIds });
-    const collectionName = collections.find((c) => c.id === selectedCollectionId)?.name || '';
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const newName = name.trim();
+    if (isNew && !newName) return;
+    const collection = isNew
+      ? createCollection(newName)
+      : collections.find(({ id }) => id === chosenId);
+    if (!collection) return;
+    addItemsToCollection({ collectionId: collection.id, itemIds });
     addToast(
       t('favorites:bulkActions.addedToCollection', {
         count: itemIds.length,
-        collectionName,
+        collectionName: collection.name,
       }),
       'success',
     );
@@ -40,34 +55,58 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({ item
       size="sm"
       footer={
         <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!selectedCollectionId}
+          type="submit"
+          form="add-to-collection-form"
+          disabled={!(isNew ? name.trim() : chosenId)}
           className={PRIMARY_ACTION}
         >
-          {t('favorites:bulkActions.addToCollection')}
+          {t(
+            isNew ? 'favorites:bulkActions.createAndAdd' : 'favorites:bulkActions.addToCollection',
+          )}
         </button>
       }
     >
-      <label htmlFor="collection-select" className={FIELD_LABEL}>
-        {t('favorites:bulkActions.selectCollection')}
-      </label>
-      <select
-        id="collection-select"
-        data-autofocus
-        value={selectedCollectionId}
-        onChange={(e) => setSelectedCollectionId(e.target.value)}
-        className={FIELD}
-      >
-        <option value="" disabled>
-          -- {t('favorites:bulkActions.selectCollection')} --
-        </option>
-        {collections.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
+      <form id="add-to-collection-form" onSubmit={handleSubmit} className="space-y-4">
+        {collections.length > 0 && (
+          <div>
+            <label htmlFor="collection-select" className={FIELD_LABEL}>
+              {t('favorites:bulkActions.selectCollection')}
+            </label>
+            <select
+              id="collection-select"
+              data-autofocus
+              value={chosenId}
+              onChange={(event) => setChosenId(event.target.value)}
+              className={FIELD}
+            >
+              <option value="" disabled>
+                -- {t('favorites:bulkActions.selectCollection')} --
+              </option>
+              {collections.map((collection) => (
+                <option key={collection.id} value={collection.id}>
+                  {collection.name}
+                </option>
+              ))}
+              <option value={NEW}>{t('favorites:bulkActions.newCollection')}</option>
+            </select>
+          </div>
+        )}
+        {isNew && (
+          <div>
+            <label htmlFor="collection-name" className={FIELD_LABEL}>
+              {t('favorites:modals.newCollectionName')}
+            </label>
+            <input
+              id="collection-name"
+              data-autofocus
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t('favorites:modals.newCollectionPlaceholder')}
+              className={FIELD}
+            />
+          </div>
+        )}
+      </form>
     </Modal>
   );
 };

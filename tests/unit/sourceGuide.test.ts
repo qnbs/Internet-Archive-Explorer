@@ -61,6 +61,11 @@ describe('contributor discovery', () => {
     expect(distinctContributions(rows)).toEqual([first, second]);
   });
 
+  it('counts a contributor once, whatever the spaces and capitals around the name', () => {
+    const rows = [example('a', 'Kay@example.com'), example('b', ' kay@example.com ')];
+    expect(distinctContributions(rows)).toEqual([rows[0]]);
+  });
+
   it('scopes an explicitly selected account to the uploader field', () => {
     const profile = {
       type: 'uploader' as const,
@@ -113,6 +118,17 @@ describe('contributor discovery', () => {
       expect(Boolean(deDesc[key]?.description?.trim())).toBe(true);
       expect(Boolean(enDesc[key]?.description?.trim())).toBe(true);
     }
+  });
+
+  it('shows what Jason Scott made, not everything that passed through an account', () => {
+    const curatedData = UPLOADER_DATA.find(({ screenname }) => screenname === 'jason_scott');
+    const query = getProfileApiQuery({
+      type: 'uploader',
+      name: curatedData?.username ?? '',
+      searchIdentifier: curatedData?.searchUploader ?? '',
+      curatedData,
+    });
+    expect(query).toBe('creator:("Jason Scott")');
   });
 
   it('only derives verified screennames and never blindly splits emails before @', () => {

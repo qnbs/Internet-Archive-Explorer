@@ -11,6 +11,9 @@ interface UploaderHubSidebarProps {
   setCategory: (c: UploaderCategory | 'all') => void;
 }
 
+const CATEGORY =
+  'min-h-11 rounded-md border-2 border-edge px-3 py-2 text-sm font-semibold text-ink hover:border-board hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink';
+
 export const UploaderHubSidebar: React.FC<UploaderHubSidebarProps> = ({
   query,
   setQuery,
@@ -47,7 +50,7 @@ export const UploaderHubSidebar: React.FC<UploaderHubSidebarProps> = ({
             type="button"
             onClick={() => setCategory('all')}
             aria-pressed={category === 'all'}
-            className="min-h-11 rounded-md border border-edge px-3 py-2 text-sm font-semibold text-ink hover:bg-raised focus-visible:outline focus-visible:outline-board aria-pressed:border-b-4 aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink"
+            className={CATEGORY}
           >
             {t('uploaderHub:categories.all')}
           </button>
@@ -57,7 +60,7 @@ export const UploaderHubSidebar: React.FC<UploaderHubSidebarProps> = ({
               key={cat}
               onClick={() => setCategory(cat)}
               aria-pressed={category === cat}
-              className="min-h-11 rounded-md border border-edge px-3 py-2 text-sm font-semibold text-ink hover:bg-raised focus-visible:outline focus-visible:outline-board aria-pressed:border-b-4 aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink"
+              className={CATEGORY}
             >
               {t(`uploaderHub:categories.${cat}`)}
             </button>

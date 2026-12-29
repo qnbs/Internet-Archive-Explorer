@@ -16,6 +16,10 @@ export const getVerifiedScreenname = (profile: Profile): string | undefined => {
   return undefined;
 };
 
+/** The account whose collections and web pages belong to the profile. */
+export const getAccount = (profile: Profile): string =>
+  profile.curatedData?.account ?? profile.searchIdentifier;
+
 export const buildMyArchiveVerificationQuery = (name: string): string => {
   const escapedName = escapeArchiveQueryLiteral(name);
   return `creator:("${escapedName}") OR uploader:("${escapedName}")`;

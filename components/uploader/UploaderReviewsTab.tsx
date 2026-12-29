@@ -18,17 +18,26 @@ const Waiting: React.FC = () => (
 
 export const UploaderReviewsTab: React.FC<{ profile: Profile }> = ({ profile }) => {
   const { t } = useLanguage();
-  const { results, isLoading, isLoadingMore, error, lastElementRef, onRetry } = usePagedList({
-    queryKey: ['profileReviews', profile.searchIdentifier],
-    pageSize: PAGE_SIZE,
-    loadPage: (page) => getReviewsByUploader(profile.searchIdentifier, page, PAGE_SIZE),
-    isEnabled: profile.type === 'uploader',
-  });
+  const { results, isLoading, isLoadingMore, error, hasMore, lastElementRef, onRetry } =
+    usePagedList({
+      queryKey: ['profileReviews', profile.searchIdentifier],
+      pageSize: PAGE_SIZE,
+      loadPage: (page) => getReviewsByUploader(profile.searchIdentifier, page, PAGE_SIZE),
+      isEnabled: profile.type === 'uploader',
+    });
 
   if (isLoading) return <Waiting />;
   const failure = error && (
     <LoadFailed message={error} isRetrying={isLoadingMore} onRetry={onRetry} />
   );
+  if (results.length === 0 && hasMore) {
+    // So far only reviews by people with a similar name.
+    return (
+      <div ref={lastElementRef}>
+        <Waiting />
+      </div>
+    );
+  }
   if (results.length === 0) {
     return failure || <EmptyState title={t('common:noResultsFound')} />;
   }

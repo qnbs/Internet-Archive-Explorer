@@ -14,6 +14,7 @@ import { findPlainTextFile } from '@/utils/bookAvailability';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
 import { logger } from '@/utils/logger';
 import { withArchiveOrgConcurrency } from '@/utils/requestQueue';
+import { pickReviewBy } from '@/utils/reviews';
 import { SW_CACHE_TIME_HEADER } from '@/utils/swCacheHeaders';
 
 const jotaiStore = getDefaultStore();
@@ -357,7 +358,7 @@ export const getItemCount = async (query: string): Promise<number> => {
   return data.response?.numFound ?? 0;
 };
 
-export const getReviewsByUploader = (
+export const getReviewsByUploader = async (
   uploader: string,
   page: number,
   limit = 10,
@@ -372,10 +373,15 @@ export const getReviewsByUploader = (
     'mediatype',
     'uploader',
     'reviewdate',
+    'reviewer',
     'reviewtitle',
     'reviewbody',
     'access-restricted-item',
   ];
 
-  return searchArchive(query, page, ['-reviewdate'], fields, limit);
+  const answer = await searchArchive(query, page, ['-reviewdate'], fields, limit);
+  const docs = answer.response.docs
+    .map((find) => pickReviewBy(uploader, find))
+    .filter((review) => review !== null);
+  return { ...answer, response: { ...answer.response, docs } };
 };
