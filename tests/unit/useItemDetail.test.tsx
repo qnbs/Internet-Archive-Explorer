@@ -4,6 +4,7 @@ import { getDefaultStore } from 'jotai';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useItemDetail } from '@/hooks/useItemDetail';
+import { clearPlaylistAtom, currentTrackAtom, playItemAtom } from '@/store/audioPlayer';
 import { defaultSettings, settingsAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { MediaType } from '@/types';
@@ -123,6 +124,26 @@ describe('useItemDetail', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(play).not.toHaveBeenCalled();
+  });
+
+  it('does not start by itself if something else has just begun', async () => {
+    const store = getDefaultStore();
+    store.set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      ...mockMetadata,
+      files: [{ name: 'song.mp3', format: 'VBR MP3' }],
+    } as ArchiveMetadata);
+    const song = { ...textItem, mediatype: MediaType.Audio };
+    const other = { ...song, identifier: 'other' };
+    const { result } = renderHook(() => useItemDetail(song), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.playableMedia).not.toBeNull());
+    act(
+      () => void store.set(playItemAtom, other, [{ name: 'o.mp3', format: 'VBR MP3', source: '' }]),
+    );
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(store.get(currentTrackAtom)?.identifier).toBe('other');
+    store.set(clearPlaylistAtom);
   });
 
   it('starts a recording in the player of the app by itself if the settings say so', async () => {

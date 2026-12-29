@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { atom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kindOf } from '@/components/shelf/finds';
 import {
@@ -24,20 +24,27 @@ const resolvePlayableMedia = (
   return url ? { url, type } : null;
 };
 
-/** Starts a file once, unless somebody was faster. */
+/** The recording that can be heard right now. */
+const soundingAtom = atom((get) => (get(isPlayingAtom) ? get(currentTrackAtom) : null));
+
+/** Starts a file once, unless somebody was faster, with this or with another one. */
 const useAutoplay = (
   url: string | undefined,
   startedUrl: { current: string | null },
   start: () => void,
 ) => {
+  const store = useStore();
   const isWanted = useAtomValue(autoplayMediaAtom);
   useEffect(() => {
     if (!isWanted || !url) return;
+    const soundBefore = store.get(soundingAtom);
     const timer = setTimeout(() => {
-      if (startedUrl.current !== url) start();
+      const sound = store.get(soundingAtom);
+      const hasOtherBegun = sound !== null && sound !== soundBefore;
+      if (startedUrl.current !== url && !hasOtherBegun) start();
     }, 100);
     return () => clearTimeout(timer);
-  }, [url, isWanted, startedUrl, start]);
+  }, [url, isWanted, startedUrl, start, store]);
 };
 
 /** Recordings run in the player of the app, so that they go on when the details are closed. */
