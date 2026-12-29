@@ -24,23 +24,31 @@ const resolvePlayableMedia = (
   return url ? { url, type } : null;
 };
 
-/** The recording that can be heard right now. */
-const soundingAtom = atom((get) => (get(isPlayingAtom) ? get(currentTrackAtom) : null));
+/** The find that can be heard right now. An album stays the same from track to track. */
+const soundingIdAtom = atom((get) =>
+  get(isPlayingAtom) ? (get(currentTrackAtom)?.identifier ?? null) : null,
+);
 
 /** Starts a file once, unless somebody was faster, with this or with another one. */
 const useAutoplay = (
+  identifier: string,
   url: string | undefined,
   startedUrl: { current: string | null },
   start: () => void,
 ) => {
   const store = useStore();
   const isWanted = useAtomValue(autoplayMediaAtom);
+  // Taken when the find opens, because its files may take a while to arrive.
+  const idBefore = useRef<string | null>(null);
+  useEffect(() => {
+    // Runs again for another find that opens in the same place.
+    if (identifier) idBefore.current = store.get(soundingIdAtom);
+  }, [identifier, store]);
   useEffect(() => {
     if (!isWanted || !url) return;
-    const soundBefore = store.get(soundingAtom);
     const timer = setTimeout(() => {
-      const sound = store.get(soundingAtom);
-      const hasOtherBegun = sound !== null && sound !== soundBefore;
+      const id = store.get(soundingIdAtom);
+      const hasOtherBegun = id !== null && id !== idBefore.current;
       if (startedUrl.current !== url && !hasOtherBegun) start();
     }, 100);
     return () => clearTimeout(timer);
@@ -97,7 +105,7 @@ export const useDetailPlayback = (
   useEffect(() => {
     if (isPlaying && url) startedUrl.current = url;
   }, [isPlaying, url]);
-  useAutoplay(url, startedUrl, start);
+  useAutoplay(item.identifier, url, startedUrl, start);
 
   return {
     isPlaying,

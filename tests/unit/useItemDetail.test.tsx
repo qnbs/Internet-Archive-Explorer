@@ -146,6 +146,31 @@ describe('useItemDetail', () => {
     store.set(clearPlaylistAtom);
   });
 
+  it('does not start by itself over a sound that began while the find was loading', async () => {
+    const store = getDefaultStore();
+    store.set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+    let answer!: (metadata: ArchiveMetadata) => void;
+    vi.mocked(getItemMetadata).mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const song = { ...textItem, mediatype: MediaType.Audio };
+    const { result } = renderHook(() => useItemDetail(song), { wrapper: createWrapper() });
+    act(
+      () =>
+        void store.set(playItemAtom, { ...song, identifier: 'other' }, [
+          { name: 'o.mp3', format: 'VBR MP3', source: '' },
+        ]),
+    );
+    answer({ ...mockMetadata, files: [{ name: 'song.mp3', format: 'VBR MP3', source: '' }] });
+    await waitFor(() => expect(result.current.playableMedia).not.toBeNull());
+
+    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    expect(store.get(currentTrackAtom)?.identifier).toBe('other');
+    store.set(clearPlaylistAtom);
+  });
+
   it('starts a recording in the player of the app by itself if the settings say so', async () => {
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
     vi.mocked(getItemMetadata).mockResolvedValue({
