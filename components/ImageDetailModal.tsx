@@ -1,4 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
@@ -26,7 +27,6 @@ import { formatAiError } from '@/utils/aiErrorMessage';
 import { bestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
 import { AILoadingIndicator } from './AILoadingIndicator';
 import { ItemFacts } from './detail/ItemFacts';
-import { ChevronDownIcon, ChevronUpIcon, SparklesIcon } from './Icons';
 import { ImageStage } from './ImageStage';
 import { ImageCredit } from './images/ImageCredit';
 import { Spinner } from './Spinner';
@@ -128,7 +128,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
           aria-label={t('aiTools:ask')}
           className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge text-ink disabled:opacity-50"
         >
-          {isAnswering ? <Spinner size="sm" /> : <SparklesIcon className="w-4 h-4" />}
+          {isAnswering ? <Spinner size="sm" /> : <Sparkles className="w-4 h-4" />}
         </button>
       </form>
     </div>
@@ -257,9 +257,9 @@ function ImageAnalysis({
         className="flex min-h-12 w-full items-center justify-between px-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board text-left"
       >
         <span className="flex items-center gap-2 font-semibold">
-          <SparklesIcon className="h-5 w-5" /> {t('common:aiAnalysis')}
+          <Sparkles className="h-5 w-5" /> {t('common:aiAnalysis')}
         </span>
-        {isAiPanelOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+        {isAiPanelOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
       </button>
       {isAiPanelOpen && (
         <div className="border-t border-line p-3">

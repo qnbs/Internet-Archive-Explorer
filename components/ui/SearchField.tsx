@@ -1,6 +1,6 @@
+import { X } from 'lucide-react';
 import type React from 'react';
 import { useId, useRef } from 'react';
-import { CloseIcon } from '@/components/Icons';
 import { Icon } from '@/components/icons/Icon';
 import { useLanguage } from '@/hooks/useLanguage';
 
@@ -46,7 +46,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ label, query, onChange
           aria-label={t('common:clearSearch')}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-soft hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-board"
         >
-          <CloseIcon className="h-4 w-4" aria-hidden />
+          <X className="h-4 w-4" aria-hidden />
         </button>
       )}
     </div>

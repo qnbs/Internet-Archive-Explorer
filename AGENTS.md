@@ -288,7 +288,7 @@ CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm run test:e2e
 
 - User-facing strings always via `useLanguage()` with namespace keys (`t('namespace:key.subkey')`).
 - Colors via the Tailwind tokens of `DESIGN.md`; no raw hex values.
-- Icons: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else. `components/Icons.tsx` is legacy, do not add to it.
+- Icons: own icon family in `components/icons/` for media, areas and navigation (see DESIGN.md); `lucide-react` for everything else.
 - Animations always with `motion-reduce:` variant or `@media (prefers-reduced-motion: reduce)`.
 - Target size for controls: 24×24 px (E2E check).
 - HTML content always passes through `utils/sanitizer.ts` (`DOMPurify`).

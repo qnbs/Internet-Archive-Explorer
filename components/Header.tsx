@@ -1,4 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
+import { Funnel } from 'lucide-react';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
@@ -10,7 +11,6 @@ import { gameFiltersAtom, randomGameAtom } from '@/store/games';
 import { activeFilterCountAtom } from '@/store/search';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { BrandLogo } from './BrandLogo';
-import { FilterIcon } from './Icons';
 import { Icon } from './icons/Icon';
 import { SearchBar } from './SearchBar';
 import { FilterPanel } from './search/FilterPanel';
@@ -122,7 +122,7 @@ const FilterButton: React.FC = () => {
         }
         className={`flex ${SQUARE}`}
       >
-        <FilterIcon className="h-5 w-5" />
+        <Funnel className="h-5 w-5" />
       </button>
       {activeCount > 0 && (
         <span

@@ -1,9 +1,9 @@
+import { X } from 'lucide-react';
 import type React from 'react';
 import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/hooks/useLanguage';
 import { IsKnownToHistory, useModalFocusTrap } from '@/hooks/useModalFocusTrap';
-import { CloseIcon } from '../Icons';
 
 /**
  * The one dialog shell of the app.
@@ -172,7 +172,7 @@ export const Modal: React.FC<ModalProps> = ({
             aria-label={closeLabel ?? t('common:close')}
             className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 ${layout.close}`}
           >
-            <CloseIcon className="h-6 w-6" />
+            <X className="h-6 w-6" />
           </button>
         </div>
         <div

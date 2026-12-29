@@ -1,7 +1,7 @@
+import { Bold, Italic, List, ListOrdered, Underline } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { sanitizeHtml } from '@/utils/sanitizer';
-import { BoldIcon, ItalicIcon, ListOrderedIcon, ListUnorderedIcon, UnderlineIcon } from './Icons';
 
 interface RichTextEditorProps {
   value: string;
@@ -69,32 +69,32 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
     >
       <div className="flex-shrink-0 flex items-center border-b-2 border-line">
         <ToolbarButton onClick={(e) => handleCommand(e, 'bold')} title={t('common:richText.bold')}>
-          <BoldIcon />
+          <Bold className="h-5 w-5" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'italic')}
           title={t('common:richText.italic')}
         >
-          <ItalicIcon />
+          <Italic className="h-5 w-5" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'underline')}
           title={t('common:richText.underline')}
         >
-          <UnderlineIcon />
+          <Underline className="h-5 w-5" />
         </ToolbarButton>
         <div className="w-px h-6 bg-line mx-1"></div>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertUnorderedList')}
           title={t('common:richText.unorderedList')}
         >
-          <ListUnorderedIcon />
+          <List className="h-5 w-5" />
         </ToolbarButton>
         <ToolbarButton
           onClick={(e) => handleCommand(e, 'insertOrderedList')}
           title={t('common:richText.orderedList')}
         >
-          <ListOrderedIcon />
+          <ListOrdered className="h-5 w-5" />
         </ToolbarButton>
       </div>
       <div
