@@ -1,6 +1,12 @@
 import { atom } from 'jotai';
 import { v4 as uuidv4 } from 'uuid';
-import type { ArchiveItemSummary, LibraryItem, SavedSearch, UserCollection } from '@/types';
+import {
+  type ArchiveItemSummary,
+  type LibraryItem,
+  MAX_TAG_LENGTH,
+  type SavedSearch,
+  type UserCollection,
+} from '@/types';
 import { safeAtomWithStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
@@ -163,6 +169,9 @@ export const removeItemsFromCollectionAtom = atom(
 );
 
 // --- User Tags ---
+/** Several tags come out of one field, or from the AI, so a field cannot limit each of them. */
+const shorten = (tag: string) => tag.slice(0, MAX_TAG_LENGTH);
+
 export const addTagsToItemsAtom = atom(
   null,
   (_get, set, { itemIds, tags }: { itemIds: string[]; tags: string[] }) => {
@@ -172,7 +181,7 @@ export const addTagsToItemsAtom = atom(
       let changed = false;
       idSet.forEach((id) => {
         if (newItems[id]) {
-          const newTags = new Set([...newItems[id].tags, ...tags]);
+          const newTags = new Set([...newItems[id].tags, ...tags.map(shorten)]);
           newItems[id] = { ...newItems[id], tags: Array.from(newTags) };
           changed = true;
         }

@@ -112,6 +112,12 @@ describe('dataService import/export', () => {
       FAVORITES_KEYS.userCollections,
       JSON.stringify([{ id: 'c', name: tooLong, itemIdentifiers: [] }]),
     );
+    localStorage.setItem(
+      FAVORITES_KEYS.libraryItems,
+      JSON.stringify({
+        'good-item': { ...sampleLibraryItem, tags: ['sea', tooLong, `${tooLong}y`] },
+      }),
+    );
     const exported = exportAllData();
     localStorage.clear();
     importData(exported);
@@ -119,6 +125,7 @@ describe('dataService import/export', () => {
     const name = 'x'.repeat(512);
     expect(read(FAVORITES_KEYS.savedSearches)).toEqual([search, { ...search, name }]);
     expect(read(FAVORITES_KEYS.userCollections)).toMatchObject([{ id: 'c', name }]);
+    expect(read(FAVORITES_KEYS.libraryItems)['good-item'].tags).toEqual(['sea', 'x'.repeat(128)]);
   });
 
   it('exports the rest when a stored story is damaged', () => {

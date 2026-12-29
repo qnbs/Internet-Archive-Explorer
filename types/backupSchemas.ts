@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MediaType } from './archive';
-import { MAX_NAME_LENGTH } from './library';
+import { MAX_NAME_LENGTH, MAX_TAG_LENGTH } from './library';
 
 export const BACKUP_VERSION_V1 = 1;
 export const BACKUP_VERSION_V2 = 2;
@@ -66,9 +66,12 @@ const archiveItemSummarySchema = z.object({
   avg_rating: z.number().finite().optional(),
 });
 
+/** Cut and not refused, like the names further down. */
+const tagSchema = z.string().transform((tag) => tag.slice(0, MAX_TAG_LENGTH));
+
 export const libraryItemSchema = archiveItemSummarySchema.extend({
   notes: boundedString(),
-  tags: z.array(boundedString(128)).max(MAX_BACKUP_TAGS),
+  tags: z.array(tagSchema).transform((tags) => [...new Set(tags)].slice(0, MAX_BACKUP_TAGS)),
   addedAt: z.number().finite(),
   notedAt: z.number().finite().optional(),
   collections: z.array(boundedString(128)).max(MAX_BACKUP_COLLECTIONS),
@@ -186,7 +189,7 @@ export const storySchema = z.object({ draft: boundedString(), text: boundedStrin
 const shelfSchema = z.discriminatedUnion('type', [
   z.object({ type: z.enum(['all', 'notes', 'untagged']) }),
   z.object({ type: z.literal('collection'), id: boundedString(128) }),
-  z.object({ type: z.literal('tag'), tag: boundedString(128) }),
+  z.object({ type: z.literal('tag'), tag: tagSchema }),
   z.object({ type: z.literal('mediaType'), mediaType: z.enum(MediaType) }),
 ]);
 

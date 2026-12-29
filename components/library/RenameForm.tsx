@@ -7,12 +7,19 @@ import { MAX_NAME_LENGTH } from '@/types';
 interface RenameFormProps {
   name: string;
   label: string;
+  maxLength?: number;
   onRename: (newName: string) => void;
   onDone: () => void;
 }
 
 /** A field in place of a name. Escape leaves everything as it was. */
-export const RenameForm: React.FC<RenameFormProps> = ({ name, label, onRename, onDone }) => {
+export const RenameForm: React.FC<RenameFormProps> = ({
+  name,
+  label,
+  maxLength = MAX_NAME_LENGTH,
+  onRename,
+  onDone,
+}) => {
   const { t } = useLanguage();
   const [draft, setDraft] = useState(name);
 
@@ -32,7 +39,7 @@ export const RenameForm: React.FC<RenameFormProps> = ({ name, label, onRename, o
       <input
         autoFocus
         value={draft}
-        maxLength={MAX_NAME_LENGTH}
+        maxLength={maxLength}
         onChange={(event) => setDraft(event.target.value)}
         aria-label={label}
         className={`${FIELD} min-w-40 flex-1`}

@@ -8,7 +8,7 @@ import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { modalAtom } from '@/store/app';
 import { deleteTagAtom, libraryItemsAtom, renameTagAtom } from '@/store/favorites';
-import type { LibraryFilter } from '@/types';
+import { type LibraryFilter, MAX_TAG_LENGTH } from '@/types';
 import { takeLostFocus } from '@/utils/focus';
 import { sameTags, type TagInsight, tagInsights } from '@/utils/tagInsights';
 import { RenameForm } from './RenameForm';
@@ -84,6 +84,7 @@ const TagRow: React.FC<TagRowProps> = ({ insight: { tag, count, partners }, isKn
         <RenameForm
           name={tag}
           label={t('favorites:library.tagTools.newName', { tag })}
+          maxLength={MAX_TAG_LENGTH}
           onRename={(to) => (isKnown(to) ? merge([tag], to) : rename({ from: tag, to }))}
           onDone={() => {
             setIsRenaming(false);

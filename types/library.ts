@@ -28,6 +28,7 @@ export type LibraryFilter =
 /** A search in the library that is kept under a name. */
 /** A longer name or search is cut, so that it fits into a backup. */
 export const MAX_NAME_LENGTH = 512;
+export const MAX_TAG_LENGTH = 128;
 
 export interface SavedSearch {
   id: string;
