@@ -30,7 +30,7 @@ const showNotice = async (page: Page) => {
     .getByRole('button', { name: /merken$/ })
     .first()
     .click();
-  const notice = page.getByRole('alert').filter({ hasText: /Bibliothek/ });
+  const notice = page.getByRole('status').filter({ hasText: /Bibliothek/ });
   await expect(notice).toBeVisible();
   await expect(notice).toBeInViewport({ ratio: 1 });
   return notice;

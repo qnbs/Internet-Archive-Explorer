@@ -1,23 +1,15 @@
-import React from 'react';
+import type React from 'react';
+import { Reels } from '@/components/ui/Reels';
 import { useLanguage } from '@/hooks/useLanguage';
 
-interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
-}
+const WIDTH = { sm: 'w-6', md: 'w-9', lg: 'w-16' } as const;
 
-export const Spinner: React.FC<SpinnerProps> = ({ size = 'md' }) => {
+/** Something loads, and nobody knows for how long. */
+export const Spinner: React.FC<{ size?: keyof typeof WIDTH }> = ({ size = 'md' }) => {
   const { t } = useLanguage();
-  const sizeClasses = {
-    sm: 'w-4 h-4 border-2',
-    md: 'w-6 h-6 border-2',
-    lg: 'w-10 h-10 border-4',
-  };
   return (
-    <div
-      className={`animate-spin rounded-full ${sizeClasses[size]} border-accent-400 border-t-transparent`}
-      role="status"
-      aria-live="polite"
-    >
+    <div role="status">
+      <Reels className={WIDTH[size]} />
       <span className="sr-only">{t('common:loading')}</span>
     </div>
   );

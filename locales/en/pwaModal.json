@@ -1,22 +1,19 @@
 {
   "title": "Install Archive Explorer",
-  "description": "Install the app on your device for a better, faster, and more integrated experience.",
   "benefits": {
-    "title": "Benefits of Installing:",
-    "item1": "App-like experience without browser tabs.",
-    "item2": "Faster launching directly from your home screen or desktop.",
-    "item3": "Offline access to previously viewed content and your library."
+    "window": "The app gets its own window, without tabs and address bar.",
+    "start": "You start it from the home screen or desktop.",
+    "offline": "Your library opens without a connection, too."
   },
-  "installButton": "Install App",
+  "installButton": "Install the app",
   "ios": {
-    "title": "How to Install on iOS",
-    "step1": "Tap the 'Share' button in your browser toolbar.",
-    "step2": "Scroll down and tap 'Add to Home Screen'."
+    "title": "On iPhone and iPad",
+    "step1": "In the browser, tap “Share”, the square with the arrow pointing up.",
+    "step2": "Tap “Add to Home Screen”."
   },
   "desktop": {
-    "title": "Install via Browser Menu",
-    "step1": "Click the menu icon (⋮) in the top-right of your browser.",
-    "step2": "Select 'Install Archive Explorer' or 'Create shortcut'."
-  },
-  "notAvailable": "Installation is not currently supported by your browser."
+    "title": "With the browser menu",
+    "step1": "Open the menu of the browser.",
+    "step2": "Choose “Install app” or “Add to Home screen”. The exact name depends on the browser, and not every browser can do it."
+  }
 }

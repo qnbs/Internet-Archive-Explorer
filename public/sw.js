@@ -118,26 +118,49 @@ const enforceBudgetsAfterPut = async (cacheName) => {
   await evictGlobalLRU(MAX_TOTAL_BYTES);
 };
 
-const OFFLINE_FALLBACK_PAGE = `<!DOCTYPE html>
-<html lang="en" style="height:100%;font-family:system-ui,sans-serif;background:#111827;color:#e5e7eb">
+/** Only for a first visit that breaks off: later the app itself opens without a connection. */
+const OFFLINE_TEXTS = {
+  en: {
+    title: 'You are offline',
+    text: 'Archive Explorer has not been stored on this device yet. Open it again as soon as you have a connection.',
+    retry: 'Try again',
+  },
+  de: {
+    title: 'Du bist offline',
+    text: 'Der Archive Explorer ist auf diesem Gerät noch nicht gespeichert. Öffne ihn wieder, sobald du eine Verbindung hast.',
+    retry: 'Noch einmal versuchen',
+  },
+};
+
+const offlinePage = () => {
+  const lang = /^de\b/i.test(self.navigator?.language ?? '') ? 'de' : 'en';
+  const { title, text, retry } = OFFLINE_TEXTS[lang];
+  // The colors are those of styles/tokens.css, which cannot be loaded here.
+  return `<!DOCTYPE html>
+<html lang="${lang}">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Offline — Archive Explorer</title>
+<title>${title} · Archive Explorer</title>
 <style>
-body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;box-sizing:border-box}
-h1{color:#fff;font-size:1.25rem}
-p{color:#9ca3af;max-width:28rem;line-height:1.5}
-svg{width:4rem;height:4rem;color:#06b6d4;margin-bottom:1rem}
+:root{color-scheme:light dark;--page:#edeee6;--ink:#0b2e31;--soft:#445f5b}
+@media(prefers-color-scheme:dark){:root{--page:#0c1d1f;--ink:#f3eddd;--soft:#a3bdb8}}
+body{margin:0;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;text-align:center;background:var(--page);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+h1{margin:1rem 0 .5rem;font-size:1.5rem}
+p{margin:0 auto 1.5rem;max-width:28rem;color:var(--soft)}
+a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1rem;border-radius:6px;background:#f0713c;color:#0b2e31;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m-2.828-2.828a5 5 0 010-7.072M7.464 7.464A5 5 0 005.636 12m1.828 4.536a5 5 0 007.072 0"/>
-<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1l22 22"/></svg>
-<h1>You’re offline</h1>
-<p>Open the app again when you’re online to load new content from the Internet Archive. Saved Library items and cached Explore data may still be available inside the app.</p>
+<main>
+<svg viewBox="0 0 96 64" width="96" height="64" aria-hidden="true"><rect width="96" height="64" rx="8" fill="#0a4144"/><rect x="10" y="9" width="76" height="34" rx="4" fill="#fff1cf"/><rect x="10" y="37" width="76" height="6" fill="#f0713c"/><circle cx="32" cy="25" r="8" fill="#0a4144"/><circle cx="64" cy="25" r="8" fill="#0a4144"/><path d="M24 64l5-12h38l5 12z" fill="#061517"/></svg>
+<h1>${title}</h1>
+<p>${text}</p>
+<a href="">${retry}</a>
+</main>
 </body>
 </html>`;
+};
 
 const offlineApiResponse = () =>
   new Response(
@@ -338,7 +361,7 @@ const handleNavigate = async (event, request) => {
     touch(BASE_PATH);
     return (
       cachedResponse ||
-      new Response(OFFLINE_FALLBACK_PAGE, { headers: { 'Content-Type': 'text/html' } })
+      new Response(offlinePage(), { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
     );
   }
 };

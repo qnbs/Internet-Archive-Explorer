@@ -118,7 +118,7 @@ const InsightRequest: React.FC<InsightRequestProps> = ({
       >
         {error ? t('common:retry') : label}
       </button>
-      {isLoading && <AILoadingIndicator type="story" />}
+      {isLoading && <AILoadingIndicator type="insight" />}
     </div>
   );
 };

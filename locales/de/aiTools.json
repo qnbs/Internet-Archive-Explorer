@@ -17,18 +17,13 @@
     "askPlaceholder": "Stellen Sie eine Folgefrage...",
     "askButton": "Fragen"
   },
-  "loadingMessages": {
-    "connecting": "Verbinde mit der KI …",
-    "analyzing": "Textstruktur wird analysiert...",
-    "identifyingThemes": "Schlüsselthemen werden identifiziert...",
-    "craftingSummary": "Eine prägnante Zusammenfassung wird erstellt...",
-    "scanningEntities": "Suche nach Personen, Orten und Organisationen...",
-    "compilingList": "Entitätenliste wird zusammengestellt...",
-    "consultingMuse": "Die digitale Muse wird konsultiert...",
-    "weavingNarrative": "Die Erzählfäden werden gesponnen...",
-    "findingWords": "Die perfekten Worte werden gesucht...",
-    "finishing": "Wird abgeschlossen...",
-    "readingContext": "Lese den Dokumentenkontext...",
-    "formulatingAnswer": "Formuliere eine Antwort..."
+  "working": {
+    "summary": "Die KI fasst den Text zusammen …",
+    "entities": "Die KI sucht Personen, Orte und Organisationen …",
+    "story": "Die KI schreibt deine Geschichte …",
+    "insight": "Die KI sucht Zusammenhänge …",
+    "image": "Die KI sieht sich das Bild an …",
+    "collections": "Die KI sortiert deine Funde …",
+    "long": "Manche Modelle brauchen etwas länger."
   }
 }

@@ -10,6 +10,7 @@ const askWorker = async (
   put = async () => undefined,
   request: Partial<Request> = {},
   open = vi.fn(),
+  language = 'en-US',
 ) => {
   const listeners = new Map<string, (event: object) => void>();
   const cache = { match: async () => undefined, keys: async () => [], delete: vi.fn(), put };
@@ -29,6 +30,7 @@ const askWorker = async (
       },
     },
     self: {
+      navigator: { language },
       location: { origin: 'https://app.example' },
       registration: { scope: 'https://app.example/' },
       addEventListener: (type: string, listener: (event: object) => void) =>
@@ -104,4 +106,17 @@ it('bypasses cache storage for no-store managed file downloads on archive.org/co
   expect(open).not.toHaveBeenCalled();
   expect(network).not.toHaveBeenCalled();
   expect(response).toBeUndefined();
+});
+
+it.each([
+  ['de-AT', 'Du bist offline', 'Noch einmal versuchen'],
+  ['fr', 'You are offline', 'Try again'],
+])('explains a first visit without a connection in %s', async (language, title, retry) => {
+  const failed = () => Promise.reject(new TypeError('Failed to fetch'));
+  const request = { url: 'https://app.example/', mode: 'navigate' } as const;
+  const page = await askWorker(failed, undefined, request, undefined, language);
+  const text = (await page?.text()) ?? '';
+  expect(page?.headers.get('Content-Type')).toContain('text/html');
+  expect(text).toContain(`<h1>${title}</h1>`);
+  expect(text).toContain(`${retry}</a>`);
 });

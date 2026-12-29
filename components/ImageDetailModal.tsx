@@ -88,7 +88,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
   return (
     <div className="space-y-4">
       {isInitiallyAnalyzing ? (
-        <AILoadingIndicator type="summary" />
+        <AILoadingIndicator type="image" />
       ) : (
         initialAnalysis && (
           <div className="space-y-3 text-sm animate-fade-in">

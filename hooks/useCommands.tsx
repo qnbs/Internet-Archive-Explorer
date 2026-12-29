@@ -4,9 +4,9 @@ import type React from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { AREA_GROUPS } from '@/components/navigation/areas';
 import { useToast } from '@/contexts/ToastContext';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeViewAtom } from '@/store/app';
-import { deferredPromptAtom } from '@/store/pwa';
 import { settingsAtom, themeAtom } from '@/store/settings';
 import { foundSettingAtom, settingsFocusSectionAtom } from '@/store/settingsNavigation';
 import type { Theme } from '@/types';
@@ -46,7 +46,7 @@ const useActionCommands = (): PaletteCommand[] => {
   const { addToast } = useToast();
   const store = useStore();
   const theme = useAtomValue(themeAtom);
-  const installPrompt = useAtomValue(deferredPromptAtom);
+  const { canInstall, install } = useInstallPrompt();
 
   const copyAddress = async () => {
     try {
@@ -75,14 +75,7 @@ const useActionCommands = (): PaletteCommand[] => {
     ),
     command('language', Languages, () => setLanguage(language === 'en' ? 'de' : 'en')),
     command('copyLink', Link, () => void copyAddress()),
-    ...(installPrompt
-      ? [
-          command('install', Download, () => {
-            void installPrompt.prompt();
-            store.set(deferredPromptAtom, null);
-          }),
-        ]
-      : []),
+    ...(canInstall ? [command('install', Download, () => void install())] : []),
   ];
 };
 

@@ -1,62 +1,30 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { Reels } from '@/components/ui/Reels';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Spinner } from './Spinner';
 
-interface AILoadingIndicatorProps {
-  type: 'summary' | 'entities' | 'story';
-}
+type AiWork = 'summary' | 'entities' | 'story' | 'insight' | 'image' | 'collections';
 
-const getMessageKeys = (type: AILoadingIndicatorProps['type']): string[] => {
-  switch (type) {
-    case 'summary':
-      return [
-        'aiTools:loadingMessages.connecting',
-        'aiTools:loadingMessages.analyzing',
-        'aiTools:loadingMessages.identifyingThemes',
-        'aiTools:loadingMessages.craftingSummary',
-        'aiTools:loadingMessages.finishing',
-      ];
-    case 'entities':
-      return [
-        'aiTools:loadingMessages.connecting',
-        'aiTools:loadingMessages.analyzing',
-        'aiTools:loadingMessages.scanningEntities',
-        'aiTools:loadingMessages.compilingList',
-        'aiTools:loadingMessages.finishing',
-      ];
-    case 'story':
-      return [
-        'aiTools:loadingMessages.connecting',
-        'aiTools:loadingMessages.consultingMuse',
-        'aiTools:loadingMessages.weavingNarrative',
-        'aiTools:loadingMessages.findingWords',
-        'aiTools:loadingMessages.finishing',
-      ];
-  }
-};
+/** Then people wonder whether anything still happens. */
+const LONG_WAIT_MS = 12_000;
 
-export const AILoadingIndicator: React.FC<AILoadingIndicatorProps> = ({ type }) => {
+/** Says what the AI works on. How far it is, nobody knows, so there are no made-up steps. */
+export const AILoadingIndicator: React.FC<{ type: AiWork }> = ({ type }) => {
   const { t } = useLanguage();
-  const [messageIndex, setMessageIndex] = useState(0);
-  const messageKeys = getMessageKeys(type);
+  const [isLong, setIsLong] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setMessageIndex((prevIndex) => (prevIndex + 1) % messageKeys.length);
-    }, 2500);
-
-    return () => clearInterval(interval);
-  }, [messageKeys.length]);
+    const timer = setTimeout(() => setIsLong(true), LONG_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-3 p-4 text-center">
-      <Spinner size="md" />
-      <p
-        className="text-gray-500 dark:text-gray-400 text-sm transition-opacity duration-500 animate-fade-in"
-        key={messageIndex}
-      >
-        {t(messageKeys[messageIndex])}
-      </p>
+    <div role="status" className="flex items-center gap-3 py-2 text-ink">
+      <Reels className="w-9" />
+      <span>
+        {t(`aiTools:working.${type}`)}
+        {isLong && <span className="block text-sm text-soft">{t('aiTools:working.long')}</span>}
+      </span>
     </div>
   );
 };

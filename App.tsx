@@ -2,7 +2,6 @@ import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { useCommandPaletteShortcut } from '@/hooks/useCommandPaletteShortcut';
 import { useLanguage } from '@/hooks/useLanguage';
-import { reloadPage } from '@/utils/leavePage';
 import { loadPart } from '@/utils/loadPart';
 import { resolveToastMessage } from '@/utils/resolveToastMessage';
 import { AppearanceManager } from './components/AppearanceManager';
@@ -10,16 +9,14 @@ import AudioPlayer from './components/audiothek/AudioPlayer';
 import { DownloadManager } from './components/DownloadManager';
 import { Header } from './components/Header';
 import HubErrorBoundary from './components/HubErrorBoundary';
-import InstallBanner from './components/InstallBanner';
 import { ModalManager } from './components/ModalManager';
+import { NoticeArea } from './components/NoticeArea';
 import { BottomBar } from './components/navigation/BottomBar';
 import { PhoneMenu } from './components/navigation/PhoneMenu';
 // Layout Components
 import { SideNav } from './components/navigation/SideNav';
 import { OfflineHubBanner } from './components/pwa/OfflineHubBanner';
 import { Spinner } from './components/Spinner';
-import { ToastContainer } from './components/Toast';
-import UpdateNotification from './components/UpdateNotification';
 // Providers & Contexts
 import { ToastProvider, useToast } from './contexts/ToastContext';
 // Hooks
@@ -120,9 +117,9 @@ const AppContent: React.FC = () => {
   const setModal = useSetAtom(modalAtom);
   const selectedProfile = useAtomValue(selectedProfileAtom);
   const profileReturnView = useAtomValue(profileReturnViewAtom);
-  const [deferredPrompt, setDeferredPrompt] = useAtom(deferredPromptAtom);
-  const [isAppInstalled, setIsAppInstalled] = useAtom(isAppInstalledAtom);
-  const [waitingWorker, setWaitingWorker] = useAtom(waitingWorkerAtom);
+  const setDeferredPrompt = useSetAtom(deferredPromptAtom);
+  const setIsAppInstalled = useSetAtom(isAppInstalledAtom);
+  const setWaitingWorker = useSetAtom(waitingWorkerAtom);
   const [playlist] = useAtom(playlistAtom);
 
   const { navigateTo, goBackFromProfile } = useNavigation();
@@ -218,9 +215,6 @@ const AppContent: React.FC = () => {
     };
   }, [setWaitingWorker]);
 
-  // The new service worker is already in charge, so loading the page again is all it needs.
-  const handleUpdate = reloadPage;
-
   const openCommandPalette = useCallback(() => setModal({ type: 'commandPalette' }), [setModal]);
   useCommandPaletteShortcut(openCommandPalette);
 
@@ -292,11 +286,8 @@ const AppContent: React.FC = () => {
         </HubErrorBoundary>
       </main>
 
-      <Suspense fallback={null}>
-        <InstallBanner deferredPrompt={deferredPrompt} isAppInstalled={isAppInstalled} />
-        <UpdateNotification waitingWorker={waitingWorker} onUpdate={handleUpdate} />
-        {playlist.length > 0 && <AudioPlayer />}
-      </Suspense>
+      <Suspense fallback={null}>{playlist.length > 0 && <AudioPlayer />}</Suspense>
+      <NoticeArea />
       <DownloadManager />
       <BottomBar activeView={activeView} onNavigate={navigateTo} />
       <ModalManager />
@@ -306,7 +297,6 @@ const AppContent: React.FC = () => {
 
 const App = () => (
   <ToastProvider>
-    <ToastContainer />
     <ToastBridge />
     <AppContent />
   </ToastProvider>
