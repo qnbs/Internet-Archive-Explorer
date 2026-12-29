@@ -36,7 +36,15 @@ import { loadAreaTexts } from './store/i18n';
 import type { BeforeInstallPromptEvent } from './store/pwa';
 import type { ConfirmationOptions, View } from './types';
 
-const ForYouView = lazy(() => loadPart(() => import('./pages/ForYouView')));
+/** Loads a view together with the texts that only this view shows. */
+const withTexts =
+  <Part,>(texts: Parameters<typeof loadAreaTexts>[0], load: () => Promise<Part>) =>
+  async (): Promise<Part> => {
+    const [view] = await Promise.all([load(), loadAreaTexts(texts)]);
+    return view;
+  };
+
+const ForYouView = lazy(() => loadPart(withTexts('forYou', () => import('./pages/ForYouView'))));
 const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
 const LibraryView = lazy(() => loadPart(() => import('./pages/LibraryView')));
 const BooksView = lazy(() => loadPart(() => import('./pages/BooksView')));
@@ -46,23 +54,19 @@ const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView'))
 const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
 const ImagesHubView = lazy(() => loadPart(() => import('./pages/ImagesHubView')));
 const UploaderHubView = lazy(() =>
-  loadPart(async () => {
-    const [view] = await Promise.all([import('./pages/UploaderHubView'), loadAreaTexts('sources')]);
-    return view;
-  }),
+  loadPart(withTexts('sources', () => import('./pages/UploaderHubView'))),
 );
 const UploaderDetailView = lazy(() => loadPart(() => import('./pages/UploaderDetailView')));
 const SettingsView = lazy(() => loadPart(() => import('./pages/SettingsView')));
-const HelpView = lazy(() =>
-  loadPart(async () => {
-    const [view] = await Promise.all([import('./pages/HelpView'), loadAreaTexts('help')]);
-    return view;
-  }),
+const HelpView = lazy(() => loadPart(withTexts('help', () => import('./pages/HelpView'))));
+const StorytellerView = lazy(() =>
+  loadPart(withTexts('storyteller', () => import('./pages/StorytellerView'))),
 );
-const StorytellerView = lazy(() => loadPart(() => import('./pages/StorytellerView')));
 const MyArchiveView = lazy(() => loadPart(() => import('./pages/MyArchiveView')));
 const AIArchiveView = lazy(() => loadPart(() => import('./pages/AIArchiveView')));
-const WebArchiveView = lazy(() => loadPart(() => import('./pages/WebArchiveView')));
+const WebArchiveView = lazy(() =>
+  loadPart(withTexts('webArchive', () => import('./pages/WebArchiveView'))),
+);
 
 const STATIC_VIEWS: Partial<Record<View, React.ComponentType>> = {
   explore: ExplorerView,

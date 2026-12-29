@@ -93,8 +93,6 @@ const NAMESPACES = [
   'settings',
   'commandPalette',
   'uploaders',
-  'storyteller',
-  'webArchive',
   'myArchive',
   'uploaderHub',
   'aiArchive',
@@ -102,11 +100,10 @@ const NAMESPACES = [
   'installBanner',
   'pwaModal',
   'downloads',
-  'forYou',
   'pwa',
 ];
-/** Long texts that only one area shows. They load together with it, see `loadAreaTexts`. */
-type AreaNamespace = 'help' | 'sources' | 'publicDomain';
+/** Texts that only one area shows. They load together with it, see `loadAreaTexts`. */
+type AreaNamespace = 'help' | 'sources' | 'publicDomain' | 'storyteller' | 'webArchive' | 'forYou';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;
