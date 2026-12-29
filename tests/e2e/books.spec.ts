@@ -84,11 +84,11 @@ test('books: opens daily pick, filters and resets, reads with fallback, and hand
 
   // Open independently in Scriptorium and verify persistence after reload
   await handoffDialog.getByRole('button', { name: 'Im Scriptorium öffnen' }).click();
-  await expect(page.getByText('Klassiker')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Klassiker' })).toBeVisible();
   await expect(page.getByText(LONG_TITLE).first()).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('Klassiker')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Klassiker' })).toBeVisible();
   await expect(page.getByText(LONG_TITLE).first()).toBeVisible();
 });
 
@@ -237,10 +237,10 @@ test('books lending: filters inlibrary, validates single OL edition, blocks rest
   await handoffDialog.getByRole('button', { name: 'Zum Workset hinzufügen' }).click();
   await handoffDialog.getByRole('button', { name: 'Im Scriptorium öffnen' }).click();
 
-  await expect(page.getByText('Als Verweis gespeichert — eingeschränktes Buch')).toBeVisible();
+  await expect(page.getByText('Nur ausleihbar')).toBeVisible();
   expect(corsRequests).toHaveLength(0);
   await page.reload();
-  await expect(page.getByText('Leihreferenzen')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Leihreferenzen' })).toBeVisible();
 });
 
 test('books lending: omits ambiguous OL editions and hides lending panel on non-books (#143)', async ({

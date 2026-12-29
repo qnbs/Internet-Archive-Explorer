@@ -80,7 +80,7 @@ export const ReaderPanes: React.FC<ReaderPanesProps> = ({
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h2 className="line-clamp-2 min-w-0 flex-1 py-1 pr-3 font-bold leading-tight [overflow-wrap:anywhere] lg:pl-4">
+        <h2 className="line-clamp-2 my-1 min-w-0 flex-1 pr-3 font-bold leading-tight [overflow-wrap:anywhere] lg:pl-4">
           {title}
         </h2>
         <input

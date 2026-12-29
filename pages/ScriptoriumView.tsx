@@ -84,7 +84,7 @@ const ScriptoriumView: React.FC<ScriptoriumViewProps> = ({ showConfirmation }) =
 
   if (selectedWorkset) {
     return (
-      <div className="h-[calc(100dvh-13rem)] animate-page-fade-in md:h-[calc(100dvh-6rem)]">
+      <div className="h-[calc(100dvh-13rem)] min-h-80 animate-page-fade-in md:h-[calc(100dvh-6rem)]">
         <WorkspacePanel
           workset={selectedWorkset}
           onBack={handleBackToHub}
