@@ -28,23 +28,14 @@ vi.mock('@/hooks/useLanguage', () => ({
   }),
 }));
 
-vi.mock('@/components/scriptorium/AnalysisToolbar', () => ({
-  AnalysisToolbar: ({ textContent }: { textContent: string }) => (
-    <button type="button">Analyze {textContent === 'First' ? 'First' : 'document'}</button>
+vi.mock('@/components/AIToolsTab', () => ({
+  AIToolsTab: ({ textContent }: { textContent: string | null }) => (
+    <p>{textContent ? `Analyze ${textContent}` : 'Nothing to analyze'}</p>
   ),
 }));
 
 vi.mock('@/components/scriptorium/DocumentSearchBar', () => ({
   DocumentSearchBar: () => null,
-}));
-
-vi.mock('@/components/scriptorium/ResizablePanel', () => ({
-  ResizablePanel: ({ panelA, panelB }: { panelA: React.ReactNode; panelB: React.ReactNode }) => (
-    <div>
-      {panelA}
-      {panelB}
-    </div>
-  ),
 }));
 
 vi.mock('@/components/RichTextEditor', () => ({
@@ -109,10 +100,16 @@ it('never offers the previous text to AI while the next document loads', async (
     .mockResolvedValueOnce('First')
     .mockReturnValueOnce(new Promise(() => undefined));
   const page = render(view(book));
-  expect(await screen.findByText('Analyze First')).toBeTruthy();
+  await screen.findByText('First');
+  // Nothing may be sent before the tools are opened.
+  expect(screen.queryByText('Analyze First')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'scriptorium:reader.tabAi' }));
+  expect(screen.getByText('Analyze First')).toBeTruthy();
   fireEvent.click(screen.getByText('Edit note'));
   page.rerender(view(next));
+  fireEvent.click(screen.getByRole('button', { name: 'scriptorium:reader.tabAi' }));
   expect(screen.queryByText('Analyze First')).toBeNull();
+  expect(screen.getByText('Nothing to analyze')).toBeTruthy();
   expect(saveNote).toHaveBeenCalledWith({ worksetId: 'w', documentId: 'a', notes: 'Draft' });
 });
 

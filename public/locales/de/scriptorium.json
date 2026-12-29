@@ -24,9 +24,8 @@
     "width": "Breite des Lesebereichs",
     "notes": "Meine Notizen",
     "notesPlaceholder": "Schreib hier deine Notizen auf…",
-    "tabReader": "Reader",
+    "tabReader": "Lesen",
     "tabNotes": "Notizen",
-    "entityAnalysis": "Entitätenanalyse",
     "clearSearch": "Suche leeren",
     "previousMatch": "Vorheriger Treffer",
     "nextMatch": "Nächster Treffer",
@@ -35,33 +34,15 @@
     "matchCount_other": "{{current}} von {{total}} Treffern",
     "noMatches": "Keine Treffer",
     "backToDocumentList": "Zurück zur Dokumentenliste",
-    "restrictedTitle": "Als Verweis gespeichert — eingeschränktes Buch",
-    "restrictedDescription": "Dieses Buch hat auf archive.org eingeschränkten Zugriff, daher lädt Explorer keinen OCR-Text. Deine eigenen Notizen bleiben vollständig bearbeitbar und lokal gespeichert."
-  },
-  "dashboard": {
-    "title": "Arbeitsbereich-Dashboard",
-    "documents": "Dokumente in diesem Workset"
-  },
-  "overview": {
-    "title": "Workset-Übersicht",
-    "description": "Erhalte eine KI-generierte thematische Zusammenfassung aller Dokumente in diesem Workset.",
-    "button": "Zusammenfassung erstellen",
-    "generating": "Dokumente werden analysiert…",
-    "error": "Zusammenfassung konnte nicht erstellt werden."
-  },
-  "suggestions": {
-    "title": "KI-Vorschläge",
-    "description": "Entdecke verwandte Dokumente aus dem Archiv, die zu deinem Workset passen könnten.",
-    "generating": "Suche Vorschläge…",
-    "error": "Vorschläge konnten nicht gefunden werden.",
-    "add": "Zum Workset hinzufügen"
+    "restrictedTitle": "Nur ausleihbar",
+    "restrictedDescription": "Dieses Buch kann man auf archive.org nur ausleihen. Hier lässt es sich deshalb nicht lesen. Deine Notizen kannst du trotzdem schreiben, sie bleiben auf diesem Gerät.",
+    "tabAi": "KI"
   },
   "toast": {
     "worksetCreated": "Workset „{{name}}“ erstellt!",
     "worksetDeleted": "Workset „{{name}}“ gelöscht.",
     "documentAlreadyInWorkset": "Dokument ist bereits in diesem Workset.",
     "documentAdded": "Dokument zum Workset hinzugefügt.",
-    "documentRemoved": "Dokument aus dem Workset entfernt.",
-    "analysisError": "Bei der Analyse ist ein Fehler aufgetreten."
+    "documentRemoved": "Dokument aus dem Workset entfernt."
   }
 }

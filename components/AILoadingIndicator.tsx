@@ -3,7 +3,14 @@ import { useEffect, useState } from 'react';
 import { Reels } from '@/components/ui/Reels';
 import { useLanguage } from '@/hooks/useLanguage';
 
-type AiWork = 'summary' | 'entities' | 'story' | 'insight' | 'image' | 'collections';
+export type AiWork =
+  | 'summary'
+  | 'entities'
+  | 'story'
+  | 'insight'
+  | 'image'
+  | 'collections'
+  | 'answer';
 
 /** Then people wonder whether anything still happens. */
 const LONG_WAIT_MS = 12_000;

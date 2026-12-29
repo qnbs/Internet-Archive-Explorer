@@ -1,21 +1,22 @@
-import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAtomValue } from 'jotai';
+import { ExternalLink, RefreshCw } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AIToolsTab } from '@/components/AIToolsTab';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { LoadFailed } from '@/components/ui/LoadFailed';
-
+import { useDocumentNotes } from '@/hooks/useDocumentNotes';
+import { useDocumentText } from '@/hooks/useDocumentText';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useWorksets } from '@/hooks/useWorksets';
-import { ArchiveServiceError, getItemPlainText } from '@/services/archiveService';
+import { enableAiFeaturesAtom } from '@/store/settings';
 import type { WorksetDocument } from '@/types';
-import { SERVICE_I18N } from '@/types/archiveSchemas';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { buildArchiveDetailsUrl } from '@/utils/bookLending';
 import { buildHighlightSegments } from '@/utils/literalTextSearch';
+import { joinBrokenLines } from '@/utils/readableText';
 import { RichTextEditor } from '../RichTextEditor';
 import { Spinner } from '../Spinner';
-import { AnalysisToolbar } from './AnalysisToolbar';
 import { DocumentSearchBar } from './DocumentSearchBar';
-import { ResizablePanel } from './ResizablePanel';
+import { ReaderPanes } from './ReaderPanes';
 
 interface DocumentReaderProps {
   document: WorksetDocument;
@@ -43,150 +44,6 @@ const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text,
     </>
   );
 };
-
-function useDocumentNotes(document: WorksetDocument) {
-  const { updateDocumentNotes } = useWorksets();
-  const [notes, setNotes] = useState(document.notes);
-  const draft = useRef<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    if (draft.current === null) return;
-    const pending = draft.current;
-    draft.current = null;
-    updateDocumentNotes({
-      worksetId: document.worksetId,
-      documentId: document.identifier,
-      notes: pending,
-    });
-  }, [document.worksetId, document.identifier, updateDocumentNotes]);
-  useEffect(() => flush, [flush]);
-  useEffect(() => {
-    if (draft.current === null) setNotes(document.notes);
-  }, [document.notes]);
-  function edit(value: string) {
-    setNotes(value);
-    draft.current = value;
-    clearTimeout(timer.current);
-    timer.current = setTimeout(flush, 1000);
-  }
-  return { notes, edit };
-}
-
-const isLockedArchiveError = (err: unknown): boolean =>
-  err instanceof ArchiveServiceError && err.i18nKey === SERVICE_I18N.archive.locked;
-
-interface DocumentTextState {
-  textContent: string | null;
-  isLoading: boolean;
-  error: unknown;
-  isRestrictedNotice: boolean;
-}
-
-const initialTextState = (restricted: boolean): DocumentTextState => ({
-  textContent: null,
-  isLoading: !restricted,
-  error: null,
-  isRestrictedNotice: restricted,
-});
-
-const toLoadingState = (prev: DocumentTextState): DocumentTextState => ({
-  ...prev,
-  isLoading: true,
-  error: null,
-});
-
-const toErrorState = (err: unknown): DocumentTextState => {
-  const locked = isLockedArchiveError(err);
-  return {
-    textContent: null,
-    isLoading: false,
-    error: locked ? null : err,
-    isRestrictedNotice: locked,
-  };
-};
-
-const toSuccessState = (textContent: string): DocumentTextState => ({
-  textContent,
-  isLoading: false,
-  error: null,
-  isRestrictedNotice: false,
-});
-
-const beginAbortableRequest = (
-  abortRef: { current: AbortController | null },
-  seqRef: { current: number },
-) => {
-  abortRef.current?.abort();
-  const controller = new AbortController();
-  abortRef.current = controller;
-  const seq = ++seqRef.current;
-  return {
-    signal: controller.signal,
-    isCurrent: () => !controller.signal.aborted && seqRef.current === seq,
-  };
-};
-
-const clearLocalRestriction = (
-  worksetId: string,
-  documentId: string,
-  isLocallyRestricted: boolean,
-  update?: (params: { worksetId: string; documentId: string; restricted: boolean }) => void,
-) => {
-  if (isLocallyRestricted) {
-    update?.({ worksetId, documentId, restricted: false });
-  }
-};
-
-function useDocumentText(document: WorksetDocument) {
-  const { updateDocumentRestriction } = useWorksets();
-  const isLocallyRestricted = document['access-restricted-item'] === 'true';
-  const [state, setState] = useState<DocumentTextState>(() =>
-    initialTextState(isLocallyRestricted),
-  );
-  const abortRef = useRef<AbortController | null>(null);
-  const seqRef = useRef(0);
-  const loadedIdRef = useRef<string | null>(null);
-
-  const loadText = useCallback(
-    (forceRefresh = false) => {
-      const { signal, isCurrent } = beginAbortableRequest(abortRef, seqRef);
-      setState(toLoadingState);
-
-      getItemPlainText(document.identifier, { signal, forceRefresh })
-        .then((text) => {
-          if (!isCurrent()) return;
-          loadedIdRef.current = document.identifier;
-          setState(toSuccessState(text));
-          clearLocalRestriction(
-            document.worksetId,
-            document.identifier,
-            isLocallyRestricted,
-            updateDocumentRestriction,
-          );
-        })
-        .catch((err: unknown) => {
-          if (isCurrent()) setState(toErrorState(err));
-        });
-    },
-    [document.identifier, document.worksetId, isLocallyRestricted, updateDocumentRestriction],
-  );
-
-  useEffect(() => {
-    if (loadedIdRef.current === document.identifier) return;
-    loadedIdRef.current = null;
-    setState(initialTextState(isLocallyRestricted));
-    if (isLocallyRestricted) {
-      abortRef.current?.abort();
-      seqRef.current += 1;
-    } else {
-      loadText(false);
-    }
-    return () => abortRef.current?.abort();
-  }, [document.identifier, isLocallyRestricted, loadText]);
-
-  return { ...state, loadText };
-}
 
 const RestrictedDocumentNotice: React.FC<{
   identifier: string;
@@ -219,10 +76,7 @@ const RestrictedDocumentNotice: React.FC<{
             disabled={isChecking}
             className={`${SECONDARY_ACTION} disabled:cursor-not-allowed disabled:opacity-50`}
           >
-            <RefreshCw
-              className={`h-4 w-4 ${isChecking ? 'animate-spin motion-reduce:animate-none' : ''}`}
-              aria-hidden="true"
-            />
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             <span>{t('books:lending.refreshMetadata')}</span>
           </button>
         </div>
@@ -231,15 +85,34 @@ const RestrictedDocumentNotice: React.FC<{
   );
 };
 
+const ReadableText: React.FC<{ title: string; text: string }> = ({ title, text }) => {
+  const [query, setQuery] = useState('');
+  const readable = useMemo(() => joinBrokenLines(text), [text]);
+  return (
+    <div className="flex h-full flex-col">
+      <section
+        aria-label={title}
+        // Without a mouse the arrow keys scroll the text.
+        tabIndex={0}
+        className="min-h-0 flex-1 overflow-y-auto p-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
+      >
+        <div className="mx-auto max-w-[70ch] whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
+          <HighlightedPlainText text={readable} query={query} />
+        </div>
+      </section>
+      <DocumentSearchBar text={readable} onSearch={setQuery} />
+    </div>
+  );
+};
+
 export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack }) => {
   const { t } = useLanguage();
-  const [searchState, setSearchState] = useState({ id: document.identifier, query: '' });
-  const searchQuery = searchState.id === document.identifier ? searchState.query : '';
-  const setSearchQuery = (query: string) => setSearchState({ id: document.identifier, query });
+  const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
   const { notes, edit } = useDocumentNotes(document);
   const { textContent, isLoading, error, isRestrictedNotice, loadText } = useDocumentText(document);
+  const failure = error ? formatArchiveError(error, t) : null;
 
-  const renderContent = () => {
+  const renderText = () => {
     if (isRestrictedNotice) {
       return (
         <RestrictedDocumentNotice
@@ -249,73 +122,54 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
         />
       );
     }
-    if (isLoading && !error)
+    if (failure) {
       return (
-        <div className="flex justify-center items-center h-full">
+        <LoadFailed message={failure} isRetrying={isLoading} onRetry={() => loadText(false)} />
+      );
+    }
+    if (isLoading) {
+      return (
+        <div className="flex h-full items-center justify-center">
           <Spinner />
         </div>
       );
-    if (error) {
-      return (
-        <LoadFailed
-          message={formatArchiveError(error, t)}
-          isRetrying={isLoading}
-          onRetry={() => loadText(false)}
-        />
-      );
     }
-    if (textContent) {
-      return (
-        <div className="h-full flex flex-col">
-          <div className="flex-grow p-4 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
-            <HighlightedPlainText text={textContent} query={searchQuery} />
-          </div>
-          <DocumentSearchBar text={textContent} onSearch={setSearchQuery} />
-        </div>
-      );
-    }
-    return null;
+    return (
+      textContent && (
+        <ReadableText key={document.identifier} title={document.title} text={textContent} />
+      )
+    );
   };
 
-  const readerPanel = (
-    <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
-      <header className="flex-shrink-0 flex items-center justify-between flex-wrap gap-y-1 px-2 py-1 border-b border-line">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={t('scriptorium:reader.backToDocumentList')}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-link hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board lg:hidden"
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-          <h2 className="truncate font-bold text-ink">{document.title}</h2>
-        </div>
-        {textContent && (
-          <AnalysisToolbar
-            key={document.identifier}
-            document={document}
-            textContent={textContent}
-          />
-        )}
-      </header>
-      {renderContent()}
-    </div>
+  const aiTools = isRestrictedNotice ? (
+    <p className="text-soft">{t('modals:details.restrictedAiNote')}</p>
+  ) : (
+    <AIToolsTab
+      key={document.identifier}
+      item={document}
+      textContent={textContent}
+      isLoadingText={isLoading && !failure}
+      textError={failure}
+      isRetrying={isLoading}
+      onRetry={() => loadText(false)}
+    />
   );
 
-  const notesPanel = (
-    <div className="h-full flex flex-col bg-raised text-ink rounded-lg overflow-hidden">
-      <header className="shrink-0 border-b border-line p-3">
-        <h2 className="font-bold text-ink">{t('scriptorium:reader.notes')}</h2>
-      </header>
-      <RichTextEditor
-        value={notes}
-        onChange={edit}
-        placeholder={t('scriptorium:reader.notesPlaceholder')}
-        label={t('scriptorium:reader.notes')}
-      />
-    </div>
+  return (
+    <ReaderPanes
+      title={document.title}
+      onBack={onBack}
+      text={renderText()}
+      notes={
+        <RichTextEditor
+          value={notes}
+          onChange={edit}
+          placeholder={t('scriptorium:reader.notesPlaceholder')}
+          label={t('scriptorium:reader.notes')}
+          className="rounded-none border-0"
+        />
+      }
+      aiTools={isAiEnabled && <div className="h-full overflow-y-auto p-4">{aiTools}</div>}
+    />
   );
-
-  return <ResizablePanel panelA={readerPanel} panelB={notesPanel} />;
 };

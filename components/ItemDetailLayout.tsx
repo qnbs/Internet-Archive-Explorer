@@ -35,8 +35,16 @@ const DetailTabs: React.FC<{
   onClose: () => void;
 }> = ({ metadata, isRestricted, isBook, detailsUrl, onClose }) => {
   const { t } = useLanguage();
-  const { item, activeTab, setActiveTab, plainText, isLoadingText, textError } =
-    useItemDetailContext();
+  const {
+    item,
+    activeTab,
+    setActiveTab,
+    plainText,
+    isLoadingText,
+    textError,
+    isFetchingText,
+    refetchText,
+  } = useItemDetailContext();
   const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
   const idBase = useId();
 
@@ -68,10 +76,13 @@ const DetailTabs: React.FC<{
         </div>
       ) : (
         <AIToolsTab
+          key={item.identifier}
           item={item}
           textContent={plainText}
           isLoadingText={isLoadingText}
           textError={textError}
+          isRetrying={isFetchingText}
+          onRetry={() => void refetchText()}
           onClose={onClose}
         />
       ),

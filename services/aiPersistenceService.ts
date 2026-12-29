@@ -48,6 +48,8 @@ interface AnalysisQuery {
   type: AIGenerationType;
   language: Language;
   options?: Record<string, unknown>;
+  /** The question, for answers to one. */
+  prompt?: string;
 }
 
 function matchingOptions(entry: AIArchiveEntry, options: AnalysisQuery['options']) {
@@ -60,6 +62,9 @@ function matchingOptions(entry: AIArchiveEntry, options: AnalysisQuery['options'
   }
 }
 
+const matchesRequest = (entry: AIArchiveEntry, { prompt, options }: AnalysisQuery) =>
+  (prompt === undefined || entry.prompt === prompt) && matchingOptions(entry, options);
+
 export function findArchivedItemAnalysis<T>(
   archive: AIArchiveEntry[],
   query: AnalysisQuery,
@@ -67,7 +72,7 @@ export function findArchivedItemAnalysis<T>(
   const found = archive.find((entry) => {
     if (entry.language !== query.language || entry.type !== query.type) return false;
     if (entry.source?.identifier !== query.identifier) return false;
-    return matchesRoute(entry) && matchingOptions(entry, query.options);
+    return matchesRoute(entry) && matchesRequest(entry, query);
   });
   return (found?.content as T) || null;
 }

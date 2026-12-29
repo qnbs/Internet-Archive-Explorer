@@ -74,14 +74,6 @@ const DIALOGS: Record<string, (page: Page) => Promise<void>> = {
     await topDialog(page).getByRole('searchbox').fill('title');
     await expect(topDialog(page).getByText(LONG_TITLE).first()).toBeVisible();
   },
-  'ask the document': async (page) => {
-    await openScriptorium(page);
-    await page
-      .getByRole('button', { name: new RegExp(LONG_TITLE) })
-      .first()
-      .click();
-    await page.getByRole('button', { name: 'Fragen', exact: true }).click();
-  },
   'library detail': async (page) => {
     await openLibraryList(page);
     await page
@@ -126,6 +118,27 @@ for (const [name, open] of Object.entries(DIALOGS)) {
     }
   });
 }
+
+test('text, notes and AI answers of a document are reachable on every screen', async ({ page }) => {
+  await openScriptorium(page);
+  await page
+    .getByRole('button', { name: new RegExp(LONG_TITLE) })
+    .first()
+    .click();
+  const main = page.getByRole('main');
+  for (const pane of ['Lesen', 'Notizen', 'KI']) {
+    await page.setViewportSize(PHONE);
+    await main.getByRole('button', { name: pane, exact: true }).click();
+    for (const viewport of VIEWPORTS) {
+      await page.setViewportSize(viewport);
+      await expect
+        .poll(() => findUnreachable(main, 1_000).catch(String), {
+          message: `unreachable in ${pane} on ${viewport.name}`,
+        })
+        .toEqual([]);
+    }
+  }
+});
 
 test('the command palette keeps the keyboard focus inside', async ({ page }) => {
   await DIALOGS['command palette'](page);

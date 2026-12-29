@@ -51,7 +51,7 @@ export const DocumentSearchBar: React.FC<DocumentSearchBarProps> = ({ text, onSe
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('scriptorium:reader.searchDocument')}
           aria-label={t('scriptorium:reader.searchDocument')}
-          className="min-h-11 w-full min-w-0 bg-field px-2 text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
+          className="min-h-11 w-full min-w-0 rounded-md border border-edge bg-field px-2 text-ink focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board"
         />
         {query && (
           <button

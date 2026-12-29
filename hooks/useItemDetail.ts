@@ -153,7 +153,9 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   const {
     data: plainText,
     isLoading: isLoadingText,
+    isFetching: isFetchingText,
     error: textQueryError,
+    refetch: refetchText,
   } = useQuery({
     queryKey: ['plaintext', item.identifier],
     queryFn: ({ signal }) => getItemPlainText(item.identifier, { signal }),
@@ -177,6 +179,8 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     plainText: isRestricted ? null : (plainText ?? null),
     isLoadingText: isRestricted ? false : isLoadingText,
     textError: isRestricted ? null : textError,
+    isFetchingText,
+    refetchText,
     ...playback,
     fetchMetadata,
     refreshMetadata,
