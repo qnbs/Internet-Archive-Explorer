@@ -30,7 +30,6 @@ export function useOpenRouterCatalog() {
     queryFn: ({ signal }) => fetchCatalog(signal),
     enabled: false,
     retry: false,
-    networkMode: 'always',
     gcTime: 0,
   });
   async function refresh() {
