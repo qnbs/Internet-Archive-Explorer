@@ -10,15 +10,17 @@ import { useGrowingList } from '@/hooks/useGrowingList';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLibraryFilterName } from '@/hooks/useLibraryFilterName';
 import { saveSearchAtom } from '@/store/favorites';
-import type { LibraryItem, LibraryShelf } from '@/types';
+import { type LibraryItem, type LibraryShelf, MAX_NAME_LENGTH, type SavedSearch } from '@/types';
 import { nameOfLanguage } from '@/utils/itemLanguages';
-import { filterByLanguage, plainNote, searchLibrary } from '@/utils/library';
+import { filterByLanguage, plainNote, refineSearch, searchLibrary } from '@/utils/library';
 import { LibraryItemCard } from './LibraryItemCard';
 import { SelectionBar } from './SelectionBar';
 
 interface LibraryItemListProps {
   items: LibraryItem[];
   shelf: LibraryShelf;
+  /** The kept search that is open. */
+  search?: SavedSearch;
   openId: string | null;
   onOpen: (id: string) => void;
 }
@@ -61,16 +63,17 @@ const SelectionControls: React.FC<{
 };
 
 /** Puts the search of this shelf into the menu of the library. */
-const KeepSearch: React.FC<{ shelf: LibraryShelf; text: string; language?: string }> = ({
-  shelf,
-  text,
-  language,
-}) => {
+const KeepSearch: React.FC<{
+  within: Pick<SavedSearch, 'shelf' | 'text' | 'language'>;
+  wanted: Pick<SavedSearch, 'text' | 'language'>;
+}> = ({ within, wanted }) => {
   const { t, language: appLanguage } = useLanguage();
   const { addToast } = useToast();
   const saveSearch = useSetAtom(saveSearchAtom);
-  const shelfName = useLibraryFilterName(shelf);
-  if (!text && !language) return null;
+  const shelfName = useLibraryFilterName(within.shelf);
+  const search = refineSearch(within, wanted);
+  if (!search || !(wanted.text || wanted.language)) return null;
+  const { shelf, text, language } = search;
   const keep = () => {
     const name = [
       text,
@@ -78,7 +81,7 @@ const KeepSearch: React.FC<{ shelf: LibraryShelf; text: string; language?: strin
       shelf.type !== 'all' && shelfName,
     ];
     const { name: savedName } = saveSearch({
-      name: name.filter(Boolean).join(', '),
+      name: name.filter(Boolean).join(', ').slice(0, MAX_NAME_LENGTH),
       shelf,
       text,
       language,
@@ -130,6 +133,7 @@ const Rows: React.FC<RowsProps> = ({ items, picked, openId, hasNotes, onPress })
 export const LibraryItemList: React.FC<LibraryItemListProps> = ({
   items,
   shelf,
+  search,
   openId,
   onOpen,
 }) => {
@@ -182,6 +186,7 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
         />
         <input
           type="search"
+          maxLength={MAX_NAME_LENGTH}
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={t('favorites:library.search')}
@@ -197,7 +202,10 @@ export const LibraryItemList: React.FC<LibraryItemListProps> = ({
           onToggle={toggleSelecting}
           onSelectAll={selectAllFound}
         />
-        <KeepSearch shelf={shelf} text={text.trim()} language={language} />
+        <KeepSearch
+          within={search ?? { shelf, text: '' }}
+          wanted={{ text: text.trim(), language }}
+        />
       </div>
       {isSelecting && (
         <SelectionBar selectedIds={selectedIds} shelf={shelf} onDone={stopSelecting} />

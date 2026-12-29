@@ -87,6 +87,27 @@ export const searchLibrary = (items: LibraryItem[], text: string): LibraryItem[]
 export const filterByLanguage = (items: LibraryItem[], language?: string): LibraryItem[] =>
   language ? items.filter((item) => hasItemLanguage(item.language, language)) : items;
 
+type Conditions = Omit<SavedSearch, 'id' | 'name'>;
+
+const both = (first = '', second = ''): string | null => {
+  if (foldLanguage(second).includes(foldLanguage(first))) return second;
+  return foldLanguage(first).includes(foldLanguage(second)) ? first : null;
+};
+
+/**
+ * One search for what a kept search leaves over and what is looked for in that. A search knows one
+ * text and one language, so there is none for two different ones.
+ */
+export const refineSearch = (
+  { shelf, ...kept }: Conditions,
+  { text, language }: Omit<Conditions, 'shelf'>,
+): Conditions | null => {
+  const bothTexts = both(kept.text, text);
+  const isOneLanguage = !kept.language || !language || kept.language === language;
+  if (bothTexts === null || !isOneLanguage) return null;
+  return { shelf, text: bothTexts, language: language ?? kept.language };
+};
+
 /** What a kept search finds today. */
 export const runSavedSearch = (
   items: LibraryItem[],

@@ -8,6 +8,7 @@ import {
   createCollectionAtom,
   userCollectionsAtom,
 } from '@/store/favorites';
+import { MAX_NAME_LENGTH } from '@/types';
 import { ChoiceField } from '../ui/ChoiceField';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
@@ -95,6 +96,7 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({ item
               id="collection-name"
               data-autofocus
               value={name}
+              maxLength={MAX_NAME_LENGTH}
               onChange={(event) => setName(event.target.value)}
               placeholder={t('favorites:modals.newCollectionPlaceholder')}
               className={FIELD}

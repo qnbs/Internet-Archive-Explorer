@@ -2,6 +2,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { FIELD, PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
+import { MAX_NAME_LENGTH } from '@/types';
 
 interface RenameFormProps {
   name: string;
@@ -31,6 +32,7 @@ export const RenameForm: React.FC<RenameFormProps> = ({ name, label, onRename, o
       <input
         autoFocus
         value={draft}
+        maxLength={MAX_NAME_LENGTH}
         onChange={(event) => setDraft(event.target.value)}
         aria-label={label}
         className={`${FIELD} min-w-40 flex-1`}

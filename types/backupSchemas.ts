@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MediaType } from './archive';
+import { MAX_NAME_LENGTH } from './library';
 
 export const BACKUP_VERSION_V1 = 1;
 export const BACKUP_VERSION_V2 = 2;
@@ -189,18 +190,17 @@ const shelfSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('mediaType'), mediaType: z.enum(MediaType) }),
 ]);
 
-/** Searches in the library that are kept under a name. */
-export const savedSearchesSchema = z
-  .array(
-    z.object({
-      id: boundedString(128).refine((id) => !forbiddenKey(id)),
-      name: boundedString(512),
-      shelf: shelfSchema,
-      text: boundedString(512),
-      language: boundedString(96).optional(),
-    }),
-  )
-  .max(MAX_BACKUP_COLLECTIONS);
+/** Cut and not refused: one long name must not make the whole backup unreadable. */
+const nameSchema = z.string().transform((name) => name.slice(0, MAX_NAME_LENGTH));
+
+/** A search in the library that is kept under a name. */
+export const savedSearchSchema = z.object({
+  id: boundedString(128).refine((id) => !forbiddenKey(id)),
+  name: nameSchema,
+  shelf: shelfSchema,
+  text: boundedString(MAX_NAME_LENGTH),
+  language: boundedString(96).optional(),
+});
 
 export const backupSchemaV2 = backupSchemaV1.extend({
   version: z.literal(BACKUP_VERSION_V2),
@@ -208,7 +208,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
     .array(
       z.object({
         id: boundedString(128).refine((id) => !forbiddenKey(id)),
-        name: boundedString(512),
+        name: nameSchema,
         itemIdentifiers: z.array(safeIdentifierSchema).max(MAX_BACKUP_LIBRARY_ITEMS),
       }),
     )
@@ -216,7 +216,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
     .optional(),
   aiArchive: z.array(z.record(z.string(), z.unknown())).max(2000).optional(),
   language: z.enum(['system', 'en', 'de']).optional(),
-  savedSearches: savedSearchesSchema.optional(),
+  savedSearches: z.array(savedSearchSchema).max(MAX_BACKUP_COLLECTIONS).optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
 });

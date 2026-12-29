@@ -17,6 +17,7 @@ import {
   countKinds,
   filterLibrary,
   plainNote,
+  refineSearch,
   runSavedSearch,
   searchLibrary,
 } from '@/utils/library';
@@ -158,6 +159,17 @@ describe('kept searches', () => {
     expect(ids(runSavedSearch(items, first, []))).toEqual(['song']);
     const newer = saved('newer', { creator: 'Ada', addedAt: 7 });
     expect(ids(runSavedSearch([...items, newer], first, []))).toEqual(['newer', 'song']);
+  });
+
+  it('keep their conditions when somebody looks further in them', () => {
+    const shelf = { type: 'tag', tag: 'sea' } as const;
+    const kept = { shelf, text: 'Ada', language: 'ger' };
+    expect(refineSearch({ shelf, text: '' }, { text: 'moon' })).toEqual({ shelf, text: 'moon' });
+    expect(refineSearch(kept, { text: '', language: 'ger' })).toEqual(kept);
+    expect(refineSearch(kept, { text: 'ada lovelace' })).toEqual({ ...kept, text: 'ada lovelace' });
+    // One search cannot say both, so it is better not to keep it than to keep something else.
+    expect(refineSearch(kept, { text: 'moon' })).toBeNull();
+    expect(refineSearch(kept, { text: '', language: 'eng' })).toBeNull();
   });
 
   it('go with the collection they looked in', () => {

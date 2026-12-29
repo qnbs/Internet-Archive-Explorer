@@ -171,6 +171,13 @@ it('keeps a search as a shelf of its own', () => {
   expect(screen.getByRole('heading', { level: 2, name: 'emma' })).toBeTruthy();
   expect(screen.getAllByRole('button', { name: /^Emma/ })).toHaveLength(1);
   expect(screen.queryByRole('button', { name: /^Dracula/ })).toBeNull();
+  // Looking further in it must not end up as a search of the whole library.
+  const keepButton = () =>
+    screen.queryByRole('button', { name: 'favorites:library.searches.keep' });
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'novel' } });
+  expect(keepButton()).toBeNull();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Emma' } });
+  expect(keepButton()).toBeTruthy();
   press('common:delete');
   expect(store.get(savedSearchesAtom)).toEqual([]);
   expect(screen.getByRole('region', { name: 'favorites:library.latest' })).toBeTruthy();

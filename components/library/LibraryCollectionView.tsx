@@ -19,15 +19,17 @@ import { CollectionTools, SavedSearchTools } from './ShelfTools';
 const ListAndDetails: React.FC<{
   items: LibraryItem[];
   shelf: LibraryShelf;
+  search?: SavedSearch;
   openItem: LibraryItem | null;
   onOpen: (id: string | null) => void;
-}> = ({ items, shelf, openItem, onOpen }) => {
+}> = ({ items, shelf, search, openItem, onOpen }) => {
   const isWide = useMediaQuery(WIDE_LAYOUT);
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <LibraryItemList
         items={items}
         shelf={shelf}
+        search={search}
         openId={openItem?.identifier ?? null}
         onOpen={onOpen}
       />
@@ -87,7 +89,13 @@ export const LibraryCollectionView: React.FC<{ filter: OpenFilter }> = ({ filter
       </div>
       <OwnShelf collection={collection} search={search} />
       {items.length > 0 || openItem ? (
-        <ListAndDetails items={items} shelf={shelf} openItem={openItem} onOpen={setOpenId} />
+        <ListAndDetails
+          items={items}
+          shelf={shelf}
+          search={search}
+          openItem={openItem}
+          onOpen={setOpenId}
+        />
       ) : (
         // The last find may just have been taken out with a button that is gone now.
         <div ref={takeLostFocus} tabIndex={-1} className="outline-none">

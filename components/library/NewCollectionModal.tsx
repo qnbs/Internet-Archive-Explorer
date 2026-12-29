@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { createCollectionAtom } from '@/store/favorites';
+import { MAX_NAME_LENGTH } from '@/types';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
 
@@ -46,6 +47,7 @@ export const NewCollectionModal: React.FC<NewCollectionModalProps> = ({ onClose 
           id="collection-name"
           data-autofocus
           value={name}
+          maxLength={MAX_NAME_LENGTH}
           onChange={(e) => setName(e.target.value)}
           placeholder={t('favorites:modals.newCollectionPlaceholder')}
           className={FIELD}

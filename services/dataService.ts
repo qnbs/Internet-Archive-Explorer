@@ -16,7 +16,7 @@ import {
   exportPreferences,
   type ParsedBackupV2,
   parseBackupJson,
-  savedSearchesSchema,
+  savedSearchSchema,
   storyDraftSchema,
   storySchema,
 } from '@/types/backupSchemas';
@@ -161,7 +161,9 @@ export const exportAllData = (): string => {
     );
     data.uploaderFavorites = readList(FAVORITES_KEYS.uploaderFavorites);
     data.userCollections = readList(FAVORITES_KEYS.userCollections);
-    data.savedSearches = readValid(FAVORITES_KEYS.savedSearches, savedSearchesSchema);
+    data.savedSearches = readList(FAVORITES_KEYS.savedSearches).filter(
+      (search: unknown) => savedSearchSchema.safeParse(search).success,
+    );
     data.scriptoriumWorksets = readList(SCRIPTORIUM_KEY);
     data.searchHistory = readList(SEARCH_KEYS.searchHistory);
     data.aiArchive = readList(AI_ARCHIVE_KEY);
