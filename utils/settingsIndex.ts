@@ -29,7 +29,7 @@ const SETTINGS = {
   ai: [
     'enableAiFeatures',
     'provider',
-    'apiKey',
+    'geminiKey',
     'geminiModel',
     'googleSignIn',
     'openRouter',
@@ -68,7 +68,7 @@ export const sectionOf = (id: SettingId): SettingsSection =>
 
 /** Only shown while their provider is chosen. */
 const PROVIDER_OF: Partial<Record<SettingId, string>> = {
-  apiKey: 'gemini',
+  geminiKey: 'gemini',
   geminiModel: 'gemini',
   googleSignIn: 'gemini',
   openRouter: 'openrouter',

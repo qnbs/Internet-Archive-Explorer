@@ -49,7 +49,7 @@ const GeminiSettings: React.FC = () => {
   const [model, setModel] = useSetting('geminiModel');
   return (
     <>
-      <SettingRow id="apiKey">{() => <ApiKeyInput />}</SettingRow>
+      <SettingRow id="geminiKey">{() => <ApiKeyInput />}</SettingRow>
       <SettingRow id="geminiModel">
         {(labels) => <GeminiModelSelector value={model} onChange={setModel} ariaProps={labels} />}
       </SettingRow>
