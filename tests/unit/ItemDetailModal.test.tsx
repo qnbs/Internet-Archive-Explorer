@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ItemDetailModal } from '@/components/ItemDetailModal';
+import { clearPlaylistAtom, currentTrackAtom, isPlayingAtom } from '@/store/audioPlayer';
 import { libraryItemsAtom } from '@/store/favorites';
 import { defaultSettings, settingsAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
@@ -136,39 +137,46 @@ describe('ItemDetailModal', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1), { timeout: 500 });
   });
 
-  describe('playing', () => {
-    const play = vi.fn(() => Promise.resolve());
-    const pause = vi.fn();
+  describe('playing a recording', () => {
+    const store = getDefaultStore();
 
-    beforeEach(() => {
-      vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(play);
-      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(pause);
-    });
+    beforeEach(() => store.set(clearPlaylistAtom));
+    afterEach(() => store.set(settingsAtom, defaultSettings));
 
-    const player = () => document.querySelector('audio') as HTMLAudioElement;
-
-    it('has exactly one play button, which pauses as well', async () => {
+    it('has exactly one play button, which pauses the player of the app as well', async () => {
       const user = userEvent.setup();
       renderModal();
       const button = await screen.findByRole('button', { name: 'modals:details.playAudio' });
       await waitFor(() => expect(button).toHaveProperty('disabled', false));
+      expect(screen.queryByRole('slider', { name: 'audiothek:player.seek' })).toBeNull();
       await user.click(button);
-      expect(play).toHaveBeenCalledOnce();
+      expect(store.get(isPlayingAtom)).toBe(true);
+      expect(store.get(currentTrackAtom)?.identifier).toBe(sampleItem.identifier);
+      expect(document.querySelector('audio')).toBeNull();
 
-      fireEvent.play(player());
       await user.click(screen.getByRole('button', { name: 'common:pause' }));
-      expect(pause).toHaveBeenCalledOnce();
+      expect(store.get(isPlayingAtom)).toBe(false);
+      // It stays after a pause, so one can go on from the same place.
+      expect(screen.getByRole('slider', { name: 'audiothek:player.seek' })).toBeTruthy();
     });
 
     it('does not start again by itself after a pause', async () => {
-      getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+      store.set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
       renderModal();
-      await waitFor(() => expect(play).toHaveBeenCalledOnce());
-      fireEvent.play(player());
-      fireEvent.pause(player());
+      await waitFor(() => expect(store.get(isPlayingAtom)).toBe(true));
+      act(() => store.set(isPlayingAtom, false));
       await new Promise((resolve) => setTimeout(resolve, 250));
-      expect(play).toHaveBeenCalledOnce();
-      getDefaultStore().set(settingsAtom, defaultSettings);
+      expect(store.get(isPlayingAtom)).toBe(false);
+    });
+
+    it('goes on when the details are closed', async () => {
+      const user = userEvent.setup();
+      const { unmount } = renderModal();
+      const button = await screen.findByRole('button', { name: 'modals:details.playAudio' });
+      await waitFor(() => expect(button).toHaveProperty('disabled', false));
+      await user.click(button);
+      unmount();
+      expect(store.get(isPlayingAtom)).toBe(true);
     });
   });
 

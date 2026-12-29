@@ -8,6 +8,7 @@ import {
   currentTrackAtom,
   currentTrackIndexAtom,
   isPlayingAtom,
+  pausePlayerAtom,
   playItemAtom,
   playlistAtom,
   playTrackAtIndexAtom,
@@ -245,6 +246,57 @@ describe('audioPlayer store', () => {
     await pendingPlay;
 
     expect(store.get(currentTrackAtom)?.identifier).toBe('new-album');
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('goes on with the track that was playing, and not from the first one', async () => {
+    const files = ['1.mp3', '2.mp3'].map((name) => ({
+      name,
+      source: 'original',
+      format: 'VBR MP3',
+    }));
+    const store = createStore();
+    // Known files start it at once, within the click.
+    void store.set(playItemAtom, makeItem('album'), files);
+    expect(store.get(isPlayingAtom)).toBe(true);
+    expect(getItemMetadata).not.toHaveBeenCalled();
+
+    store.set(playTrackAtIndexAtom, 1);
+    store.set(pausePlayerAtom);
+    await store.set(playItemAtom, makeItem('album'), files);
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('does not start a slow recording after something else has begun', async () => {
+    let resolveSlow!: (meta: ArchiveMetadata) => void;
+    vi.mocked(getItemMetadata).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveSlow = resolve;
+        }),
+    );
+    const slowFiles = makeMetadata('slow', [
+      { name: 's.mp3', source: 'original', format: 'VBR MP3' },
+    ]);
+    const store = createStore();
+    const slowPlay = store.set(playItemAtom, makeItem('slow'));
+    // A film or a game.
+    store.set(pausePlayerAtom);
+    resolveSlow(slowFiles);
+    await slowPlay;
+    expect(store.get(isPlayingAtom)).toBe(false);
+    expect(store.get(playlistAtom)).toEqual([]);
+
+    const slowAgain = store.set(playItemAtom, makeItem('slow'));
+    // Another recording, with files that are known already.
+    void store.set(playItemAtom, makeItem('other'), [
+      { name: 'o.mp3', source: 'original', format: 'VBR MP3' },
+    ]);
+    resolveSlow(slowFiles);
+    await slowAgain;
+    expect(store.get(currentTrackAtom)?.identifier).toBe('other');
+    expect(store.get(playlistAtom)).toHaveLength(1);
     expect(store.get(isPlayingAtom)).toBe(true);
   });
 });

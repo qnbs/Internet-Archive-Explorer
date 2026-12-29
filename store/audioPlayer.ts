@@ -1,6 +1,6 @@
 import { atom } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
-import type { ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
+import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
@@ -9,6 +9,18 @@ import { toastAtom } from './toast';
 export const playlistAtom = safeAtomWithStorage<PlayableTrack[]>('audio-playlist', []);
 export const currentTrackIndexAtom = safeAtomWithStorage<number>('audio-current-index', -1);
 export const isPlayingAtom = atom<boolean>(false);
+export const playerVolumeAtom = safeAtomWithStorage<number>('audio-volume', 1);
+
+/** The one audio element of the app, and where it is. The player keeps both up to date. */
+export const playerElementAtom = atom<HTMLAudioElement | null>(null);
+export const playerTimeAtom = atom({ currentTime: 0, duration: 0 });
+
+export const seekAtom = atom(null, (get, set, seconds: number) => {
+  const audio = get(playerElementAtom);
+  if (!audio || !Number.isFinite(seconds)) return;
+  audio.currentTime = seconds;
+  set(playerTimeAtom, (time) => ({ ...time, currentTime: seconds }));
+});
 
 let latestPlayRequestId = 0;
 let playlistGeneration = 0;
@@ -41,12 +53,13 @@ const toPlayableTracks = (
   }));
 };
 
+const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] =>
+  toPlayableTracks(item, findPlayableAudioFiles(files, item.identifier));
+
 const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableTrack[]> => {
   try {
     const metadata = await getItemMetadata(item.identifier);
-    const files = Array.isArray(metadata.files) ? metadata.files : [];
-    const playableFiles = findPlayableAudioFiles(files, item.identifier);
-    return toPlayableTracks(item, playableFiles);
+    return tracksOf(item, Array.isArray(metadata.files) ? metadata.files : []);
   } catch {
     return [];
   }
@@ -54,39 +67,56 @@ const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableT
 
 // --- Action Atoms (Write-only) ---
 
-export const playItemAtom = atom(null, async (get, set, item: ArchiveItemSummary) => {
-  const requestId = ++latestPlayRequestId;
-  const existingIndex = get(playlistAtom).findIndex(
-    (track) => track.identifier === item.identifier,
-  );
-
-  if (existingIndex !== -1) {
-    set(currentTrackIndexAtom, existingIndex);
-    set(isPlayingAtom, true);
-    return;
-  }
-
-  const newTracks = await findAndPrepareTracks(item);
-  if (requestId !== latestPlayRequestId) return;
-
-  if (newTracks.length === 0) {
-    set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
-    return;
-  }
-
-  const freshPlaylist = get(playlistAtom);
-  const addedIndex = freshPlaylist.findIndex((track) => track.identifier === item.identifier);
-  if (addedIndex !== -1) {
-    set(currentTrackIndexAtom, addedIndex);
-    set(isPlayingAtom, true);
-    return;
-  }
-
-  const nextPlaylist = [...freshPlaylist, ...newTracks];
-  set(playlistAtom, nextPlaylist);
-  set(currentTrackIndexAtom, freshPlaylist.length);
-  set(isPlayingAtom, true);
+/** Makes room for another sound, also if a recording is only about to start. */
+export const pausePlayerAtom = atom(null, (_get, set) => {
+  latestPlayRequestId += 1;
+  set(isPlayingAtom, false);
 });
+
+/**
+ * With `files` it starts at once, within the click. Some browsers only allow sound then.
+ */
+export const playItemAtom = atom(
+  null,
+  async (get, set, item: ArchiveItemSummary, files?: ArchiveFile[]) => {
+    const requestId = ++latestPlayRequestId;
+    if (get(currentTrackAtom)?.identifier === item.identifier) {
+      // It goes on where it was, and not from the first track.
+      set(isPlayingAtom, true);
+      return;
+    }
+    const existingIndex = get(playlistAtom).findIndex(
+      (track) => track.identifier === item.identifier,
+    );
+
+    if (existingIndex !== -1) {
+      set(currentTrackIndexAtom, existingIndex);
+      set(isPlayingAtom, true);
+      return;
+    }
+
+    const newTracks = files ? tracksOf(item, files) : await findAndPrepareTracks(item);
+    if (requestId !== latestPlayRequestId) return;
+
+    if (newTracks.length === 0) {
+      set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
+      return;
+    }
+
+    const freshPlaylist = get(playlistAtom);
+    const addedIndex = freshPlaylist.findIndex((track) => track.identifier === item.identifier);
+    if (addedIndex !== -1) {
+      set(currentTrackIndexAtom, addedIndex);
+      set(isPlayingAtom, true);
+      return;
+    }
+
+    const nextPlaylist = [...freshPlaylist, ...newTracks];
+    set(playlistAtom, nextPlaylist);
+    set(currentTrackIndexAtom, freshPlaylist.length);
+    set(isPlayingAtom, true);
+  },
+);
 
 export const addToQueueAtom = atom(
   null,
