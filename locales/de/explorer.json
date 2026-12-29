@@ -27,5 +27,67 @@
   "generateInsightButton": "Roten Faden suchen",
   "generateInsightPrompt": "Lass deine KI einen roten Faden durch die beliebten Fundstücke der Woche suchen.",
   "welcome": "Worauf bist du neugierig?",
-  "welcomeText": "Millionen Fundstücke aus dem Internet Archive, zum Ansehen, Hören, Lesen und Spielen."
+  "welcomeText": "Millionen Fundstücke aus dem Internet Archive, zum Ansehen, Hören, Lesen und Spielen.",
+  "trail": {
+    "choose": "Spur durch das Archiv",
+    "today": "Heute: {{title}}",
+    "goOn": "Weitersuchen",
+    "empty": "In dieser Sprache ist zu dieser Spur nichts dabei. Bei vielen Funden steht keine Sprache.",
+    "moon": {
+      "title": "Auf dem Weg zum Mond",
+      "note": "Bordfilme und Funksprüche der Apollo-Flüge, Bilder der NASA und Bücher, die lange vorher davon träumten."
+    },
+    "frankenstein": {
+      "title": "Ein Geschöpf, drei Gestalten",
+      "note": "Mary Shelleys „Frankenstein“ als Stummfilm, vorgelesen und in alten Ausgaben."
+    },
+    "railway": {
+      "title": "Alles auf Schienen",
+      "note": "Werbefilme der Eisenbahnen, Zuglieder auf Schellack, alte Fotos und Bücher für Lokführer."
+    },
+    "kitchen": {
+      "title": "Was auf den Tisch kam",
+      "note": "Lehrfilme über gutes Essen, Lieder über Kaffee und Bananen, alte Kochbücher und gemalte Stillleben."
+    },
+    "mars": {
+      "title": "Leben auf dem Mars?",
+      "note": "Vom Stummfilm und den Romanen bis zu den Aufnahmen der NASA."
+    },
+    "alice": {
+      "title": "Hinunter in den Kaninchenbau",
+      "note": "„Alice im Wunderland“ in frühen Filmen, vorgelesen und in alten Ausgaben."
+    },
+    "circus": {
+      "title": "Manege frei",
+      "note": "Der Zirkus in alten Filmen, auf Platten und im Radio, in der Kunst und in Büchern."
+    },
+    "computer": {
+      "title": "Als der Computer nach Hause kam",
+      "note": "Eine Fernsehsendung aus den Achtzigern und Neunzigern, die Hefte von damals und die Spiele dazu."
+    },
+    "garden": {
+      "title": "Im Garten",
+      "note": "Filme für Hobbygärtner, vorgelesene Geschichten, Blumen in der Kunst und alte Gartenbücher."
+    },
+    "holmes": {
+      "title": "Ein Fall für Sherlock Holmes",
+      "note": "Der Detektiv im Kino, im Radio, vorgelesen und in den Büchern von Arthur Conan Doyle."
+    },
+    "sea": {
+      "title": "Auf See",
+      "note": "Filme vom Meer, vorgelesene Abenteuer, Schiffe in der Kunst und Bücher über den Walfang."
+    },
+    "night": {
+      "title": "Nachts, wenn es spukt",
+      "note": "Stummfilme zum Gruseln, Geistergeschichten zum Hören und Lesen, Hexen und Gespenster in der Kunst."
+    },
+    "flight": {
+      "title": "Der Traum vom Fliegen",
+      "note": "Filme und Lieder über das Fliegen, Ballone und frühe Flugzeuge in Bildern und Büchern."
+    },
+    "japan": {
+      "title": "Märchen und Wellen aus Japan",
+      "note": "Holzschnitte von Hokusai und Hiroshige und japanische Märchen zum Hören und Lesen."
+    }
+  }
 }

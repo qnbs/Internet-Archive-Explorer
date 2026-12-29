@@ -1,6 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import { DailyInsight } from '@/components/home/DailyInsight';
+import { DailyTrail } from '@/components/home/DailyTrail';
 import { HomeWall } from '@/components/home/HomeWall';
 import { PopularFinds } from '@/components/home/PopularFinds';
 import { OnThisDay } from '@/components/OnThisDay';
@@ -25,6 +26,7 @@ const HomeHub: React.FC = () => {
     <div className="space-y-6 md:space-y-10">
       <HomeWall />
       <PopularFinds />
+      <DailyTrail />
       <OnThisDay />
       <DailyInsight items={items} />
     </div>

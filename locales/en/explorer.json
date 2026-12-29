@@ -27,5 +27,67 @@
   "generateInsightButton": "Find the thread",
   "generateInsightPrompt": "Let your AI look for a thread through this week’s popular finds.",
   "welcome": "What are you curious about?",
-  "welcomeText": "Millions of finds from the Internet Archive, ready to watch, hear, read and play."
+  "welcomeText": "Millions of finds from the Internet Archive, ready to watch, hear, read and play.",
+  "trail": {
+    "choose": "Trail through the archive",
+    "today": "Today: {{title}}",
+    "goOn": "Search further",
+    "empty": "Nothing on this trail is in this language. Many finds do not say which language they are in.",
+    "moon": {
+      "title": "On the way to the Moon",
+      "note": "Onboard films and radio traffic of the Apollo flights, pictures by NASA, and books that dreamed of it long before."
+    },
+    "frankenstein": {
+      "title": "One creature, three shapes",
+      "note": "Mary Shelley’s “Frankenstein” as a silent film, read aloud and in old editions."
+    },
+    "railway": {
+      "title": "All on rails",
+      "note": "Promotional films of the railroads, train songs on shellac, old photos and books for engine drivers."
+    },
+    "kitchen": {
+      "title": "What was on the table",
+      "note": "Films that teach good eating, songs about coffee and bananas, old cookbooks and painted still lifes."
+    },
+    "mars": {
+      "title": "Life on Mars?",
+      "note": "From the silent film and the novels to the pictures taken by NASA."
+    },
+    "alice": {
+      "title": "Down the rabbit hole",
+      "note": "“Alice in Wonderland” in early films, read aloud and in old editions."
+    },
+    "circus": {
+      "title": "Into the ring",
+      "note": "The circus in old films, on records and on the radio, in art and in books."
+    },
+    "computer": {
+      "title": "When the computer came home",
+      "note": "A television show of the eighties and nineties, the magazines of the time and the games to go with them."
+    },
+    "garden": {
+      "title": "In the garden",
+      "note": "Films for hobby gardeners, stories read aloud, flowers in art and old garden books."
+    },
+    "holmes": {
+      "title": "A case for Sherlock Holmes",
+      "note": "The detective at the movies, on the radio, read aloud and in the books by Arthur Conan Doyle."
+    },
+    "sea": {
+      "title": "At sea",
+      "note": "Films of the sea, adventures read aloud, ships in art and books about whaling."
+    },
+    "night": {
+      "title": "At night, when it haunts",
+      "note": "Silent films to shudder at, ghost stories to hear and read, witches and ghosts in art."
+    },
+    "flight": {
+      "title": "The dream of flying",
+      "note": "Films and songs about flying, balloons and early airplanes in pictures and books."
+    },
+    "japan": {
+      "title": "Tales and waves from Japan",
+      "note": "Woodcuts by Hokusai and Hiroshige, and Japanese fairy tales to hear and read."
+    }
+  }
 }
