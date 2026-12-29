@@ -15,7 +15,7 @@ export function findLiteralMatchStarts(text: string, query: string): number[] {
   }
 
   // A whole book has to be searched while people type. Comparing letter by letter is far too slow.
-  const pattern = new RegExp(trimmed.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'), 'gi');
+  const pattern = new RegExp(trimmed.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'), 'giu');
   return Array.from(text.matchAll(pattern), ({ index }) => index);
 }
 

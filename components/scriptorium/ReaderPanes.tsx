@@ -92,7 +92,7 @@ export const ReaderPanes: React.FC<ReaderPanesProps> = ({
           aria-label={t('scriptorium:reader.width')}
           title={t('scriptorium:reader.width')}
           aria-valuetext={`${width} %`}
-          className="hidden h-11 w-32 shrink-0 accent-board focus-visible:outline-board xl:block"
+          className="hidden h-11 w-32 shrink-0 accent-board focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board xl:block"
         />
         <div className="flex w-full shrink-0 border-t border-line md:w-auto md:border-t-0">
           <button

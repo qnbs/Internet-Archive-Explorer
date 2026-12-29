@@ -9,8 +9,9 @@ import { AIGenerationType, MediaType } from '@/types';
 import type { AiOrigin } from '@/types/ai';
 
 const searchAndGo = vi.hoisted(() => vi.fn());
+const current = vi.hoisted(() => ({ language: 'en' }));
 vi.mock('@/hooks/useLanguage', () => ({
-  useLanguage: () => ({ language: 'en', t: (key: string) => key }),
+  useLanguage: () => ({ language: current.language, t: (key: string) => key }),
 }));
 vi.mock('@/hooks/useSearchAndGo', () => ({ useSearchAndGo: () => searchAndGo }));
 vi.mock('@/store/aiAccess', async () => {
@@ -53,6 +54,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  current.language = 'en';
   vi.clearAllMocks();
 });
 
@@ -129,4 +131,41 @@ it('keeps the question when there is no answer, and never stores the error', asy
   expect(getDefaultStore().get(aiArchiveAtom)).toMatchObject([
     { type: AIGenerationType.Answer, prompt: 'Who travels?' },
   ]);
+});
+
+it('answers the same question from the archive, but not in another language', async () => {
+  vi.mocked(answerFromText).mockImplementation(async (_question, _text, language, options) => {
+    options?.onReply?.(origin);
+    return language === 'en' ? 'A gentleman.' : 'Ein Gentleman.';
+  });
+  const ask = () => {
+    fireEvent.change(screen.getByLabelText('aiTools:question'), { target: { value: 'Who?' } });
+    press('aiTools:ask');
+  };
+  const page = show();
+  ask();
+  await screen.findByText('A gentleman.');
+  page.unmount();
+
+  const again = show();
+  ask();
+  expect(screen.getByText('A gentleman.')).toBeTruthy();
+  expect(answerFromText).toHaveBeenCalledTimes(1);
+
+  current.language = 'de';
+  again.rerender(
+    <AIToolsTab
+      item={item}
+      textContent={longText}
+      isLoadingText={false}
+      textError={null}
+      isRetrying={false}
+      onRetry={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+  expect(screen.queryByText('A gentleman.')).toBeNull();
+  ask();
+  await screen.findByText('Ein Gentleman.');
+  expect(answerFromText).toHaveBeenCalledTimes(2);
 });

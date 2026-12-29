@@ -19,6 +19,8 @@ describe('literalTextSearch', () => {
     expect(findLiteralMatchStarts('Was? (Ja.) [1] a\\b', '(ja.)')).toEqual([5]);
     expect(findLiteralMatchStarts('Was? (Ja.) [1] a\\b', 'a\\B')).toEqual([15]);
     expect(findLiteralMatchStarts('Café CAFÉ cafe', 'café')).toEqual([0, 5]);
+    // Letters of rare scripts take two places in a text.
+    expect(findLiteralMatchStarts('𐐀𐐨', '𐐨')).toEqual([0, 2]);
   });
 
   it('searches a whole book while people type', () => {
