@@ -1,8 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
-import { currentTrackIndexAtom, isPlayingAtom, playlistAtom } from '@/store/audioPlayer';
+import {
+  currentTrackIndexAtom,
+  isPlayingAtom,
+  playerVolumeAtom,
+  playlistAtom,
+  playTrackAtIndexAtom,
+} from '@/store/audioPlayer';
 import { MediaType, type PlayableTrack } from '@/types';
 
 const formatMockTranslation = (key: string, params?: Record<string, string | number>): string => {
@@ -173,5 +179,30 @@ describe('AudioPlayer and PlaylistPanel', () => {
     });
     expect(audio.volume).toBe(0.25);
     expect(localStorage.getItem('audio-volume')).toBe('0.25');
+  });
+
+  it('also follows a recording that was only queued before', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const store = createStore();
+    store.set(playlistAtom, TRACKS);
+    store.set(currentTrackIndexAtom, -1);
+    store.set(playerVolumeAtom, 0.5);
+    const { container } = render(
+      <Provider store={store}>
+        <AudioPlayer />
+      </Provider>,
+    );
+    expect(container.querySelector('audio')).toBeNull();
+
+    act(() => store.set(playTrackAtIndexAtom, 0));
+    const audio = container.querySelector('audio') as HTMLAudioElement;
+    Object.defineProperty(audio, 'duration', { value: 90 });
+    fireEvent(audio, new Event('durationchange'));
+    const timeline = screen.getByRole('slider', { name: 'audiothek:player.seek' });
+    expect(timeline.getAttribute('aria-valuemax')).toBe('90');
+    fireEvent.change(timeline, { target: { value: '30' } });
+    expect(audio.currentTime).toBe(30);
+    expect(audio.volume).toBe(0.5);
   });
 });

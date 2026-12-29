@@ -1,4 +1,4 @@
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { playerElementAtom, playerTimeAtom, playerVolumeAtom } from '@/store/audioPlayer';
 import { logger } from '@/utils/logger';
@@ -92,10 +92,10 @@ export const useAudioElement = ({
   onEnded,
   onPlaybackStop,
 }: UseAudioElementOptions) => {
-  const audioRef = useRef<HTMLAudioElement>(null);
+  // The element comes later than the player if the first recording was only queued.
+  const [audio, audioRef] = useAtom(playerElementAtom);
   const activeUrlRef = useRef<string | null>(trackUrl);
   const setTime = useSetAtom(playerTimeAtom);
-  const setElement = useSetAtom(playerElementAtom);
   const volume = useAtomValue(playerVolumeAtom);
   const [playbackError, setPlaybackError] = useState(false);
 
@@ -112,16 +112,10 @@ export const useAudioElement = ({
   }, [setTime]);
 
   useEffect(() => {
-    setElement(audioRef.current);
-    return () => setElement(null);
-  }, [setElement]);
+    if (audio) audio.volume = Math.min(Math.max(volume, 0), 1);
+  }, [audio, volume]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = Math.min(Math.max(volume, 0), 1);
-  }, [volume]);
-
-  useEffect(() => {
-    const audio = audioRef.current;
     if (!audio) return;
     return attachAudioListeners(audio, {
       activeUrlRef,
@@ -130,10 +124,9 @@ export const useAudioElement = ({
       onEnded,
       onError: handleElementError,
     });
-  }, [onEnded, handleElementError, setTime]);
+  }, [audio, onEnded, handleElementError, setTime]);
 
   useEffect(() => {
-    const audio = audioRef.current;
     if (!audio || !trackUrl) return;
 
     let cancelled = false;
@@ -154,7 +147,7 @@ export const useAudioElement = ({
     return () => {
       cancelled = true;
     };
-  }, [trackUrl, isPlaying, handleElementError, resetTrackState]);
+  }, [audio, trackUrl, isPlaying, handleElementError, resetTrackState]);
 
   return { audioRef, playbackError };
 };
