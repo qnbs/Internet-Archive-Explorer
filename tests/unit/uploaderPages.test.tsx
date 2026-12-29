@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { MediaShare } from '@/components/uploader/MediaShare';
 import { ProfileHeader } from '@/components/uploader/ProfileHeader';
+import type { UploadsOrder } from '@/hooks/useUploaderUploads';
 import UploaderDetailView from '@/pages/UploaderDetailView';
 import UploaderHubView from '@/pages/UploaderHubView';
 import { uploaderFavoritesAtom } from '@/store/favorites';
@@ -29,7 +30,16 @@ vi.mock('@/hooks/useUploaderStats', () => ({
 }));
 vi.mock('@/hooks/useUploaderTabCounts', () => ({ useUploaderTabCounts: () => tabs.current }));
 vi.mock('@/components/discovery/SourceGuide', () => ({ SourceGuide: () => null }));
-vi.mock('@/components/uploader/UploadsTab', () => ({ UploadsTab: () => <p>uploads</p> }));
+vi.mock('@/components/uploader/UploadsTab', () => ({
+  UploadsTab: ({ order }: { order: UploadsOrder }) => (
+    <>
+      <p>uploads</p>
+      <button type="button" onClick={() => order.setSort('publicdate')}>
+        by {order.sort}
+      </button>
+    </>
+  ),
+}));
 vi.mock('@/components/uploader/UploaderCollections', () => ({
   UploaderCollections: () => <p>collections</p>,
 }));
@@ -70,15 +80,19 @@ it('offers only the media somebody has uploaded, with their numbers', () => {
 });
 
 it('does not hide any medium and claims no numbers when counting failed', () => {
-  show(<ProfileHeader profile={ada} stats={null} isLoading={false} />);
+  const onRetry = vi.fn();
+  show(<ProfileHeader profile={ada} stats={null} isLoading={false} onRetry={onRetry} />);
   expect(screen.queryByText('0')).toBeNull();
+  expect(screen.getByRole('alert').textContent).toBe('uploaderDetail:stats.failed');
+  fireEvent.click(button('common:retry'));
+  expect(onRetry).toHaveBeenCalledOnce();
   render(<MediaShare stats={null} isLoading={false} active="all" onPick={vi.fn()} />);
   expect(button(/software/).textContent).not.toMatch(/\d/);
 });
 
 it('follows somebody and stops again', () => {
-  show(<ProfileHeader profile={ada} stats={stats} isLoading={false} />);
-  const follow = button('uploaderProfileCard:followName Ada');
+  show(<ProfileHeader profile={ada} stats={stats} isLoading={false} onRetry={vi.fn()} />);
+  const follow = button(/^uploaderProfileCard:follow/);
   fireEvent.click(follow);
   expect(store.get(uploaderFavoritesAtom)).toEqual(['@ada']);
   expect(follow.getAttribute('aria-pressed')).toBe('true');
@@ -89,8 +103,8 @@ it('follows somebody and stops again', () => {
 it('knows somebody by the old name as well', () => {
   store.set(uploaderFavoritesAtom, ['jakej@archive.org']);
   const old: Profile = { name: 'jakej', searchIdentifier: 'jakej@archive.org', type: 'uploader' };
-  show(<ProfileHeader profile={old} stats={stats} isLoading={false} />);
-  const follow = button('uploaderProfileCard:followName jakej');
+  show(<ProfileHeader profile={old} stats={stats} isLoading={false} onRetry={vi.fn()} />);
+  const follow = button('uploaderProfileCard:following');
   expect(follow.getAttribute('aria-pressed')).toBe('true');
   fireEvent.click(follow);
   expect(store.get(uploaderFavoritesAtom)).toEqual([]);
@@ -108,6 +122,14 @@ it('stays on the tab somebody opened while others are still being counted', () =
     </Provider>,
   );
   expect(screen.getByText('collections')).toBeTruthy();
+});
+
+it('keeps the chosen order while another tab is open', () => {
+  show(<UploaderDetailView profile={ada} onBack={vi.fn()} />);
+  fireEvent.click(button('by downloads'));
+  fireEvent.click(screen.getByRole('tab', { name: /collections/ }));
+  fireEvent.click(screen.getByRole('tab', { name: /uploads/ }));
+  expect(button('by publicdate')).toBeTruthy();
 });
 
 it('opens the preferred tab as soon as it is known to exist, or else the first', () => {

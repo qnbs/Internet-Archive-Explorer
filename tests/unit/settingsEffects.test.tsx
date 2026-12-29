@@ -7,7 +7,7 @@ import { AppearanceManager } from '@/components/AppearanceManager';
 import { Modal } from '@/components/ui/Modal';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useItemDetail } from '@/hooks/useItemDetail';
-import { useUploaderUploads } from '@/hooks/useUploaderUploads';
+import { useUploadsOrder } from '@/hooks/useUploaderUploads';
 import {
   changeFacetsAtom,
   facetsAtom,
@@ -17,7 +17,7 @@ import {
   typeSearchAtom,
 } from '@/store/search';
 import { defaultSettings, settingsAtom } from '@/store/settings';
-import { type AppSettings, type ArchiveItemSummary, MediaType, type Profile } from '@/types';
+import { type AppSettings, type ArchiveItemSummary, MediaType } from '@/types';
 import { leavePage } from '@/utils/leavePage';
 
 vi.mock('@/services/archiveService', () => ({
@@ -41,12 +41,6 @@ const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }
 const wrapper = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
-
-const profile = {
-  name: 'Somebody',
-  searchIdentifier: 'somebody@example.org',
-  type: 'uploader',
-} as Profile;
 
 const find = (mediatype: MediaType): ArchiveItemSummary => ({
   identifier: `find-${mediatype}`,
@@ -191,7 +185,7 @@ describe('search settings', () => {
   });
 
   it('remembers the order of a profile only if asked to', () => {
-    const open = () => renderHook(() => useUploaderUploads(profile, 'all'), { wrapper }).result;
+    const open = () => renderHook(() => useUploadsOrder(), { wrapper }).result;
     const first = open();
     act(() => first.current.setSort('publicdate'));
     expect(open().current.sort).toBe('downloads');

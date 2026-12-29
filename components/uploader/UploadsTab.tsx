@@ -5,7 +5,7 @@ import { ResultsGrid } from '@/components/ResultsGrid';
 import { ChoiceField, LanguageField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useUploaderUploads } from '@/hooks/useUploaderUploads';
+import { type UploadsOrder, useUploaderUploads } from '@/hooks/useUploaderUploads';
 import type { Profile, UploaderStats } from '@/types';
 import { type MediaChoice, MediaShare } from './MediaShare';
 
@@ -28,6 +28,7 @@ interface UploadsTabProps {
   isLoadingStats: boolean;
   filter: UploadsFilter;
   onFilter: (filter: UploadsFilter) => void;
+  order: UploadsOrder;
 }
 
 export const UploadsTab: React.FC<UploadsTabProps> = ({
@@ -36,14 +37,12 @@ export const UploadsTab: React.FC<UploadsTabProps> = ({
   isLoadingStats,
   filter,
   onFilter,
+  order,
 }) => {
   const { t } = useLanguage();
   const id = useId();
-  const { sort, setSort, sortDirection, toggleSortDirection, ...list } = useUploaderUploads(
-    profile,
-    filter.media,
-    filter.language,
-  );
+  const { sort, setSort, sortDirection, toggleSortDirection } = order;
+  const list = useUploaderUploads(profile, { ...filter, sort, sortDirection });
   const isAscending = sortDirection === 'asc';
   const DirectionIcon = isAscending ? ArrowUpNarrowWide : ArrowDownWideNarrow;
   return (

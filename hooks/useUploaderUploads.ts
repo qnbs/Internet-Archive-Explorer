@@ -8,15 +8,8 @@ import { getProfileApiQuery } from '@/utils/profileUtils';
 import { useDebounce } from './useDebounce';
 import { usePagedList } from './usePagedList';
 
-export const useUploaderUploads = (
-  profile: Profile,
-  mediaTypeFilter: MediaType | 'all',
-  language?: string,
-) => {
-  const resultsPerPage = useAtomValue(resultsPerPageAtom);
-  const searchQuery = useAtomValue(profileSearchQueryAtom);
-  const debouncedSearchQuery = useDebounce(searchQuery, 400);
-
+/** The order of the uploads. Belongs above the tabs, or it is lost when another tab opens. */
+export const useUploadsOrder = () => {
   const rememberSort = useAtomValue(rememberSortAtom);
   const lastOrder = useAtomValue(uploadsOrderAtom);
   const keepOrder = useSetAtom(uploadsOrderAtom);
@@ -29,11 +22,27 @@ export const useUploaderUploads = (
 
   const toggleSortDirection = () => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
 
-  const mediaType = mediaTypeFilter === 'all' ? undefined : mediaTypeFilter;
-  const text = debouncedSearchQuery;
+  return { sort, setSort, sortDirection, toggleSortDirection };
+};
+
+export type UploadsOrder = ReturnType<typeof useUploadsOrder>;
+
+interface UploadsChoice extends Pick<UploadsOrder, 'sort' | 'sortDirection'> {
+  media: MediaType | 'all';
+  language?: string;
+}
+
+export const useUploaderUploads = (
+  profile: Profile,
+  { media, language, sort, sortDirection }: UploadsChoice,
+) => {
+  const resultsPerPage = useAtomValue(resultsPerPageAtom);
+  const searchQuery = useAtomValue(profileSearchQueryAtom);
+  const text = useDebounce(searchQuery, 400);
+  const mediaType = media === 'all' ? undefined : media;
   const sortParam = `${sortDirection === 'desc' ? '-' : ''}${sort}`;
 
-  const list = usePagedList({
+  return usePagedList({
     queryKey: [
       'uploaderUploads',
       getProfileApiQuery(profile),
@@ -47,6 +56,4 @@ export const useUploaderUploads = (
         { signal },
       ),
   });
-
-  return { ...list, sort, setSort, sortDirection, toggleSortDirection };
 };

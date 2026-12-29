@@ -5,6 +5,7 @@
   "guide": {
     "title": "Wer lädt hier hoch?",
     "examples": "Ein Fund pro hochladendem Konto",
+    "count_one": "{{count}} Sammlung zur Auswahl",
     "count": "{{count}} Sammlungen zur Auswahl",
     "load": "Beiträge anzeigen",
     "close": "Beiträge ausblenden",

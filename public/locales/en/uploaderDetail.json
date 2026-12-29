@@ -9,6 +9,7 @@
     "webArchive": "Web Archives"
   },
   "stats": {
+    "failed": "The numbers could not be loaded.",
     "total": "Items",
     "collections": "Collections",
     "reviews": "Reviews",

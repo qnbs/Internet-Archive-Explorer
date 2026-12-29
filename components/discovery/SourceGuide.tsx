@@ -165,11 +165,10 @@ export function SourceGuide({ query }: { query: string }) {
         <>
           <div className="max-w-xl">
             <label htmlFor={id} className={FIELD_LABEL}>
-              {t('uploaderHub:guide.count', { count: found.length })}
+              {t('searchPopover:collection')}
             </label>
             <ChoiceField
               id={id}
-              aria-label={t('searchPopover:collection')}
               value={current.id}
               onPick={setChosen}
               options={SECTIONS.flatMap((section) =>
@@ -182,6 +181,9 @@ export function SourceGuide({ query }: { query: string }) {
                   })),
               )}
             />
+            <p className="mt-2 text-sm text-soft">
+              {t('uploaderHub:guide.count', { count: found.length })}
+            </p>
           </div>
           <SelectedSource key={current.id} source={current} />
         </>

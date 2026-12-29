@@ -13,6 +13,7 @@ import { type UploadsFilter, UploadsTab } from '@/components/uploader/UploadsTab
 import { useLanguage } from '@/hooks/useLanguage';
 import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
+import { useUploadsOrder } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
 import type { OwnAccountActions, Profile, UploaderTab, View } from '@/types';
 
@@ -55,10 +56,11 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
 }) => {
   const { t } = useLanguage();
   const idBase = useId();
-  const { stats, isLoading } = useUploaderStats(profile);
+  const { stats, isLoading, isRetrying, refetch } = useUploaderStats(profile);
   const { tabs, active, setPicked } = useProfileTab(profile);
-  // Stays while another tab is open.
+  // Filter and order stay while another tab is open.
   const [filter, setFilter] = useState<UploadsFilter>({ media: 'all' });
+  const order = useUploadsOrder();
   const OtherTab = active && active !== 'uploads' ? OTHER_TABS[active] : undefined;
 
   return (
@@ -67,6 +69,8 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
         profile={profile}
         stats={stats}
         isLoading={isLoading}
+        isRetrying={isRetrying}
+        onRetry={() => void refetch()}
         onBack={ownAccount ? undefined : () => onBack(returnView)}
         ownAccount={ownAccount}
       />
@@ -89,6 +93,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
                 isLoadingStats={isLoading}
                 filter={filter}
                 onFilter={setFilter}
+                order={order}
               />
             )}
           </TabPanel>

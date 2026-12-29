@@ -43,7 +43,9 @@ export const FollowButton: React.FC<FollowButtonProps> = ({ profile, isIconOnly 
       type="button"
       onClick={toggle}
       aria-pressed={isFollowing}
-      aria-label={t('uploaderProfileCard:followName', { name: profile.name })}
+      aria-label={
+        isIconOnly ? t('uploaderProfileCard:followName', { name: profile.name }) : undefined
+      }
       className={isIconOnly ? ICON_ONLY : SECONDARY_ACTION}
     >
       <Star

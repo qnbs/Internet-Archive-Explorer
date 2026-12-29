@@ -5,6 +5,7 @@
   "guide": {
     "title": "Who uploads here?",
     "examples": "One find per uploader",
+    "count_one": "{{count}} collection to choose from",
     "count": "{{count}} collections to choose from",
     "load": "Show contributions",
     "close": "Hide contributions",

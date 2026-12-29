@@ -42,12 +42,29 @@ interface FiguresProps {
   profile: Profile;
   stats: UploaderStats | null;
   isLoading: boolean;
+  isRetrying?: boolean;
+  onRetry: () => void;
 }
 
-const Figures: React.FC<FiguresProps> = ({ profile, stats, isLoading }) => {
+const Figures: React.FC<FiguresProps> = ({ profile, stats, isLoading, isRetrying, onRetry }) => {
   const { t, language } = useLanguage();
   // Without an answer nobody knows, and that is not zero.
-  if (!stats && !isLoading) return null;
+  if (!stats && !isLoading) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y-2 border-line py-3">
+        <p role="alert">{t('uploaderDetail:stats.failed')}</p>
+        <button
+          type="button"
+          // Stays while another try is running, so that the focus stays too.
+          onClick={isRetrying ? undefined : onRetry}
+          aria-disabled={isRetrying}
+          className={`${SECONDARY_ACTION} aria-disabled:opacity-50`}
+        >
+          {t('common:retry')}
+        </button>
+      </div>
+    );
+  }
   return (
     <dl
       aria-busy={isLoading}
@@ -81,6 +98,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   profile,
   stats,
   isLoading,
+  isRetrying,
+  onRetry,
   onBack,
   ownAccount,
 }) => {
@@ -125,7 +144,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         </a>
         {ownAccount && <OwnAccount {...ownAccount} />}
       </div>
-      <Figures profile={profile} stats={stats} isLoading={isLoading} />
+      <Figures
+        profile={profile}
+        stats={stats}
+        isLoading={isLoading}
+        isRetrying={isRetrying}
+        onRetry={onRetry}
+      />
     </header>
   );
 };

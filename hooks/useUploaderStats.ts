@@ -70,6 +70,7 @@ export const useUploaderStats = (profile: Profile) => {
   const {
     data: stats,
     isLoading,
+    isFetching,
     error,
     refetch,
   } = useQuery<UploaderStats, Error>({
@@ -88,6 +89,7 @@ export const useUploaderStats = (profile: Profile) => {
     stats: stats ?? null,
     isLoading,
     error: error ? formatArchiveError(error, t) : null,
+    isRetrying: isFetching && !isLoading,
     refetch,
   };
 };
