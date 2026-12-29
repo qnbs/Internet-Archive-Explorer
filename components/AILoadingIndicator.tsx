@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { Reels } from '@/components/ui/Reels';
 import { useLanguage } from '@/hooks/useLanguage';
 
 type AiWork = 'summary' | 'entities' | 'story' | 'insight' | 'image' | 'collections';
@@ -19,10 +20,7 @@ export const AILoadingIndicator: React.FC<{ type: AiWork }> = ({ type }) => {
 
   return (
     <div role="status" className="flex items-center gap-3 py-2 text-ink">
-      <span
-        aria-hidden="true"
-        className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-line border-t-board motion-reduce:animate-none"
-      />
+      <Reels className="w-9" />
       <span>
         {t(`aiTools:working.${type}`)}
         {isLong && <span className="block text-sm text-soft">{t('aiTools:working.long')}</span>}

@@ -1,10 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmationModal } from '@/components/ConfirmationModal';
 import { NoticeArea } from '@/components/NoticeArea';
 import { ToastProvider, useToast } from '@/contexts/ToastContext';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { modalAtom } from '@/store/app';
 import {
   type BeforeInstallPromptEvent,
@@ -21,10 +22,10 @@ vi.mock('@/hooks/useLanguage', () => ({
 
 const store = getDefaultStore();
 const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
-const browserPrompt = () =>
+const browserPrompt = (outcome: 'accepted' | 'dismissed' = 'accepted') =>
   ({
     prompt: vi.fn().mockResolvedValue(undefined),
-    userChoice: Promise.resolve({ outcome: 'accepted', platform: 'web' }),
+    userChoice: Promise.resolve({ outcome, platform: 'web' }),
   }) as unknown as BeforeInstallPromptEvent;
 
 const Say: React.FC<{ message: string; type: ToastType }> = ({ message, type }) => {
@@ -113,6 +114,40 @@ describe('the offer to install', () => {
     pass(1500);
     expect(offer()).toBeTruthy();
   });
+
+  it('waits a month after somebody closed it', () => {
+    store.set(deferredPromptAtom, browserPrompt());
+    show();
+    pass(1500);
+    fireEvent.click(screen.getByRole('button', { name: 'common:close' }));
+    expect(offer()).toBeNull();
+    for (const [days, isOffered] of [
+      [29, false],
+      [2, true],
+    ] as const) {
+      pass(days * 24 * 60 * 60 * 1000);
+      cleanup();
+      show();
+      pass(1500);
+      expect(offer() !== null).toBe(isOffered);
+    }
+  });
+
+  it.each([
+    ['dismissed', false],
+    ['accepted', true],
+  ] as const)(
+    'minds the answer "%s" to the browser, also outside the notice',
+    async (outcome, isOffered) => {
+      store.set(deferredPromptAtom, browserPrompt(outcome));
+      const { result } = renderHook(useInstallPrompt);
+      await act(() => result.current.install());
+      store.set(deferredPromptAtom, browserPrompt());
+      show();
+      pass(1500);
+      expect(offer() !== null).toBe(isOffered);
+    },
+  );
 
   it('is not made to people who have the app or whose browser cannot do it', () => {
     show();
