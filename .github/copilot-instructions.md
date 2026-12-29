@@ -7,7 +7,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 ### Core Stack
 
 - **React 19** with functional components only (no class components)
-- **TypeScript strict** mode — all types in `types.ts`, no `any` (Biome / TS strict)
+- **TypeScript strict** mode — shared types in `types/`, props and types of a single module next to their code, no `any` (Biome / TS strict)
 - **Jotai 2** atoms only for state management (no Redux/Zustand/Context for state)
 - **Tailwind CSS 3** with the color tokens described in `DESIGN.md`
 - **CSS only** for animations and transitions, always with a `motion-reduce:` variant
@@ -21,7 +21,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 - **PWA** with service worker (`sw.js`) — multi-strategy caching (network-first nav, stale-while-revalidate API, cache-first images, SWR static assets). Bump `CACHE_VERSION` when cache behavior changes.
 - **i18n** — 34 namespace files per language in `locales/{en,de}/{namespace}.json`
 - Never break existing hubs (Videothek, Audiothek, Rec Room, Images, Scriptorium, etc.)
-- Always add proper error handling, loading skeletons, and user-facing error feedback (toast)
+- Always add proper error handling, loading skeletons, and error feedback next to what failed, with a way to try again (a toast only if the failure would otherwise stay invisible)
 - Use shadcn/ui style components where possible (see `components/ui/`)
 - Every new feature needs: component, hook, jotai atom, test stub, i18n keys (both en + de)
 
@@ -35,7 +35,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 /
 ├── App.tsx                 # Root: view router, providers, QueryClient, modal manager
 ├── index.tsx               # Entry point: React root + StrictMode
-├── types.ts                # All TypeScript interfaces and types
+├── types.ts                # Re-exports the shared types in types/
 ├── store/                  # 14 Jotai atom files (single-responsibility)
 │   ├── app.ts              # Active view, modal state, navigation
 │   ├── settings.ts         # Theme, density, font size, AI, accessibility (14 settings)

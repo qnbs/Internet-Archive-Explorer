@@ -88,13 +88,13 @@ Namespace-based runtime loading. Translations live in `locales/{en,de}/{namespac
 
 New feature or view: use the `new-feature` skill for the full checklist.
 
-Every view must have: proper loading skeletons, error states with user-facing toast feedback, and reduced-motion variants for animations.
+Every view must have: proper loading skeletons, error states next to what failed, with a way to try again (a toast only if the failure would otherwise stay invisible), and reduced-motion variants for animations.
 
 **Never break existing hubs:** Videothek, Audiothek, Rec Room, Images Hub, Scriptorium, Library, Web Archive, AI Archive, Storyteller.
 
 ### TypeScript
 
-Interfaces and types live in `types/`, split by domain; `types.ts` only re-exports them. **`noExplicitAny`** is enforced by Biome. Path aliases are resolved by Vite.
+Types that several modules share live in `types/`, split by domain; `types.ts` only re-exports them. Props and types used by one module stay in that module. **`noExplicitAny`** is enforced by Biome. Path aliases are resolved by Vite.
 
 ## Key Conventions
 
