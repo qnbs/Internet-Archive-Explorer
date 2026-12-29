@@ -71,7 +71,7 @@ dependency, font, Internet Archive item, screenshot content, or other external w
 | `uuid` | `14.0.2` | MIT | https://github.com/uuidjs/uuid | License text included |
 | `zod` | `4.6.7` | MIT | https://github.com/colinhacks/zod | License text included |
 
-The inventory contains 59 resolved production package records and 25 distinct included license/notice text blocks.
+The inventory contains 55 resolved production package records and 22 distinct included license/notice text blocks.
 
 ## Included license and notice texts
 
