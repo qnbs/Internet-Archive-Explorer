@@ -10,7 +10,7 @@ import { UploaderFavorites } from '@/components/uploader/UploaderFavorites';
 import { UploaderHeader } from '@/components/uploader/UploaderHeader';
 import { UploaderPostsTab } from '@/components/uploader/UploaderPostsTab';
 import { UploaderReviewsTab } from '@/components/uploader/UploaderReviewsTab';
-import { UploaderSidebar } from '@/components/uploader/UploaderSidebar';
+import { type OwnAccountActions, UploaderSidebar } from '@/components/uploader/UploaderSidebar';
 import { UploaderWebArchiveTab } from '@/components/uploader/UploaderWebArchiveTab';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useUploaderStats } from '@/hooks/useUploaderStats';
@@ -23,14 +23,15 @@ interface UploaderDetailViewProps {
   profile: Profile;
   onBack: (returnView?: View) => void;
   returnView?: View;
-  isMyArchiveView?: boolean;
+  /** For the own account in My Archive, in place of the way back. */
+  ownAccount?: OwnAccountActions;
 }
 
 const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
   profile,
   onBack,
   returnView,
-  isMyArchiveView,
+  ownAccount,
 }) => {
   const { t } = useLanguage();
   const languageId = useId();
@@ -159,8 +160,8 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
             profile={profile}
             stats={stats}
             isLoadingStats={isLoadingStats}
-            onBack={!isMyArchiveView ? () => onBack(returnView) : undefined}
-            onDisconnect={isMyArchiveView ? () => onBack() : undefined}
+            onBack={ownAccount ? undefined : () => onBack(returnView)}
+            ownAccount={ownAccount}
           />
         </div>
       </aside>

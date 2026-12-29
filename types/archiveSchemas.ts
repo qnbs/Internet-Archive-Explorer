@@ -85,6 +85,37 @@ export const archiveSearchResponseSchema = z.object({
   }),
 });
 
+/** Uploads of one account, from the service behind the profile pages of archive.org. */
+export const accountUploadsSchema = z.object({
+  response: z.object({
+    body: z.object({
+      page_elements: z.object({
+        uploads: z.object({
+          hits: z.object({
+            total: z.coerce.number(),
+            hits: z.array(z.object({ fields: archiveItemSummarySchema })),
+          }),
+          aggregations: z
+            .object({
+              mediatype: z.object({
+                buckets: z.array(z.object({ key: z.string(), doc_count: z.number() })),
+              }),
+            })
+            .optional()
+            .catch(undefined),
+        }),
+      }),
+      account_extra_info: z.object({
+        account_details: z.object({
+          screenname: z.string(),
+          user_item_identifier: z.string(),
+          user_since: z.string().optional().catch(undefined),
+        }),
+      }),
+    }),
+  }),
+});
+
 export const archiveFileSchema = z
   .object({
     name: z.string(),

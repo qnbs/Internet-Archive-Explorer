@@ -2,34 +2,52 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, expect, it, vi } from 'vitest';
+import type { OwnAccountActions } from '@/components/uploader/UploaderSidebar';
 import MyArchiveView from '@/pages/MyArchiveView';
-import { searchArchive } from '@/services/archiveService';
+import { getAccountUploads, searchArchive } from '@/services/archiveService';
 import { myArchiveProfileAtom } from '@/store/archive';
+import type { AccountUploads, Profile } from '@/types';
 
-vi.mock('@/services/archiveService', () => ({ searchArchive: vi.fn() }));
+vi.mock('@/services/archiveService', () => ({
+  searchArchive: vi.fn(),
+  getAccountUploads: vi.fn(),
+}));
 vi.mock('@/services/searchCache', () => ({
   buildSearchCacheKey: () => 'key',
   getCachedSearchEntry: async () => undefined,
   setCachedSearchResult: async () => undefined,
 }));
-vi.mock('@/pages/UploaderDetailView', () => ({ default: () => <p>profile</p> }));
+vi.mock('@/pages/UploaderDetailView', () => ({
+  default: ({ profile, ownAccount }: { profile: Profile; ownAccount: OwnAccountActions }) => (
+    <>
+      <p>profile of {profile.searchIdentifier}</p>
+      <button type="button" onClick={ownAccount.onChange}>
+        change
+      </button>
+      <button type="button" onClick={ownAccount.onForget}>
+        forget
+      </button>
+    </>
+  ),
+}));
+const addToast = vi.fn();
+vi.mock('@/contexts/ToastContext', () => ({ useToast: () => ({ addToast }) }));
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({ language: 'en', t: (key: string) => key }),
 }));
 
-const answer = (docs: object[]) =>
-  ({ response: { numFound: docs.length, start: 0, docs } }) as Awaited<
-    ReturnType<typeof searchArchive>
-  >;
-const upload = (identifier: string, uploader?: string) => ({
-  identifier,
-  title: identifier,
-  mediatype: 'texts',
-  uploader,
-});
+const docs = [{ identifier: 'one', title: 'one', mediatype: 'texts' }];
+const found = (finds: object[]) => ({ numFound: finds.length, start: 0, docs: finds });
+const ada = {
+  account: { id: '@ada_l', name: 'Ada L', since: '2014-02-03' },
+  counts: { texts: 1 },
+  response: found(docs),
+} as unknown as AccountUploads;
+const works = (finds: object[]) =>
+  ({ response: found(finds) }) as Awaited<ReturnType<typeof searchArchive>>;
 
 let store = createStore();
-const searchFor = (name: string) => {
+const open = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -38,86 +56,117 @@ const searchFor = (name: string) => {
       </Provider>
     </QueryClientProvider>,
   );
+};
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const searchFor = (name: string) => {
   fireEvent.change(screen.getByRole('textbox'), { target: { value: name } });
-  fireEvent.click(screen.getByRole('button', { name: 'myArchive:connect.button' }));
+  press('myArchive:connect.button');
 };
 
 beforeEach(() => {
   localStorage.clear();
   store = createStore();
+  addToast.mockReset();
   vi.mocked(searchArchive).mockReset();
+  vi.mocked(getAccountUploads).mockReset();
+});
+
+it('keeps the exact account, and only after a yes', async () => {
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
+  open();
+  searchFor(' https://archive.org/details/@Ada_L?tab=uploads ');
+  const heading = await screen.findByRole('heading', { name: 'myArchive:connect.confirmTitle' });
+  expect(document.activeElement).toBe(heading);
+  expect(vi.mocked(getAccountUploads).mock.calls[0][0]).toBe('@ada_l');
+  expect(store.get(myArchiveProfileAtom)).toBeNull();
+  press('myArchive:connect.confirmButton');
+  expect(store.get(myArchiveProfileAtom)).toEqual({
+    name: 'Ada L',
+    searchIdentifier: '@ada_l',
+    type: 'uploader',
+  });
+  expect(screen.getByText('profile of @ada_l')).toBeTruthy();
+});
+
+it('never sends an email address', () => {
+  open();
+  searchFor('ada@example.org');
+  expect(screen.getByRole('alert').textContent).toBe('myArchive:connect.noEmail');
+  expect(getAccountUploads).not.toHaveBeenCalled();
+  expect(searchArchive).not.toHaveBeenCalled();
+});
+
+it('looks for works by that name only when somebody asks for it', async () => {
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(null);
+  vi.mocked(searchArchive).mockResolvedValueOnce(works(docs));
+  open();
+  searchFor('Ada "L"');
+  expect(await screen.findByText('myArchive:connect.missingTitle')).toBeTruthy();
+  expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('Ada "L"');
+  expect(searchArchive).not.toHaveBeenCalled();
+  press('myArchive:connect.searchWorks');
+  await screen.findByRole('heading', { name: 'myArchive:connect.worksTitle' });
+  expect(vi.mocked(searchArchive).mock.calls[0][0]).toBe('creator:("Ada \\"L\\"")');
+  press('myArchive:connect.confirmButton');
+  expect(store.get(myArchiveProfileAtom)).toMatchObject({ name: 'Ada "L"', type: 'creator' });
 });
 
 it('does not claim that the account is missing when the archive is out of reach', async () => {
-  vi.mocked(searchArchive).mockRejectedValueOnce(new Error('offline'));
-  searchFor('Ada');
+  vi.mocked(getAccountUploads).mockRejectedValueOnce(new Error('offline'));
+  open();
+  searchFor('ada_l');
   expect(await screen.findByText('common:loadFailed')).toBeTruthy();
-  expect(screen.queryByText('myArchive:connect.errorTitle')).toBeNull();
-
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
-  fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
+  expect(screen.queryByText('myArchive:connect.missingTitle')).toBeNull();
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
+  press('common:retry');
   expect(await screen.findByText('myArchive:connect.confirmTitle')).toBeTruthy();
 });
 
-it('keeps the name for another try when nothing was found', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([]));
-  searchFor('Adda');
-  expect(await screen.findByText('myArchive:connect.errorTitle')).toBeTruthy();
-  expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('Adda');
-});
-
-it('connects the chosen account', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(
-    answer([upload('one', 'ada@example.org'), upload('two', 'other@example.org')]),
-  );
-  searchFor(' Ada ');
-  fireEvent.click(await screen.findByRole('radio', { name: 'other@example.org' }));
-  fireEvent.click(screen.getByRole('button', { name: 'myArchive:connect.confirmButton' }));
-  expect(await screen.findByText('profile')).toBeTruthy();
-  expect(store.get(myArchiveProfileAtom)).toMatchObject({
-    name: 'Ada',
-    searchIdentifier: 'other@example.org',
-    type: 'uploader',
-  });
-});
-
-it('takes the name itself when no account stands at the finds', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one')]));
-  searchFor('Ada');
-  fireEvent.click(await screen.findByRole('button', { name: 'myArchive:connect.confirmButton' }));
-  expect(store.get(myArchiveProfileAtom)?.searchIdentifier).toBe('Ada');
-});
-
-it('takes the known profile that belongs to the chosen account, not to the name', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'The LEGO Archive')]));
-  searchFor('jakej');
-  fireEvent.click(await screen.findByRole('button', { name: 'myArchive:connect.confirmButton' }));
-  const profile = store.get(myArchiveProfileAtom);
-  expect(profile?.curatedData?.searchUploader).toBe('The LEGO Archive');
-});
-
-it('moves the focus to the question when the uploads arrive', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
-  searchFor('Ada');
-  const heading = await screen.findByRole('heading', { name: 'myArchive:connect.confirmTitle' });
-  expect(document.activeElement).toBe(heading);
-});
-
 it('searches again when the same name is sent once more', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([]));
-  searchFor('Ada');
-  await screen.findByText('myArchive:connect.errorTitle');
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
-  fireEvent.click(screen.getByRole('button', { name: 'myArchive:connect.button' }));
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(null);
+  open();
+  searchFor('ada_l');
+  await screen.findByText('myArchive:connect.missingTitle');
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
+  press('myArchive:connect.button');
   expect(await screen.findByText('myArchive:connect.confirmTitle')).toBeTruthy();
 });
 
 it('moves the focus to the form on the way back', async () => {
-  vi.mocked(searchArchive).mockResolvedValueOnce(answer([upload('one', 'ada@example.org')]));
-  searchFor('Ada');
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
+  open();
+  searchFor('ada_l');
   const back = await screen.findByRole('button', { name: 'myArchive:connect.otherName' });
   back.focus();
   fireEvent.click(back);
   const heading = screen.getByRole('heading', { name: 'myArchive:connect.title' });
   expect(document.activeElement).toBe(heading);
+});
+
+const grace: Profile = { name: 'Grace', searchIdentifier: '@grace', type: 'uploader' };
+
+it('keeps the account until another one is confirmed', async () => {
+  store.set(myArchiveProfileAtom, grace);
+  open();
+  press('change');
+  expect(store.get(myArchiveProfileAtom)).toEqual(grace);
+  press('myArchive:connect.keep');
+  expect(screen.getByText('profile of @grace')).toBeTruthy();
+
+  press('change');
+  vi.mocked(getAccountUploads).mockResolvedValueOnce(ada);
+  searchFor('ada_l');
+  await screen.findByText('myArchive:connect.confirmTitle');
+  expect(store.get(myArchiveProfileAtom)).toEqual(grace);
+  press('myArchive:connect.confirmButton');
+  expect(screen.getByText('profile of @ada_l')).toBeTruthy();
+});
+
+it('forgets the account on this device and says so', () => {
+  store.set(myArchiveProfileAtom, grace);
+  open();
+  press('forget');
+  expect(store.get(myArchiveProfileAtom)).toBeNull();
+  expect(addToast).toHaveBeenCalledWith('myArchive:dashboard.forgotten', 'info');
+  expect(screen.getByRole('heading', { name: 'myArchive:connect.title' })).toBeTruthy();
 });

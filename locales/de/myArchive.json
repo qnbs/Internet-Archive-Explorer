@@ -1,22 +1,33 @@
 {
   "connect": {
     "title": "Dein Konto beim Internet Archive",
-    "description": "Du hast dort schon etwas hochgeladen? Dann findest du hier deine Uploads, Favoriten und Zahlen.",
-    "placeholder": "Dein öffentlicher Name",
+    "changeTitle": "Anderes Konto wählen",
+    "description": "Du hast dort schon etwas hochgeladen? Dann findest du hier deine Uploads, Favoriten und Zahlen. Anmelden musst du dich nicht.",
+    "name": "Dein Name im Internet Archive",
+    "nameHint": "Er steht in der Adresse deines Profils hinter dem @, zum Beispiel archive.org/details/@name. Du kannst auch die ganze Adresse einfügen.",
+    "noEmail": "Das ist eine E-Mail-Adresse. Sie wird nicht gebraucht und wurde nicht gesendet. Nimm den Namen aus der Adresse deines Profils.",
     "button": "Konto finden",
     "searching": "Suche läuft …",
-    "privacy": "Du musst dich nicht anmelden. Gesucht wird nur in öffentlichen Daten, und dein Name bleibt auf diesem Gerät gespeichert.",
-    "confirmTitle": "Bist du das?",
-    "confirmDescription": "Diese Uploads gehören zu dem Namen.",
-    "selectIdentifier": "Dein Konto",
-    "noIdentifierFound": "Bei diesen Uploads steht kein Konto. Sind es deine, geht es mit dem Namen weiter.",
+    "privacy": "Dein Name geht nur an archive.org, und zwar erst, wenn du auf „Konto finden“ tippst. Gemerkt wird er erst, wenn du das Konto bestätigst, und nur auf diesem Gerät.",
+    "confirmTitle": "Bist du {{name}}?",
+    "since": "dabei seit {{year}}",
+    "uploads_one": "{{count}} öffentlicher Upload",
+    "uploads_other": "{{count}} öffentliche Uploads",
     "confirmButton": "Ja, das bin ich",
     "otherName": "Anderer Name",
-    "errorTitle": "Kein Konto mit diesem Namen",
-    "errorNotFound": "Prüfe die Schreibweise. Gefunden werden nur Konten mit öffentlichen Uploads."
+    "missingTitle": "Es gibt kein Konto {{account}}",
+    "missingText": "Prüfe die Schreibweise in der Adresse deines Profils. Oder hat jemand anderes deine Werke hochgeladen? Dann such nach deinem Namen als Urheber.",
+    "searchWorks": "Werke von „{{name}}“ suchen",
+    "worksTitle": "Sind das deine Werke?",
+    "worksText": "Bei diesen Funden steht „{{name}}“ als Urheber. Andere können genauso heißen.",
+    "noWorks": "Auch als Urheber ist „{{name}}“ nirgends genannt",
+    "keep": "Bei {{name}} bleiben"
   },
   "dashboard": {
-    "disconnect": "Anderes Konto",
+    "change": "Konto wechseln",
+    "forget": "Konto vergessen",
+    "note": "Dein Name ist nur auf diesem Gerät gemerkt. An deinem Konto bei archive.org ändert sich hier nichts.",
+    "forgotten": "{{name}} ist auf diesem Gerät vergessen.",
     "statsTitle": "In Zahlen"
   },
   "searchMyUploads": "In deinen Uploads suchen"

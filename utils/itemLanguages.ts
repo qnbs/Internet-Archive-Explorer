@@ -367,18 +367,22 @@ function extractStringTokens(value: unknown): string[] {
   return value.split(/[;|]/).flatMap((segment) => splitLanguageSegment(segment));
 }
 
-export function languageClause(raw?: LanguageIdentifier): string | undefined {
+/** Every way the archive writes a language, such as "German", "ger" and "de". */
+export function languageVariants(raw?: LanguageIdentifier): string[] {
   const value = raw ? cleanLanguageToken(raw) : '';
-  if (!value) return undefined;
+  if (!value) return [];
   const entry = entryFor(value);
   const variants =
     entry?.aliases ??
     (/^[a-z]{2,3}[-_][a-z0-9_-]+$/i.test(value)
       ? unique([value, value.replace(/_/g, '-'), value.replace(/-/g, '_')])
       : [value]);
-  const literals = unique([...variants, value]).map(
-    (part) => `"${escapeArchiveQueryLiteral(part)}"`,
-  );
+  return unique([...variants, value]);
+}
+
+export function languageClause(raw?: LanguageIdentifier): string | undefined {
+  const literals = languageVariants(raw).map((part) => `"${escapeArchiveQueryLiteral(part)}"`);
+  if (literals.length === 0) return undefined;
   return `language:(${literals.join(' OR ')})`;
 }
 

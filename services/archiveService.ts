@@ -2,8 +2,9 @@ import { getDefaultStore } from 'jotai';
 import { z } from 'zod';
 import { metadataCache } from '@/services/cacheService';
 import { lastCacheAgeAtom } from '@/store/cacheAge';
-import type { ArchiveMetadata, ArchiveSearchResponse } from '@/types';
+import type { AccountUploads, ArchiveMetadata, ArchiveSearchResponse, MediaType } from '@/types';
 import {
+  accountUploadsSchema,
   archiveMetadataSchema,
   archiveSearchResponseSchema,
   closestSnapshotSchema,
@@ -12,6 +13,7 @@ import {
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { findPlainTextFile } from '@/utils/bookAvailability';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
+import { languageVariants } from '@/utils/itemLanguages';
 import { logger } from '@/utils/logger';
 import { withArchiveOrgConcurrency } from '@/utils/requestQueue';
 import { pickReviewBy } from '@/utils/reviews';
@@ -39,11 +41,14 @@ const recordCacheAge = (response: Response): void => {
 export class ArchiveServiceError extends Error {
   readonly statusCode?: number;
   readonly i18nKey?: string;
-  constructor(message: string, statusCode?: number, i18nKey?: string) {
+  /** What the archive answered to a request it did not accept. */
+  readonly answer?: string;
+  constructor(message: string, statusCode?: number, i18nKey?: string, answer?: string) {
     super(message);
     this.name = 'ArchiveServiceError';
     this.statusCode = statusCode;
     this.i18nKey = i18nKey;
+    this.answer = answer;
   }
 }
 
@@ -101,6 +106,7 @@ const fetchRawJson = (
           `Failed to fetch ${context}. Status: ${response.status} ${response.statusText}`,
           response.status,
           keyOfStatus(response.status),
+          response.status === 400 ? await response.text() : undefined,
         );
       }
 
@@ -199,6 +205,86 @@ export const searchArchive = async (
   const data = await fetchValidated(url, 'search results', archiveSearchResponseSchema, options);
   // Zod infers string unions for mediatype; runtime values match `MediaType` / `ArchiveItemSummary`.
   return data as ArchiveSearchResponse;
+};
+
+export interface AccountUploadsRequest {
+  page?: number;
+  limit?: number;
+  /** As in `searchArchive`, such as `-downloads`. */
+  sort?: string;
+  mediaType?: MediaType;
+  language?: string;
+  text?: string;
+}
+
+const included = (values: string[]) =>
+  Object.fromEntries(values.map((value) => [value, 'inc' as const]));
+
+const accountFilters = ({ mediaType, language }: AccountUploadsRequest) => {
+  const languages = languageVariants(language);
+  return {
+    // Live concerts are audio with a type of their own.
+    ...(mediaType && {
+      mediatype: included(mediaType === 'audio' ? ['audio', 'etree'] : [mediaType]),
+    }),
+    ...(languages.length > 0 && { language: included(languages) }),
+  };
+};
+
+/** The service uses the same status for every request that it does not understand. */
+const isUnknownAccount = (error: unknown): boolean =>
+  error instanceof ArchiveServiceError && !!error.answer?.includes('could not fetch an account');
+
+/**
+ * What one account uploaded, or `null` if there is no such account. The search cannot tell: it no
+ * longer names the uploader of a find, and it only finds uploads by the full email address.
+ * @param account The name in the address of the profile, with the `@`.
+ */
+export const getAccountUploads = async (
+  account: string,
+  request: AccountUploadsRequest = {},
+  options?: ArchiveRequestOptions,
+): Promise<AccountUploads | null> => {
+  const { page = 1, limit = SEARCH_PAGE_SIZE, sort = '-downloads', text = '' } = request;
+  const params = new URLSearchParams({
+    page_type: 'account_details',
+    page_target: account,
+    page_elements: JSON.stringify(['uploads']),
+    hits_per_page: String(limit),
+    page: String(page),
+    sort: sort.startsWith('-') ? `${sort.slice(1)}:desc` : `${sort}:asc`,
+    aggregations: 'mediatype',
+  });
+  if (text.trim()) params.set('user_query', text.trim());
+  // The service refuses an empty filter.
+  const filters = accountFilters(request);
+  if (Object.keys(filters).length > 0) params.set('filter_map', JSON.stringify(filters));
+  const url = `${API_BASE_URL}/services/search/beta/page_production/?${params}`;
+  try {
+    const { response } = await fetchValidated(
+      url,
+      `uploads of ${account}`,
+      accountUploadsSchema,
+      options,
+    );
+    const { page_elements: elements, account_extra_info: info } = response.body;
+    const { hits, aggregations } = elements.uploads;
+    const { screenname, user_item_identifier: id, user_since: since } = info.account_details;
+    return {
+      account: { id, name: screenname, since },
+      counts: Object.fromEntries(
+        (aggregations?.mediatype.buckets ?? []).map(({ key, doc_count }) => [key, doc_count]),
+      ),
+      response: {
+        numFound: hits.total,
+        start: (page - 1) * limit,
+        docs: hits.hits.map(({ fields }) => fields),
+      } as ArchiveSearchResponse['response'],
+    };
+  } catch (error) {
+    if (isUnknownAccount(error)) return null;
+    throw error;
+  }
 };
 
 const readCachedMetadata = async (

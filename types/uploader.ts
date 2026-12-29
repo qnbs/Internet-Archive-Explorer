@@ -1,3 +1,5 @@
+import type { ArchiveSearchResponse } from './archive';
+
 export type UploaderTab =
   | 'uploads'
   | 'collections'
@@ -39,8 +41,21 @@ export interface UploaderStats {
   reviews: number;
 }
 
+/** What one account of archive.org uploaded. */
+export interface AccountUploads extends ArchiveSearchResponse {
+  account: {
+    /** As in the address of the profile, such as `@jason_scott`. */
+    id: string;
+    name: string;
+    since?: string;
+  };
+  /** How many uploads of each media type fit the request. */
+  counts: Record<string, number>;
+}
+
 export interface Profile {
   name: string;
+  /** For an account, its name in the address of the profile, such as `@jason_scott`. */
   searchIdentifier: string;
   type: 'uploader' | 'creator';
   /** Confirmed against an uploader field, not a match by display name. */

@@ -26,11 +26,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       role={isError ? 'alert' : undefined}
-      className={
+      className={`[overflow-wrap:anywhere] ${
         isCompact
           ? 'rounded-md border-l-[6px] border-stripe bg-raised p-4'
           : 'mx-auto flex max-w-md flex-col items-center px-4 py-10 text-center md:py-16 [@media(max-height:500px)]:py-2'
-      }
+      }`}
     >
       {!isCompact && <BrandLogo className="mb-4 h-24 w-24 [@media(max-height:500px)]:h-16" />}
       <Heading className="text-xl font-bold text-ink">{title}</Heading>

@@ -1,15 +1,28 @@
 import { useQuery } from '@tanstack/react-query';
 import { getItemCount } from '@/services/archiveService';
+import { countAccountUploads } from '@/services/profileUploads';
 import type { Profile, UploaderTab } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { getAccount, getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
+import {
+  accountOf,
+  getAccount,
+  getProfileApiQuery,
+  getVerifiedScreenname,
+  reviewerOf,
+} from '@/utils/profileUtils';
 
 const getPostsQuery = (profile: Profile) =>
   `creator:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
 const getWebArchiveQuery = (profile: Profile) =>
   `uploader:("${escapeArchiveQueryLiteral(getAccount(profile))}") AND mediatype:(web)`;
 const getReviewsQuery = (profile: Profile) =>
-  `reviewer:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}")`;
+  `reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`;
+
+const countWebPages = async (profile: Profile): Promise<number> => {
+  const account = accountOf(profile);
+  if (!account) return getItemCount(getWebArchiveQuery(profile));
+  return (await countAccountUploads(account)).counts.web ?? 0;
+};
 
 const UPLOADS: UploaderTab[] = ['uploads'];
 const ACCOUNT_WITH_FAVORITES: UploaderTab[] = ['uploads', 'collections', 'favorites'];
@@ -28,7 +41,7 @@ export const useUploaderTabCounts = (profile: Profile) => {
       const counts = await Promise.allSettled([
         getItemCount(getReviewsQuery(profile)),
         getItemCount(getPostsQuery(profile)),
-        getItemCount(getWebArchiveQuery(profile)),
+        countWebPages(profile),
       ]);
       const extra: UploaderTab[] = ['reviews', 'posts', 'webArchive'];
       return [

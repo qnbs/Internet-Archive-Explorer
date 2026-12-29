@@ -3,6 +3,7 @@ import type React from 'react';
 import { useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeViewAtom } from '@/store/app';
+import { myArchiveProfileAtom } from '@/store/archive';
 import { gameSearchTextAtom } from '@/store/games';
 import {
   addSearchHistoryAtom,
@@ -38,7 +39,10 @@ const ARCHIVE_TARGET: SearchTarget = {
 export const SearchBar: React.FC = () => {
   const { t } = useLanguage();
   const activeView = useAtomValue(activeViewAtom);
-  const ownTarget = OWN_TARGETS[activeView];
+  const hasAccount = useAtomValue(myArchiveProfileAtom) !== null;
+  // Without an account there are no own uploads to search.
+  const isEmptyArchive = activeView === 'myArchive' && !hasAccount;
+  const ownTarget = isEmptyArchive ? undefined : OWN_TARGETS[activeView];
   const { text: textAtom, placeholder } = ownTarget ?? ARCHIVE_TARGET;
   const [text, setText] = useAtom(textAtom);
   const showResults = useSetAtom(showResultsAtom);
