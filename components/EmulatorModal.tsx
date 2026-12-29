@@ -1,7 +1,15 @@
 import { useSetAtom } from 'jotai';
-import { Info, type LucideIcon, Maximize, Minimize, RotateCcw, Scaling } from 'lucide-react';
+import {
+  Info,
+  Keyboard,
+  type LucideIcon,
+  Maximize,
+  Minimize,
+  RotateCcw,
+  Scaling,
+} from 'lucide-react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePictureFit } from '@/hooks/usePictureFit';
@@ -13,6 +21,7 @@ import { gameTitle, isMadeForKeyboard, type PictureSize, pictureSizeOf } from '@
 import { logger } from '@/utils/logger';
 import { Cartridge } from './games/Cartridge';
 import { useGameCredit } from './games/GameFacts';
+import { GamePanel } from './games/GamePanel';
 import { Icon } from './icons/Icon';
 import { Spinner } from './Spinner';
 import { PRIMARY_ACTION } from './ui/formStyles';
@@ -33,6 +42,9 @@ const TOUCH_ONLY = '(hover: none) and (pointer: coarse)';
 
 /** Here the title needs the whole header, and there is room below the game. */
 const UPRIGHT_PHONE = '(orientation: portrait) and (max-width: 639px)';
+
+/** Here the keys fit next to the game without making its picture smaller. */
+const HAS_ROOM = '(min-width: 1024px) and (min-height: 560px)';
 
 /** Turning the picture works in full screen only, and not in every browser. */
 const enterFullscreen = async (stage: HTMLElement) => {
@@ -118,19 +130,24 @@ interface WindowButton {
   Icon: LucideIcon;
   action: () => void;
   isShown: boolean;
+  /** Only for a button that opens something. */
+  isExpanded?: boolean;
+  controls?: string;
 }
 
 const WindowButtons: React.FC<{ buttons: WindowButton[] }> = ({ buttons }) => (
   <>
     {buttons
       .filter(({ isShown }) => isShown)
-      .map(({ id, label, Icon: ButtonIcon, action }) => (
+      .map(({ id, label, Icon: ButtonIcon, action, isExpanded, controls }) => (
         <button
           key={id}
           type="button"
           onClick={action}
           title={label}
           aria-label={label}
+          aria-expanded={isExpanded}
+          aria-controls={isExpanded ? controls : undefined}
           className={HEADER_BUTTON}
         >
           <ButtonIcon className="h-5 w-5" aria-hidden />
@@ -161,6 +178,10 @@ const useGameWindow = (item: ArchiveItemSummary, isRunning: boolean) => {
   const { t } = useLanguage();
   const [restarts, setRestarts] = useState(0);
   const [isOriginalSize, setIsOriginalSize] = useState(false);
+  const hasRoom = useMediaQuery(HAS_ROOM);
+  const [isPanelWanted, setIsPanelWanted] = useState<boolean>();
+  const isPanelOpen = isRunning && (isPanelWanted ?? hasRoom);
+  const panelId = useId();
   const stageRef = useRef<HTMLDivElement>(null);
   const setModal = useSetAtom(modalAtom);
   const picture = pictureSizeOf(item);
@@ -172,6 +193,15 @@ const useGameWindow = (item: ArchiveItemSummary, isRunning: boolean) => {
   };
 
   const buttons: WindowButton[] = [
+    {
+      id: 'keys',
+      label: t(isPanelOpen ? 'recRoom:keys.hide' : 'recRoom:keys.show'),
+      Icon: Keyboard,
+      action: () => setIsPanelWanted(!isPanelOpen),
+      isShown: isRunning,
+      isExpanded: isPanelOpen,
+      controls: panelId,
+    },
     {
       id: 'details',
       label: t('modals:emulator.details'),
@@ -203,7 +233,14 @@ const useGameWindow = (item: ArchiveItemSummary, isRunning: boolean) => {
     },
   ];
 
-  return { stageRef, restarts, picture: isOriginalSize ? undefined : picture, buttons };
+  return {
+    stageRef,
+    restarts,
+    picture: isOriginalSize ? undefined : picture,
+    buttons,
+    isPanelOpen,
+    panelId,
+  };
 };
 
 export const EmulatorModal: React.FC<EmulatorModalProps> = ({ item, onClose }) => {
@@ -214,7 +251,10 @@ export const EmulatorModal: React.FC<EmulatorModalProps> = ({ item, onClose }) =
   const [hasAgreed, setHasAgreed] = useState(false);
   const rememberGame = useSetAtom(rememberGameAtom);
   const isRunning = hasAgreed || !isTouchOnly;
-  const { stageRef, restarts, picture, buttons } = useGameWindow(item, isRunning);
+  const { stageRef, restarts, picture, buttons, isPanelOpen, panelId } = useGameWindow(
+    item,
+    isRunning,
+  );
 
   useEffect(() => {
     if (isRunning) rememberGame(item);
@@ -233,9 +273,12 @@ export const EmulatorModal: React.FC<EmulatorModalProps> = ({ item, onClose }) =
     >
       {isRunning ? (
         <>
-          <div ref={stageRef} className="relative min-h-[160px] flex-1 bg-black">
-            <Machine key={restarts} game={item} picture={picture} />
-            <LeaveFullscreen />
+          <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
+            <div ref={stageRef} className="relative min-h-[160px] flex-1 bg-black">
+              <Machine key={restarts} game={item} picture={picture} />
+              <LeaveFullscreen />
+            </div>
+            {isPanelOpen && <GamePanel id={panelId} game={item} />}
           </div>
           <p className="hidden shrink-0 px-4 py-2 text-center text-sm text-white/80 [@media(hover:hover)_and_(min-height:480px)]:block">
             {t('modals:emulator.hint')}

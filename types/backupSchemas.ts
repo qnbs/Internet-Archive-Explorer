@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MOST_STORY_FINDS } from '@/utils/storyFinds';
 import { MediaType } from './archive';
-import { MAX_NAME_LENGTH, MAX_TAG_LENGTH } from './library';
+import { MAX_NAME_LENGTH, MAX_RESULT_LENGTH, MAX_TAG_LENGTH } from './library';
 import { progressListSchema } from './progress';
 
 export const BACKUP_VERSION_V1 = 1;
@@ -66,6 +66,8 @@ const archiveItemSummarySchema = z.object({
   downloads: z.number().finite().optional(),
   week: z.number().finite().optional(),
   avg_rating: z.number().finite().optional(),
+  // Without it a restored game no longer starts in the Rec Room.
+  emulator: boundedString(64).optional(),
 });
 
 /** Cut and not refused, like the names further down. */
@@ -76,6 +78,10 @@ export const libraryItemSchema = archiveItemSummarySchema.extend({
   tags: z.array(tagSchema).transform((tags) => [...new Set(tags)].slice(0, MAX_BACKUP_TAGS)),
   addedAt: z.number().finite(),
   notedAt: z.number().finite().optional(),
+  bestResult: z
+    .string()
+    .transform((result) => result.slice(0, MAX_RESULT_LENGTH))
+    .optional(),
   collections: z.array(boundedString(128)).max(MAX_BACKUP_COLLECTIONS),
 });
 

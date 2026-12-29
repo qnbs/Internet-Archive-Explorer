@@ -6,8 +6,12 @@ export interface LibraryItem extends ArchiveItemSummary {
   addedAt: number;
   /** When the notes were last changed. Older entries do not have it. */
   notedAt?: number;
+  /** The best result in a game, in the player's own words. */
+  bestResult?: string;
   collections: string[];
 }
+
+export const MAX_RESULT_LENGTH = 80;
 
 /** A part of the library that finds can be in. */
 export type LibraryShelf =
