@@ -60,7 +60,8 @@ test('connects once on the Pages callback while AI settings are closed', async (
   const calls = await mockSignIn(page);
   await page.goto('./?view=settings&return-marker=fixture');
   await openAiSettings(page);
-  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-provider').click();
+  await page.getByRole('button', { name: 'OpenRouter', exact: true }).click();
   expect(calls).toEqual([]);
 
   await page.getByRole('button', { name: 'Mit OpenRouter anmelden' }).click();
@@ -98,7 +99,8 @@ test('cleans a mismatched OpenRouter callback without sending a code or key', as
   const calls = await mockSignIn(page, true);
   await page.goto('./?view=settings&return-marker=invalid-fixture');
   await openAiSettings(page);
-  await page.locator('#ai-provider').selectOption('openrouter');
+  await page.locator('#ai-provider').click();
+  await page.getByRole('button', { name: 'OpenRouter', exact: true }).click();
   await page.getByRole('button', { name: 'Mit OpenRouter anmelden' }).click();
   await expect(page.getByText(/Diese OpenRouter-Anmeldung ist nicht mehr gültig/)).toBeVisible({
     timeout: 30_000,

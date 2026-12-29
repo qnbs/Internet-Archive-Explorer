@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import { activeViewAtom, modalAtom } from '@/store/app';
 import { addLibraryItemAtom } from '@/store/favorites';
 import { gameFiltersAtom, randomGameAtom, recentGamesAtom } from '@/store/games';
 import { type ArchiveItemSummary, MediaType } from '@/types';
+import { GAME_DECADES } from '@/utils/games';
 
 vi.mock('@/services/archiveService', () => ({ searchArchive: vi.fn() }));
 vi.mock('@/services/searchCache', () => ({
@@ -163,6 +164,18 @@ describe('Rec Room', () => {
     show(<RecRoomView />);
     fireEvent.click(await screen.findByRole('button', { name: 'recRoom:clearFilters' }));
     expect(store.get(gameFiltersAtom).text).toBe('');
+  });
+
+  it('limits the games to a decade and back to all years', () => {
+    show(<RecRoomView />);
+    const pick = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'recRoom:years' }));
+      fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name })[0]);
+    };
+    pick('recRoom:decade');
+    expect(store.get(gameFiltersAtom).decade).toBe(GAME_DECADES[0]);
+    pick('recRoom:allYears');
+    expect(store.get(gameFiltersAtom).decade).toBeNull();
   });
 
   it('empties the list of played games', () => {

@@ -24,9 +24,15 @@ const Harness = ({ onChange }: { onChange: (value: string) => void }) => {
   );
 };
 
+const field = () => document.getElementById('gemini-model-select') as HTMLButtonElement;
+const chooseCustom = async () => {
+  await userEvent.click(field());
+  await userEvent.click(screen.getByRole('button', { name: 'settings:ai.geminiModels.custom' }));
+};
+
 const applyCustom = async (id: string) => {
   const user = userEvent.setup();
-  await user.selectOptions(screen.getByRole('combobox'), '__custom__');
+  await chooseCustom();
   await user.type(screen.getByRole('textbox'), id);
   await user.click(screen.getByRole('button', { name: 'settings:ai.customModelSave' }));
 };
@@ -61,15 +67,17 @@ describe('GeminiModelSelector', () => {
   it('shows the preset again when the typed ID is a preset', async () => {
     render(<Harness onChange={vi.fn()} />);
     await applyCustom('GEMINI-3.5-FLASH-LITE');
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('gemini-3.5-flash-lite');
+    expect(field().value).toBe('gemini-3.5-flash-lite');
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('combobox'));
+    expect(document.activeElement).toBe(field());
   });
 
   it('gives the apply button a visible focus ring', async () => {
     render(<Harness onChange={vi.fn()} />);
-    await userEvent.selectOptions(screen.getByRole('combobox'), '__custom__');
-    expect(screen.getByRole('button').className).toContain('focus-visible:outline');
+    await chooseCustom();
+    expect(screen.getByRole('button', { name: 'settings:ai.customModelSave' }).className).toContain(
+      'focus-visible:outline',
+    );
   });
 
   it.each([42, 'bad id'])(
@@ -82,7 +90,7 @@ describe('GeminiModelSelector', () => {
           ariaProps={ariaProps}
         />,
       );
-      expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('gemini-3.8-flash');
+      expect(field().value).toBe('gemini-3.8-flash');
     },
   );
 });

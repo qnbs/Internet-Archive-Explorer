@@ -1,6 +1,6 @@
 import { useAtom } from 'jotai';
 import type React from 'react';
-import { FIELD } from '@/components/ui/formStyles';
+import { ChoiceField } from '@/components/ui/ChoiceField';
 import { useLanguage } from '@/hooks/useLanguage';
 import { gameFiltersAtom } from '@/store/games';
 import { GAME_DECADES, GAME_SYSTEMS, type GameSystem } from '@/utils/games';
@@ -42,19 +42,20 @@ export const GameFilterBar: React.FC = () => {
           ))}
         </div>
       </fieldset>
-      <select
-        aria-label={t('recRoom:years')}
-        value={filters.decade ?? ''}
-        onChange={(event) => setFilters({ ...filters, decade: Number(event.target.value) || null })}
-        className={`${FIELD} md:!w-auto`}
-      >
-        <option value="">{t('recRoom:allYears')}</option>
-        {GAME_DECADES.map((year) => (
-          <option key={year} value={year}>
-            {t('recRoom:decade', { year })}
-          </option>
-        ))}
-      </select>
+      <div className="md:w-48">
+        <ChoiceField
+          aria-label={t('recRoom:years')}
+          value={String(filters.decade ?? '')}
+          options={[
+            { value: '', label: t('recRoom:allYears') },
+            ...GAME_DECADES.map((year) => ({
+              value: String(year),
+              label: t('recRoom:decade', { year }),
+            })),
+          ]}
+          onPick={(decade) => setFilters({ ...filters, decade: Number(decade) || null })}
+        />
+      </div>
     </div>
   );
 };
