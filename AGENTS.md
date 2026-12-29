@@ -80,7 +80,6 @@ Decided: remove `DraggableLibrary` with `@dnd-kit/*`. Add a budget for what the 
 | Unit Tests | Vitest 4.1.0 | `vitest.config.ts`, `@vitest/coverage-v8` |
 | E2E Tests | Playwright 1.52.0 | `playwright.config.ts`, `@axe-core/playwright` |
 | Runtime Validation | Zod 4.4.1 | `types/archiveSchemas.ts` |
-| DnD | `@dnd-kit/*` | Library, collections |
 | AI | REST with your own key, no SDK | `services/ai/` (provider), `services/aiService.ts` (tasks) |
 | XSS Protection | DOMPurify | `utils/sanitizer.ts` |
 

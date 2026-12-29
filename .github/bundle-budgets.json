@@ -3,10 +3,10 @@
     "react-core": 80,
     "ui-kit": 30,
     "query-core": 20,
-    "dnd-kit": 30,
     "state-core": 10,
     "vendor": 70
   },
-  "totalKB": 450,
-  "_comment": "Budgets in brotli-compressed KB. Total excludes separately distributed LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md; build artifact checks still require all three. Last measured in CI-like build (VITE_BASE_PATH set, ANALYZE=true) 2026-12-27: total≈436.5 after Books (#128), Book Lending (#143), and ISO content languages (#146 Slice A); ui-kit≈25.1, vendor≈65.4; app fonts ~96 KB."
+  "totalKB": 500,
+  "firstVisitKB": 318,
+  "_comment": "Budgets in brotli-compressed KB. `firstVisitKB` is what the first visit to the start page loads from this site: code, styles, fonts and texts, without the finds of the archive and without what the service worker fetches in the background; tests/e2e/firstVisit.spec.ts measures it. `totalKB` counts every file of the build except LICENSE, NOTICE and THIRD_PARTY_NOTICES.md, which the build check requires separately. The total may grow up to its limit with a reason in the pull request; the first visit should not."
 }

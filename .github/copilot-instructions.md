@@ -10,9 +10,9 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 - **TypeScript strict** mode — all types in `types.ts`, no `any` (Biome / TS strict)
 - **Jotai 2** atoms only for state management (no Redux/Zustand/Context for state)
 - **Tailwind CSS 3** with the color tokens described in `DESIGN.md`
-- **Framer Motion 12** for all animations and transitions
+- **CSS only** for animations and transitions, always with a `motion-reduce:` variant
 - **TanStack Query v5** for all server data fetching (infinite scroll, caching, refetch)
-- **React Router DOM 7** — currently single-page with Jotai view atoms, not file-based routing
+- **No router**: Jotai view atoms choose the page, `store/appHistory.ts` writes the address and the steps of the back button
 - **Vite 8** with chunk splitting (vendor/ui/query/react-core/ai-sdk) and `@/` path alias
 
 ### Quality Standards
@@ -161,15 +161,13 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 
 ## Current Tech Stack (installed — do NOT re-add)
 
-- React 19, React DOM 19, React Router DOM 7
+- React 19, React DOM 19
 - Vite 8, @vitejs/plugin-react
 - Jotai 2 (state), @tanstack/react-query 5 (server state)
 - Tailwind CSS 3, PostCSS, Autoprefixer, @tailwindcss/typography
-- Framer Motion 12 (animations)
 - Dependency overrides in `pnpm-workspace.yaml` (pnpm v10+ ignores `package.json` `pnpm` field)
 - lucide-react (icons), cmdk (command palette)
-- DOMPurify (XSS), @dnd-kit/\* (drag-and-drop)
-- @google/genai (Gemini AI)
+- DOMPurify (XSS)
 - Playwright, @axe-core/playwright, Vitest, Testing Library
 - **Biome 2.4** — sole linter/formatter (no ESLint/Prettier in this repo)
 - TypeScript 6, Zod 4
