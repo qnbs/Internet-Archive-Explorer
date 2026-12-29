@@ -59,9 +59,10 @@ export const UPLOADER_DATA: Uploader[] = [
   },
   {
     username: 'Jason Scott',
-    // His accounts also hold uploads by others, with adult titles among the most viewed.
+    // His account also holds uploads by others, with adult titles among the most viewed.
     searchUploader: 'Jason Scott',
     searchField: 'creator',
+    account: 'jscott@archive.org',
     screenname: 'jason_scott',
     descriptionKey: 'uploaders:jason_scott.description',
     category: 'archivist',

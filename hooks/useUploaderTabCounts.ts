@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { getItemCount } from '@/services/archiveService';
 import type { Profile, UploaderTab } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
+import { getAccount, getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 
 const getPostsQuery = (profile: Profile) =>
   `creator:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(texts) AND collection:(archiveteam_newsposts)`;
 const getWebArchiveQuery = (profile: Profile) =>
-  `uploader:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(web)`;
+  `uploader:("${escapeArchiveQueryLiteral(getAccount(profile))}") AND mediatype:(web)`;
 const getReviewsQuery = (profile: Profile) =>
   `reviewer:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}")`;
 

@@ -1,9 +1,10 @@
 import type React from 'react';
 import type { Profile } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
+import { getAccount } from '@/utils/profileUtils';
 import { ProfileList } from './ProfileList';
 
 export const UploaderWebArchiveTab: React.FC<{ profile: Profile }> = ({ profile }) => {
-  const query = `uploader:("${escapeArchiveQueryLiteral(profile.searchIdentifier)}") AND mediatype:(web)`;
+  const query = `uploader:("${escapeArchiveQueryLiteral(getAccount(profile))}") AND mediatype:(web)`;
   return <ProfileList query={query} />;
 };

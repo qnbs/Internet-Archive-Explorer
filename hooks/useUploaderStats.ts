@@ -4,7 +4,7 @@ import { getItemCount } from '@/services/archiveService';
 import type { Profile, UploaderStats } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
+import { getAccount, getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 import { promiseAllWithConcurrency } from '@/utils/requestQueue';
 
 const STAT_MEDIA_TYPES: (keyof Pick<
@@ -22,6 +22,7 @@ const buildUploaderStatTasks = (
   const screenname = getVerifiedScreenname(profile);
   const isScanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
   const escapedSearchId = escapeArchiveQueryLiteral(profile.searchIdentifier);
+  const escapedAccount = escapeArchiveQueryLiteral(getAccount(profile));
   const escapedScreenname = screenname ? escapeArchiveQueryLiteral(screenname) : '';
 
   return [
@@ -30,7 +31,7 @@ const buildUploaderStatTasks = (
       const clause = type === 'audio' ? '(audio OR etree)' : type;
       return () => getItemCount(`${baseQuery} AND mediatype:${clause}`);
     }),
-    countOrZero(!isScanner, `uploader:("${escapedSearchId}") AND mediatype:collection`),
+    countOrZero(!isScanner, `uploader:("${escapedAccount}") AND mediatype:collection`),
     countOrZero(
       !isScanner && Boolean(escapedScreenname),
       `collection:("fav-${escapedScreenname}")`,

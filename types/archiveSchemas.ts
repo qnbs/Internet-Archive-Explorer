@@ -68,8 +68,10 @@ export const archiveItemSummarySchema = z
     avg_rating: optionalNumber,
     emulator: z.string().optional().catch(undefined),
     reviewdate: z.string().optional(),
-    reviewtitle: z.string().optional(),
-    reviewbody: z.string().optional(),
+    // One entry for each review of the find, see `utils/reviews.ts`.
+    reviewer: optionalStringOrStringArray,
+    reviewtitle: optionalStringOrStringArray,
+    reviewbody: optionalStringOrStringArray,
   })
   .passthrough()
   .transform((doc) => ({ ...doc, title: [doc.title].flat()[0] ?? doc.identifier }));
