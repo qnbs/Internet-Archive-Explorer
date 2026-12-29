@@ -135,16 +135,6 @@ const AppContent: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const viewParam = urlParams.get('view');
-
-    if (viewParam === 'webArchive' && urlParams.has('url')) {
-      const sharedUrl = urlParams.get('url');
-      if (sharedUrl) {
-        sessionStorage.setItem('sharedUrl', sharedUrl);
-      }
-    }
-
     // Check and keep PWA installation state in sync. Browsers do not fire an
     // uninstall event, so we re-evaluate whenever the tab becomes visible and
     // whenever the standalone display-mode changes.
