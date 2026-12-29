@@ -14,6 +14,7 @@ import { selectedDocumentIdAtom, selectedWorksetIdAtom, worksetsAtom } from '@/s
 import { facetsAtom } from '@/store/search';
 import { type ArchiveItemSummary, type ArchiveMetadata, MediaType } from '@/types';
 import { settingsSchema } from '@/types/backupSchemas';
+import { hasLoosePictures, isTextOnly } from '@/utils/bookAvailability';
 import { BOOK_SHELVES, GUTENBERG } from '@/utils/shelves';
 
 vi.mock('@/services/archiveService', () => ({
@@ -212,6 +213,18 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     expect(screen.queryByRole('button', { name: 'modals:bookReader.toPictures' })).toBeNull();
   });
 
+  it('goes only by files that everybody may open', () => {
+    const file = (name: string, isPrivate = false) => ({
+      name,
+      source: 'original',
+      format: 'Unknown',
+      private: isPrivate,
+    });
+    expect(isTextOnly([file('book.txt'), file('book_djvu.txt', true)])).toBe(true);
+    expect(isTextOnly([file('book.txt', true)])).toBe(false);
+    expect(hasLoosePictures([file('book.txt'), file('i_001.png', true)])).toBe(false);
+  });
+
   it('still leads to the pictures that lie next to such a text', async () => {
     vi.mocked(getItemMetadata).mockResolvedValue({
       ...makeMetadata('leech'),
@@ -224,10 +237,18 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     vi.mocked(getItemPlainText).mockResolvedValue('Pictures of life');
     renderWithProviders(<BookReaderModal item={makeBook('leech')} onClose={vi.fn()} />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'modals:bookReader.toPictures' }));
-    expect(document.querySelector('iframe')).toBeTruthy();
+    const search = await screen.findByLabelText('scriptorium:reader.searchDocument');
+    fireEvent.change(search, { target: { value: 'life' } });
+    fireEvent.click(screen.getByRole('button', { name: 'modals:bookReader.toPictures' }));
+    const pictures = document.querySelector('iframe');
+    expect(pictures?.closest('.invisible')).toBeNull();
+    expect(search.closest('.invisible')).toBeTruthy();
+
+    // Both keep their place while the other one is shown.
     fireEvent.click(screen.getByRole('button', { name: 'modals:bookReader.toText' }));
-    expect(await screen.findByText('Pictures of life')).toBeTruthy();
+    expect(search.closest('.invisible')).toBeNull();
+    expect((search as HTMLInputElement).value).toBe('life');
+    expect(document.querySelector('iframe')).toBe(pictures);
   });
 
   it.each(['gunten_scandata.xml', 'gunten_jp2.zip', 'gunten.pdf', 'gunten_djvu.txt'])(

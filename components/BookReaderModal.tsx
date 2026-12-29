@@ -89,6 +89,27 @@ const PicturesSwitch: React.FC<{ isText: boolean; onSwitch: () => void }> = ({
   );
 };
 
+/** Stays when it is covered, so that the place in the text and the search in it stay too. */
+const Layer: React.FC<{ isShown: boolean; children: React.ReactNode }> = ({
+  isShown,
+  children,
+}) => <div className={`absolute inset-0 ${isShown ? '' : 'invisible'}`}>{children}</div>;
+
+/** Whether the text or the pages are shown. Pictures only load once somebody asks for them. */
+const useBookView = ({ identifier }: ArchiveItemSummary, isRestricted: boolean) => {
+  const { data: metadata } = useItemMetadata(identifier);
+  const [pictures, setPictures] = useState<'unopened' | 'shown' | 'hidden'>('unopened');
+  const hasText = !isRestricted && isTextOnly(metadata?.files);
+  const isText = hasText && pictures !== 'shown';
+  return {
+    isText,
+    hasText,
+    hasPages: !hasText || pictures !== 'unopened',
+    hasSwitch: hasText && hasLoosePictures(metadata?.files),
+    onSwitch: () => setPictures(isText ? 'shown' : 'hidden'),
+  };
+};
+
 const hintFor = (isRestricted: boolean, isText: boolean) => {
   if (isRestricted) return 'restrictedHint';
   return isText ? 'textHint' : 'hint';
@@ -102,11 +123,8 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
   const { t } = useLanguage();
   const setModal = useSetAtom(modalAtom);
 
-  const { data: metadata } = useItemMetadata(item.identifier);
   const restricted = isRestricted ?? item['access-restricted-item'] === 'true';
-  const hasOnlyText = !restricted && isTextOnly(metadata?.files);
-  const [isShowingPictures, setIsShowingPictures] = useState(false);
-  const isText = hasOnlyText && !isShowingPictures;
+  const { isText, hasText, hasPages, hasSwitch, onSwitch } = useBookView(item, restricted);
   const hint = hintFor(restricted, isText);
   const encodedId = encodeURIComponent(item.identifier);
   const detailsUrl = `https://archive.org/details/${encodedId}`;
@@ -123,12 +141,7 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
         <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-on-wall-soft">
           <p className="min-w-0 flex-1">{t(`modals:bookReader.${hint}`)}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {hasOnlyText && hasLoosePictures(metadata?.files) && (
-              <PicturesSwitch
-                isText={isText}
-                onSwitch={() => setIsShowingPictures((isShowing) => !isShowing)}
-              />
-            )}
+            {hasSwitch && <PicturesSwitch isText={isText} onSwitch={onSwitch} />}
             <button
               type="button"
               onClick={() => setModal({ type: 'addToScriptorium', item })}
@@ -150,7 +163,16 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
         </div>
       }
     >
-      {isText ? <BookText item={item} /> : <BookPages item={item} />}
+      {hasText && (
+        <Layer isShown={isText}>
+          <BookText item={item} />
+        </Layer>
+      )}
+      {hasPages && (
+        <Layer isShown={!isText}>
+          <BookPages item={item} />
+        </Layer>
+      )}
     </Modal>
   );
 };

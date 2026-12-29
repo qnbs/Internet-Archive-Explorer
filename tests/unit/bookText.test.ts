@@ -28,6 +28,15 @@ it.each([
   expect(String(request.mock.calls[1][0])).toBe(`https://archive.org/cors/book/${path}`);
 });
 
+it('says so when the text is empty', async () => {
+  const request = answerWith(metadataWith('book.txt'));
+  request.mockResolvedValueOnce(Response.json(metadataWith('book.txt')));
+  request.mockResolvedValueOnce(new Response(' \r\n '));
+  await expect(getItemPlainText('book')).rejects.toMatchObject({
+    i18nKey: 'common:serviceErrors.archiveNoText',
+  });
+});
+
 it('says so when there is no text', async () => {
   answerWith(metadataWith('book.pdf'));
   await expect(getItemPlainText('book')).rejects.toMatchObject({

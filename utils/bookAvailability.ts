@@ -10,6 +10,9 @@ import {
   isPrivateArchiveFile,
 } from '@/utils/bookLending';
 
+const isOpenFile = (file: ArchiveFile): boolean =>
+  !isPrivateArchiveFile(file) && !isEncryptedOrLicenseFile(file);
+
 /**
  * Selects the public plain-text file that Scriptorium's `getItemPlainText` loads.
  * Explicitly excludes Archive.org `*_meta.txt` metadata files, private/encrypted files,
@@ -17,11 +20,7 @@ import {
  */
 export const findPlainTextFile = (files: readonly ArchiveFile[] = []): string | null => {
   const texts = files.filter(
-    (file) =>
-      !isPrivateArchiveFile(file) &&
-      !isEncryptedOrLicenseFile(file) &&
-      /\.txt$/i.test(file.name) &&
-      !/_meta\.txt$/i.test(file.name),
+    (file) => isOpenFile(file) && /\.txt$/i.test(file.name) && !/_meta\.txt$/i.test(file.name),
   );
   const scanned = texts.find(({ name }) => /_djvu\.txt$/i.test(name));
   return (scanned ?? texts[0])?.name ?? null;
@@ -36,11 +35,17 @@ const PAGES =
  * shows pages, so it stays empty for them.
  */
 export const isTextOnly = (files: readonly ArchiveFile[] = []): boolean =>
-  !files.some(({ name }) => PAGES.test(name)) && findPlainTextFile(files) !== null;
+  !files.some((file) => isOpenFile(file) && PAGES.test(file.name)) &&
+  findPlainTextFile(files) !== null;
 
 /** Whether pictures lie next to the text. The reader of the archive shows them one by one. */
 export const hasLoosePictures = (files: readonly ArchiveFile[] = []): boolean =>
-  files.some(({ name }) => /\.(?:jpe?g|png|gif)$/i.test(name) && !/_thumb\.jpg$/i.test(name));
+  files.some(
+    (file) =>
+      isOpenFile(file) &&
+      /\.(?:jpe?g|png|gif)$/i.test(file.name) &&
+      !/_thumb\.jpg$/i.test(file.name),
+  );
 
 const EBOOK_FORMAT_RULES: readonly { label: string; formatToken: string; ext?: string }[] = [
   { label: 'PDF', formatToken: 'pdf', ext: '.pdf' },
@@ -56,9 +61,7 @@ const matchesEbookRule = (
 
 const collectEbookFormats = (files: readonly ArchiveFile[]): string[] => {
   const found = new Set<string>();
-  const publicFiles = files.filter(
-    (file) => !isPrivateArchiveFile(file) && !isEncryptedOrLicenseFile(file),
-  );
+  const publicFiles = files.filter(isOpenFile);
   for (const file of publicFiles) {
     const format = (file.format ?? '').toLowerCase();
     const name = file.name.toLowerCase();

@@ -322,7 +322,6 @@ export const getItemMetadata = async (
   return data as ArchiveMetadata;
 };
 
-/** The recognized text of a scanned book, or else a text file that was uploaded. */
 /** The transfer of a long text can break off in the middle, after `fetchWithRetry` is done. */
 const readTextFile = async (
   url: string,
@@ -354,6 +353,13 @@ const readTextFile = async (
   }
 };
 
+const noTextError = (identifier: string) =>
+  new ArchiveServiceError(
+    `There is no plain text for ${identifier}.`,
+    404,
+    SERVICE_I18N.archive.noText,
+  );
+
 /**
  * Loads the text of a book. `/cors/` is the address for other websites: `/stream/` answers with a
  * web page that browsers do not hand over, and `/download/` leads to servers the CSP does not allow.
@@ -369,11 +375,7 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
   }
   const name = findPlainTextFile(item.files);
   if (!name) {
-    throw new ArchiveServiceError(
-      `There is no plain text for ${id}.`,
-      404,
-      SERVICE_I18N.archive.noText,
-    );
+    throw noTextError(id);
   }
   return name;
 };
@@ -389,7 +391,9 @@ export const getItemPlainText = async (
 
   return withArchiveOrgConcurrency(async () => {
     try {
-      return (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
+      const text = (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
+      if (!text) throw noTextError(identifier);
+      return text;
     } catch (error) {
       return handleFetchError(error, `plain text for ${identifier}`);
     }
