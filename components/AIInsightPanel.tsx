@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { useState } from 'react';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import { archiveAIGeneration, matchesRoute } from '@/services/aiPersistenceService';
 import { aiReadyAtom } from '@/store/aiAccess';
@@ -9,11 +10,8 @@ import { addAIArchiveEntryAtom, aiArchiveAtom } from '@/store/aiArchive';
 import { autoArchiveAIAtom } from '@/store/settings';
 import type { AIArchiveEntry, AIGenerationType, ArchiveItemSummary, Language } from '@/types';
 import type { AiOrigin } from '@/types/ai';
-import { formatAiError } from '@/utils/aiErrorMessage';
-import { logger } from '@/utils/logger';
-import { AILoadingIndicator } from './AILoadingIndicator';
+import { AiTask } from './ai/AiTask';
 import { InsightText } from './InsightText';
-import { SECONDARY_ACTION } from './ui/formStyles';
 
 interface InsightSource {
   items: ArchiveItemSummary[];
@@ -21,6 +19,7 @@ interface InsightSource {
     titles: string[],
     language: Language,
     onReply?: (origin: AiOrigin) => void,
+    signal?: AbortSignal,
   ) => Promise<string>;
   generationType: AIGenerationType;
 }
@@ -28,7 +27,11 @@ interface InsightSource {
 const dayOf = (time: number) => new Date(time).toDateString();
 
 /** One text a day is enough, so today's text from the archive is shown again. */
-const findToday = (entries: AIArchiveEntry[], type: AIGenerationType, language: Language) => {
+export const findToday = (
+  entries: AIArchiveEntry[],
+  type: AIGenerationType,
+  language: Language,
+) => {
   const today = dayOf(Date.now());
   const entry = entries.find(
     (candidate) =>
@@ -41,102 +44,72 @@ const findToday = (entries: AIArchiveEntry[], type: AIGenerationType, language: 
 };
 
 const useInsight = ({ items, generationFn, generationType }: InsightSource) => {
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const entries = useAtomValue(aiArchiveAtom);
   const addEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
+  const { run, pending, failure, cancel } = useAiOperation();
   const [fresh, setFresh] = useState<{ key: string; text: string } | null>(null);
-  const [error, setError] = useState<{ key: string; text: string } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
 
   const keyOfToday = () => `${language} ${dayOf(Date.now())}`;
 
-  const ask = async () => {
-    if (isLoading) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const titles = items.map(({ title }) => title);
-      let origin: AiOrigin | undefined;
-      const text = await generationFn(titles, language, (info) => {
-        origin = info;
-      });
-      setFresh({ key: keyOfToday(), text });
-      archiveAIGeneration(
-        {
-          origin,
-          type: generationType,
-          content: text,
-          language,
-          prompt: `Item Titles: ${titles.join(', ')}`,
-          sources: items.slice(0, 5),
-        },
-        addEntry,
-        autoArchive,
-      );
-    } catch (aiError) {
-      logger.error('AI insight generation failed:', aiError);
-      setError({ key: keyOfToday(), text: formatAiError(aiError, t) });
-    } finally {
-      setIsLoading(false);
-    }
+  const ask = () => {
+    const titles = items.map(({ title }) => title);
+    let origin: AiOrigin | undefined;
+    const onReply = (info: AiOrigin) => {
+      origin = info;
+    };
+    void run(
+      (signal) => generationFn(titles, language, onReply, signal),
+      (text) => {
+        setFresh({ key: keyOfToday(), text });
+        archiveAIGeneration(
+          {
+            origin,
+            type: generationType,
+            content: text,
+            language,
+            prompt: `Item Titles: ${titles.join(', ')}`,
+            sources: items.slice(0, 5),
+          },
+          addEntry,
+          autoArchive,
+        );
+      },
+    );
   };
 
   const text =
     fresh?.key === keyOfToday() ? fresh.text : findToday(entries, generationType, language);
-  const errorText = error?.key === keyOfToday() ? error.text : null;
-  return { text, isFresh: fresh !== null, error: errorText, isLoading, ask };
+  return { text, isFresh: fresh !== null, pending, failure, ask, cancel };
 };
 
-interface InsightRequestProps {
-  label: string;
-  /** There is nothing to write about. */
-  isEmpty: boolean;
-  isLoading: boolean;
-  error: string | null;
-  ask: () => Promise<void>;
+interface AIInsightPanelProps extends InsightSource {
+  buttonLabel: string;
+  /** What the AI will do, where the heading does not say it. */
+  hint?: string;
 }
 
-/** The button stays while waiting, so that the focus stays too. */
-const InsightRequest: React.FC<InsightRequestProps> = ({
-  label,
-  isEmpty,
-  isLoading,
-  error,
-  ask,
-}) => {
-  const { t } = useLanguage();
-  return (
-    <div className="flex flex-col items-start gap-3">
-      {error && <p role="alert">{error}</p>}
-      <button
-        type="button"
-        onClick={() => void ask()}
-        disabled={isEmpty}
-        aria-disabled={isLoading || undefined}
-        className={`${SECONDARY_ACTION} aria-disabled:opacity-50`}
-      >
-        {error ? t('common:retry') : label}
-      </button>
-      {isLoading && <AILoadingIndicator type="insight" />}
-    </div>
-  );
-};
-
 /** One text by the AI, made when asked for. */
-export const AIInsightPanel: React.FC<InsightSource & { buttonLabel: string }> = ({
-  buttonLabel,
-  ...source
-}) => {
+export const AIInsightPanel: React.FC<AIInsightPanelProps> = ({ buttonLabel, hint, ...source }) => {
   const hasKey = useAtomValue(aiReadyAtom);
-  const { text, isFresh, ...request } = useInsight(source);
+  const { text, isFresh, pending, failure, ask, cancel } = useInsight(source);
 
   return (
     <>
       <div aria-live="polite">{text && <InsightText text={text} isFresh={isFresh} />}</div>
       {!text && !hasKey && <GeminiKeyPrompt />}
       {!text && hasKey && (
-        <InsightRequest {...request} label={buttonLabel} isEmpty={source.items.length === 0} />
+        <AiTask
+          work="insight"
+          hint={hint}
+          startLabel={buttonLabel}
+          isDisabled={source.items.length === 0}
+          isPending={pending}
+          failure={failure}
+          onStart={ask}
+          onCancel={cancel}
+        />
       )}
     </>
   );

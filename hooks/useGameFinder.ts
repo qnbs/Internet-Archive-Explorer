@@ -1,4 +1,5 @@
-import { type FormEvent, useCallback, useRef, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
+import { useAiOperation } from '@/hooks/useAiOperation';
 import { useLanguage } from '@/hooks/useLanguage';
 import { AiError } from '@/services/ai/errors';
 import { recommendGames } from '@/services/aiService';
@@ -6,16 +7,30 @@ import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary } from '@/types';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
-import { buildGameQuery } from '@/utils/games';
-import { logger } from '@/utils/logger';
+import { buildGameQuery, gamesByIdentifier } from '@/utils/games';
 
 const GAME_LIST_QUERY = `${buildGameQuery({ system: 'dos' })} AND avg_rating:[4 TO 5]`;
 
-const loadGames = async (identifiers: string[]): Promise<ArchiveItemSummary[]> => {
-  const answers = await Promise.all(
-    identifiers.map((id) => searchArchive(`identifier:${id}`, 1, [], undefined, 1)),
+/** The list the model may choose from. */
+const loadGameList = async (signal: AbortSignal): Promise<ArchiveItemSummary[]> => {
+  const fields = ['identifier', 'title'];
+  const { response } = await searchArchive(GAME_LIST_QUERY, 1, ['-downloads'], fields, 150, {
+    signal,
+  });
+  return response.docs;
+};
+
+/** The chosen games in the order the model gave them. */
+const loadGames = async (
+  identifiers: string[],
+  signal: AbortSignal,
+): Promise<ArchiveItemSummary[]> => {
+  if (identifiers.length === 0) return [];
+  const query = gamesByIdentifier(identifiers);
+  const { response } = await searchArchive(query, 1, [], undefined, identifiers.length, { signal });
+  return identifiers.flatMap(
+    (identifier) => response.docs.find((game) => game.identifier === identifier) ?? [],
   );
-  return answers.flatMap(({ response }) => response?.docs[0] ?? []);
 };
 
 /** The list of games comes from the archive, not from the AI. */
@@ -24,57 +39,36 @@ const explain = (error: unknown, t: (key: string) => string): string =>
 
 export function useGameFinder() {
   const { t } = useLanguage();
+  const { run, pending: isLoading, failure, cancel } = useAiOperation();
   const [query, setQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<ArchiveItemSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const gameListCache = useRef<ArchiveItemSummary[]>([]);
+  const [suggestions, setSuggestions] = useState<ArchiveItemSummary[] | null>(null);
+  /** Loaded with the first question, not with every visit. */
+  const gameList = useRef<ArchiveItemSummary[]>([]);
+  /** An answer whose games are not here yet. Nobody should pay twice because the archive failed. */
+  const answer = useRef<{ wish: string; identifiers: string[] } | null>(null);
 
-  /** The list the model may choose from. Loaded with the first question, not with every visit. */
-  const loadGameList = useCallback(async () => {
-    if (gameListCache.current.length === 0) {
-      const { response } = await searchArchive(
-        GAME_LIST_QUERY,
-        1,
-        ['-downloads'],
-        ['identifier', 'title'],
-        150,
-      );
-      gameListCache.current = response.docs;
-    }
-    return gameListCache.current;
-  }, []);
-
-  const findGames = useCallback(
-    async (e?: FormEvent) => {
-      e?.preventDefault();
-      if (!query.trim() || isLoading) return;
-
-      setIsLoading(true);
-      setError(null);
-      setSuggestions([]);
-
-      try {
-        const identifiers = await recommendGames(query, await loadGameList());
-
-        if (identifiers.length === 0) setError(t('recRoom:gameFinder.error'));
-        else setSuggestions(await loadGames(identifiers));
-      } catch (err) {
-        logger.error(err);
-        setError(explain(err, t));
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [query, isLoading, loadGameList, t],
-  );
-
-  return {
-    query,
-    setQuery,
-    suggestions,
-    isLoading,
-    error,
-    findGames,
+  const chooseGames = async (wish: string, signal: AbortSignal) => {
+    if (answer.current?.wish === wish) return answer.current.identifiers;
+    if (gameList.current.length === 0) gameList.current = await loadGameList(signal);
+    const identifiers = await recommendGames(wish, gameList.current, signal);
+    answer.current = { wish, identifiers };
+    return identifiers;
   };
+
+  const findGames = (event?: FormEvent) => {
+    event?.preventDefault();
+    const wish = query.trim();
+    if (!wish) return;
+    void run(
+      async (signal) => loadGames(await chooseGames(wish, signal), signal),
+      (games) => {
+        answer.current = null;
+        setSuggestions(games);
+      },
+    );
+  };
+
+  const nothingFits = suggestions?.length === 0 ? t('recRoom:gameFinder.error') : null;
+  const error = failure ? explain(failure, t) : nothingFits;
+  return { query, setQuery, suggestions: suggestions ?? [], isLoading, error, findGames, cancel };
 }

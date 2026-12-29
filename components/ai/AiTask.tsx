@@ -31,9 +31,12 @@ export const AiFailure: React.FC<{ failure: unknown }> = ({ failure }) => {
 interface AiTaskProps {
   work: AiWork;
   /** Before the first answer: what the AI will do. */
-  hint: string;
+  hint?: string;
   startLabel: string;
-  againLabel: string;
+  /** For a second answer, where one makes sense. */
+  againLabel?: string;
+  /** There is nothing to ask about. */
+  isDisabled?: boolean;
   isPending: boolean;
   failure: unknown;
   onStart: () => void;
@@ -47,7 +50,8 @@ export const AiTask: React.FC<AiTaskProps> = ({
   work,
   hint,
   startLabel,
-  againLabel,
+  againLabel = startLabel,
+  isDisabled,
   isPending,
   failure,
   onStart,
@@ -66,10 +70,11 @@ export const AiTask: React.FC<AiTaskProps> = ({
       className="space-y-4 focus:outline-none"
     >
       {children}
-      {!children && !failure && <p className="max-w-[60ch] text-soft">{hint}</p>}
+      {hint && !children && !failure && <p className="max-w-[60ch] text-soft">{hint}</p>}
       {!!failure && <AiFailure failure={failure} />}
       <button
         type="button"
+        disabled={isDisabled}
         onClick={() => {
           setIsUsed(true);
           onStart();

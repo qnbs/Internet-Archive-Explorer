@@ -14,7 +14,6 @@
     "description": "Worauf hast du Lust?",
     "placeholder": "ein schnelles Weltraumspiel",
     "button": "Spiele finden",
-    "loading": "Sucht",
     "error": "Dazu passt kein Spiel. Beschreib es mit anderen Worten.",
     "resultsTitle": "Das könnte passen"
   },

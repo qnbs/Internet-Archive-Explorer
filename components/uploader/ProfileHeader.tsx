@@ -58,7 +58,7 @@ const Figures: React.FC<FiguresProps> = ({ profile, stats, isLoading, isRetrying
           // Stays while another try is running, so that the focus stays too.
           onClick={isRetrying ? undefined : onRetry}
           aria-disabled={isRetrying}
-          className={`${SECONDARY_ACTION} aria-disabled:opacity-50`}
+          className={SECONDARY_ACTION}
         >
           {t('common:retry')}
         </button>

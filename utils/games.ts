@@ -140,3 +140,7 @@ export const pictureSizeOf = (game: Game): PictureSize | undefined => {
   const system = systemOf(game);
   return system && PICTURE_SIZES[system];
 };
+
+/** Asks for certain games. One that the archive has taken away is just missing in the answer. */
+export const gamesByIdentifier = (identifiers: readonly string[]): string =>
+  `identifier:(${identifiers.map((id) => `"${id}"`).join(' OR ')}) AND mediatype:software AND emulator:*`;

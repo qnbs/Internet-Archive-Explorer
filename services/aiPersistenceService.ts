@@ -22,27 +22,6 @@ export function matchesRoute(entry: AIArchiveEntry) {
 
 // --- Read operations (used as a cache) ---
 
-/**
- * Finds a previously generated daily insight for the current day and language.
- * @param language The language of the insight.
- * @param archive The full AI archive array.
- * @returns The insight summary string, or null if not found.
- */
-export const findArchivedDailyInsight = (
-  language: Language,
-  archive: AIArchiveEntry[],
-): string | null => {
-  const today = new Date().toDateString();
-  const found = archive.find(
-    (entry) =>
-      entry.type === 'dailyInsight' &&
-      matchesRoute(entry) &&
-      entry.language === language &&
-      new Date(entry.timestamp).toDateString() === today,
-  );
-  return (found?.content as string) || null;
-};
-
 interface AnalysisQuery {
   identifier: string;
   type: AIGenerationType;

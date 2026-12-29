@@ -8,6 +8,7 @@ export type AiWork =
   | 'entities'
   | 'story'
   | 'insight'
+  | 'games'
   | 'image'
   | 'collections'
   | 'answer';

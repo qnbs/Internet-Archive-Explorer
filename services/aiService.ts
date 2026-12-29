@@ -93,9 +93,15 @@ export const generateStory = (
   });
 
 function insightTask(topic: string, instruction: string) {
-  return (titles: string[], language: Language, onReply?: ReplyHandler): Promise<string> =>
+  return (
+    titles: string[],
+    language: Language,
+    onReply?: ReplyHandler,
+    signal?: AbortSignal,
+  ): Promise<string> =>
     generateText({
       onReply,
+      signal,
       system: `You are an expert in ${topic}. Based on the following list of titles, generate ${instruction}. The response should be a single, concise paragraph in ${language}.`,
       prompt: `TITLES:\n- ${titles.join('\n- ')}`,
     });
@@ -204,9 +210,11 @@ export const organizeLibraryItems = (
 export const recommendGames = async (
   wish: string,
   games: { identifier: string; title: string }[],
+  signal?: AbortSignal,
 ): Promise<string[]> => {
   const { recommendations } = await generateJson(
     {
+      signal,
       system:
         'You are a retro gaming expert. Recommend 3-5 classic MS-DOS games from the provided list based on the user\'s request. Only recommend games from the list. Respond with a JSON object: {"recommendations": ["game_identifier_1", "game_identifier_2"]}.',
       prompt: `User request: "${wish}".\n\nAvailable games (identifier: title):\n${games.map(({ identifier, title }) => `${identifier}: ${title}`).join('\n')}`,

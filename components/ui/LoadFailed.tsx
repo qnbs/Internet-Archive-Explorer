@@ -26,7 +26,7 @@ export const LoadFailed: React.FC<LoadFailedProps> = ({
           type="button"
           onClick={isRetrying ? undefined : onRetry}
           aria-disabled={isRetrying}
-          className={`${SECONDARY_ACTION} aria-disabled:opacity-50`}
+          className={SECONDARY_ACTION}
         >
           {t('common:retry')}
         </button>

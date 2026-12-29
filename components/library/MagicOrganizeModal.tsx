@@ -20,8 +20,7 @@ import { autoArchiveAIAtom } from '@/store/settings';
 import type { MagicOrganizeResult } from '@/types';
 import { AIGenerationType as AIGenEnum } from '@/types';
 import type { AiOrigin } from '@/types/ai';
-import { formatAiError } from '@/utils/aiErrorMessage';
-import { AILoadingIndicator } from '../AILoadingIndicator';
+import { AiTask } from '../ai/AiTask';
 import { PRIMARY_ACTION } from '../ui/formStyles';
 import { Modal } from '../ui/Modal';
 
@@ -74,23 +73,13 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
   const ready = useAtomValue(aiReadyAtom);
 
   const [suggestions, setSuggestions] = useState<MagicOrganizeResult | null>(null);
-  const { pending: isLoading, run } = useAiOperation();
-  const [error, setError] = useState<string | null>(null);
+  const { pending, failure, run, cancel } = useAiOperation();
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [selectedCollections, setSelectedCollections] = useState<Set<string>>(new Set());
 
+  const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
+
   const ask = () => {
-    if (isLoading || !ready) return;
-
-    setError(null);
-    const itemsToOrganize = itemIds.map((id) => allLibraryItems[id]).filter(Boolean);
-
-    if (itemsToOrganize.length === 0) {
-      setError(t('settings:provider.empty'));
-
-      return;
-    }
-
     let origin: AiOrigin | undefined;
     void run(
       (signal) =>
@@ -124,7 +113,6 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
           autoArchive,
         );
       },
-      (err) => setError(formatAiError(err, t)),
     );
   };
 
@@ -183,23 +171,16 @@ export const MagicOrganizeModal: React.FC<MagicOrganizeModalProps> = ({ itemIds,
       <div className="space-y-4">
         {!ready && <GeminiKeyPrompt onNavigate={onClose} />}
         {ready && !suggestions && (
-          <div className="space-y-3">
-            <p>{t('settings:provider.share')}</p>
-            <button
-              type="button"
-              className={PRIMARY_ACTION + ' aria-disabled:opacity-60'}
-              aria-disabled={isLoading}
-              onClick={ask}
-            >
-              {t('settings:provider.suggest')}
-            </button>
-          </div>
-        )}
-        {ready && isLoading && <AILoadingIndicator type="collections" />}
-        {error && (
-          <p role="alert" className="text-ink">
-            {error}
-          </p>
+          <AiTask
+            work="collections"
+            hint={t(itemsToOrganize.length ? 'settings:provider.share' : 'settings:provider.empty')}
+            startLabel={t('settings:provider.suggest')}
+            isDisabled={itemsToOrganize.length === 0}
+            isPending={pending}
+            failure={failure}
+            onStart={ask}
+            onCancel={cancel}
+          />
         )}
         {suggestions && (
           <>

@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useId } from 'react';
+import { AiWorking } from '@/components/ai/AiTask';
 import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useGameFinder } from '@/hooks/useGameFinder';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -9,8 +10,7 @@ import { GameRow } from './GameShelf';
 export const GameFinder: React.FC = () => {
   const { t } = useLanguage();
   const fieldId = useId();
-  const { query, setQuery, suggestions, isLoading, error, findGames } = useGameFinder();
-  const hasAnswer = isLoading || suggestions.length > 0;
+  const { query, setQuery, suggestions, isLoading, error, findGames, cancel } = useGameFinder();
 
   return (
     <div className="space-y-5">
@@ -24,24 +24,22 @@ export const GameFinder: React.FC = () => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('recRoom:gameFinder.placeholder')}
+            readOnly={isLoading}
             className={FIELD}
           />
           <button
             type="submit"
-            disabled={isLoading || !query.trim()}
+            aria-disabled={isLoading || !query.trim()}
             className={`shrink-0 ${SECONDARY_ACTION}`}
           >
-            {t(isLoading ? 'recRoom:gameFinder.loading' : 'recRoom:gameFinder.button')}
+            {t('recRoom:gameFinder.button')}
           </button>
         </div>
       </form>
-      {error && <p role="alert">{error}</p>}
-      {hasAnswer && (
-        <GameRow
-          title={t('recRoom:gameFinder.resultsTitle')}
-          games={suggestions}
-          isLoading={isLoading}
-        />
+      {isLoading && <AiWorking work="games" onCancel={cancel} />}
+      {error && !isLoading && <p role="alert">{error}</p>}
+      {!error && !isLoading && suggestions.length > 0 && (
+        <GameRow title={t('recRoom:gameFinder.resultsTitle')} games={suggestions} />
       )}
     </div>
   );

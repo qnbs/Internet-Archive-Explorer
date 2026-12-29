@@ -1,7 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAiOperation } from '@/hooks/useAiOperation';
@@ -25,7 +25,7 @@ import {
 import type { AiOrigin } from '@/types/ai';
 import { formatAiError } from '@/utils/aiErrorMessage';
 import { bestImageUrl, ImageCorsFetchError, urlToBase64 } from '@/utils/imageUtils';
-import { AILoadingIndicator } from './AILoadingIndicator';
+import { AiWorking } from './ai/AiTask';
 import { ItemFacts } from './detail/ItemFacts';
 import { ImageStage } from './ImageStage';
 import { ImageCredit } from './images/ImageCredit';
@@ -59,19 +59,21 @@ interface Conversation {
 interface AnalysisPanelProps {
   initialAnalysis: ImageAnalysisResult | null;
   isInitiallyAnalyzing: boolean;
+  onCancelAnalysis: () => void;
   onAskFollowUp: (question: string, signal: AbortSignal) => Promise<string | null>;
   onCloseModal: () => void;
 }
 const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
   initialAnalysis,
   isInitiallyAnalyzing,
+  onCancelAnalysis,
   onAskFollowUp,
   onCloseModal,
 }) => {
   const { t } = useLanguage();
   const [question, setQuestion] = useState('');
   const [conversation, setConversation] = useState<Conversation[]>([]);
-  const { pending: isAnswering, run } = useAiOperation();
+  const { pending: isAnswering, run, cancel } = useAiOperation();
   const busy = isInitiallyAnalyzing || isAnswering;
   const canAsk = !busy && !!question.trim();
   const handleAsk = (e: React.FormEvent) => {
@@ -90,7 +92,7 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
   return (
     <div className="space-y-4">
       {isInitiallyAnalyzing ? (
-        <AILoadingIndicator type="image" />
+        <AiWorking work="image" onCancel={onCancelAnalysis} />
       ) : (
         initialAnalysis && (
           <div className="space-y-3 text-sm animate-fade-in">
@@ -120,21 +122,18 @@ const AnalysisPanel: React.FC<AnalysisPanelProps> = ({
           placeholder={t('aiTools:image.askPlaceholder')}
           aria-label={t('aiTools:image.askPlaceholder')}
           className={FIELD}
-          disabled={busy}
+          readOnly={busy}
         />
         <button
           type="submit"
-          disabled={!canAsk}
+          aria-disabled={!canAsk}
           aria-label={t('aiTools:ask')}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge text-ink disabled:opacity-50"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-edge text-ink aria-disabled:opacity-50"
         >
-          {isAnswering ? (
-            <Spinner size="sm" />
-          ) : (
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
-          )}
+          <Sparkles className="w-4 h-4" aria-hidden="true" />
         </button>
       </form>
+      {isAnswering && <AiWorking work="image" onCancel={cancel} />}
     </div>
   );
 };
@@ -181,6 +180,7 @@ function ImageAnalysis({
   const [fresh, setFresh] = useState<ImageAnalysisResult | null>(null);
   const analysisResult = fresh ?? cached;
   const [isAiPanelOpen, setIsAiPanelOpen] = useState(!!cached);
+  const toggle = useRef<HTMLButtonElement>(null);
   function report(err: unknown) {
     addToast(err instanceof ImageCorsFetchError ? t(err.i18nKey) : formatAiError(err, t), 'error');
   }
@@ -251,6 +251,7 @@ function ImageAnalysis({
   return (
     <div className="rounded border border-line">
       <button
+        ref={toggle}
         type="button"
         aria-expanded={isAiPanelOpen}
         onClick={() => {
@@ -274,6 +275,11 @@ function ImageAnalysis({
           <AnalysisPanel
             initialAnalysis={analysisResult}
             isInitiallyAnalyzing={isAnalyzing}
+            onCancelAnalysis={() => {
+              cancel();
+              setIsAiPanelOpen(false);
+              toggle.current?.focus();
+            }}
             onAskFollowUp={handleAskFollowUp}
             onCloseModal={onClose}
           />

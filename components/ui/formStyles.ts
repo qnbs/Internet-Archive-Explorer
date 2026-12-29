@@ -21,7 +21,7 @@ export const ROW_ACTION =
 /** The one main action of a view or dialog. */
 export const PRIMARY_ACTION = `${ACTION} bg-stripe text-label-ink hover:brightness-110 disabled:bg-line disabled:text-soft disabled:hover:brightness-100`;
 
-export const SECONDARY_ACTION = `${ACTION} border-2 border-edge text-ink hover:border-board hover:bg-raised disabled:opacity-50`;
+export const SECONDARY_ACTION = `${ACTION} border-2 border-edge text-ink hover:border-board hover:bg-raised disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50`;
 
 /** One of several choices that all stay in sight. Set `aria-pressed`. */
 export const TOGGLE = `inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-edge px-3 font-semibold text-ink hover:border-board hover:bg-raised aria-pressed:border-b-stripe aria-pressed:bg-label aria-pressed:text-label-ink ${FOCUS}`;

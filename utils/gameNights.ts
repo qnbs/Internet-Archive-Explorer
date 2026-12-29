@@ -1,3 +1,5 @@
+import { gamesByIdentifier } from '@/utils/games';
+
 /** Games for one occasion, picked by hand. All of them start in the browser at the archive. */
 export interface GameNight {
   key: 'two' | 'short' | 'puzzle' | 'story';
@@ -61,5 +63,4 @@ export const GAME_NIGHTS: readonly GameNight[] = [
   },
 ];
 
-export const gameNightQuery = ({ games }: GameNight): string =>
-  `identifier:(${games.map((game) => `"${game}"`).join(' OR ')}) AND mediatype:software AND emulator:*`;
+export const gameNightQuery = ({ games }: GameNight): string => gamesByIdentifier(games);

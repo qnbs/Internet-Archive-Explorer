@@ -55,5 +55,46 @@ it('does not blame the AI when the archive is out of reach', async () => {
   await act(async () => {
     await result.current.findGames();
   });
-  expect(result.current.error).toBe('common:error');
+  await waitFor(() => expect(result.current.error).toBe('common:error'));
+});
+
+it('does not pay twice when only the archive failed', async () => {
+  const answer = {
+    response: { numFound: 1, start: 0, docs: [{ identifier: 'game-1', title: 'Game 1' }] },
+  } as unknown as Awaited<ReturnType<typeof searchArchive>>;
+  vi.mocked(searchArchive)
+    .mockReset()
+    .mockResolvedValueOnce(answer)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue(answer);
+  fetchMock.mockClear();
+  const { result } = renderHook(() => useGameFinder());
+  act(() => result.current.setQuery('platformer'));
+  act(() => result.current.findGames());
+  await waitFor(() => expect(result.current.error).toBe('common:error'));
+
+  act(() => result.current.findGames());
+  await waitFor(() => expect(result.current.suggestions).toHaveLength(1));
+  expect(result.current.error).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('stops the request when people cancel or leave', async () => {
+  const signals: (AbortSignal | null | undefined)[] = [];
+  fetchMock.mockImplementation((_url, init) => {
+    signals.push(init?.signal);
+    return new Promise(() => undefined);
+  });
+  const { result, unmount } = renderHook(() => useGameFinder());
+  act(() => result.current.setQuery('platformer'));
+  act(() => result.current.findGames());
+  await waitFor(() => expect(signals).toHaveLength(1));
+  act(() => result.current.cancel());
+  expect(signals[0]?.aborted).toBe(true);
+  expect(result.current.isLoading).toBe(false);
+
+  act(() => result.current.findGames());
+  await waitFor(() => expect(signals).toHaveLength(2));
+  unmount();
+  expect(signals[1]?.aborted).toBe(true);
 });

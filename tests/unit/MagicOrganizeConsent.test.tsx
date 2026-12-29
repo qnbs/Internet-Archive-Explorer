@@ -32,14 +32,16 @@ it('requires an explicit action and does not resend on re-render or language cha
   const page = render(view());
   expect(organizeLibraryItems).not.toHaveBeenCalled();
   const ask = screen.getByRole('button', { name: 'settings:provider.suggest' });
+  ask.focus();
   act(() => {
     fireEvent.click(ask);
-    expect(ask.isConnected).toBe(true);
     fireEvent.click(ask);
   });
-  expect(ask.isConnected).toBe(true);
-  expect(ask.getAttribute('aria-disabled')).toBe('true');
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'common:cancel' }));
   user.language = 'de';
   page.rerender(view());
   expect(organizeLibraryItems).toHaveBeenCalledTimes(1);
+
+  fireEvent.click(screen.getByRole('button', { name: 'common:cancel' }));
+  expect(vi.mocked(organizeLibraryItems).mock.calls[0]?.[3]?.aborted).toBe(true);
 });

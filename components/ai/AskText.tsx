@@ -90,7 +90,7 @@ export const AskText: React.FC<{ item: ArchiveItemSummary; text: string }> = ({ 
           />
           <button
             type="submit"
-            disabled={isPending || !question.trim()}
+            aria-disabled={isPending || !question.trim()}
             className={SECONDARY_ACTION}
           >
             {t('aiTools:ask')}

@@ -14,7 +14,6 @@
     "description": "What would you like to play?",
     "placeholder": "a fast space game from the 90s",
     "button": "Find games",
-    "loading": "Looking",
     "error": "No game fits this. Try describing it in other words.",
     "resultsTitle": "These could fit"
   },
