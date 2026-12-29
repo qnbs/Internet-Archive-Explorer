@@ -1,24 +1,39 @@
 {
-  "title": "For You",
-  "subtitle": "Personalized recommendations from the Internet Archive",
-  "basedOnLibrary": "Based on your library",
-  "continueExploring": "Continue exploring",
-  "onThisDay": "On this day",
-  "noLibraryItems": "Add items to your library to get personalized recommendations.",
-  "noSearchHistory": "Start searching to see history-based suggestions.",
-  "goToLibrary": "Go to library",
-  "exploreNow": "Explore now",
-  "viewAll": "View all",
-  "mediaTypes": {
-    "audio": "Audio recordings",
-    "movies": "Movies & video",
-    "texts": "Books & texts",
-    "image": "Images",
-    "software": "Software",
-    "data": "Datasets"
+  "title": "For you",
+  "description": "Suggestions for what you saved and searched. The app decides on this device which ones fit. The search itself runs in the Internet Archive, as always.",
+  "basedOn": "What the suggestions are based on",
+  "letAppChoose": "Choose automatically",
+  "clue": {
+    "creator": "By {{term}}",
+    "topic": "Topic: {{term}}",
+    "tag": "Your tag: {{term}}",
+    "search": "Searched: {{term}}"
   },
-  "emptyState": {
-    "title": "Welcome to the Internet Archive!",
-    "message": "Discover millions of historical books, movies, music tracks and more. Start exploring!"
+  "shelf": {
+    "creator": "More by {{term}}",
+    "topic": "On the topic {{term}}",
+    "tag": "For your tag “{{term}}”",
+    "search": "Continue with “{{term}}”"
+  },
+  "reason": {
+    "creator": "You saved {{count}} finds by them, such as “{{example}}”.",
+    "creator_one": "You saved “{{example}}”.",
+    "creator_other": "You saved {{count}} finds by them, such as “{{example}}”.",
+    "topic": "It appears in {{count}} of your finds, such as “{{example}}”.",
+    "topic_one": "It appears in “{{example}}”.",
+    "topic_other": "It appears in {{count}} of your finds, such as “{{example}}”.",
+    "tag": "{{count}} of your finds have this tag, such as “{{example}}”.",
+    "tag_one": "“{{example}}” has this tag.",
+    "tag_other": "{{count}} of your finds have this tag, such as “{{example}}”.",
+    "search": "This is what you searched for last.",
+    "search_one": "This is what you searched for last.",
+    "search_other": "This is what you searched for last."
+  },
+  "nothingNew": "The most popular finds for this are in your library already.",
+  "nothingFound": "The archive has nothing that goes with this.",
+  "empty": {
+    "title": "The app does not know your taste yet",
+    "text": "Save a few finds. Others that go with them will then be here.",
+    "action": "Discover finds"
   }
 }

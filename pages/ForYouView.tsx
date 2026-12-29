@@ -1,170 +1,80 @@
-import { useQuery } from '@tanstack/react-query';
-import { useAtomValue, useSetAtom } from 'jotai';
-import React, { useMemo } from 'react';
+import type React from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { InterestPicker } from '@/components/for-you/InterestPicker';
+import { SuggestionShelf } from '@/components/for-you/SuggestionShelf';
 import { PopularFinds } from '@/components/home/PopularFinds';
-import { CompassIcon, SparklesIcon, StarIcon } from '@/components/Icons';
+import { Icon } from '@/components/icons/Icon';
 import { OnThisDay } from '@/components/OnThisDay';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PRIMARY_ACTION } from '@/components/ui/formStyles';
+import { LoadFailed } from '@/components/ui/LoadFailed';
+import { useInterests } from '@/hooks/useInterests';
 import { useLanguage } from '@/hooks/useLanguage';
-import { searchArchive } from '@/services/archiveService';
-import { activeViewAtom } from '@/store';
-import { libraryItemsAtom } from '@/store/favorites';
-import { searchHistoryAtom } from '@/store/search';
-import type { ArchiveItemSummary, View } from '@/types';
+import { useNavigation } from '@/hooks/useNavigation';
 
-// ─── Hero greeting ────────────────────────────────────────────────
-const ForYouHero: React.FC = () => {
+const NothingKnown: React.FC = () => {
   const { t } = useLanguage();
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? '☀️' : hour < 17 ? '🌤️' : '🌙';
-
+  const { navigateTo } = useNavigation();
   return (
-    <div className="relative overflow-hidden rounded-[10px] bg-wall text-on-wall p-6 mb-6">
-      <p className="text-3xl mb-1" aria-hidden="true">
-        {greeting}
-      </p>
-      <h1 className="text-2xl font-bold tracking-tight">{t('forYou:title')}</h1>
-      <p className="mt-1 text-on-wall-soft text-sm">{t('forYou:subtitle')}</p>
-    </div>
+    <EmptyState title={t('forYou:empty.title')} text={t('forYou:empty.text')}>
+      <button type="button" onClick={() => navigateTo('explore')} className={PRIMARY_ACTION}>
+        {t('forYou:empty.action')}
+      </button>
+    </EmptyState>
   );
 };
 
-// ─── Library-based recommendations ───────────────────────────────
-const LibraryRecommendations: React.FC = () => {
+/** What saved finds have in common may still be on its way. */
+const NoInterests: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
   const { t } = useLanguage();
-  const setActiveView = useSetAtom(activeViewAtom);
-  const libraryItems = useAtomValue(libraryItemsAtom);
-
-  const dominantMediaType = useMemo((): string | null => {
-    const items = Object.values(libraryItems);
-    if (!items.length) return null;
-    const counts: Record<string, number> = {};
-    for (const item of items) {
-      const mt = item.mediatype ?? 'texts';
-      counts[mt] = (counts[mt] ?? 0) + 1;
-    }
-    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
-  }, [libraryItems]);
-
-  const { data, isLoading, error, refetch } = useQuery<ArchiveItemSummary[]>({
-    queryKey: ['forYou', 'library', dominantMediaType],
-    queryFn: async () => {
-      if (!dominantMediaType) return [];
-      const resp = await searchArchive(`mediatype:${dominantMediaType}`, 1, ['-week']);
-      return resp.response?.docs.slice(0, 15) ?? [];
-    },
-    enabled: Boolean(dominantMediaType),
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
-  });
-
-  const isEmpty = !Object.keys(libraryItems).length;
-
-  if (isEmpty) {
-    return (
-      <div className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6">
-        <StarIcon className="w-10 h-10 text-link" />
-        <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noLibraryItems')}</p>
-        <button
-          onClick={() => setActiveView('library' as View)}
-          className="text-sm font-semibold text-cyan-800 dark:text-cyan-300 hover:underline"
-        >
-          {t('forYou:goToLibrary')}
-        </button>
-      </div>
-    );
-  }
-
-  const mediaTypeLabel = dominantMediaType
-    ? t(`forYou:mediaTypes.${dominantMediaType}`, { defaultValue: dominantMediaType })
-    : '';
-
-  return (
-    <div className="mb-6">
-      <ContentCarousel
-        title={`${t('forYou:basedOnLibrary')} · ${mediaTypeLabel}`}
-        items={data ?? []}
-        isLoading={isLoading}
-        error={error ? t('common:error') : null}
-        onRetry={refetch}
-      />
-    </div>
-  );
+  if (!isLoading) return <NothingKnown />;
+  return <ContentCarousel title={t('forYou:basedOn')} items={[]} isLoading error={null} />;
 };
 
-// ─── Continue Exploring (recent search history) ───────────────────
-const ContinueExploring: React.FC = () => {
-  const { t } = useLanguage();
-  const setActiveView = useSetAtom(activeViewAtom);
-  const searchHistory = useAtomValue(searchHistoryAtom);
-  const recentQuery = searchHistory[0] ?? null;
-
-  const { data, isLoading, error, refetch } = useQuery<ArchiveItemSummary[]>({
-    queryKey: ['forYou', 'searchHistory', recentQuery],
-    queryFn: async () => {
-      if (!recentQuery) return [];
-      const resp = await searchArchive(recentQuery, 1, ['-downloads']);
-      return resp.response?.docs.slice(0, 15) ?? [];
-    },
-    enabled: Boolean(recentQuery),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  if (!recentQuery) {
-    return (
-      <div className="rounded-xl border border-line bg-raised p-5 flex flex-col items-center text-center gap-3 mb-6">
-        <CompassIcon className="w-10 h-10 text-link" />
-        <p className="text-gray-800 dark:text-gray-200 text-sm">{t('forYou:noSearchHistory')}</p>
-        <button
-          onClick={() => setActiveView('explore' as View)}
-          className="text-sm font-semibold text-cyan-800 dark:text-cyan-300 hover:underline"
-        >
-          {t('forYou:exploreNow')}
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mb-6">
-      <ContentCarousel
-        title={`${t('forYou:continueExploring')} · "${recentQuery}"`}
-        items={data ?? []}
-        isLoading={isLoading}
-        error={error ? t('common:error') : null}
-        onRetry={refetch}
-      />
-    </div>
-  );
-};
-
-// ─── On This Day wrapper ──────────────────────────────────────────
-const OnThisDaySection: React.FC = () => {
-  const { t } = useLanguage();
-  return (
-    <div className="mb-6">
-      <div className="flex items-center gap-2 mb-2 px-1">
-        <SparklesIcon className="w-4 h-4 text-link" />
-        <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
-          {t('forYou:onThisDay')}
-        </span>
-      </div>
-      <OnThisDay />
-    </div>
-  );
-};
-
-// ─── Main export ──────────────────────────────────────────────────
 const ForYouView: React.FC = () => {
+  const { t } = useLanguage();
+  const { interests, chosen, isOwnChoice, toggle, letAppChoose, ...topics } = useInterests();
+  const isEmpty = interests.length === 0;
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 animate-page-fade-in">
-      <ForYouHero />
-      <LibraryRecommendations />
-      <ContinueExploring />
-      <div className="mb-6">
-        <PopularFinds />
-      </div>
-      <OnThisDaySection />
+    <div className="space-y-8 pt-2 animate-page-fade-in motion-reduce:animate-none">
+      <header>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-label text-label-ink shadow-[inset_0_-3px_0_rgb(var(--stripe))]">
+            <Icon name="forYou" className="h-6 w-6" />
+          </span>
+          <h1 className="min-w-0 text-2xl font-bold text-ink sm:text-3xl">{t('forYou:title')}</h1>
+        </div>
+        <p className="mt-3 max-w-prose text-soft">{t('forYou:description')}</p>
+      </header>
+      {/* Creators and tags go on without the topics, but nobody should miss them without a word. */}
+      {topics.failure && (
+        <LoadFailed
+          isCompact
+          message={topics.failure}
+          isRetrying={topics.isRetrying}
+          onRetry={topics.retry}
+        />
+      )}
+      {isEmpty ? (
+        !topics.failure && <NoInterests isLoading={topics.isLoading} />
+      ) : (
+        <>
+          <InterestPicker
+            interests={interests}
+            chosen={chosen}
+            isOwnChoice={isOwnChoice}
+            onToggle={toggle}
+            onLetAppChoose={letAppChoose}
+          />
+          {interests
+            .filter(({ key }) => chosen.has(key))
+            .map((interest) => (
+              <SuggestionShelf key={interest.key} interest={interest} />
+            ))}
+        </>
+      )}
+      <PopularFinds />
+      <OnThisDay />
     </div>
   );
 };
