@@ -114,6 +114,15 @@ describe('what the app suggests on its own', () => {
     for (const { title } of UNWANTED) expect(shelf.textContent).not.toContain(title);
   });
 
+  it('takes the shelf away if nothing is left of it', async () => {
+    vi.mocked(fetch).mockImplementation(async () => {
+      const response = { numFound: 1, start: 0, docs: [RELEASE] };
+      return new Response(JSON.stringify({ response }));
+    });
+    show(<VideothekView />);
+    await waitFor(() => expect(screen.queryAllByRole('region')).toEqual([]));
+  });
+
   it('does not bring them back from an earlier visit', async () => {
     isArchiveUp.current = false;
     stored.set('popular-finds-v1', { savedAt: 1, items: [...UNWANTED, GOOD] });
