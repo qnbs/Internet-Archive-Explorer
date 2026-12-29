@@ -99,6 +99,22 @@ describe('what the library says about a taste', () => {
     expect(queryOf(interest)).toBe(`${searchFor(interest)} AND NOT mediatype:collection`);
   });
 
+  it('looks for concerts too if the saved finds are audio', () => {
+    const [live] = findInterests(
+      [saved('gd77', { tags: ['Live'], mediatype: MediaType.Audio })],
+      new Map(),
+    );
+    expect(queryOf(live)).toContain('AND mediatype:(audio OR etree)');
+  });
+
+  it('takes a tag at its word, whatever signs are in it', () => {
+    const search = (term: string) => searchFor({ key: '', kind: 'tag', term, count: 1 });
+    expect(search('Favorites :)')).toBe('"Favorites :)"');
+    expect(search('NOT now')).toBe('"NOT now"');
+    expect(search('silent-film')).toBe('silent-film');
+    expect(search('Schöne Filme')).toBe('Schöne Filme');
+  });
+
   it('suggests films for a tag on films, and no propaganda unless it was the topic', () => {
     const items = [
       saved('general', { tags: ['Silent'] }),
@@ -109,7 +125,6 @@ describe('what the library says about a taste', () => {
     expect(queryOf(propaganda)).toMatch(/mediatype:\(movies\)$/);
     expect(searchFor(silent)).toBe('Silent');
     expect([...mediaTypesOf(silent)]).toEqual(['movies']);
-    expect([...mediaTypesOf({ ...silent, mediatypes: ['etree', 'audio'] })]).toEqual(['audio']);
     expect(mediaTypesOf({ ...silent, kind: 'creator' }).size).toBe(0);
   });
 });

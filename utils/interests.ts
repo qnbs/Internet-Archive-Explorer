@@ -1,6 +1,7 @@
 import type { LibraryItem, MediaType } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { toList } from '@/utils/itemFacts';
+import { mediaTypeClause } from '@/utils/queryBuilder';
 
 export type InterestKind = 'creator' | 'topic' | 'tag' | 'search';
 
@@ -13,7 +14,7 @@ export interface Interest {
   count: number;
   example?: string;
   /** What kinds of finds these are, so that a tag for films suggests films. */
-  mediatypes?: string[];
+  mediatypes?: MediaType[];
 }
 
 /** An own tag says more than a name, and a name more than one of many key words. */
@@ -123,7 +124,7 @@ export const findInterests = (
     ).filter(({ term, count }) => count > 1 && !names.has(term.toLowerCase())),
   ].sort(byWeight);
   const search = lastSearch?.trim() ?? '';
-  const isKnown = terms.some(({ term }) => term.toLowerCase() === search.toLowerCase());
+  const isKnown = terms.some(({ term }) => toWords(term) === toWords(search));
   return [
     ...(toWords(search) && !isKnown && !isExpertSearch(search)
       ? [{ key: toKey('search', search), kind: 'search' as const, term: search, count: 0 }]
@@ -155,22 +156,27 @@ const toWords = (term: string) =>
 /** A search for a certain creator or collection, which the app or an expert put together. */
 const isExpertSearch = (search: string) => /\w:\S/.test(search);
 
+/** Nothing in it that the archive would take for a command, such as in "Favorites :)". */
+const isPlain = (term: string) =>
+  /^[\p{L}\p{N}]+(?:[ '-][\p{L}\p{N}]+)*$/u.test(term) && !/\b(?:AND|OR|NOT|TO)\b/.test(term);
+
 const asPhrase = (term: string) => `"${escapeArchiveQueryLiteral(term)}"`;
 
 /** What the search page looks for if somebody wants to see all of it. */
-export const searchFor = ({ kind, term }: Interest): string =>
-  kind === 'creator' ? `creator:(${asPhrase(term)})` : term;
+export const searchFor = ({ kind, term }: Interest): string => {
+  if (kind === 'creator') return `creator:(${asPhrase(term)})`;
+  return kind === 'search' || isPlain(term) ? term : asPhrase(term);
+};
 
 /** The kinds of finds a shelf shows, if it is not open to all. */
 export const mediaTypesOf = ({ kind, mediatypes = [] }: Interest): Set<MediaType> => {
   const isTheme = kind === 'topic' || kind === 'tag';
-  // The search has no filter of its own for concerts.
-  const types = mediatypes.map((type) => (type === 'etree' ? 'audio' : type));
-  return new Set(isTheme ? (types as MediaType[]) : []);
+  return new Set(isTheme ? mediatypes : []);
 };
 
 /** Finds the suggestions for an interest in the archive. */
-export const queryOf = ({ kind, term, mediatypes = [] }: Interest): string => {
+export const queryOf = (interest: Interest): string => {
+  const { kind, term } = interest;
   const phrase = asPhrase(term);
   const parts: Readonly<Record<InterestKind, string>> = {
     creator: `creator:(${phrase})`,
@@ -178,12 +184,10 @@ export const queryOf = ({ kind, term, mediatypes = [] }: Interest): string => {
     tag: `(subject:(${phrase}) OR title:(${phrase}))`,
     search: `(subject:(${toWords(term)}) OR title:(${toWords(term)}))`,
   };
-  const isTheme = kind === 'topic' || kind === 'tag';
+  const mediaTypes = mediaTypesOf(interest);
   return [
     parts[kind],
-    isTheme && mediatypes.length > 0
-      ? `AND mediatype:(${mediatypes.join(' OR ')})`
-      : 'AND NOT mediatype:collection',
+    mediaTypes.size > 0 ? `AND ${mediaTypeClause(mediaTypes)}` : 'AND NOT mediatype:collection',
     ...(kind !== 'creator' && !/nsdap|nazi|propaganda/i.test(term)
       ? [`AND NOT (${NAZI_PROPAGANDA})`]
       : []),
