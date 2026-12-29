@@ -351,7 +351,8 @@ describe('dialogs', () => {
     expect(address()).toBe('');
   });
 
-  it('does not open a find that arrives after going back', async () => {
+  /** Opens a link to a find that arrives only when the returned function is called. */
+  const openLateFind = () => {
     let answer: (value: never) => void = () => undefined;
     vi.mocked(getItemMetadata).mockReturnValue(
       new Promise((done) => {
@@ -359,9 +360,38 @@ describe('dialogs', () => {
       }),
     );
     open('/?view=movies&modal=itemDetail&id=late');
-    await go(-1);
-    answer({ metadata: { identifier: 'late', title: 'Late', mediatype: 'movies' } } as never);
+    return async () => {
+      answer({ metadata: { identifier: 'late', title: 'Late', mediatype: 'movies' } } as never);
+      await settle();
+    };
+  };
+
+  it('keeps the find that somebody chose while a linked one was loading', async () => {
+    const arrive = openLateFind();
     await settle();
+    store.set(modalAtom, { type: 'itemDetail', item: item('chosen') });
+    await settle();
+    expect(address()).toBe('?view=movies&modal=itemDetail&id=chosen');
+    await arrive();
+    expect(store.get(modalAtom)).toEqual({ type: 'itemDetail', item: item('chosen') });
+    expect(address()).toBe('?view=movies&modal=itemDetail&id=chosen');
+  });
+
+  it('does not open a linked find on another page', async () => {
+    const arrive = openLateFind();
+    await settle();
+    store.set(activeViewAtom, 'audio');
+    await settle();
+    expect(address()).toBe('?view=audio');
+    await arrive();
+    expect(store.get(modalAtom).type).toBe('none');
+    expect(address()).toBe('?view=audio');
+  });
+
+  it('does not open a find that arrives after going back', async () => {
+    const arrive = openLateFind();
+    await go(-1);
+    await arrive();
     expect(store.get(modalAtom).type).toBe('none');
     expect(address()).toBe('?view=movies');
   });

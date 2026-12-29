@@ -87,7 +87,7 @@ class AppHistory {
   /** Dialogs of earlier steps, to open them again without asking the archive. */
   private readonly dialogs = new Map<string, ModalState>();
   /** A dialog from the address whose find is still loading. */
-  private loading: { dialog: string; abort: AbortController } | null = null;
+  private loading: { dialog: string; page: string; abort: AbortController } | null = null;
   private returningTo: number | null = null;
   /** Differs from the page of the step if the browser refused to write that page. */
   private shownPage = '';
@@ -197,7 +197,21 @@ class AppHistory {
     };
   }
 
+  /** Somebody opened something else or went to another page while a find was loading. */
+  private dropOutdatedFind() {
+    if (!this.loading) return;
+    const isOutdated =
+      this.store.get(modalAtom).type !== 'none' || this.target().page !== this.loading.page;
+    if (isOutdated) this.stopLoading();
+  }
+
+  private stopLoading() {
+    this.loading?.abort.abort();
+    this.loading = null;
+  }
+
   private update() {
+    this.dropOutdatedFind();
     // The step of a closed dialog is being taken away. What changed meanwhile comes afterwards.
     if (this.returningTo !== null || isLeavingPage()) return;
     const isSent = this.store.get(searchNavigationPendingAtom);
@@ -319,8 +333,7 @@ class AppHistory {
   /** Shows the dialog of a step, or none. */
   private showDialog(dialog: string | null) {
     if (dialog === this.dialog()) return;
-    this.loading?.abort.abort();
-    this.loading = null;
+    this.stopLoading();
     const modal = this.store.get(modalAtom);
     if (modal.type === 'confirmation') modal.options.onCancel?.();
     if (dialog && isLinkable(dialog)) this.openDialog(dialog);
@@ -336,7 +349,7 @@ class AppHistory {
 
   private async loadDialog(dialog: string) {
     const { type, id } = splitDialog(dialog);
-    const loading = { dialog, abort: new AbortController() };
+    const loading = { dialog, page: this.step.page, abort: new AbortController() };
     this.loading = loading;
     const metadata = await getItemMetadata(id, { signal: loading.abort.signal }).catch(() => null);
     // Somebody went on in the meantime.
