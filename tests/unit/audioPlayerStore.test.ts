@@ -8,6 +8,7 @@ import {
   currentTrackAtom,
   currentTrackIndexAtom,
   isPlayingAtom,
+  pausePlayerAtom,
   playItemAtom,
   playlistAtom,
   playTrackAtIndexAtom,
@@ -246,5 +247,39 @@ describe('audioPlayer store', () => {
 
     expect(store.get(currentTrackAtom)?.identifier).toBe('new-album');
     expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('goes on with the track that was playing, and not from the first one', async () => {
+    const files = ['1.mp3', '2.mp3'].map((name) => ({
+      name,
+      source: 'original',
+      format: 'VBR MP3',
+    }));
+    const store = createStore();
+    // Known files start it at once, within the click.
+    void store.set(playItemAtom, makeItem('album'), files);
+    expect(store.get(isPlayingAtom)).toBe(true);
+    expect(getItemMetadata).not.toHaveBeenCalled();
+
+    store.set(playTrackAtIndexAtom, 1);
+    store.set(pausePlayerAtom);
+    await store.set(playItemAtom, makeItem('album'), files);
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('does not start a slow recording after something else has begun', async () => {
+    let resolveSlow!: (meta: ArchiveMetadata) => void;
+    vi.mocked(getItemMetadata).mockReturnValue(
+      new Promise((resolve) => {
+        resolveSlow = resolve;
+      }),
+    );
+    const store = createStore();
+    const slowPlay = store.set(playItemAtom, makeItem('slow'));
+    store.set(pausePlayerAtom);
+    resolveSlow(makeMetadata('slow', [{ name: 's.mp3', source: 'original', format: 'VBR MP3' }]));
+    await slowPlay;
+    expect(store.get(isPlayingAtom)).toBe(false);
   });
 });

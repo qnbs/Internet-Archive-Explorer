@@ -107,19 +107,38 @@ describe('useItemDetail', () => {
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
     vi.mocked(getItemMetadata).mockResolvedValue({
       ...mockMetadata,
-      files: [{ name: 'song.mp3', format: 'VBR MP3' }],
+      files: [{ name: 'film.mp4', format: 'h.264' }],
     } as ArchiveMetadata);
     const play = vi.fn().mockResolvedValue(undefined);
-    const song = { ...textItem, mediatype: MediaType.Audio };
-    const { result } = renderHook(() => useItemDetail(song), { wrapper: createWrapper() });
+    const film = { ...textItem, mediatype: MediaType.Movies };
+    const { result } = renderHook(() => useItemDetail(film), { wrapper: createWrapper() });
     Object.assign(result.current.mediaRef, { current: { play } });
 
     await waitFor(() => expect(result.current.playableMedia).not.toBeNull());
     act(() => {
       result.current.mediaEventListeners.onPlay();
+    });
+    act(() => {
       result.current.mediaEventListeners.onPause();
     });
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(play).not.toHaveBeenCalled();
+  });
+
+  it('starts a recording in the player of the app by itself if the settings say so', async () => {
+    getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
+    vi.mocked(getItemMetadata).mockResolvedValue({
+      ...mockMetadata,
+      files: [{ name: 'song.mp3', format: 'VBR MP3' }],
+    } as ArchiveMetadata);
+    const song = { ...textItem, mediatype: MediaType.Audio };
+    const { result } = renderHook(() => useItemDetail(song), { wrapper: createWrapper() });
+
+    await waitFor(() => expect(result.current.isPlaying).toBe(true));
+    expect(result.current.isInPlayer).toBe(true);
+    act(() => result.current.handlePlayPause());
+    expect(result.current.isPlaying).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(result.current.isPlaying).toBe(false);
   });
 });

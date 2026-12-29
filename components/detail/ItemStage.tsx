@@ -1,17 +1,25 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { PlayerTimeline, PlayerVolume } from '@/components/audiothek/PlayerControls';
 import { Cover } from '@/components/shelf/Cover';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 
 const FRAME = 'aspect-video max-h-[46dvh] w-full rounded-lg bg-brand-ink';
 
 /**
- * The find itself: its cover, and after the start the film or the audio controls.
+ * The find itself: its cover, and after the start the film, or the line of the player.
  * They stay after a pause, so one can go on from the same place.
  */
 export const ItemStage: React.FC = () => {
-  const { item, playableMedia, mediaRef, isPlaying, handlePlayPause, mediaEventListeners } =
-    useItemDetailContext();
+  const {
+    item,
+    playableMedia,
+    mediaRef,
+    isPlaying,
+    isInPlayer,
+    handlePlayPause,
+    mediaEventListeners,
+  } = useItemDetailContext();
   // Remembers the file, because the next one has not started yet.
   const [startedUrl, setStartedUrl] = useState<string | null>(null);
   const url = playableMedia?.url;
@@ -28,7 +36,7 @@ export const ItemStage: React.FC = () => {
     <div className="space-y-3">
       {isVideo && (
         <video
-          ref={mediaRef as React.RefObject<HTMLVideoElement>}
+          ref={mediaRef}
           src={playableMedia.url}
           aria-label={item.title}
           className={hasStarted ? FRAME : 'hidden'}
@@ -42,15 +50,11 @@ export const ItemStage: React.FC = () => {
           {cover}
         </div>
       )}
-      {!isVideo && (
-        <audio
-          ref={mediaRef as React.RefObject<HTMLAudioElement>}
-          src={playableMedia.url}
-          aria-label={item.title}
-          className={hasStarted ? 'w-full' : 'hidden'}
-          {...mediaEventListeners}
-          controls
-        />
+      {isInPlayer && (
+        <div className="flex items-center gap-4">
+          <PlayerTimeline className="min-w-0 flex-1" />
+          <PlayerVolume />
+        </div>
       )}
     </div>
   );

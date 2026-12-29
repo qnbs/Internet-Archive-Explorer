@@ -1,21 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useDetailPlayback } from '@/hooks/useDetailPlayback';
 import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePlainText } from '@/hooks/usePlainText';
 import { getItemMetadata } from '@/services/archiveService';
-import {
-  autoplayMediaAtom,
-  defaultAiTabAtom,
-  defaultDetailTabAllAtom,
-  enableAiFeaturesAtom,
-} from '@/store/settings';
+import { defaultAiTabAtom, defaultDetailTabAllAtom, enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { isItemRestricted } from '@/utils/bookLending';
 import { logger } from '@/utils/logger';
-import { findPlayableFile } from '@/utils/mediaUtils';
 
 export type ItemDetailTab = 'description' | 'ai' | 'files' | 'related';
 
@@ -28,70 +23,6 @@ const resolveInitialTab = (
   if (mediatype === 'texts' && enableAiFeatures && defaultAiTab === 'ai') return 'ai';
   // An old backup may hold any value.
   return defaultTab === 'files' || defaultTab === 'related' ? defaultTab : 'description';
-};
-
-const resolvePlayableMedia = (
-  item: ArchiveItemSummary,
-  metadata: Awaited<ReturnType<typeof getItemMetadata>> | undefined,
-): { url: string; type: 'audio' | 'video' } | null => {
-  if (!metadata) return null;
-  if (item.mediatype !== 'audio' && item.mediatype !== 'movies') return null;
-  const type = item.mediatype === 'movies' ? 'video' : 'audio';
-  const url = findPlayableFile(metadata.files ?? [], item.identifier, type);
-  return url ? { url, type } : null;
-};
-
-const useAutoplayMedia = (
-  url: string | undefined,
-  autoplayMedia: boolean,
-  startedUrl: { current: string | null },
-  mediaRef: { current: HTMLMediaElement | null },
-) => {
-  useEffect(() => {
-    if (!autoplayMedia || !url) return;
-    if (startedUrl.current === url) return;
-    const timer = setTimeout(() => {
-      if (startedUrl.current === url) return;
-      startedUrl.current = url;
-      mediaRef.current?.play().catch((e) => logger.error('Autoplay failed:', e));
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [url, autoplayMedia, startedUrl, mediaRef]);
-};
-
-const useDetailMediaPlayback = (
-  item: ArchiveItemSummary,
-  metadata: Awaited<ReturnType<typeof getItemMetadata>> | undefined,
-  autoplayMedia: boolean,
-) => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const mediaRef = useRef<HTMLMediaElement>(null);
-  const startedUrl = useRef<string | null>(null);
-
-  const playableMedia = useMemo(() => resolvePlayableMedia(item, metadata), [metadata, item]);
-
-  const handlePlayPause = useCallback(() => {
-    const element = mediaRef.current;
-    if (!element) return;
-    if (isPlaying) {
-      element.pause();
-    } else {
-      element.play().catch((e) => logger.error('Media play failed:', e));
-    }
-  }, [isPlaying]);
-
-  const mediaEventListeners = {
-    onPlay: () => {
-      startedUrl.current = playableMedia?.url ?? null;
-      setIsPlaying(true);
-    },
-    onPause: () => setIsPlaying(false),
-    onEnded: () => setIsPlaying(false),
-  };
-
-  useAutoplayMedia(playableMedia?.url, autoplayMedia, startedUrl, mediaRef);
-
-  return { isPlaying, playableMedia, mediaRef, handlePlayPause, mediaEventListeners };
 };
 
 const useMetadataRefresh = (identifier: string, refetchMetadata: () => Promise<unknown>) => {
@@ -131,7 +62,6 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
   const defaultTab = useAtomValue(defaultDetailTabAllAtom);
   const defaultAiTab = useAtomValue(defaultAiTabAtom);
   const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
-  const autoplayMedia = useAtomValue(autoplayMediaAtom);
   const [activeTab, setActiveTab] = useState<ItemDetailTab>(() =>
     resolveInitialTab(item.mediatype, enableAiFeatures, defaultAiTab, defaultTab),
   );
@@ -162,7 +92,7 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     activeTab === 'ai' && item.mediatype === 'texts' && Boolean(metadata) && !isRestricted,
   );
 
-  const playback = useDetailMediaPlayback(item, metadata, autoplayMedia);
+  const playback = useDetailPlayback(item, metadata);
   const combinedMetaError = refreshError ?? metaError;
   const error = combinedMetaError ? formatArchiveError(combinedMetaError, t) : null;
   const textError = textQueryError ? formatArchiveError(textQueryError, t) : null;

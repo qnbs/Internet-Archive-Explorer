@@ -148,4 +148,30 @@ describe('AudioPlayer and PlaylistPanel', () => {
     expect(store.get(currentTrackIndexAtom)).toBe(1);
     expect(store.get(isPlayingAtom)).toBe(true);
   });
+
+  it('moves within the recording and keeps the volume for the next visit', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    const store = createStore();
+    store.set(playlistAtom, TRACKS);
+    store.set(currentTrackIndexAtom, 0);
+    const { container } = render(
+      <Provider store={store}>
+        <AudioPlayer />
+      </Provider>,
+    );
+    const audio = container.querySelector('audio') as HTMLAudioElement;
+    Object.defineProperty(audio, 'duration', { value: 90 });
+    fireEvent(audio, new Event('durationchange'));
+
+    fireEvent.change(screen.getByRole('slider', { name: 'audiothek:player.seek' }), {
+      target: { value: '30' },
+    });
+    expect(audio.currentTime).toBe(30);
+    fireEvent.change(screen.getByLabelText('audiothek:player.volume'), {
+      target: { value: '0.25' },
+    });
+    expect(audio.volume).toBe(0.25);
+    expect(localStorage.getItem('audio-volume')).toBe('0.25');
+  });
 });

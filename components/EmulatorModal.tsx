@@ -6,6 +6,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePictureFit } from '@/hooks/usePictureFit';
 import { modalAtom } from '@/store/app';
+import { pausePlayerAtom } from '@/store/audioPlayer';
 import { rememberGameAtom } from '@/store/games';
 import type { ArchiveItemSummary } from '@/types';
 import { gameTitle, isMadeForKeyboard, type PictureSize, pictureSizeOf } from '@/utils/games';
@@ -81,6 +82,9 @@ const Machine: React.FC<{
 }> = ({ game, picture }) => {
   const { t } = useLanguage();
   const [isLoading, setIsLoading] = useState(true);
+  const pausePlayer = useSetAtom(pausePlayerAtom);
+  // The sound of the frame cannot be controlled from here, so the player makes room.
+  useEffect(pausePlayer, [pausePlayer]);
   const boxRef = useRef<HTMLDivElement>(null);
   const fit = usePictureFit(boxRef, picture);
   return (

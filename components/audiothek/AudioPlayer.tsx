@@ -13,7 +13,7 @@ import {
   prevTrackAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
-import { formatTime } from '@/utils/audioUtils';
+import { PlayerTimeline, PlayerVolume } from './PlayerControls';
 import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
 import { useAudioElement } from './useAudioElement';
 
@@ -23,46 +23,6 @@ const PlaylistPanel = lazy(() =>
 
 const ICON_BUTTON =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board transition-colors';
-
-interface TimelineProps {
-  currentTime: number;
-  duration: number;
-  onSeek: (seconds: number) => void;
-}
-
-const TimelineBar: React.FC<TimelineProps> = ({ currentTime, duration, onSeek }) => {
-  const { t } = useLanguage();
-  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const safeCurrent = safeDuration > 0 ? Math.min(Math.max(currentTime, 0), safeDuration) : 0;
-  const currentLabel = formatTime(safeCurrent);
-  const totalLabel = formatTime(safeDuration);
-
-  return (
-    <div className="flex w-full items-center gap-2 lg:max-w-xs lg:flex-1">
-      <span className="w-11 flex-shrink-0 text-right text-xs tabular-nums text-soft">
-        {currentLabel}
-      </span>
-      <input
-        type="range"
-        min={0}
-        max={safeDuration}
-        step={1}
-        value={safeCurrent}
-        onChange={(event) => onSeek(Number(event.target.value))}
-        aria-label={t('audiothek:player.seek')}
-        aria-valuemin={0}
-        aria-valuemax={Math.floor(safeDuration)}
-        aria-valuenow={Math.floor(safeCurrent)}
-        aria-valuetext={t('audiothek:player.seekValue', {
-          current: currentLabel,
-          total: totalLabel,
-        })}
-        className="h-11 min-h-11 w-full cursor-pointer accent-board"
-      />
-      <span className="w-11 flex-shrink-0 text-xs tabular-nums text-soft">{totalLabel}</span>
-    </div>
-  );
-};
 
 interface TransportProps {
   isPlaying: boolean;
@@ -120,7 +80,7 @@ export const AudioPlayer: React.FC = () => {
   const togglePlayPause = useSetAtom(togglePlayPauseAtom);
   const stopPlayback = useCallback(() => setIsPlaying(false), [setIsPlaying]);
 
-  const { audioRef, currentTime, duration, playbackError, seekTo } = useAudioElement({
+  const { audioRef, playbackError } = useAudioElement({
     trackUrl: currentTrack?.playableUrl ?? null,
     isPlaying,
     onEnded: advanceOnTrackEnd,
@@ -174,7 +134,8 @@ export const AudioPlayer: React.FC = () => {
               )}
             </button>
           </div>
-          <TimelineBar currentTime={currentTime} duration={duration} onSeek={seekTo} />
+          <PlayerTimeline className="w-full lg:max-w-xs lg:flex-1" />
+          <PlayerVolume className="max-lg:!hidden" />
         </div>
         <Suspense fallback={null}>
           {isPlaylistOpen && <PlaylistPanel onClose={() => setIsPlaylistOpen(false)} />}

@@ -1,4 +1,6 @@
+import { useAtomValue, useSetAtom } from 'jotai';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { playerElementAtom, playerTimeAtom, playerVolumeAtom } from '@/store/audioPlayer';
 import { logger } from '@/utils/logger';
 
 interface UseAudioElementOptions {
@@ -84,16 +86,6 @@ const loadTrackIfChanged = (
   audio.load();
 };
 
-const seekAudioElement = (
-  audio: HTMLAudioElement | null,
-  seconds: number,
-  onTime: (next: number) => void,
-): void => {
-  if (!audio || !Number.isFinite(seconds)) return;
-  audio.currentTime = seconds;
-  onTime(seconds);
-};
-
 export const useAudioElement = ({
   trackUrl,
   isPlaying,
@@ -102,8 +94,9 @@ export const useAudioElement = ({
 }: UseAudioElementOptions) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const activeUrlRef = useRef<string | null>(trackUrl);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const setTime = useSetAtom(playerTimeAtom);
+  const setElement = useSetAtom(playerElementAtom);
+  const volume = useAtomValue(playerVolumeAtom);
   const [playbackError, setPlaybackError] = useState(false);
 
   activeUrlRef.current = trackUrl;
@@ -114,22 +107,30 @@ export const useAudioElement = ({
   }, [onPlaybackStop]);
 
   const resetTrackState = useCallback(() => {
-    setCurrentTime(0);
-    setDuration(0);
+    setTime({ currentTime: 0, duration: 0 });
     setPlaybackError(false);
-  }, []);
+  }, [setTime]);
+
+  useEffect(() => {
+    setElement(audioRef.current);
+    return () => setElement(null);
+  }, [setElement]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = Math.min(Math.max(volume, 0), 1);
+  }, [volume]);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     return attachAudioListeners(audio, {
       activeUrlRef,
-      onTime: setCurrentTime,
-      onDuration: setDuration,
+      onTime: (currentTime) => setTime((time) => ({ ...time, currentTime })),
+      onDuration: (duration) => setTime((time) => ({ ...time, duration })),
       onEnded,
       onError: handleElementError,
     });
-  }, [onEnded, handleElementError]);
+  }, [onEnded, handleElementError, setTime]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -155,9 +156,5 @@ export const useAudioElement = ({
     };
   }, [trackUrl, isPlaying, handleElementError, resetTrackState]);
 
-  const seekTo = useCallback((seconds: number) => {
-    seekAudioElement(audioRef.current, seconds, setCurrentTime);
-  }, []);
-
-  return { audioRef, currentTime, duration, playbackError, seekTo };
+  return { audioRef, playbackError };
 };
