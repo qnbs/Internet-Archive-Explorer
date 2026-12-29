@@ -67,6 +67,24 @@ describe('messages', () => {
     expect(screen.queryByText('Saved')).toBeNull();
   });
 
+  it('stay while the focus is on them, even if the mouse leaves, and the other way round', () => {
+    show(<Say message="Saved" type="success" />);
+    const message = screen.getByRole('status');
+    const close = screen.getByRole('button', { name: 'common:close' });
+    fireEvent.mouseEnter(message);
+    act(() => close.focus());
+    fireEvent.mouseLeave(message);
+    pass(60_000);
+    expect(screen.getByText('Saved')).toBeTruthy();
+    fireEvent.mouseEnter(message);
+    act(() => close.blur());
+    pass(60_000);
+    expect(screen.getByText('Saved')).toBeTruthy();
+    fireEvent.mouseLeave(message);
+    pass(5000);
+    expect(screen.queryByText('Saved')).toBeNull();
+  });
+
   it('interrupt only for an error', () => {
     show(<Say message="Not saved" type="error" />);
     expect(screen.getByRole('alert').textContent).toContain('Not saved');

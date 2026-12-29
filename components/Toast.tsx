@@ -16,7 +16,9 @@ const Toast: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void }> 
   onDismiss,
 }) => {
   // Nobody loses a message while reading it or reaching for its button.
-  const [isHeld, setIsHeld] = useState(false);
+  const [isPointedAt, setIsPointedAt] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const isHeld = isPointedAt || hasFocus;
   useEffect(() => {
     if (!duration || isHeld) return;
     const timer = setTimeout(() => onDismiss(id), duration);
@@ -31,10 +33,10 @@ const Toast: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void }> 
       isError={isError}
       role={isError ? 'alert' : 'status'}
       onDismiss={() => onDismiss(id)}
-      onMouseEnter={() => setIsHeld(true)}
-      onMouseLeave={() => setIsHeld(false)}
-      onFocus={() => setIsHeld(true)}
-      onBlur={() => setIsHeld(false)}
+      onMouseEnter={() => setIsPointedAt(true)}
+      onMouseLeave={() => setIsPointedAt(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={() => setHasFocus(false)}
     />
   );
 };
