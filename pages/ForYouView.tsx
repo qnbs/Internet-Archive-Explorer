@@ -24,26 +24,17 @@ const NothingKnown: React.FC = () => {
   );
 };
 
-interface NoInterestsProps {
-  isLoading: boolean;
-  failure: string | null;
-  isRetrying: boolean;
-  retry: () => void;
-}
-
 /** What saved finds have in common may still be on its way. */
-const NoInterests: React.FC<NoInterestsProps> = ({ isLoading, failure, isRetrying, retry }) => {
+const NoInterests: React.FC<{ isLoading: boolean }> = ({ isLoading }) => {
   const { t } = useLanguage();
-  if (isLoading) {
-    return <ContentCarousel title={t('forYou:basedOn')} items={[]} isLoading error={null} />;
-  }
-  if (failure) return <LoadFailed message={failure} isRetrying={isRetrying} onRetry={retry} />;
-  return <NothingKnown />;
+  if (!isLoading) return <NothingKnown />;
+  return <ContentCarousel title={t('forYou:basedOn')} items={[]} isLoading error={null} />;
 };
 
 const ForYouView: React.FC = () => {
   const { t } = useLanguage();
   const { interests, chosen, isOwnChoice, toggle, letAppChoose, ...topics } = useInterests();
+  const isEmpty = interests.length === 0;
   return (
     <div className="space-y-8 pt-2 animate-page-fade-in motion-reduce:animate-none">
       <header>
@@ -55,8 +46,17 @@ const ForYouView: React.FC = () => {
         </div>
         <p className="mt-3 max-w-prose text-soft">{t('forYou:description')}</p>
       </header>
-      {interests.length === 0 ? (
-        <NoInterests {...topics} />
+      {/* Creators and tags go on without the topics, but nobody should miss them without a word. */}
+      {topics.failure && (
+        <LoadFailed
+          isCompact
+          message={topics.failure}
+          isRetrying={topics.isRetrying}
+          onRetry={topics.retry}
+        />
+      )}
+      {isEmpty ? (
+        !topics.failure && <NoInterests isLoading={topics.isLoading} />
       ) : (
         <>
           <InterestPicker

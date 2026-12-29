@@ -243,6 +243,21 @@ describe('the view', () => {
     expect(await screen.findByText('forYou:empty.title')).toBeTruthy();
   });
 
+  it('says so too if there are other suggestions', async () => {
+    store.set(libraryItemsAtom, {
+      ...twoWithoutNames,
+      goat: saved('goat', { creator: 'Buster Keaton' }),
+    });
+    vi.mocked(fetch).mockImplementation(async (address) =>
+      String(address).includes('identifier')
+        ? new Response('', { status: 403 })
+        : new Response(JSON.stringify({ response: { numFound: 0, start: 0, docs: [] } })),
+    );
+    open();
+    expect(await screen.findByText('common:loadFailed')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'forYou:clue.creator Buster Keaton' })).toBeTruthy();
+  });
+
   it('keeps a chosen topic if something else changes before the topics are there', () => {
     store.set(libraryItemsAtom, {
       ...twoWithoutNames,
