@@ -1,12 +1,7 @@
 import { useEffect } from 'react';
-import type { ImageViewer } from '@/hooks/useImageViewer';
+import type { ImageKeyTarget } from '@/types';
 
-type Viewer = Pick<
-  ImageViewer,
-  'zoom' | 'zoomIn' | 'zoomOut' | 'rotateCW' | 'rotateCCW' | 'reset' | 'pan'
->;
-
-const actionFor = (key: string, viewer: Viewer): (() => void) | undefined => {
+const actionFor = (key: string, viewer: ImageKeyTarget): (() => void) | undefined => {
   const actions: Record<string, () => void> = {
     '+': viewer.zoomIn,
     '=': viewer.zoomIn,
@@ -33,7 +28,7 @@ const belongsElsewhere = ({ ctrlKey, metaKey, altKey, target }: KeyboardEvent): 
   (target instanceof Element && !!target.closest('input, textarea, [data-choice-layer]'));
 
 /** Lets the keyboard do what the mouse can. */
-export const useImageKeys = (viewers: readonly Viewer[]): void => {
+export const useImageKeys = (viewers: readonly ImageKeyTarget[]): void => {
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       if (belongsElsewhere(event)) return;

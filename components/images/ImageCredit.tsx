@@ -2,8 +2,8 @@ import type React from 'react';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
-import type { ArchiveMetadata } from '@/types';
-import { creditFor, type RightsNote, rightsOf } from '@/utils/imageCredit';
+import type { ImageCreditProps, RightsNote } from '@/types';
+import { creditFor, rightsOf } from '@/utils/imageCredit';
 
 const RightsLink: React.FC<{ href: string; children: string }> = ({ href, children }) => (
   <a
@@ -39,7 +39,7 @@ const Rights: React.FC<RightsNote> = ({ text, links }) => {
 };
 
 /** Whether a picture may be used, and the line that belongs below it. */
-export const ImageCredit: React.FC<{ record: ArchiveMetadata }> = ({ record }) => {
+export const ImageCredit: React.FC<ImageCreditProps> = ({ record }) => {
   const { t } = useLanguage();
   const { addToast } = useToast();
   const rights = rightsOf(record.metadata);

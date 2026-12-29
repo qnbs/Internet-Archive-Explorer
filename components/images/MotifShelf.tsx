@@ -1,20 +1,19 @@
 import type React from 'react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
 import { ChoiceField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { useToast } from '@/contexts/ToastContext';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
-import { MediaType } from '@/types';
-import { MOTIFS, type Motif } from '@/utils/motifs';
+import { type ArchiveItemSummary, MediaType, type Motif } from '@/types';
+import { MOTIFS } from '@/utils/motifs';
 import { ofTheDay } from '@/utils/ofTheDay';
 import { CompareImages } from './CompareImages';
 
-type Translate = ReturnType<typeof useLanguage>['t'];
-
 /** The motif of the day first. */
-const motifOptions = (today: Motif, t: Translate) => [
+const motifOptions = (today: Motif, t: ReturnType<typeof useLanguage>['t']) => [
   {
     value: today.key,
     label: t('imagesHub:motif.today', { motif: t(`imagesHub:motif.${today.key}`) }),
@@ -30,14 +29,19 @@ export const MotifShelf: React.FC = () => {
   const { t } = useLanguage();
   const id = useId();
   const searchAndGo = useSearchAndGo();
-  const [today] = useState(() => ofTheDay(MOTIFS, new Date()));
-  const [key, setKey] = useState(today.key);
-  const [isComparing, setIsComparing] = useState(false);
-  const motif = MOTIFS.find((one) => one.key === key) ?? today;
+  const today = ofTheDay(MOTIFS, new Date());
+  const [picked, setPicked] = useState<string | null>(null);
+  // Kept as it was when it opened, whatever the shelf loads meanwhile.
+  const [compared, setCompared] = useState<ArchiveItemSummary[] | null>(null);
+  const motif = MOTIFS.find((one) => one.key === picked) ?? today;
   const { items, isLoading, error, refetch } = useArchivalItems(motif.query, 24);
 
+  const { addToast } = useToast();
+  useEffect(() => {
+    if (error) addToast(error, 'error');
+  }, [error, addToast]);
+
   const title = t('imagesHub:motif.title', { motif: t(`imagesHub:motif.${motif.key}`) });
-  const hasTwo = items.length > 1;
 
   return (
     <div>
@@ -56,19 +60,24 @@ export const MotifShelf: React.FC = () => {
           <label htmlFor={id} className={FIELD_LABEL}>
             {t('imagesHub:motif.choose')}
           </label>
-          <ChoiceField id={id} value={motif.key} options={motifOptions(today, t)} onPick={setKey} />
+          <ChoiceField
+            id={id}
+            value={motif.key}
+            options={motifOptions(today, t)}
+            onPick={setPicked}
+          />
         </div>
         <button
           type="button"
-          disabled={!hasTwo}
-          onClick={() => setIsComparing(true)}
+          disabled={items.length < 2}
+          onClick={() => setCompared(items)}
           className={SECONDARY_ACTION}
         >
           {t('imagesHub:compare.open')}
         </button>
       </div>
-      {isComparing && hasTwo && (
-        <CompareImages title={title} items={items} onClose={() => setIsComparing(false)} />
+      {compared && (
+        <CompareImages title={title} items={compared} onClose={() => setCompared(null)} />
       )}
     </div>
   );

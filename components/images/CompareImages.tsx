@@ -6,22 +6,13 @@ import { creditOf } from '@/components/shelf/finds';
 import { ChoiceField } from '@/components/ui/ChoiceField';
 import { Modal } from '@/components/ui/Modal';
 import { useImageKeys } from '@/hooks/useImageKeys';
-import { type ImageViewer, useImageViewer } from '@/hooks/useImageViewer';
+import { useImageViewer } from '@/hooks/useImageViewer';
 import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
-import type { ArchiveItemSummary } from '@/types';
+import type { ComparedImageProps, CompareImagesProps, ImageViewer } from '@/types';
 import { bestImageUrl } from '@/utils/imageUtils';
 
-interface SideProps {
-  label: string;
-  item: ArchiveItemSummary;
-  items: readonly ArchiveItemSummary[];
-  viewer: ImageViewer;
-  isSilent: boolean;
-  onPick: (identifier: string) => void;
-}
-
-const Side: React.FC<SideProps> = ({ label, item, items, viewer, isSilent, onPick }) => {
+const Side: React.FC<ComparedImageProps> = ({ label, item, items, viewer, isSilent, onPick }) => {
   const { data } = useItemMetadata(item.identifier);
   const options = items.map((one) => ({
     value: one.identifier,
@@ -43,13 +34,6 @@ const Side: React.FC<SideProps> = ({ label, item, items, viewer, isSilent, onPic
     </div>
   );
 };
-
-interface CompareImagesProps {
-  title: string;
-  /** At least two. */
-  items: readonly ArchiveItemSummary[];
-  onClose: () => void;
-}
 
 /** Two pictures next to each other. Buttons and keys work on both, the mouse on one of them. */
 export const CompareImages: React.FC<CompareImagesProps> = ({ title, items, onClose }) => {
@@ -119,8 +103,8 @@ export const CompareImages: React.FC<CompareImagesProps> = ({ title, items, onCl
           item={itemOf(picked[side])}
           items={items}
           viewer={viewer}
-          // Buttons and keys work on both, once is enough to hear about it.
-          isSilent={side === 1}
+          // Buttons and keys work on both. Once is enough to hear the same.
+          isSilent={side === 1 && first.announcement.text === second.announcement.text}
           onPick={(identifier) => pick(side, identifier)}
         />
       ))}

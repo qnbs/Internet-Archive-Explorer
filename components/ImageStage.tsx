@@ -2,8 +2,8 @@ import { Download, Maximize, RefreshCw, RotateCcw, RotateCw, ZoomIn, ZoomOut } f
 import type React from 'react';
 import { useState } from 'react';
 import { Spinner } from '@/components/Spinner';
-import type { ImageViewer } from '@/hooks/useImageViewer';
 import { useLanguage } from '@/hooks/useLanguage';
+import type { ImageViewer } from '@/types';
 import { logger } from '@/utils/logger';
 
 const ViewerToolbar: React.FC<{
@@ -121,7 +121,8 @@ export const ImageStage: React.FC<ImageStageProps> = ({
       {...viewer.pointerHandlers}
     >
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {!isSilent && viewer.announcement}
+        {/* The key makes screen readers say the same words again when it happens again. */}
+        {!isSilent && <span key={viewer.announcement.id}>{viewer.announcement.text}</span>}
       </div>
       <Picture key={identifier} imageUrl={imageUrl} alt={alt} viewer={viewer} />
       {hasToolbar && (

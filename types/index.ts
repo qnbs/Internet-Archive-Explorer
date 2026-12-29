@@ -15,6 +15,7 @@ export type {
 } from './archiveSchemas';
 export * from './audio';
 export * from './books';
+export * from './images';
 export * from './library';
 export * from './scriptorium';
 export * from './search';

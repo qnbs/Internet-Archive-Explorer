@@ -1,11 +1,4 @@
-/** What a picture shows, no matter who made it, when and where. */
-export interface Motif {
-  /** Part of the translation key. */
-  key: string;
-  query: string;
-  /** Plain words to go on searching with. */
-  words: string;
-}
+import type { Motif } from '@/types';
 
 const MUSEUMS = 'metropolitanmuseumofart-gallery OR clevelandart OR brooklynmuseum';
 

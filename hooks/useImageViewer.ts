@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import type { ImageView, ImageViewer, PanDirection, Point } from '@/types';
 
 const ZOOM_SENSITIVITY = 0.001;
 const ZOOM_STEP = 1.2;
@@ -16,20 +17,9 @@ const PAN = {
   right: { x: -PAN_STEP, y: 0, said: 'common:imageViewer.movedRight' },
   up: { x: 0, y: PAN_STEP, said: 'common:imageViewer.movedUp' },
   down: { x: 0, y: -PAN_STEP, said: 'common:imageViewer.movedDown' },
-} as const;
+} as const satisfies Record<PanDirection, { x: number; y: number; said: string }>;
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-interface ViewState {
-  zoom: number;
-  rotation: number;
-  offset: Point;
-}
-
-const INITIAL_VIEW: ViewState = { zoom: 1, rotation: 0, offset: { x: 0, y: 0 } };
+const INITIAL_VIEW: ImageView = { zoom: 1, rotation: 0, offset: { x: 0, y: 0 } };
 
 const clampZoom = (zoom: number): number => Math.min(Math.max(zoom, MIN_ZOOM), MAX_ZOOM);
 
@@ -38,7 +28,7 @@ const distance = ([a, b]: Point[]): number => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = ([a, b]: Point[]): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
 /** Zooms while the image point below `anchor` stays where it is. */
-const zoomAround = (view: ViewState, nextZoom: number, anchor: Point): ViewState => {
+const zoomAround = (view: ImageView, nextZoom: number, anchor: Point): ImageView => {
   const zoom = clampZoom(nextZoom);
   const ratio = zoom / view.zoom;
   return {
@@ -51,28 +41,15 @@ const zoomAround = (view: ViewState, nextZoom: number, anchor: Point): ViewState
   };
 };
 
-export interface ImageViewer extends ViewState {
-  announcement: string;
-  stageRef: React.RefObject<HTMLDivElement | null>;
-  zoomIn: () => void;
-  zoomOut: () => void;
-  rotateCW: () => void;
-  rotateCCW: () => void;
-  reset: () => void;
-  pan: (direction: keyof typeof PAN) => void;
-  pointerHandlers: {
-    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
-    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => void;
-    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => void;
-    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => void;
-  };
-}
-
 /** Zoom, rotation and dragging of an image with mouse, wheel, touch and buttons. */
 export const useImageViewer = (): ImageViewer => {
   const { t } = useLanguage();
   const [view, setView] = useState(INITIAL_VIEW);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState({ id: 0, text: '' });
+  const announce = useCallback(
+    (text: string) => setAnnouncement(({ id }) => ({ id: id + 1, text })),
+    [],
+  );
   const stageRef = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
 
@@ -80,18 +57,18 @@ export const useImageViewer = (): ImageViewer => {
     (factor: number) => {
       const next = zoomAround(view, view.zoom * factor, { x: 0, y: 0 });
       setView(next);
-      setAnnouncement(t('common:imageViewer.zoomed', { percent: Math.round(next.zoom * 100) }));
+      announce(t('common:imageViewer.zoomed', { percent: Math.round(next.zoom * 100) }));
     },
-    [view, t],
+    [view, announce, t],
   );
 
   const rotateBy = useCallback(
     (degrees: number) => {
       const rotation = (view.rotation + degrees + 360) % 360;
       setView({ ...view, rotation });
-      setAnnouncement(t('common:imageViewer.rotated', { degrees: rotation }));
+      announce(t('common:imageViewer.rotated', { degrees: rotation }));
     },
-    [view, t],
+    [view, announce, t],
   );
 
   const zoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
@@ -100,8 +77,8 @@ export const useImageViewer = (): ImageViewer => {
   const rotateCCW = useCallback(() => rotateBy(-90), [rotateBy]);
   const reset = useCallback(() => {
     setView(INITIAL_VIEW);
-    setAnnouncement(t('common:imageViewer.wasReset'));
-  }, [t]);
+    announce(t('common:imageViewer.wasReset'));
+  }, [announce, t]);
   const moveBy = useCallback(
     (x: number, y: number) =>
       setView((prev) => ({ ...prev, offset: { x: prev.offset.x + x, y: prev.offset.y + y } })),
@@ -109,12 +86,12 @@ export const useImageViewer = (): ImageViewer => {
   );
 
   const pan = useCallback(
-    (direction: keyof typeof PAN) => {
+    (direction: PanDirection) => {
       const { x, y, said } = PAN[direction];
       moveBy(x, y);
-      setAnnouncement(t(said));
+      announce(t(said));
     },
-    [moveBy, t],
+    [moveBy, announce, t],
   );
 
   /** Position relative to the center of the stage, which is the origin of all transforms. */

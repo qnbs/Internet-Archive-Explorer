@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MotifShelf } from '@/components/images/MotifShelf';
+import { ToastProvider, useToast } from '@/contexts/ToastContext';
 import de from '@/locales/de/imagesHub.json';
 import en from '@/locales/en/imagesHub.json';
 import type { ArchiveMetadata } from '@/types';
@@ -50,6 +51,15 @@ describe('the credit of a picture', () => {
     expect(creditFor({ metadata: { ...bare, licenseurl: undefined } })).toBe(
       'Bridge of Shops. https://archive.org/details/clevelandart-1994.185',
     );
+  });
+
+  it('fits on one line, whatever the archive has stored', () => {
+    const wrapped = { ...metadata, title: 'Bridge\nof  Shops', creator: ' Samuel\tBourne ' };
+    expect(creditFor({ metadata: wrapped })).toMatch(/^Samuel Bourne: Bridge of Shops \(1864\)/);
+    const untitled = { ...metadata, title: undefined } as unknown as typeof metadata;
+    expect(creditFor({ metadata: untitled })).toContain('clevelandart-1994.185 (1864)');
+    const rights = '<p>Use permitted</p><p>with<br>attribution.</p>';
+    expect(rightsOf({ ...metadata, rights })?.text).toBe('Use permitted with attribution.');
   });
 
   it('takes over the words about the rights, but no unsafe address', () => {
@@ -104,7 +114,9 @@ describe('comparing two pictures', () => {
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
-        <MotifShelf />
+        <ToastProvider>
+          <MotifShelf />
+        </ToastProvider>
       </QueryClientProvider>,
     );
     await screen.findByText('Picture one');
@@ -126,6 +138,40 @@ describe('comparing two pictures', () => {
     }
     fireEvent.keyDown(window, { key: '0' });
     for (const { style } of pictures()) expect(style.transform).toBe(before);
+  });
+
+  it('also says in a message that the motif could not be loaded', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const Messages = () => <output>{useToast().toasts.map(({ type }) => type)}</output>;
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false, networkMode: 'always' } } })
+        }
+      >
+        <ToastProvider>
+          <MotifShelf />
+          <Messages />
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('error'));
+    expect(screen.getByRole('button', { name: 'common:retry' })).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+
+  it('says every movement, also when only the second picture is enlarged', async () => {
+    await openBoth();
+    const said = () => screen.queryByText('common:imageViewer.movedLeft');
+    // Turning the wheel enlarges only the picture below the pointer.
+    fireEvent.wheel(pictures()[1], { deltaY: -500 });
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    const once = said();
+    expect(once).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(said()).not.toBeNull();
+    expect(said()).not.toBe(once);
   });
 
   it('shows another picture on one side and leaves the other alone', async () => {
