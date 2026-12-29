@@ -77,12 +77,14 @@ const storedUploaderFavoritesAtom = safeAtomWithStorage<string[]>(
 );
 
 /** Curated profiles that are found by another name today. Older lists and backups have the old one. */
-const RENAMED_PROFILES: Readonly<Record<string, string>> = {
-  'jason@textfiles.com': 'Jason Scott',
-};
+const RENAMED_PROFILES: ReadonlyMap<string, string> = new Map([
+  ['jason@textfiles.com', 'Jason Scott'],
+]);
 
 export const uploaderFavoritesAtom = atom(
-  (get) => [...new Set(get(storedUploaderFavoritesAtom).map((id) => RENAMED_PROFILES[id] ?? id))],
+  (get) => [
+    ...new Set(get(storedUploaderFavoritesAtom).map((id) => RENAMED_PROFILES.get(id) ?? id)),
+  ],
   (get, set, update: string[] | ((followed: string[]) => string[])) => {
     const next = typeof update === 'function' ? update(get(uploaderFavoritesAtom)) : update;
     set(storedUploaderFavoritesAtom, next);

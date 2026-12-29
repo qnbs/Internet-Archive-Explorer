@@ -63,6 +63,13 @@ describe('people who followed him before', () => {
     store.set(removeUploaderFavoriteAtom, 'Jason Scott');
     expect(store.get(uploaderFavoritesAtom)).toEqual(['jakej@archive.org']);
   });
+
+  it('leaves every other name as it is', () => {
+    const store = createStore();
+    const names = ['constructor', 'toString', '__proto__'];
+    store.set(uploaderFavoritesAtom, names);
+    expect(store.get(uploaderFavoritesAtom)).toEqual(names);
+  });
 });
 
 describe('reviews by one person', () => {
