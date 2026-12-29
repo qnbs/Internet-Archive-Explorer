@@ -1,8 +1,9 @@
 import { Download, Maximize, RefreshCw, RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
-import type { ImageViewer } from '@/hooks/useImageViewer';
+import { Spinner } from '@/components/Spinner';
 import { useLanguage } from '@/hooks/useLanguage';
+import type { ImageViewer } from '@/types';
 import { logger } from '@/utils/logger';
 
 const ViewerToolbar: React.FC<{
@@ -47,23 +48,65 @@ const ViewerToolbar: React.FC<{
   );
 };
 
+const Picture: React.FC<Pick<ImageStageProps, 'imageUrl' | 'alt' | 'viewer'>> = ({
+  imageUrl,
+  alt,
+  viewer: { offset, zoom, rotation },
+}) => {
+  const { t } = useLanguage();
+  const [failedUrl, setFailedUrl] = useState<string>();
+  if (!imageUrl) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+  if (failedUrl === imageUrl) {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-4 text-center text-on-wall">
+        {t('common:imageViewer.loadingError')}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={imageUrl}
+      alt={alt}
+      draggable={false}
+      onError={() => setFailedUrl(imageUrl)}
+      className="absolute inset-0 h-full w-full object-contain"
+      style={{
+        transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom}) rotate(${rotation}deg)`,
+      }}
+    />
+  );
+};
+
 interface ImageStageProps {
-  imageUrl: string;
+  /** Which find it shows. Another one must not leave the old picture standing while it loads. */
+  identifier?: string;
+  /** Not known yet while it is missing. */
+  imageUrl?: string;
   alt: string;
   viewer: ImageViewer;
+  /** Not needed where other buttons work on the picture. */
+  hasToolbar?: boolean;
+  /** Where another picture already says the same. */
+  isSilent?: boolean;
   className?: string;
 }
 
 /** Image that can be zoomed, rotated and dragged. The caller must give it a height. */
 export const ImageStage: React.FC<ImageStageProps> = ({
+  identifier,
   imageUrl,
   alt,
   viewer,
+  hasToolbar = true,
+  isSilent = false,
   className = '',
 }) => {
-  const { t } = useLanguage();
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-
   const handleFullscreen = () =>
     viewer.stageRef.current?.requestFullscreen?.().catch((err) => logger.error(err));
 
@@ -78,29 +121,17 @@ export const ImageStage: React.FC<ImageStageProps> = ({
       {...viewer.pointerHandlers}
     >
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {viewer.announcement}
+        {/* The key makes screen readers say the same words again when it happens again. */}
+        {!isSilent && <span key={viewer.announcement.id}>{viewer.announcement.text}</span>}
       </div>
-      {failedUrl === imageUrl ? (
-        <div className="flex h-full w-full items-center justify-center p-4 text-center text-on-wall">
-          {t('common:imageViewer.loadingError')}
-        </div>
-      ) : (
-        <img
-          src={imageUrl}
-          alt={alt}
-          draggable={false}
-          onError={() => setFailedUrl(imageUrl)}
-          className="absolute inset-0 h-full w-full object-contain"
-          style={{
-            transform: `translate(${viewer.offset.x}px, ${viewer.offset.y}px) scale(${viewer.zoom}) rotate(${viewer.rotation}deg)`,
-          }}
+      <Picture key={identifier} imageUrl={imageUrl} alt={alt} viewer={viewer} />
+      {hasToolbar && (
+        <ViewerToolbar
+          viewer={viewer}
+          onDownload={() => window.open(imageUrl, '_blank', 'noopener')}
+          onFullscreen={handleFullscreen}
         />
       )}
-      <ViewerToolbar
-        viewer={viewer}
-        onDownload={() => window.open(imageUrl, '_blank', 'noopener')}
-        onFullscreen={handleFullscreen}
-      />
     </div>
   );
 };

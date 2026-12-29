@@ -1,4 +1,5 @@
 import type { ArchiveItemSummary } from '@/types';
+import { ofTheDay } from '@/utils/ofTheDay';
 import { mixKinds } from '@/utils/startFinds';
 
 /** A theme that leads through several holdings: one stop for each kind of find. */
@@ -172,14 +173,7 @@ export const TRAILS: readonly Trail[] = [
   },
 ];
 
-const DAY_IN_MS = 24 * 60 * 60 * 1000;
-
-/** The same trail all day long, for everybody. Each one comes up before any comes up again. */
-export const trailOfTheDay = (today: Date): Trail => {
-  // Counts calendar days, so that the clock change in spring and autumn makes no difference.
-  const day = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY_IN_MS;
-  return TRAILS[day % TRAILS.length];
-};
+export const trailOfTheDay = (today: Date): Trail => ofTheDay(TRAILS, today);
 
 const toWork = ({ title }: ArchiveItemSummary) =>
   title

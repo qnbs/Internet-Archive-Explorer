@@ -7,7 +7,7 @@ import { Icon } from '@/components/icons/Icon';
 import { creditLine } from '@/components/shelf/finds';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
-import { useBookMetadata } from '@/hooks/useBookMetadata';
+import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
 import { activeViewAtom } from '@/store/app';
 import { commitIndexedDbPersistKey } from '@/store/persistStorage';
@@ -285,7 +285,7 @@ export const AddToScriptoriumModal: React.FC<AddToScriptoriumModalProps> = ({
     };
   }, []);
 
-  const { metadata, isLoading } = useBookMetadata(item.identifier, initialMetadata);
+  const { data: metadata = null, isLoading } = useItemMetadata(item.identifier, initialMetadata);
   const [selectedId, setSelectedId] = useState<string>(() =>
     worksets.length > 0 ? worksets[0].id : CREATE_NEW_VALUE,
   );

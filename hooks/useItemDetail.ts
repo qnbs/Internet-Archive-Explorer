@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useItemMetadata } from '@/hooks/useItemMetadata';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
 import {
@@ -140,10 +141,7 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     isFetching,
     error: metaError,
     refetch: refetchMetadata,
-  } = useQuery({
-    queryKey: ['metadata', item.identifier],
-    queryFn: ({ signal }) => getItemMetadata(item.identifier, { signal }),
-  });
+  } = useItemMetadata(item.identifier);
 
   const isRestricted = isItemRestricted(item, metadata ?? null);
   const { isRefreshing, refreshError, refreshMetadata, fetchMetadata } = useMetadataRefresh(
