@@ -18,7 +18,8 @@ const withoutSentence = (address: string): string => {
 /** Android often sends the address inside a text, such as "Look at this: https://…". */
 const findAddress = (text: string): string | null => {
   const found = /https?:\/\/\S+/i.exec(text)?.[0];
-  return found ? toWebAddress(withoutSentence(found)) : null;
+  if (!found) return null;
+  return toWebAddress(found === text ? found : withoutSentence(found));
 };
 
 export interface Share {

@@ -36,6 +36,10 @@ describe('sharing to the installed app', () => {
     [{ url: '', text: 'HTTPS://Example.com/A' }, 'https://example.com/A'],
     [{ url: 'not a page', text: 'https://example.com' }, 'https://example.com'],
     [{ title: 'https://example.com/title' }, 'https://example.com/title'],
+    // A link that stands alone is taken as it is, whatever sign it ends with.
+    [{ url: 'https://en.wikipedia.org/wiki/Yahoo!' }, 'https://en.wikipedia.org/wiki/Yahoo!'],
+    [{ text: ' https://example.com/?q=hello! ' }, 'https://example.com/?q=hello!'],
+    [{ text: 'See https://en.wikipedia.org/wiki/Yahoo!' }, 'https://en.wikipedia.org/wiki/Yahoo'],
   ])('opens the web archive with the shared page: %o', (fields, page) => {
     const store = share(fields);
     expect(store.get(activeViewAtom)).toBe('webArchive');
