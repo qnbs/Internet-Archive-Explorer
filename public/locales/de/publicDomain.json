@@ -1,0 +1,44 @@
+{
+  "title": "Endlich gemeinfrei",
+  "note": "Am 1. Januar 2027 lief für viele Werke der Schutz ab. Diese hier sind in den USA und in Deutschland frei, jedes einzeln geprüft.",
+  "freeInUs": "Frei in den USA: erschienen {{year}}",
+  "freeInGermany": "Frei in Deutschland: {{name}} starb {{year}}",
+  "noAdvice": "Das ist keine Rechtsberatung. In anderen Ländern gelten andere Fristen.",
+  "sourceUs": "Regeln der USA (Duke University, Englisch)",
+  "sourceGermany": "Deutsches Gesetz (§ 64 UrhG)",
+  "why": {
+    "gripsholm": "Eine Sommergeschichte in Schweden: heiter, verliebt und plötzlich ernst. In den USA erst seit 2027 frei.",
+    "baal": "Brechts erstes Stück, über einen Dichter, der sich und andere verbraucht. Druck von 1922.",
+    "waves": "Sechs Stimmen erzählen ihr Leben, von der Kindheit bis ins Alter. In den USA erst seit 2027 frei. Der Scan ist ein Nachdruck von 1960.",
+    "gunten": "Ein junger Mann aus gutem Haus lässt sich zum Diener ausbilden und führt Tagebuch darüber.",
+    "peacock": "Verse für Kinder, manche lustig, manche geheimnisvoll. Gelesen von Bruce Kachuk für LibriVox.",
+    "trommeln": "Ein totgeglaubter Soldat kehrt heim, und seine Braut verlobt sich gerade mit einem anderen. Zweite Auflage.",
+    "trent": "Ein Krimi, in dem der Detektiv sich irren und verlieben darf.",
+    "gehirne": "Fünf Novellen um den jungen Arzt Rönne, dem die Wirklichkeit entgleitet. Erstausgabe von 1916.",
+    "zuleika": "Eine Zauberkünstlerin verdreht ganz Oxford den Kopf. Eine böse Satire auf das Studentenleben.",
+    "prosa": "Kurze Prosa vom Meister der kleinen Form. Druck von 1917."
+  },
+  "notHere": {
+    "title": "Was hier fehlt, und warum",
+    "m": {
+      "title": "„M“, Film von 1931",
+      "reason": "In den USA frei. In Deutschland nicht, weil der Regisseur Fritz Lang erst 1976 starb."
+    },
+    "cityLights": {
+      "title": "„Lichter der Großstadt“, Film von 1931",
+      "reason": "In den USA frei. In Deutschland nicht, weil Charlie Chaplin erst 1977 starb."
+    },
+    "tabu": {
+      "title": "„Tabu“, Film von 1931",
+      "reason": "Der Film selbst ist frei. Im Archiv haben wir aber nur die Kopie einer neuen Blu-ray gefunden."
+    },
+    "pooh": {
+      "title": "„Winnie-the-Pooh“, Buch von 1926",
+      "reason": "Der Text von A. A. Milne ist frei. Die Lesungen im Archiv zeigen aber Bilder nach E. H. Shepard, der erst 1976 starb."
+    },
+    "recordings": {
+      "title": "Schallplatten von 1926",
+      "reason": "In den USA frei. Ob in Deutschland noch Rechte der Musiker bestehen, konnten wir nicht sicher klären."
+    }
+  }
+}
