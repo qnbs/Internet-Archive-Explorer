@@ -1,6 +1,6 @@
 import { useAtomValue } from 'jotai';
 import { ExternalLink, RefreshCw } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import type React from 'react';
 import { AIToolsTab } from '@/components/AIToolsTab';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { LoadFailed } from '@/components/ui/LoadFailed';
@@ -11,39 +11,15 @@ import { enableAiFeaturesAtom } from '@/store/settings';
 import type { WorksetDocument } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { buildArchiveDetailsUrl } from '@/utils/bookLending';
-import { buildHighlightSegments } from '@/utils/literalTextSearch';
-import { joinBrokenLines } from '@/utils/readableText';
 import { RichTextEditor } from '../RichTextEditor';
 import { Spinner } from '../Spinner';
-import { DocumentSearchBar } from './DocumentSearchBar';
+import { ReadableText } from './ReadableText';
 import { ReaderPanes } from './ReaderPanes';
 
 interface DocumentReaderProps {
   document: WorksetDocument;
   onBack: () => void; // For mobile view
 }
-
-const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
-  const segments = useMemo(() => buildHighlightSegments(text, query), [text, query]);
-
-  return (
-    <>
-      {segments.map((segment) =>
-        segment.highlight ? (
-          <mark
-            key={`${segment.start}-${segment.text}`}
-            data-match-index={segment.start}
-            className="bg-label text-label-ink"
-          >
-            {segment.text}
-          </mark>
-        ) : (
-          <React.Fragment key={`${segment.start}-${segment.text}`}>{segment.text}</React.Fragment>
-        ),
-      )}
-    </>
-  );
-};
 
 const RestrictedDocumentNotice: React.FC<{
   identifier: string;
@@ -81,26 +57,6 @@ const RestrictedDocumentNotice: React.FC<{
           </button>
         </div>
       </div>
-    </div>
-  );
-};
-
-const ReadableText: React.FC<{ title: string; text: string }> = ({ title, text }) => {
-  const [query, setQuery] = useState('');
-  const readable = useMemo(() => joinBrokenLines(text), [text]);
-  return (
-    <div className="flex h-full flex-col">
-      <section
-        aria-label={title}
-        // Without a mouse the arrow keys scroll the text.
-        tabIndex={0}
-        className="min-h-0 flex-1 overflow-y-auto p-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
-      >
-        <div className="mx-auto max-w-[70ch] whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
-          <HighlightedPlainText text={readable} query={query} />
-        </div>
-      </section>
-      <DocumentSearchBar text={readable} onSearch={setQuery} />
     </div>
   );
 };

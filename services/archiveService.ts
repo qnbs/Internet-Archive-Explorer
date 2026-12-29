@@ -12,6 +12,7 @@ import {
 } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { findPlainTextFile } from '@/utils/bookAvailability';
+import { decodeText } from '@/utils/decodeText';
 import { delay, fetchWithRetry } from '@/utils/fetchWithRetry';
 import { languageVariants } from '@/utils/itemLanguages';
 import { logger } from '@/utils/logger';
@@ -321,7 +322,6 @@ export const getItemMetadata = async (
   return data as ArchiveMetadata;
 };
 
-/** The recognized text of a scanned book, or else a text file that was uploaded. */
 /** The transfer of a long text can break off in the middle, after `fetchWithRetry` is done. */
 const readTextFile = async (
   url: string,
@@ -345,13 +345,20 @@ const readTextFile = async (
     );
   }
   try {
-    return await response.text();
+    return decodeText(await response.arrayBuffer());
   } catch (error) {
     if (triesLeft === 0 || !(error instanceof TypeError)) throw error;
     await delay(VALIDATION_BACKOFF_MS);
     return readTextFile(url, identifier, options, triesLeft - 1);
   }
 };
+
+const noTextError = ({ metadata }: ArchiveMetadata) =>
+  new ArchiveServiceError(
+    `There is no plain text for ${metadata.identifier}.`,
+    404,
+    SERVICE_I18N.archive.noText,
+  );
 
 /**
  * Loads the text of a book. `/cors/` is the address for other websites: `/stream/` answers with a
@@ -368,11 +375,7 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
   }
   const name = findPlainTextFile(item.files);
   if (!name) {
-    throw new ArchiveServiceError(
-      `There is no plain text for ${id}.`,
-      404,
-      SERVICE_I18N.archive.noText,
-    );
+    throw noTextError(item);
   }
   return name;
 };
@@ -388,7 +391,9 @@ export const getItemPlainText = async (
 
   return withArchiveOrgConcurrency(async () => {
     try {
-      return (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
+      const text = (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
+      if (!text) throw noTextError(item);
+      return text;
     } catch (error) {
       return handleFetchError(error, `plain text for ${identifier}`);
     }
