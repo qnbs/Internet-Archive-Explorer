@@ -18,7 +18,7 @@
     "askButton": "Ask"
   },
   "loadingMessages": {
-    "connecting": "Connecting to Gemini AI...",
+    "connecting": "Connecting to the AI…",
     "analyzing": "Analyzing text structure...",
     "identifyingThemes": "Identifying key themes...",
     "craftingSummary": "Crafting a concise summary...",

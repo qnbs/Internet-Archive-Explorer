@@ -18,7 +18,7 @@
     "askButton": "Fragen"
   },
   "loadingMessages": {
-    "connecting": "Verbindung zur Gemini-KI wird hergestellt...",
+    "connecting": "Verbinde mit der KI …",
     "analyzing": "Textstruktur wird analysiert...",
     "identifyingThemes": "Schlüsselthemen werden identifiziert...",
     "craftingSummary": "Eine prägnante Zusammenfassung wird erstellt...",

@@ -1,9 +1,20 @@
 {
   "title": "Storyteller",
-  "description": "An interactive storytelling experience powered by Gemini AI. Provide a topic and see what unfolds.",
-  "promptPlaceholder": "e.g., a pirate adventure on the high seas...",
-  "generateButton": "Generate Story",
-  "generating": "Generating...",
-  "initialMessage": "Enter a topic above and let the AI craft a story for you.",
-  "storyError": "The story could not be created. Please try again with a different topic."
+  "description": "The AI writes a short story from your idea. The text is made up.",
+  "draft": "What is your story about?",
+  "draftHint": "One sentence is enough. It goes to your AI provider for the writing. The app keeps draft and story on this device only.",
+  "suggestionsTitle": "Or start with an idea and change it",
+  "suggestions": {
+    "lighthouse": "A lighthouse keeper receives a radio message from the year 1926.",
+    "tape": "On a cassette from the flea market, somebody says my name.",
+    "museum": "At night the pictures in the museum swap their frames.",
+    "arcade": "An old arcade machine tells what happens tomorrow."
+  },
+  "write": "Write the story",
+  "failed": "The story could not be written",
+  "story": "Your story",
+  "writtenFrom": "From this idea",
+  "copy": "Copy the text",
+  "copied": "Text copied",
+  "copyFailed": "The text could not be copied"
 }

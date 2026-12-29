@@ -83,9 +83,11 @@ export const generateStory = (
   prompt: string,
   language: Language,
   onReply?: ReplyHandler,
+  signal?: AbortSignal,
 ): Promise<string> =>
   generateText({
     onReply,
+    signal,
     system: `You are a creative storyteller. Write a short story based on the user's prompt. The story should be in ${language}.`,
     prompt,
   });

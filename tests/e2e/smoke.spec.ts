@@ -141,10 +141,10 @@ test('Storyteller fits inside a 390px mobile viewport without horizontal overflo
   await waitForAppShell(page);
 
   const heading = page.locator('#main-content').getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText(/Geschichtenerzähler/, { timeout: 60_000 });
+  await expect(heading).toHaveText('Storyteller', { timeout: 60_000 });
 
-  const submitButton = page.locator('#main-content button[type="submit"]');
-  await expect(submitButton).toHaveText(/Geschichte generieren/, { timeout: 60_000 });
+  const draft = page.getByRole('textbox', { name: 'Worum geht es in deiner Geschichte?' });
+  await expect(draft).toBeVisible();
 
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -152,7 +152,7 @@ test('Storyteller fits inside a 390px mobile viewport without horizontal overflo
   }));
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
 
-  const box = await submitButton.boundingBox();
+  const box = await draft.boundingBox();
   expect(box).not.toBeNull();
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
 });
