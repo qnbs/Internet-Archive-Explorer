@@ -41,7 +41,6 @@ const work = (
  */
 export const FREED_WORKS: readonly FreedWork[] = [
   work('gripsholm', 'in.ernet.dli.2015.168245', 'Schloß Gripsholm', ['Kurt Tucholsky', 1935], 1931),
-  work('baal', 'baal00brec', 'Baal', ['Bertolt Brecht', 1956], 1922),
   work('waves', 'in.ernet.dli.2015.2478', 'The Waves', ['Virginia Woolf', 1941], 1931),
   work('gunten', 'jakobvonguntenei24176gut', 'Jakob von Gunten', ['Robert Walser', 1956], 1909),
   work(
@@ -60,7 +59,7 @@ export const FREED_WORKS: readonly FreedWork[] = [
 ];
 
 /** Named with the reason why they cannot be opened here. Parts of the translation keys. */
-export const NOT_HERE = ['m', 'cityLights', 'tabu', 'pooh', 'recordings'] as const;
+export const NOT_HERE = ['m', 'cityLights', 'tabu', 'pooh', 'baal', 'recordings'] as const;
 
 /** Where the rules come from. */
 export const PUBLIC_DOMAIN_SOURCES = {

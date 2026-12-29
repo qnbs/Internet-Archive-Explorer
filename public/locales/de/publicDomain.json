@@ -8,7 +8,6 @@
   "sourceGermany": "Deutsches Gesetz (§ 64 UrhG)",
   "why": {
     "gripsholm": "Eine Sommergeschichte in Schweden: heiter, verliebt und plötzlich ernst. In den USA erst seit 2027 frei.",
-    "baal": "Brechts erstes Stück, über einen Dichter, der sich und andere verbraucht. Druck von 1922.",
     "waves": "Sechs Stimmen erzählen ihr Leben, von der Kindheit bis ins Alter. In den USA erst seit 2027 frei. Der Scan ist ein Nachdruck von 1960.",
     "gunten": "Ein junger Mann aus gutem Haus lässt sich zum Diener ausbilden und führt Tagebuch darüber.",
     "peacock": "Verse für Kinder, manche lustig, manche geheimnisvoll. Gelesen von Bruce Kachuk für LibriVox.",
@@ -35,6 +34,10 @@
     "pooh": {
       "title": "„Winnie-the-Pooh“, Buch von 1926",
       "reason": "Der Text von A. A. Milne ist frei. Die Lesungen im Archiv zeigen aber Bilder nach E. H. Shepard, der erst 1976 starb."
+    },
+    "baal": {
+      "title": "„Baal“, Theaterstück von 1922",
+      "reason": "Das Stück von Bertolt Brecht ist frei. Ob es auch die Zeichnung auf dem Umschlag ist, konnten wir nicht sicher klären."
     },
     "recordings": {
       "title": "Schallplatten von 1926",

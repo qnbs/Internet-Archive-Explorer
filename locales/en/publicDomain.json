@@ -8,7 +8,6 @@
   "sourceGermany": "German law (§ 64 UrhG, in German)",
   "why": {
     "gripsholm": "A summer in Sweden: cheerful, in love and suddenly serious. In German. Free in the US only since 2027.",
-    "baal": "Brecht’s first play, about a poet who uses up himself and others. In German, printed in 1922.",
     "waves": "Six voices tell their lives, from childhood to old age. Free in the US only since 2027. The scan is a reprint of 1960.",
     "gunten": "A young man from a good family trains to be a servant and keeps a diary about it. In German.",
     "peacock": "Verses for children, some funny, some mysterious. Read by Bruce Kachuk for LibriVox.",
@@ -35,6 +34,10 @@
     "pooh": {
       "title": "“Winnie-the-Pooh”, book of 1926",
       "reason": "The text by A. A. Milne is free. But the recordings in the archive show pictures after E. H. Shepard, who only died in 1976."
+    },
+    "baal": {
+      "title": "“Baal”, play of 1922",
+      "reason": "The play by Bertolt Brecht is free. We could not settle whether the drawing on its cover is free too."
     },
     "recordings": {
       "title": "Records of 1926",

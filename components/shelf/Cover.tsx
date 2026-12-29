@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { MediaObject } from '@/components/icons/MediaObject';
 import type { ArchiveItemSummary } from '@/types';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
+import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
 import { kindOf, OBJECT_OF_KIND } from './finds';
 
 const SLEEVE_COLORS = [
@@ -55,6 +55,9 @@ export const Cover: React.FC<{
           alt=""
           loading="lazy"
           className={`h-full w-full ${isWhole ? 'object-contain' : 'object-cover'}`}
+          onLoad={({ currentTarget }) =>
+            isArchiveTemple(currentTarget) && setMissingFor(item.identifier)
+          }
           onError={() => setMissingFor(item.identifier)}
         />
       )}
