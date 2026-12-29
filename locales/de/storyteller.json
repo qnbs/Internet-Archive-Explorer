@@ -1,9 +1,20 @@
 {
-  "title": "Geschichtenerzähler",
-  "description": "Ein interaktives Geschichtenerlebnis, unterstützt von Gemini AI. Geben Sie ein Thema vor und sehen Sie, was sich entwickelt.",
-  "promptPlaceholder": "z.B. ein Piratenabenteuer auf hoher See...",
-  "generateButton": "Geschichte generieren",
-  "generating": "Wird generiert...",
-  "initialMessage": "Geben Sie oben ein Thema ein und lassen Sie die KI eine Geschichte für Sie erstellen.",
-  "storyError": "Die Geschichte konnte nicht erstellt werden. Bitte versuchen Sie es mit einem anderen Thema erneut."
+  "title": "Storyteller",
+  "description": "Aus deiner Idee schreibt die KI eine kurze Geschichte. Der Text ist erfunden.",
+  "draft": "Worum geht es in deiner Geschichte?",
+  "draftHint": "Ein Satz genügt. Zum Schreiben geht er an deinen KI-Anbieter. Entwurf und Geschichte speichert die App nur auf diesem Gerät.",
+  "suggestionsTitle": "Oder fang mit einer Idee an und ändere sie",
+  "suggestions": {
+    "lighthouse": "Ein Leuchtturmwärter empfängt eine Funknachricht aus dem Jahr 1926.",
+    "tape": "Auf einer Kassette vom Flohmarkt spricht jemand meinen Namen.",
+    "museum": "Nachts tauschen die Bilder im Museum ihre Rahmen.",
+    "arcade": "Ein alter Spielautomat verrät, was morgen passiert."
+  },
+  "write": "Geschichte schreiben",
+  "failed": "Die Geschichte kam nicht zustande",
+  "story": "Deine Geschichte",
+  "writtenFrom": "Aus dieser Idee",
+  "copy": "Text kopieren",
+  "copied": "Text kopiert",
+  "copyFailed": "Der Text ließ sich nicht kopieren"
 }
