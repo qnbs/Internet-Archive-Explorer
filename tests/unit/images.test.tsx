@@ -138,9 +138,12 @@ describe('comparing two pictures', () => {
 
   it('changes places instead of showing one picture twice', async () => {
     await openBoth();
+    const old = pictures()[1];
     fireEvent.click(screen.getByRole('button', { name: 'imagesHub:compare.second' }));
     fireEvent.click(screen.getByRole('button', { name: /^Picture one/ }));
     await waitFor(() => expect(pictures()[1].src).toContain('/one/one.jpg'));
     expect(pictures()[0].src).toContain('/two/two.jpg');
+    // Browsers keep painting the old picture in the same element until the new one is ready.
+    expect(old.isConnected).toBe(false);
   });
 });

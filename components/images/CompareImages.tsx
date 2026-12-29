@@ -31,6 +31,7 @@ const Side: React.FC<SideProps> = ({ label, item, items, viewer, isSilent, onPic
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       <ChoiceField value={item.identifier} options={options} aria-label={label} onPick={onPick} />
       <ImageStage
+        identifier={item.identifier}
         // The small picture of the archive stands in until the large one is known.
         imageUrl={bestImageUrl(data?.files, item.identifier)}
         alt={item.title}

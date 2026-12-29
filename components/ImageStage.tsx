@@ -84,6 +84,8 @@ const Picture: React.FC<Pick<ImageStageProps, 'imageUrl' | 'alt' | 'viewer'>> = 
 };
 
 interface ImageStageProps {
+  /** Which find it shows. Another one must not leave the old picture standing while it loads. */
+  identifier?: string;
   /** Not known yet while it is missing. */
   imageUrl?: string;
   alt: string;
@@ -97,6 +99,7 @@ interface ImageStageProps {
 
 /** Image that can be zoomed, rotated and dragged. The caller must give it a height. */
 export const ImageStage: React.FC<ImageStageProps> = ({
+  identifier,
   imageUrl,
   alt,
   viewer,
@@ -120,7 +123,7 @@ export const ImageStage: React.FC<ImageStageProps> = ({
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {!isSilent && viewer.announcement}
       </div>
-      <Picture imageUrl={imageUrl} alt={alt} viewer={viewer} />
+      <Picture key={identifier} imageUrl={imageUrl} alt={alt} viewer={viewer} />
       {hasToolbar && (
         <ViewerToolbar
           viewer={viewer}
