@@ -63,10 +63,10 @@ describe('WebArchiveView', () => {
     await screen.findByText('July 2, 2003');
     expect(document.activeElement?.tagName).toBe('FIELDSET');
     await press('February 2003');
-    await screen.findByText('February 16, 2003');
+    await screen.findByText('February 15, 2003');
     await press('February 14, 2003');
     await screen.findByText('February 14, 2003');
-    expect(asked().slice(2)).toEqual(['20030702', '20030216', '2003021412']);
+    expect(asked().slice(2)).toEqual(['20030702120000', '20030215000000', '20030214120000']);
     await press('allYears');
     await screen.findByRole('button', { name: '2002' });
     expect(asked()).toHaveLength(5);

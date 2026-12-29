@@ -8,10 +8,22 @@ describe('dates of saved copies', () => {
   it('asks for the middle of the chosen time', () => {
     expect(['', '2003', '200302', '20030214'].map(middleOf)).toEqual([
       '',
-      '20030702',
-      '20030216',
-      '2003021412',
+      '20030702120000',
+      '20030215000000',
+      '20030214120000',
     ]);
+  });
+
+  it('is closer to every copy inside the chosen time than to any outside', () => {
+    const toTime = (stamp: string) =>
+      Date.UTC(+stamp.slice(0, 4), +stamp.slice(4, 6) - 1, +stamp.slice(6, 8), +stamp.slice(8, 10));
+    const isCloser = (choice: string, inside: string, outside: string) => {
+      const middle = toTime(middleOf(choice));
+      return Math.abs(toTime(inside) - middle) < Math.abs(toTime(outside) - middle);
+    };
+    expect(isCloser('200302', '2003020101', '2003030101')).toBe(true);
+    expect(isCloser('200401', '2004013123', '2003123123')).toBe(true);
+    expect(isCloser('2004', '2004010101', '2005010101')).toBe(true);
   });
 
   it('offers only what lies between the first and the last copy', () => {

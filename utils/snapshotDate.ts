@@ -11,11 +11,22 @@ export const LAST_COPY = '';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/** The middle of the chosen time, so that the closest copy lies inside it if there is one. */
+/**
+ * The middle of the chosen time. Every copy inside it is closer to that moment than any outside,
+ * so the archive only names one from outside if there is none inside.
+ */
 export const middleOf = (choice: DateChoice): string => {
-  if (choice.length === 4) return `${choice}0702`;
-  if (choice.length === 6) return `${choice}16`;
-  return choice && `${choice}12`;
+  if (!choice) return LAST_COPY;
+  const year = Number(choice.slice(0, 4));
+  const month = Number(choice.slice(4, 6));
+  const day = Number(choice.slice(6, 8));
+  let start = Date.UTC(year, 0);
+  let end = Date.UTC(year + 1, 0);
+  if (month) {
+    start = Date.UTC(year, month - 1, day || 1);
+    end = day ? Date.UTC(year, month - 1, day + 1) : Date.UTC(year, month);
+  }
+  return new Date((start + end) / 2).toISOString().replace(/\D/g, '').slice(0, 14);
 };
 
 /** What can be chosen within `choice`, between the first and the last copy. */

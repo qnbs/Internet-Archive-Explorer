@@ -36,23 +36,14 @@ const recordCacheAge = (response: Response): void => {
   jotaiStore.set(lastCacheAgeAtom, cacheTime ? Number(cacheTime) : null);
 };
 
-/** HTTP statuses worth retrying at the fetch layer (TanStack uses {@link ArchiveServiceError.retryable}). */
-export const httpStatusAllowsRetry = (status: number): boolean => {
-  if (status === 408 || status === 429) return true;
-  return status >= 500;
-};
-
 export class ArchiveServiceError extends Error {
   readonly statusCode?: number;
   readonly i18nKey?: string;
-  /** When false, TanStack Query should not re-run the query (validation/4xx). */
-  readonly retryable: boolean;
-  constructor(message: string, statusCode?: number, i18nKey?: string, retryable = true) {
+  constructor(message: string, statusCode?: number, i18nKey?: string) {
     super(message);
     this.name = 'ArchiveServiceError';
     this.statusCode = statusCode;
     this.i18nKey = i18nKey;
-    this.retryable = retryable;
   }
 }
 
@@ -110,7 +101,6 @@ const fetchRawJson = (
           `Failed to fetch ${context}. Status: ${response.status} ${response.statusText}`,
           response.status,
           keyOfStatus(response.status),
-          httpStatusAllowsRetry(response.status),
         );
       }
 
@@ -126,7 +116,6 @@ const fetchRawJson = (
           `Invalid JSON response for ${context}.`,
           undefined,
           SERVICE_I18N.archive.invalidJson,
-          false,
         );
       }
     } catch (error) {
@@ -169,7 +158,6 @@ const fetchValidated = async <T>(
     `The Internet Archive returned an unexpected shape for ${context}. Please try again.`,
     undefined,
     SERVICE_I18N.archive.validationFailed,
-    false,
   );
 };
 
@@ -263,7 +251,6 @@ const readTextFile = async (
       `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
       response.status,
       keyOfStatus(response.status),
-      httpStatusAllowsRetry(response.status),
     );
   }
   try {
@@ -286,7 +273,6 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
       `Plain text for ${id} is access-restricted.`,
       403,
       SERVICE_I18N.archive.locked,
-      false,
     );
   }
   const name = findPlainTextFile(item.files);
@@ -295,7 +281,6 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
       `There is no plain text for ${id}.`,
       404,
       SERVICE_I18N.archive.noText,
-      false,
     );
   }
   return name;
