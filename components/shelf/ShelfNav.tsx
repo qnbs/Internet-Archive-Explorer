@@ -5,7 +5,6 @@ import { Icon } from '@/components/icons/Icon';
 import type { IconName } from '@/components/icons/iconPaths';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { Modal } from '@/components/ui/Modal';
-import { useLanguage } from '@/hooks/useLanguage';
 
 interface ShelfEntryProps {
   icon: IconName;
@@ -61,15 +60,16 @@ export const ShelfGroup: React.FC<ShelfGroupProps> = ({ title, action, children 
 );
 
 interface ShelfPickerProps {
-  /** The name of the open shelf. */
-  name: string;
+  /** On the button, with the name of the open shelf. */
+  label: string;
+  /** Above the list. */
+  title: string;
   /** Gets a function that closes the dialog again. */
   children: (close: () => void) => React.ReactNode;
 }
 
 /** A phone has no room for the list of shelves, so it opens as a dialog. */
-export const ShelfPicker: React.FC<ShelfPickerProps> = ({ name, children }) => {
-  const { t } = useLanguage();
+export const ShelfPicker: React.FC<ShelfPickerProps> = ({ label, title, children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
   return (
@@ -80,11 +80,11 @@ export const ShelfPicker: React.FC<ShelfPickerProps> = ({ name, children }) => {
         aria-haspopup="dialog"
         className={`w-full ${SECONDARY_ACTION} justify-between`}
       >
-        <span className="min-w-0 truncate">{t('favorites:library.shelfNamed', { name })}</span>
+        <span className="min-w-0 truncate">{label}</span>
         <ChevronDown className="h-5 w-5 shrink-0" aria-hidden />
       </button>
       {isOpen && (
-        <Modal title={t('favorites:library.shelves')} onClose={close} size="sm">
+        <Modal title={title} onClose={close} size="sm">
           {children(close)}
         </Modal>
       )}

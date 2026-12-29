@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSettingsSection } from './support/settings';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -12,10 +13,9 @@ const labels = {
   settings: /Einstellungen|Settings/i,
   explore: /Entdecken|Explore/i,
   scriptorium: /Scriptorium/i,
-  aiSection: /KI-Funktionen|AI Features/i,
+  aiSection: /^(KI-Funktionen|AI features)$/,
   save: /Format prüfen und speichern|Check format and save/i,
   apiKeySaved: /^(Schlüssel gespeichert|Key saved)$/i,
-  oauthOptional: /Optional:\s*Google OAuth/i,
   oauthLogin: /Mit Google anmelden|Sign in with Google/i,
 };
 
@@ -34,9 +34,7 @@ async function openSettings(page: import('@playwright/test').Page) {
 test('@smoke API-Key kann gespeichert werden', async ({ page }) => {
   await openSettings(page);
 
-  const aiSectionButton = page.getByRole('button', { name: labels.aiSection });
-  await aiSectionButton.click();
-  await expect(aiSectionButton).toHaveAttribute('aria-current', 'page');
+  await openSettingsSection(page, labels.aiSection);
 
   const apiInput = page.locator('#gemini-api-key-input');
   const keyValue = 'AIzaSySmokeTestKey_1234567890';
@@ -50,19 +48,15 @@ test('@smoke API-Key kann gespeichert werden', async ({ page }) => {
 
   await page.reload();
   await openSettings(page);
-  const aiSectionButtonAfterReload = page.getByRole('button', { name: labels.aiSection });
-  await expect(aiSectionButtonAfterReload).not.toHaveAttribute('aria-current', 'page');
-  await aiSectionButtonAfterReload.click();
-  await expect(aiSectionButtonAfterReload).toHaveAttribute('aria-current', 'page');
+  await expect(apiInput).toHaveCount(0);
+  await openSettingsSection(page, labels.aiSection);
   await expect(page.getByText(labels.apiKeySaved)).toBeVisible();
 });
 
 test('Optionaler OAuth-Login ist sichtbar', async ({ page }) => {
   await openSettings(page);
 
-  await page.getByRole('button', { name: labels.aiSection }).click();
-  await page.locator('summary', { hasText: labels.oauthOptional }).click();
-
+  await openSettingsSection(page, labels.aiSection);
   await expect(page.getByRole('button', { name: labels.oauthLogin })).toBeVisible();
 });
 

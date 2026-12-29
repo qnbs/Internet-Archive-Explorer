@@ -114,7 +114,7 @@ export const AnalysisToolbar: React.FC<AnalysisToolbarProps> = ({ document, text
         </button>
       </div>
       {setup && (
-        <Modal title={t('settings:provider.label')} onClose={() => setSetup(false)}>
+        <Modal title={t('settings:ai.provider')} onClose={() => setSetup(false)}>
           <GeminiKeyPrompt onNavigate={() => setSetup(false)} />
         </Modal>
       )}

@@ -1,6 +1,7 @@
 import { useAtom } from 'jotai';
 import { ClipboardPaste, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
+import { FIELD, FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { isPlausibleGeminiApiKey } from '@/services/geminiApiKeyStorage';
 import { geminiApiKeyAtom } from '@/store/geminiApiKey';
@@ -54,11 +55,11 @@ export const ApiKeyInput: React.FC = () => {
     <div className="space-y-3">
       <p className="text-sm text-soft">{t('settings:apiKey.privacy')}</p>
       <div>
-        <label htmlFor={inputId} className="block text-sm font-medium text-ink">
+        <label htmlFor={inputId} className={FIELD_LABEL}>
           {t('settings:apiKey.label')}
         </label>
-        <div className="mt-2 flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-grow">
+        <div className="flex flex-wrap gap-2">
+          <div className="relative w-full">
             <input
               id="gemini-api-key-input"
               type={showKey ? 'text' : 'password'}
@@ -72,7 +73,7 @@ export const ApiKeyInput: React.FC = () => {
               }}
               placeholder={t('settings:apiKey.placeholder')}
               aria-describedby={hintId}
-              className="w-full min-h-11 bg-field text-ink border-2 border-edge rounded-md py-2 pl-3 pr-24 text-sm focus:ring-board focus:border-board"
+              className={`${FIELD} !pr-24`}
             />
             <div className="absolute inset-y-0 right-1 flex items-center gap-1">
               <button
@@ -97,16 +98,12 @@ export const ApiKeyInput: React.FC = () => {
             type="button"
             disabled={!draft.trim()}
             onClick={handleSave}
-            className="px-4 py-2 text-sm font-semibold bg-wall text-label rounded-md min-h-11 hover:underline disabled:opacity-60"
+            className={SECONDARY_ACTION}
           >
             {t('settings:apiKey.save')}
           </button>
           {apiKey && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="px-4 py-2 text-sm font-semibold bg-page border-2 border-edge text-ink rounded-md min-h-11"
-            >
+            <button type="button" onClick={handleClear} className={SECONDARY_ACTION}>
               {t('settings:apiKey.clear')}
             </button>
           )}
@@ -119,12 +116,12 @@ export const ApiKeyInput: React.FC = () => {
         href={AI_STUDIO_KEY_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 text-sm font-medium text-link hover:underline touch-target-min"
+        className="inline-flex items-center gap-2 min-h-11 font-semibold text-link hover:underline"
       >
         {t('settings:apiKey.getKey')}
         <ExternalLink size={14} aria-hidden />
       </a>
-      <p className="text-xs text-soft">{t('settings:apiKey.storageNote')}</p>
+      <p className="text-sm text-soft">{t('settings:apiKey.storageNote')}</p>
     </div>
   );
 };
