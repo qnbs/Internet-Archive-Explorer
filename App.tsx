@@ -241,6 +241,8 @@ const AppContent: React.FC = () => {
       if (!selectedProfile) return <ExplorerView />;
       return (
         <UploaderDetailView
+          // Tabs and filters of another profile do not fit.
+          key={`${selectedProfile.type}:${selectedProfile.searchIdentifier}`}
           profile={selectedProfile}
           onBack={goBackFromProfile}
           returnView={profileReturnView}

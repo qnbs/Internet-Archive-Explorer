@@ -29,7 +29,11 @@ const SearchList = () => {
 
 const profile: Profile = { name: 'Rick', searchIdentifier: 'rick', type: 'uploader' };
 const UploadList = () => {
-  const list = useUploaderUploads(profile, 'all');
+  const list = useUploaderUploads(profile, {
+    media: 'all',
+    sort: 'downloads',
+    sortDirection: 'desc',
+  });
   return <ResultsGrid ariaLabel="list" {...list} />;
 };
 

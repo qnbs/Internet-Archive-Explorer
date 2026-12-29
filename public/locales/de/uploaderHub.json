@@ -1,11 +1,12 @@
 {
   "links": {
-    "original": "Auf archive.org ansehen"
+    "original": "Auf archive.org"
   },
   "guide": {
     "title": "Wer lädt hier hoch?",
     "examples": "Ein Fund pro hochladendem Konto",
-    "count": "Sammlungen zur Auswahl · {{count}}",
+    "count_one": "{{count}} Sammlung zur Auswahl",
+    "count": "{{count}} Sammlungen zur Auswahl",
     "load": "Beiträge anzeigen",
     "close": "Beiträge ausblenden",
     "browse": "Sammlung durchsuchen",
@@ -25,19 +26,18 @@
     "scanner": "Scanner-Suche"
   },
   "title": "Uploader-Hub",
-  "description": "Finde Profile und Sammlungen. Suche nach Namen, Themen oder Medien. Die Kategorien filtern nur die Profile.",
-  "featured": "Vorgestellte Beitragende",
-  "moreContributors": "Weitere Mitwirkende",
-  "allUploaders": "Alle Beitragenden",
-  "categoryTitle": "Beitragende in: {{category}}",
+  "description": "Lerne Menschen und Einrichtungen kennen, die das Archiv füllen, und stöbere in Sammlungen.",
+  "featured": "Vorgestellte Profile",
+  "moreContributors": "Weitere Profile",
+  "allUploaders": "Alle Profile",
+  "categoryTitle": "Profile: {{category}}",
   "searchPlaceholder": "Profile und Sammlungen suchen",
   "noResults": {
     "title": "Keine Treffer für diese Filter",
     "hint": "Probiere einen anderen Namen oder wähle alle Kategorien."
   },
   "filters": {
-    "title": "Beitragende finden",
-    "categories": "Kategorien"
+    "category": "Kategorie der Profile"
   },
   "categories": {
     "all": "Alle Kategorien",
@@ -48,9 +48,5 @@
     "software": "Software",
     "video": "Video",
     "history": "Geschichte"
-  },
-  "comingSoon": {
-    "title": "Im Aufbau",
-    "description": "Dieser Bereich wird derzeit überarbeitet, um dir ein noch besseres Erlebnis zu bieten. Schau bald wieder vorbei, um die Mitwirkenden des Archivs zu entdecken."
   }
 }

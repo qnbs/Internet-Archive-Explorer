@@ -5,8 +5,7 @@
   "uploaderRemoved": "Uploader nicht mehr gefolgt",
   "noFavUploaders": "Du folgst noch niemandem",
   "noFavUploadersDesc": "Tippe im Profil von Mitwirkenden auf den Stern, dann findest du sie hier wieder.",
-  "searchUploadersPlaceholder_one": "Suche in {{count}} Mitwirkendem...",
-  "searchUploadersPlaceholder_other": "Suche in {{count}} Mitwirkenden...",
+  "searchUploadersPlaceholder": "In deinen Profilen suchen",
   "details": {
     "selectItem": "Wähle links einen Fund",
     "tags": "Tags",

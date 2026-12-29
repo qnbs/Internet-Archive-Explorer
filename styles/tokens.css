@@ -98,11 +98,11 @@ html.dark {
   --board: var(--accent-400);
   --link: var(--accent-300);
   --paper: 255 255 255;
-  --chart-movies: 52 211 153;
-  --chart-audio: 251 191 36;
-  --chart-texts: 96 165 250;
-  --chart-images: 248 113 113;
-  --chart-software: 192 132 252;
+  --chart-movies: 31 168 122;
+  --chart-audio: 196 138 28;
+  --chart-texts: 74 139 224;
+  --chart-images: 220 96 88;
+  --chart-software: 160 106 222;
   --gray-50: 250 246 234;
   --gray-100: 243 237 221;
   --gray-200: 221 229 220;
@@ -129,11 +129,11 @@ html.game-room {
   --board: var(--stripe);
   --link: 142 221 213;
   --paper: 255 255 255;
-  --chart-movies: 52 211 153;
-  --chart-audio: 251 191 36;
-  --chart-texts: 96 165 250;
-  --chart-images: 248 113 113;
-  --chart-software: 192 132 252;
+  --chart-movies: 31 168 122;
+  --chart-audio: 196 138 28;
+  --chart-texts: 74 139 224;
+  --chart-images: 220 96 88;
+  --chart-software: 160 106 222;
 }
 
 /* Stronger contrast from the settings. Has to stand after the themes and the game room. */

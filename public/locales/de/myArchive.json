@@ -27,8 +27,7 @@
     "change": "Konto wechseln",
     "forget": "Konto vergessen",
     "note": "Dein Name ist nur auf diesem Gerät gemerkt. An deinem Konto bei archive.org ändert sich hier nichts.",
-    "forgotten": "{{name}} ist auf diesem Gerät vergessen.",
-    "statsTitle": "In Zahlen"
+    "forgotten": "{{name}} ist auf diesem Gerät vergessen."
   },
   "searchMyUploads": "In deinen Uploads suchen"
 }

@@ -1,9 +1,6 @@
 {
   "back": "Zurück",
-  "sidebarMobileToggle": "Profil & Statistik",
   "tabs": {
-    "ariaLabel": "Uploader-Profilbereiche",
-    "dashboard": "Dashboard",
     "uploads": "Uploads",
     "collections": "Sammlungen",
     "favorites": "Favoriten",
@@ -12,8 +9,8 @@
     "webArchive": "Web-Archive"
   },
   "stats": {
-    "total": "Einträge Gesamt",
-    "uploads": "Uploads",
+    "failed": "Die Zahlen konnten nicht geladen werden.",
+    "total": "Einträge",
     "collections": "Sammlungen",
     "reviews": "Bewertungen",
     "favorites": "Favoriten",
@@ -21,25 +18,23 @@
     "audio": "Audio",
     "texts": "Texte",
     "images": "Bilder",
-    "software": "Software",
-    "distribution": "Medienverteilung",
-    "noData": "Keine Beitragsdaten verfügbar."
+    "software": "Software"
   },
-  "searchInUploads": "In diesen Uploads suchen...",
+  "searchInUploads": "In diesen Uploads suchen",
   "sortBy": "Sortieren nach",
   "toggleSort": "Sortierrichtung umschalten (aktuell: {{direction}})",
   "ascending": "aufsteigend",
   "descending": "absteigend",
   "sortCriteria": {
-    "downloads": "Beliebtheit (Gesamt)",
-    "week": "Beliebtheit (diese Woche)",
+    "downloads": "Beliebt (insgesamt)",
+    "week": "Beliebt (diese Woche)",
     "publicdate": "Veröffentlicht am",
     "addeddate": "Hinzugefügt am",
     "title": "Titel"
   },
   "filters": {
-    "title": "Filter",
-    "allTypes": "Alle Typen"
+    "title": "Nach Medium filtern",
+    "allTypes": "Alles"
   },
   "aria": {
     "profileSections": "Profilbereiche"

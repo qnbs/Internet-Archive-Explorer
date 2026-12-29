@@ -5,8 +5,7 @@
   "uploaderRemoved": "Uploader unfollowed",
   "noFavUploaders": "No Followed Contributors",
   "noFavUploadersDesc": "Click the star icon on a contributor's profile to follow them.",
-  "searchUploadersPlaceholder_one": "Search {{count}} contributor...",
-  "searchUploadersPlaceholder_other": "Search {{count}} contributors...",
+  "searchUploadersPlaceholder": "Search your profiles",
   "details": {
     "selectItem": "Choose a find on the left",
     "tags": "Tags",

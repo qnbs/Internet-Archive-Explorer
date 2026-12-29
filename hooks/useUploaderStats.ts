@@ -10,6 +10,7 @@ import {
   getAccount,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isSearchOnly,
   reviewerOf,
 } from '@/utils/profileUtils';
 import { promiseAllWithConcurrency } from '@/utils/requestQueue';
@@ -27,7 +28,7 @@ const buildUploaderStatTasks = (
   baseQuery: string,
 ): Array<() => Promise<number>> => {
   const screenname = getVerifiedScreenname(profile);
-  const isScanner = profile.curatedData?.searchField === 'scanner' && !profile.exactUploader;
+  const isSearch = isSearchOnly(profile);
   const escapedAccount = escapeArchiveQueryLiteral(getAccount(profile));
   const escapedScreenname = screenname ? escapeArchiveQueryLiteral(screenname) : '';
 
@@ -37,12 +38,9 @@ const buildUploaderStatTasks = (
       const clause = type === 'audio' ? '(audio OR etree)' : type;
       return () => getItemCount(`${baseQuery} AND mediatype:${clause}`);
     }),
-    countOrZero(!isScanner, `uploader:("${escapedAccount}") AND mediatype:collection`),
-    countOrZero(
-      !isScanner && Boolean(escapedScreenname),
-      `collection:("fav-${escapedScreenname}")`,
-    ),
-    countOrZero(!isScanner, `reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`),
+    countOrZero(!isSearch, `uploader:("${escapedAccount}") AND mediatype:collection`),
+    countOrZero(!isSearch && Boolean(escapedScreenname), `collection:("fav-${escapedScreenname}")`),
+    countOrZero(!isSearch, `reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`),
   ];
 };
 
@@ -72,6 +70,7 @@ export const useUploaderStats = (profile: Profile) => {
   const {
     data: stats,
     isLoading,
+    isFetching,
     error,
     refetch,
   } = useQuery<UploaderStats, Error>({
@@ -90,6 +89,7 @@ export const useUploaderStats = (profile: Profile) => {
     stats: stats ?? null,
     isLoading,
     error: error ? formatArchiveError(error, t) : null,
+    isRetrying: isFetching && !isLoading,
     refetch,
   };
 };

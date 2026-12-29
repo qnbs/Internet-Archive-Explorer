@@ -7,6 +7,7 @@ import {
   type SavedSearch,
   type UserCollection,
 } from '@/types';
+import { currentIdentifier } from '@/utils/profileUtils';
 import { safeAtomWithStorage } from './safeStorage';
 
 export const STORAGE_KEYS = {
@@ -81,15 +82,9 @@ const storedUploaderFavoritesAtom = safeAtomWithStorage<string[]>(
   [],
 );
 
-/** Curated profiles that are found by another name today. Older lists and backups have the old one. */
-const RENAMED_PROFILES: ReadonlyMap<string, string> = new Map([
-  ['jason@textfiles.com', 'Jason Scott'],
-]);
-
 export const uploaderFavoritesAtom = atom(
-  (get) => [
-    ...new Set(get(storedUploaderFavoritesAtom).map((id) => RENAMED_PROFILES.get(id) ?? id)),
-  ],
+  // Older lists have the old names of curated profiles.
+  (get) => [...new Set(get(storedUploaderFavoritesAtom).map(currentIdentifier))],
   (get, set, update: string[] | ((followed: string[]) => string[])) => {
     const next = typeof update === 'function' ? update(get(uploaderFavoritesAtom)) : update;
     set(storedUploaderFavoritesAtom, next);
