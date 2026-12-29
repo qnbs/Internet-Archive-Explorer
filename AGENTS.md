@@ -2,17 +2,18 @@
 
 Quick reference for AI coding agents working on this project. Expected tools: **pnpm**, **Biome**, **Vite**, **Vitest**, **Playwright**. Detailed rules and current development status are in **CLAUDE.md** and **CONTRIBUTING.md**; deployment details are in **docs/DEPLOYMENT.md**.
 
-## 0. Current Work (order set by the owner, 28 December 2026)
+## 0. Current Work (order set by the owner, 29 December 2026)
 
-Overview and status: issue #40. Work through the waves in this order, one small pull request at a time. After a merge, go on with the next point.
+Overview and status: issue #40, details of the new part: epic #178. Work in this order, one small pull request at a time. After a merge, look at the live site, close the issue with evidence, tick it in the epic and go on with the next point.
 
-1. **What the app shows must be true:** honest finds on the start page and "For you", the lending label, the "back online" note, the back button (#129 A and B), sharing to the installed app, smaller bugs.
-2. **The design everywhere** (#117 with #144 02 to 09, #146 C, D2, D3): Web Archive, Storyteller, Settings, Help, For you, everything that opens on top, My Archive, Explore, Images, Library, cleanup. Then the Rec Room (#122: 3 key cards, 4 game nights, 5 personal best, then 6; 7 is dropped).
-3. **AI with your own key** (#119, #47): cancelling, no invented events, then OpenAI, Anthropic and Ollama.
-4. **Checking everything** (#129 to #131, #41, #42, #49): tests and fixes, data loss first.
-5. **Closing** (#121, #123, #44, #66 to #69): README, pictures, walkthrough, cleanup, version 1.5.0 as a pull request.
+1. **First, what people see or hear:** #179 trusted sources, #184 public domain day, #180 one sound at a time, #181 series, #183 keep the place, #182 covers in the worker, the metadata fault in #120, #185 real similarity.
+2. **The rest of wave 2:** #117, #144 (07), then the catalog (#186), the Rec Room (#122: 3, 4, 5 with #189, then #190), search inside books (#187).
+3. **Wave 3, AI with your own key:** #119, #47.
+4. **Wave 3b, content:** #191, #192, #193, #194, #188, #195, #198, #199, #196, #197.
+5. **Wave 4, checking everything:** #129 to #131, #41, #42, #49, also the new rooms.
+6. **Wave 5, closing:** #121, #123, #44, #66 to #69, and version 1.5.0 as a pull request. Everything in the epic belongs to it.
 
-Decided: remove `DraggableLibrary` with `@dnd-kit/*`. Add a budget for what the first visit to the start page loads; after that the total budget may grow to 500 KB, with a reason in the pull request.
+Decided: the first visit to the start page stays within 288 KB. The total budget may grow to 500 KB, with a reason in the pull request; beyond that, ask the owner with numbers.
 
 **How the owner wants it**
 
@@ -22,7 +23,10 @@ Decided: remove `DraggableLibrary` with `@dnd-kit/*`. Add a budget for what the 
 - Run `cs delta origin/main` (CodeScene CLI) before each commit.
 - Answer every review note, also the ones CodeAnt lists as "Nitpicks" in a normal comment. They are not threads and easy to miss.
 - Merge by squash when all required checks of the last commit are green and no thread is open. No extra approval needed.
-- Ask first: tags, releases, repository settings, paid services, deleting data or branches of others, removing any function or area. The desktop app (#74 to #85) is not up yet.
+- Finds chosen by hand are looked at one by one: content, rights, whether children may see them, whether they play. Never choose by views. Trust levels are in `utils/trust.ts`; open collections never feed the start page, "New" or For You.
+- What only a real phone can show is not claimed. Collect it in #121.
+- After every fifth merge and at the end of a session: a short status in #40.
+- Ask first: tags, releases, repository settings, paid services, deleting data or branches, removing any function or area, other hosts than `iiif.archive.org` and `be-api.us.archive.org`. The desktop app (#74 to #85) is not up yet.
 - Keys come only from the user inside the app, never in code, tests, logs or chat.
 - The app is independent of the Internet Archive. Name, logo and texts keep that clear.
 - Go easy on archive.org: tests use mocked answers (`tests/e2e/support/archiveFixtures.ts`).

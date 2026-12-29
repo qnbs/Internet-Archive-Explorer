@@ -89,7 +89,7 @@ export const TRAILS: readonly Trail[] = [
   {
     key: 'circus',
     stops: [
-      from('movies', 'prelinger OR silent_films OR short_films', 'title:circus'),
+      from('movies', 'prelinger OR silent_films', 'title:circus'),
       from('audio', 'georgeblood OR oldtimeradio', 'title:circus'),
       from('image', ART, 'title:circus AND NOT title:wreck'),
       from('texts', OLD_BOOKS, 'title:circus'),
@@ -122,7 +122,7 @@ export const TRAILS: readonly Trail[] = [
   {
     key: 'holmes',
     stops: [
-      from('movies', 'feature_films', 'title:"sherlock holmes"'),
+      from('movies', 'silent_films', 'title:"sherlock holmes"'),
       from('audio', 'oldtimeradio OR librivoxaudio', 'title:"sherlock holmes"'),
       'mediatype:texts AND title:"sherlock holmes" AND creator:doyle',
     ],

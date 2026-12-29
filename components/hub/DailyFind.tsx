@@ -5,6 +5,7 @@ import { LoadFailed } from '@/components/ui/LoadFailed';
 import { useArchivalItems } from '@/hooks/useArchivalItems';
 import type { ArchiveItemSummary } from '@/types';
 import { findOfTheDay, type ShelfSource } from '@/utils/shelves';
+import { fitForShelf } from '@/utils/trust';
 import { FeatureSlot } from './FeatureSlot';
 
 interface DailyFindProps {
@@ -50,7 +51,7 @@ export const DailyFind: React.FC<DailyFindProps> = ({
       </div>
     );
   }
-  const item = findOfTheDay(items);
+  const item = findOfTheDay(fitForShelf(items));
   if (!item) return error && <LoadFailed message={error} onRetry={() => void refetch()} />;
   return (
     <FeatureSlot

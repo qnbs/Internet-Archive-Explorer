@@ -1,5 +1,6 @@
 import type { ArchiveItemSummary } from '@/types';
 import { languageClause } from '@/utils/itemLanguages';
+import { IN_REACH } from '@/utils/trust';
 
 export interface ShelfSource {
   /** Part of the translation key. */
@@ -10,6 +11,8 @@ export interface ShelfSource {
   /** Optional Archive.org language facet preserved when clicking "Show all". */
   language?: string;
   sorts?: string[];
+  /** Leaves out finds from open collections, whatever the archive answers. */
+  isTrustedOnly?: boolean;
 }
 
 const shelf = (key: string, collection: string, kind: string, extra = ''): ShelfSource => ({
@@ -18,14 +21,19 @@ const shelf = (key: string, collection: string, kind: string, extra = ''): Shelf
   query: `collection:${collection} AND ${kind}${extra}`,
 });
 
-const FILMS = 'mediatype:movies';
+const FILMS = `mediatype:movies AND ${IN_REACH}`;
+/** Collections that somebody looks after. What is new in open ones was chosen by nobody. */
+export const NEW_FILM_SOURCES =
+  'prelinger OR silent_films OR universal_newsreels OR FedFlix OR usgovfilms';
 export const FILM_NOIR = shelf('film_noir', 'Film_Noir', FILMS);
 // Educational films and trailers without a genre stay out of the two rows with a genre.
 export const FILM_SHELVES: readonly ShelfSource[] = [
   {
     key: 'newly_added',
-    query: `collection:(feature_films OR short_films OR prelinger) AND ${FILMS}`,
+    // Home movies arrive in hundreds, and are called "Home Movie: 003321".
+    query: `collection:(${NEW_FILM_SOURCES}) AND NOT collection:prelingerhomemovies AND ${FILMS}`,
     sorts: ['-publicdate'],
+    isTrustedOnly: true,
   },
   FILM_NOIR,
   shelf('sci_fi', 'SciFi_Horror', FILMS, ' AND subject:(sci-fi OR "science fiction" OR horror)'),
@@ -35,15 +43,16 @@ export const FILM_SHELVES: readonly ShelfSource[] = [
   shelf('prelinger', 'prelinger', FILMS),
 ];
 
-const SOUND = 'mediatype:audio';
+const SOUND = `mediatype:audio AND ${IN_REACH}`;
+// Live recordings have a media type of their own.
+const CONCERTS = `mediatype:etree AND ${IN_REACH}`;
 export const AUDIOBOOKS = shelf('librivox', 'librivoxaudio', SOUND);
 export const AUDIO_SHELVES: readonly ShelfSource[] = [
-  // Concerts have a media type of their own.
-  shelf('concerts', 'etree', 'mediatype:etree'),
+  shelf('concerts', 'etree', CONCERTS),
   AUDIOBOOKS,
   shelf('otr', 'oldtimeradio', SOUND),
   shelf('78rpm', 'georgeblood', SOUND),
-  shelf('grateful_dead', 'GratefulDead', 'mediatype:etree'),
+  shelf('grateful_dead', 'GratefulDead', CONCERTS),
   shelf('podcasts', 'podcasts', SOUND),
   shelf('archiveOfContemporaryMusic', 'archiveofcontemporarymusic', SOUND),
   shelf('hipHopMixtapes', 'hiphopmixtapes', SOUND),
@@ -54,7 +63,7 @@ export const AUDIO_SHELVES: readonly ShelfSource[] = [
   shelf('blackieBeats', 'blackie-beats-archive', SOUND),
 ];
 
-const PICTURES = 'mediatype:image';
+const PICTURES = `mediatype:image AND ${IN_REACH}`;
 export const MET_MUSEUM = shelf(
   'met',
   'metropolitanmuseumofart-gallery',

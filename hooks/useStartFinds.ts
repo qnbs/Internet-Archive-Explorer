@@ -9,6 +9,7 @@ import {
   persistPopularFinds,
 } from '@/utils/offlineHubCache';
 import { addedOnQuery, mixKinds, START_SOURCES } from '@/utils/startFinds';
+import { fitToSuggest } from '@/utils/trust';
 
 const ROW_LENGTH = 15;
 /** Some more than needed, for finds that are missing elsewhere. */
@@ -21,6 +22,13 @@ interface PopularFinds extends Pick<CachedHubItems, 'items'> {
   savedAt: number | null;
 }
 
+/** An earlier version may have stored finds that no longer belong here. */
+const loadStored = async (): Promise<PopularFinds | null> => {
+  const stored = await loadPopularFinds();
+  const items = fitToSuggest(stored?.items ?? []);
+  return stored && items.length > 0 ? { ...stored, items } : null;
+};
+
 const loadPopular = async (signal: AbortSignal): Promise<PopularFinds> => {
   const answers = await Promise.allSettled(
     START_SOURCES.map((source) =>
@@ -31,12 +39,12 @@ const loadPopular = async (signal: AbortSignal): Promise<PopularFinds> => {
   const found = answers.flatMap((answer) =>
     answer.status === 'fulfilled' ? (answer.value.response?.docs ?? []) : [],
   );
-  const items = mixKinds(found, ROW_LENGTH);
+  const items = mixKinds(fitToSuggest(found), ROW_LENGTH);
   if (items.length > 0) {
     await persistPopularFinds(items);
     return { items, savedAt: null };
   }
-  const stored = await loadPopularFinds();
+  const stored = await loadStored();
   if (stored) return stored;
   const failed = answers.find((answer) => answer.status === 'rejected');
   if (failed) throw failed.reason;
@@ -76,7 +84,7 @@ export const useAddedOnThisDay = () => {
     retry: 0,
   });
   const items = useMemo(
-    () => mixKinds(data?.response?.docs ?? [], ROW_LENGTH, popular.items),
+    () => mixKinds(fitToSuggest(data?.response?.docs ?? []), ROW_LENGTH, popular.items),
     [data, popular.items],
   );
   return {

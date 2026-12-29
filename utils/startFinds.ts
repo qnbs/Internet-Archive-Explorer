@@ -1,6 +1,7 @@
 import type { ArchiveItemSummary } from '@/types';
 import { buildGameQuery } from '@/utils/games';
-import { PAINTINGS } from '@/utils/shelves';
+import { NEW_FILM_SOURCES, PAINTINGS } from '@/utils/shelves';
+import { CHECKED_FILMS, IN_REACH } from '@/utils/trust';
 
 const from = (collections: string, mediatype: string) =>
   `collection:(${collections}) AND mediatype:${mediatype}`;
@@ -8,14 +9,12 @@ const from = (collections: string, mediatype: string) =>
 /**
  * What the start page picks from, one entry for each kind of find. Searching the whole archive
  * brings collections, crawl data, station logos and test uploads to the top, so these are
- * collections that people look after.
+ * collections that people look after. Feature films are open for uploads, also of films that
+ * nobody may share, so only single ones that were checked come from there.
  */
 export const START_SOURCES: readonly string[] = [
-  from(
-    'feature_films OR short_films OR prelinger OR silent_films OR animationandcartoons',
-    'movies',
-  ),
-  from('librivoxaudio OR oldtimeradio OR georgeblood', 'audio'),
+  `(collection:(${NEW_FILM_SOURCES}) OR identifier:(${CHECKED_FILMS.join(' OR ')})) AND mediatype:movies AND ${IN_REACH}`,
+  `${from('librivoxaudio OR oldtimeradio OR georgeblood', 'audio')} AND ${IN_REACH}`,
   from('gutenberg OR iacl OR library_of_congress OR biodiversity', 'texts'),
   buildGameQuery({ system: 'dos' }),
   // Sorted by views, nudes would lead the museums.

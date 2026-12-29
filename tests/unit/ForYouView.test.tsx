@@ -172,7 +172,9 @@ describe('the view', () => {
     expect(await screen.findByText('The Goat')).toBeTruthy();
     expect(screen.queryByText('The General')).toBeNull();
     expect(screen.getByText('forYou:reason.creator 1 Title of general')).toBeTruthy();
-    expect(askedFor()).toEqual(['creator:("Buster Keaton") AND NOT mediatype:collection']);
+    expect(askedFor()).toEqual([
+      expect.stringMatching(/^creator:\("Buster Keaton"\) AND NOT mediatype:collection AND NOT /),
+    ]);
   });
 
   it('says so if everything is saved already, and still leads to all of it', async () => {
@@ -182,9 +184,21 @@ describe('the view', () => {
     expect(screen.getByRole('button', { name: 'common:shelf.showAll' })).toBeTruthy();
   });
 
-  it('does not call finds saved if there are none at all', async () => {
+  it('puts finds from collections that somebody looks after first', async () => {
+    answers.mockReturnValue([
+      { identifier: 'a', title: 'Unknown source', mediatype: 'movies', collection: ['somewhere'] },
+      { identifier: 'b', title: 'Looked after', mediatype: 'movies', collection: ['silent_films'] },
+    ]);
+    open();
+    await screen.findByText('Looked after');
+    const titles = screen.getAllByRole('article').map((card) => card.textContent ?? '');
+    expect(titles.map((text) => text.includes('Looked after'))).toEqual([true, false]);
+  });
+
+  it('does not call finds saved if there are none at all, and leads to the open uploads', async () => {
     open();
     expect(await screen.findByText('forYou:nothingFound')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'common:shelf.showAll' })).toBeTruthy();
     expect(screen.queryByText('forYou:nothingNew')).toBeNull();
   });
 

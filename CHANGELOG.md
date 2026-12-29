@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Suggest finds only from collections that somebody looks after. The start page, “New in the archive”, trails and For You leave out open uploads, copies named after releases and finds that cannot be opened. The search stays complete (#179).
 - Bring the **Scriptorium** workspace (`ScriptoriumHub`, `WorksetListItem`, `WorkspacePanel`, `DocumentListItem`, `AddDocumentModal`, `DocumentReader`, `DocumentSearchBar`, `AnalysisToolbar`, and `AskAIModal`) onto the cassette design tokens across light, dark, and sepia themes, switch all German copy to informal “Du”, localize workset deletion confirmation, remove nested interactive buttons and hover-only touch actions, and route document search through a TanStack Query hook (#117).
 
 ### Fixed

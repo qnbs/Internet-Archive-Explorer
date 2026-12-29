@@ -8,6 +8,7 @@ import en from '@/locales/en/explorer.json';
 import { searchQueryAtom } from '@/store/search';
 import type { ArchiveItemSummary } from '@/types';
 import { mixStops, TRAILS, trailOfTheDay } from '@/utils/trails';
+import { LOOKED_AFTER } from '@/utils/trust';
 
 vi.mock('@/hooks/useLanguage', () => ({
   useLanguage: () => ({ t: (key: string) => key, language: 'en' }),
@@ -58,7 +59,13 @@ it('takes one copy of each work, and the kinds in turn', () => {
 
 describe('on the start page', () => {
   const answer = vi.fn<(query: string) => object[] | null>();
-  const asked = () => answer.mock.calls.map(([query]) => query);
+  const ONLY_LOOKED_AFTER = ` AND ${LOOKED_AFTER}`;
+  /** What the app asked for. Every question has to leave out what nobody looks after. */
+  const asked = () =>
+    answer.mock.calls.map(([query]) => {
+      expect(query).toContain(ONLY_LOOKED_AFTER);
+      return query.replace(ONLY_LOOKED_AFTER, '');
+    });
   const open = () =>
     render(
       <QueryClientProvider
@@ -92,7 +99,7 @@ describe('on the start page', () => {
 
   it('goes on if one stop cannot be reached', async () => {
     answer.mockImplementation((query) =>
-      query === today.stops[0] ? null : [find('x', 'Another find', 'texts')],
+      query.startsWith(today.stops[0]) ? null : [find('x', 'Another find', 'texts')],
     );
     open();
     expect(await screen.findByText('Another find')).toBeTruthy();
