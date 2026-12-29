@@ -7,7 +7,8 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { libraryItemIdentifiersAtom } from '@/store/favorites';
 import type { View } from '@/types';
-import { activeViewAtom, searchNavigationPendingAtom, searchQueryAtom } from '../store';
+import { activeViewAtom } from '../store';
+import { startSearchAtom } from '../store/search';
 
 interface CommandPaletteProps {
   onClose: () => void;
@@ -51,8 +52,7 @@ const SectionIcon: React.FC<{ section: string }> = ({ section }) => {
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
   const setActiveView = useSetAtom(activeViewAtom);
-  const setGlobalSearchQuery = useSetAtom(searchQueryAtom);
-  const setSearchNavigationPending = useSetAtom(searchNavigationPendingAtom);
+  const startSearch = useSetAtom(startSearchAtom);
   const libraryIds = useAtomValue(libraryItemIdentifiersAtom);
   const { addToast } = useToast();
   const { t } = useLanguage();
@@ -63,9 +63,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ onClose }) => {
       onClose();
     },
     globalSearch: (q: string) => {
-      setGlobalSearchQuery(q);
-      setSearchNavigationPending(true);
-      setActiveView('explore');
+      startSearch(q);
       onClose();
     },
     onClosePalette: onClose,

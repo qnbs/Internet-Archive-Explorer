@@ -23,7 +23,7 @@ interface ResultsGridProps {
 
 // Without a gap between the columns, the shelf edges of a row join to one board.
 const GRID =
-  'grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-y-7 md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]';
+  'grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-y-7 md:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] compact:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] compact:gap-y-4 compact:md:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]';
 
 const LoadingGrid: React.FC = () => (
   <div className={GRID} aria-hidden="true">

@@ -1,9 +1,9 @@
-import { useAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import type React from 'react';
 import { CloseIcon } from '@/components/Icons';
 import { kindOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
-import { facetsAtom } from '@/store/search';
+import { changeFacetsAtom, facetsAtom } from '@/store/search';
 import type { Facets } from '@/types';
 import { focusMainContent } from '@/utils/focus';
 import { nameOfLanguage } from './filterOptions';
@@ -71,7 +71,8 @@ const passFocusOn = (chip: Element | null) => {
 /** What narrows the search right now, each with a way to take it away. */
 export const ActiveFilters: React.FC = () => {
   const { t, language } = useLanguage();
-  const [facets, setFacets] = useAtom(facetsAtom);
+  const facets = useAtomValue(facetsAtom);
+  const change = useSetAtom(changeFacetsAtom);
   const filters = listFilters(facets, t, language);
   if (filters.length === 0) return null;
   return (
@@ -85,7 +86,7 @@ export const ActiveFilters: React.FC = () => {
             type="button"
             onClick={(event) => {
               passFocusOn(event.currentTarget.closest('li'));
-              setFacets((old) => ({ ...old, ...without }));
+              change(without);
             }}
             aria-label={t('searchPopover:remove', { name: label })}
             className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md border-2 border-board bg-label px-3 font-semibold text-label-ink hover:brightness-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-board"

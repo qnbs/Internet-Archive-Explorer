@@ -8,7 +8,7 @@ import type { Availability, Facets, MediaType, SearchSort } from '@/types';
  * - `?language=<language>`
  * - `?yearStart=<year>&yearEnd=<year>`
  * - `?collection=<collection>`
- * - `?sort=popular|newest|oldest`
+ * - `?sort=relevance|popular|newest|oldest`, without it the order from the settings counts
  */
 const SEARCH_PARAMS = [
   'q',
@@ -32,7 +32,7 @@ const MEDIA_TYPES = new Set<string>([
   'web',
 ]);
 const AVAILABILITIES = new Set<string>(['all', 'free', 'borrowable']);
-const SORTS = new Set<string>(['popular', 'newest', 'oldest']);
+const SORTS = new Set<string>(['relevance', 'popular', 'newest', 'oldest']);
 
 const oneOf = <T extends string>(allowed: Set<string>, value: string | null): T | undefined =>
   value !== null && allowed.has(value) ? (value as T) : undefined;
@@ -70,7 +70,7 @@ export const writeSearch = (params: URLSearchParams, query: string, facets: Face
     yearStart: facets.yearStart?.toString(),
     yearEnd: facets.yearEnd?.toString(),
     collection: facets.collection,
-    sort: facets.sort === 'relevance' ? undefined : facets.sort,
+    sort: facets.sort,
   };
   for (const key of SEARCH_PARAMS) {
     const value = values[key];

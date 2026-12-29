@@ -7,7 +7,7 @@ import type { ArchiveItemSummary } from '@/types';
 import { buildGameQuery, type GameSystem } from '@/utils/games';
 import { GameCard } from './GameCard';
 
-const SHELF_CARD = 'w-[142px] md:w-[178px]';
+const SHELF_CARD = 'w-[142px] md:w-[178px] compact:w-[112px] compact:md:w-[140px]';
 
 const LoadingGames: React.FC = () => (
   <div className="flex overflow-hidden" aria-hidden="true">

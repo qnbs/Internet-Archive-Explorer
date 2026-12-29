@@ -50,21 +50,21 @@
   },
   "search": {
     "title": "Suche & Entdeckung",
-    "resultsPerPage": "Ergebnisse pro Seite",
-    "resultsPerPageDesc": "Legen Sie die Anzahl der Einträge fest, die für jede Seite der Suchergebnisse geladen werden.",
+    "resultsPerPage": "Funde auf einmal",
+    "resultsPerPageDesc": "So viele Funde lädt die App bei jeder Suche und in Profilen auf einmal.",
     "showExplorerHub": "Explorer-Hub anzeigen",
     "showExplorerHubDesc": "Zeigt kuratierte Inhalte wie 'Trends' auf der 'Entdecken'-Seite an, wenn die Suchleiste leer ist.",
-    "defaultSort": "Standard-Suchsortierung",
-    "defaultSortDesc": "Wählen Sie die standardmäßige Sortierreihenfolge für neue Suchen in der Haupt-Explorer-Ansicht.",
     "rememberFilters": "Filter merken",
-    "rememberFiltersDesc": "Behält Ihre zuletzt verwendeten Filter für Medientyp und Jahresbereich auf der 'Entdecken'-Seite über Sitzungen hinweg bei.",
+    "rememberFiltersDesc": "Beginnt die nächste Suche mit den Medienarten und Jahren, die du zuletzt gewählt hast.",
     "rememberSort": "Sortierung merken",
-    "rememberSortDesc": "Behält Ihre zuletzt verwendete Sortierreihenfolge in den Ansichten 'Uploader' und 'Mein Archiv' über Sitzungen hinweg bei."
+    "rememberSortDesc": "Behält in Profilen und in „Mein Archiv“ die Reihenfolge, die du zuletzt gewählt hast.",
+    "searchSort": "Reihenfolge der Suche",
+    "searchSortDesc": "So sind die Funde sortiert, bis du auf der Ergebnisseite etwas anderes wählst."
   },
   "ui": {
     "title": "Benutzeroberfläche",
     "layoutDensity": "Layout-Dichte",
-    "layoutDensityDesc": "Passen Sie den Abstand und die Größe von Elementen in Rastern und Listen für eine mehr oder weniger kompakte Ansicht an.",
+    "layoutDensityDesc": "„Kompakt“ zeigt kleinere Titelbilder, sodass mehr Funde nebeneinander passen.",
     "densities": {
       "comfortable": "Komfortabel",
       "compact": "Kompakt"
@@ -99,11 +99,11 @@
   "accessibility": {
     "title": "Barrierefreiheit",
     "highContrast": "Hochkontrastmodus",
-    "highContrastDesc": "Erhöht den Kontrast von Text und UI-Elementen für eine verbesserte Sichtbarkeit und Lesbarkeit.",
+    "highContrastDesc": "Macht Text, Linien und Ränder deutlicher.",
     "underlineLinks": "Links unterstreichen",
     "underlineLinksDesc": "Unterstreicht standardmäßig alle Hyperlinks, um sie deutlicher von normalem Text abzuheben.",
     "fontSize": "Schriftgröße",
-    "fontSizeDesc": "Passt die globale Schriftgröße in der gesamten Anwendung für eine bessere Lesbarkeit an.",
+    "fontSizeDesc": "Vergrößert oder verkleinert die ganze App.",
     "sizes": {
       "sm": "Klein",
       "base": "Normal",
@@ -121,9 +121,9 @@
     "autoplayMedia": "Medien automatisch abspielen",
     "autoplayMediaDesc": "Startet die Wiedergabe von Audiovorschauen automatisch, wenn die Detailansicht eines Eintrags geöffnet wird.",
     "defaultDetailTabAll": "Standard-Detailansicht-Tab",
-    "defaultDetailTabAllDesc": "Wählen Sie den Standard-Tab, der beim Öffnen der Detailansicht eines beliebigen Eintrags angezeigt wird.",
-    "openLinksInNewTab": "Links in neuem Tab öffnen",
-    "openLinksInNewTabDesc": "Stellt sicher, dass alle Links zu archive.org oder anderen externen Websites in einem neuen Browser-Tab geöffnet werden."
+    "defaultDetailTabAllDesc": "Dieser Tab ist offen, wenn du einen Fund öffnest.",
+    "openLinksInSameTab": "Links im selben Tab öffnen",
+    "openLinksInSameTabDesc": "Links zu archive.org und anderen Websites ersetzen dann die App im Tab. Sonst öffnen sie einen neuen."
   },
   "ai": {
     "title": "KI-Funktionen",

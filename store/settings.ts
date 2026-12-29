@@ -38,7 +38,7 @@ export const defaultSettings: AppSettings = {
   // Search & Discovery
   resultsPerPage: 24,
   showExplorerHub: true,
-  defaultSort: 'downloads',
+  searchSort: 'relevance',
   rememberFilters: false,
   rememberSort: false,
 
@@ -51,7 +51,7 @@ export const defaultSettings: AppSettings = {
   defaultView: 'explore',
   defaultUploaderDetailTab: 'uploads',
   defaultDetailTabAll: 'description',
-  openLinksInNewTab: false,
+  openLinksInSameTab: false,
   autoplayMedia: false,
 
   // AI Features
@@ -125,9 +125,12 @@ export const resetSettingsAtom = atom(null, (_get, set) => {
 
 // --- Selected Atoms for Performance ---
 // By using selectAtom, components will only re-render when the specific value they depend on changes.
-export const resultsPerPageAtom = selectAtom(settingsAtom, (s) => s.resultsPerPage);
+/** The archive is asked for this many finds at once. An old backup may hold any number. */
+export const resultsPerPageAtom = selectAtom(settingsAtom, ({ resultsPerPage }) =>
+  Math.min(Math.max(Math.trunc(resultsPerPage) || defaultSettings.resultsPerPage, 1), 100),
+);
 export const showExplorerHubAtom = selectAtom(settingsAtom, (s) => s.showExplorerHub);
-export const defaultSortAtom = selectAtom(settingsAtom, (s) => s.defaultSort);
+export const searchSortAtom = selectAtom(settingsAtom, (s) => s.searchSort ?? 'relevance');
 export const rememberFiltersAtom = selectAtom(settingsAtom, (s) => s.rememberFilters);
 export const rememberSortAtom = selectAtom(settingsAtom, (s) => s.rememberSort);
 
@@ -141,7 +144,10 @@ export const defaultUploaderDetailTabAtom = selectAtom(
   (s) => s.defaultUploaderDetailTab,
 );
 export const defaultDetailTabAllAtom = selectAtom(settingsAtom, (s) => s.defaultDetailTabAll);
-export const openLinksInNewTabAtom = selectAtom(settingsAtom, (s) => s.openLinksInNewTab);
+export const openLinksInSameTabAtom = selectAtom(
+  settingsAtom,
+  (s) => s.openLinksInSameTab ?? false,
+);
 export const autoplayMediaAtom = selectAtom(settingsAtom, (s) => s.autoplayMedia);
 
 export const enableAiFeaturesAtom = selectAtom(settingsAtom, (s) => s.enableAiFeatures);

@@ -60,7 +60,7 @@ describe('useItemDetail', () => {
     expect(result.current.activeTab).toBe('description');
   });
 
-  it('falls back to description when default tab is files for text items', () => {
+  it('opens the tab from the settings', () => {
     getDefaultStore().set(settingsAtom, {
       ...defaultSettings,
       defaultDetailTabAll: 'files',
@@ -68,7 +68,7 @@ describe('useItemDetail', () => {
     const { result } = renderHook(() => useItemDetail(textItem), {
       wrapper: createWrapper(),
     });
-    expect(result.current.activeTab).toBe('description');
+    expect(result.current.activeTab).toBe('files');
   });
 
   it('loads metadata and exposes plain text only on AI tab', async () => {

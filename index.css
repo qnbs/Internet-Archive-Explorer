@@ -273,6 +273,17 @@
   pointer-events: none;
 }
 
+/* Chosen in the settings. A share of the browser's own size, so that this one still counts. */
+@media screen {
+  html.text-small {
+    font-size: 87.5%;
+  }
+
+  html.text-large {
+    font-size: 112.5%;
+  }
+}
+
 .underline-links a {
   text-decoration: underline;
 }

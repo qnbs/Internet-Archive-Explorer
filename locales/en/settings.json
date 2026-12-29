@@ -50,21 +50,21 @@
   },
   "search": {
     "title": "Search & Discovery",
-    "resultsPerPage": "Results Per Page",
-    "resultsPerPageDesc": "Set the number of items to load for each page of search results.",
+    "resultsPerPage": "Finds at once",
+    "resultsPerPageDesc": "How many finds the app loads at once in a search and in profiles.",
     "showExplorerHub": "Show Explorer Hub",
     "showExplorerHubDesc": "Display curated content like 'Trending' on the main Explore page when the search bar is empty.",
-    "defaultSort": "Default Search Sort",
-    "defaultSortDesc": "Choose the default sorting order for new searches in the main explorer view.",
     "rememberFilters": "Remember Filters",
-    "rememberFiltersDesc": "Preserve your last-used media type and year range filters from the Explorer page across sessions.",
+    "rememberFiltersDesc": "Starts the next search with the media types and years you picked last.",
     "rememberSort": "Remember Sort Order",
-    "rememberSortDesc": "Preserve your last-used sort criteria in the Uploader and My Archive views across sessions."
+    "rememberSortDesc": "Keeps the order you picked last in profiles and in My Archive.",
+    "searchSort": "Search order",
+    "searchSortDesc": "Finds are sorted like this until you pick another order on the results page."
   },
   "ui": {
     "title": "User Interface",
     "layoutDensity": "Layout Density",
-    "layoutDensityDesc": "Adjust the spacing and size of items in grids and lists for a more or less compact view.",
+    "layoutDensityDesc": "“Compact” shows smaller covers, so that more finds fit next to each other.",
     "densities": {
       "comfortable": "Comfortable",
       "compact": "Compact"
@@ -99,11 +99,11 @@
   "accessibility": {
     "title": "Accessibility",
     "highContrast": "High Contrast Mode",
-    "highContrastDesc": "Increases text and UI element contrast for improved visibility and readability.",
+    "highContrastDesc": "Makes text, lines and borders stand out more.",
     "underlineLinks": "Underline Links",
     "underlineLinksDesc": "Makes all hyperlinks underlined by default to make them more distinct from regular text.",
     "fontSize": "Font Size",
-    "fontSizeDesc": "Adjust the global font size throughout the application for better readability.",
+    "fontSizeDesc": "Makes the whole app larger or smaller.",
     "sizes": {
       "sm": "Small",
       "base": "Normal",
@@ -121,9 +121,9 @@
     "autoplayMedia": "Autoplay Media",
     "autoplayMediaDesc": "Automatically start playing audio previews when opening an item's detail view.",
     "defaultDetailTabAll": "Default Item Detail Tab",
-    "defaultDetailTabAllDesc": "Select the default tab to show when opening any item's detail view.",
-    "openLinksInNewTab": "Open Links in New Tab",
-    "openLinksInNewTabDesc": "Ensures all links to archive.org or other external sites open in a new browser tab."
+    "defaultDetailTabAllDesc": "This tab is open when you open a find.",
+    "openLinksInSameTab": "Open links in the same tab",
+    "openLinksInSameTabDesc": "Links to archive.org and other websites then replace the app in its tab. Otherwise they open a new one."
   },
   "ai": {
     "title": "AI Features",

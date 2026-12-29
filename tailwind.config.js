@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 import typography from '@tailwindcss/typography';
+import plugin from 'tailwindcss/plugin';
 
 const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -48,6 +49,9 @@ export default {
           rust: '#c8502a',
         },
       },
+      // 44 px to tap on, also for whoever picked small text.
+      minHeight: { 11: 'max(2.75rem, 44px)' },
+      minWidth: { 11: 'max(2.75rem, 44px)' },
       // White surfaces are cream in sepia; white text stays white.
       backgroundColor: { white: token('paper') },
       fontFamily: {
@@ -89,5 +93,9 @@ export default {
       },
     },
   },
-  plugins: [typography],
+  plugins: [
+    typography,
+    // The denser layout from the settings.
+    plugin(({ addVariant }) => addVariant('compact', 'html.compact &')),
+  ],
 };

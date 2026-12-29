@@ -3,7 +3,12 @@ import { useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemMetadata, getItemPlainText } from '@/services/archiveService';
-import { autoplayMediaAtom, defaultDetailTabAllAtom, enableAiFeaturesAtom } from '@/store/settings';
+import {
+  autoplayMediaAtom,
+  defaultAiTabAtom,
+  defaultDetailTabAllAtom,
+  enableAiFeaturesAtom,
+} from '@/store/settings';
 import type { ArchiveItemSummary } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { isItemRestricted } from '@/utils/bookLending';
@@ -15,10 +20,12 @@ export type ItemDetailTab = 'description' | 'ai' | 'files' | 'related';
 const resolveInitialTab = (
   mediatype: ArchiveItemSummary['mediatype'],
   enableAiFeatures: boolean,
-  defaultTab?: ItemDetailTab,
+  defaultAiTab: ItemDetailTab,
+  defaultTab: ItemDetailTab,
 ): ItemDetailTab => {
-  if (mediatype !== 'texts' || !enableAiFeatures) return 'description';
-  return defaultTab === 'ai' ? 'ai' : 'description';
+  if (mediatype === 'texts' && enableAiFeatures && defaultAiTab === 'ai') return 'ai';
+  // An old backup may hold any value.
+  return defaultTab === 'files' || defaultTab === 'related' ? defaultTab : 'description';
 };
 
 const resolvePlayableMedia = (
@@ -120,10 +127,11 @@ const useMetadataRefresh = (identifier: string, refetchMetadata: () => Promise<u
 export const useItemDetail = (item: ArchiveItemSummary) => {
   const { t } = useLanguage();
   const defaultTab = useAtomValue(defaultDetailTabAllAtom);
+  const defaultAiTab = useAtomValue(defaultAiTabAtom);
   const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
   const autoplayMedia = useAtomValue(autoplayMediaAtom);
   const [activeTab, setActiveTab] = useState<ItemDetailTab>(() =>
-    resolveInitialTab(item.mediatype, enableAiFeatures, defaultTab),
+    resolveInitialTab(item.mediatype, enableAiFeatures, defaultAiTab, defaultTab),
   );
 
   const {

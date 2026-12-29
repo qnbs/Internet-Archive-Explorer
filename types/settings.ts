@@ -1,4 +1,5 @@
 import type { View } from './app';
+import type { SearchSort } from './search';
 import type { UploaderTab } from './uploader';
 
 export type Theme = 'light' | 'dark' | 'sepia' | 'system';
@@ -10,7 +11,7 @@ export type AccentColor = 'petrol' | 'cyan' | 'emerald' | 'rose' | 'violet';
 export interface AppSettings {
   resultsPerPage: number;
   showExplorerHub: boolean;
-  defaultSort: 'downloads' | 'week' | 'publicdate';
+  searchSort: SearchSort;
   rememberFilters: boolean;
   rememberSort: boolean;
 
@@ -21,7 +22,7 @@ export interface AppSettings {
   defaultView: View;
   defaultUploaderDetailTab: UploaderTab;
   defaultDetailTabAll: 'description' | 'files' | 'related';
-  openLinksInNewTab: boolean;
+  openLinksInSameTab: boolean;
   autoplayMedia: boolean;
 
   enableAiFeatures: boolean;

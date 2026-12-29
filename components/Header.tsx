@@ -39,7 +39,9 @@ const PhoneTopBar: React.FC<Pick<HeaderProps, 'onMenuClick' | 'onHomeClick'>> = 
         className={`flex h-11 items-center gap-2.5 px-2 ${wallButton}`}
       >
         <BrandLogo className="h-10 w-10 text-brand-bright" />
-        <span className="font-title text-lg font-bold">Archive Explorer</span>
+        <span className="whitespace-nowrap font-title text-[min(1.125rem,5.6vw)] font-bold">
+          Archive Explorer
+        </span>
       </button>
       <button
         type="button"

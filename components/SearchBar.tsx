@@ -7,8 +7,8 @@ import { gameSearchTextAtom } from '@/store/games';
 import {
   addSearchHistoryAtom,
   profileSearchQueryAtom,
-  searchQueryAtom,
   showResultsAtom,
+  typeSearchAtom,
   uploaderHubSearchQueryAtom,
 } from '@/store/search';
 import type { View } from '@/types';
@@ -31,7 +31,7 @@ const OWN_TARGETS: Partial<Record<View, SearchTarget>> = {
 };
 
 const ARCHIVE_TARGET: SearchTarget = {
-  text: searchQueryAtom,
+  text: typeSearchAtom,
   placeholder: 'explorer:searchPlaceholder',
 };
 

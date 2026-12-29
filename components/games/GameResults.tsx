@@ -35,7 +35,7 @@ const GameGrid: React.FC<{
   games: ArchiveItemSummary[];
   lastElementRef: (node: HTMLElement | null) => void;
 }> = ({ games, lastElementRef }) => (
-  <ul className="grid grid-cols-[repeat(auto-fill,minmax(142px,1fr))] gap-y-7 md:grid-cols-[repeat(auto-fill,minmax(178px,1fr))]">
+  <ul className="grid grid-cols-[repeat(auto-fill,minmax(142px,1fr))] gap-y-7 md:grid-cols-[repeat(auto-fill,minmax(178px,1fr))] compact:grid-cols-[repeat(auto-fill,minmax(112px,1fr))] compact:gap-y-4 compact:md:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
     {games.map((game, index) => (
       <li
         key={game.identifier}

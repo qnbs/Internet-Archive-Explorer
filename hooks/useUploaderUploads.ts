@@ -1,8 +1,8 @@
-import { useAtomValue } from 'jotai';
-import { useState } from 'react';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { useEffect, useState } from 'react';
 import { searchArchive } from '@/services/archiveService';
-import { profileSearchQueryAtom } from '@/store/search';
-import { resultsPerPageAtom } from '@/store/settings';
+import { profileSearchQueryAtom, uploadsOrderAtom } from '@/store/search';
+import { rememberSortAtom, resultsPerPageAtom } from '@/store/settings';
 import type { Facets, MediaType, Profile } from '@/types';
 import { getProfileApiQuery } from '@/utils/profileUtils';
 import { buildArchiveQuery } from '@/utils/queryBuilder';
@@ -18,8 +18,15 @@ export const useUploaderUploads = (
   const searchQuery = useAtomValue(profileSearchQueryAtom);
   const debouncedSearchQuery = useDebounce(searchQuery, 400);
 
-  const [sort, setSort] = useState('downloads');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const rememberSort = useAtomValue(rememberSortAtom);
+  const lastOrder = useAtomValue(uploadsOrderAtom);
+  const keepOrder = useSetAtom(uploadsOrderAtom);
+  const [sort, setSort] = useState(rememberSort ? lastOrder.sort : 'downloads');
+  const [sortDirection, setSortDirection] = useState(rememberSort ? lastOrder.direction : 'desc');
+
+  useEffect(() => {
+    if (rememberSort) keepOrder({ sort, direction: sortDirection });
+  }, [rememberSort, keepOrder, sort, sortDirection]);
 
   const toggleSortDirection = () => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
 
