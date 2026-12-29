@@ -12,17 +12,19 @@ import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { isItemRestricted } from '@/utils/bookLending';
 import { logger } from '@/utils/logger';
 
-export type ItemDetailTab = 'description' | 'ai' | 'files' | 'related';
+export type ItemDetailTab = 'parts' | 'description' | 'ai' | 'files' | 'related';
 
 const resolveInitialTab = (
   mediatype: ArchiveItemSummary['mediatype'],
   enableAiFeatures: boolean,
   defaultAiTab: ItemDetailTab,
   defaultTab: ItemDetailTab,
+  hasParts: boolean,
 ): ItemDetailTab => {
   if (mediatype === 'texts' && enableAiFeatures && defaultAiTab === 'ai') return 'ai';
   // An old backup may hold any value.
-  return defaultTab === 'files' || defaultTab === 'related' ? defaultTab : 'description';
+  if (defaultTab === 'files' || defaultTab === 'related') return defaultTab;
+  return hasParts ? 'parts' : 'description';
 };
 
 const useMetadataRefresh = (identifier: string, refetchMetadata: () => Promise<unknown>) => {
@@ -57,14 +59,21 @@ const useMetadataRefresh = (identifier: string, refetchMetadata: () => Promise<u
   return { isRefreshing, refreshError, refreshMetadata, fetchMetadata };
 };
 
-export const useItemDetail = (item: ArchiveItemSummary) => {
-  const { t } = useLanguage();
+/** The tab that was chosen by hand, or the one that suits the find and the settings. */
+const useActiveTab = (mediatype: ArchiveItemSummary['mediatype'], hasParts: boolean) => {
   const defaultTab = useAtomValue(defaultDetailTabAllAtom);
   const defaultAiTab = useAtomValue(defaultAiTabAtom);
   const enableAiFeatures = useAtomValue(enableAiFeaturesAtom);
-  const [activeTab, setActiveTab] = useState<ItemDetailTab>(() =>
-    resolveInitialTab(item.mediatype, enableAiFeatures, defaultAiTab, defaultTab),
-  );
+  const [chosenTab, setActiveTab] = useState<ItemDetailTab | null>(null);
+  const isChosenTabThere = chosenTab !== null && (chosenTab !== 'parts' || hasParts);
+  const activeTab = isChosenTabThere
+    ? chosenTab
+    : resolveInitialTab(mediatype, enableAiFeatures, defaultAiTab, defaultTab, hasParts);
+  return { activeTab, setActiveTab };
+};
+
+export const useItemDetail = (item: ArchiveItemSummary) => {
+  const { t } = useLanguage();
 
   const {
     data: metadata,
@@ -73,6 +82,9 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     error: metaError,
     refetch: refetchMetadata,
   } = useItemMetadata(item.identifier);
+
+  const playback = useDetailPlayback(item, metadata);
+  const { activeTab, setActiveTab } = useActiveTab(item.mediatype, playback.film.parts.length > 1);
 
   const isRestricted = isItemRestricted(item, metadata ?? null);
   const { isRefreshing, refreshError, refreshMetadata, fetchMetadata } = useMetadataRefresh(
@@ -92,7 +104,6 @@ export const useItemDetail = (item: ArchiveItemSummary) => {
     activeTab === 'ai' && item.mediatype === 'texts' && Boolean(metadata) && !isRestricted,
   );
 
-  const playback = useDetailPlayback(item, metadata);
   const combinedMetaError = refreshError ?? metaError;
   const error = combinedMetaError ? formatArchiveError(combinedMetaError, t) : null;
   const textError = textQueryError ? formatArchiveError(textQueryError, t) : null;

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { PlayerTimeline, PlayerVolume } from '@/components/audiothek/PlayerControls';
 import { Cover } from '@/components/shelf/Cover';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
+import { FilmScreen } from './FilmScreen';
 
 const FRAME = 'aspect-video max-h-[46dvh] w-full rounded-lg bg-brand-ink';
 
@@ -11,40 +12,22 @@ const FRAME = 'aspect-video max-h-[46dvh] w-full rounded-lg bg-brand-ink';
  * They stay after a pause, so one can go on from the same place.
  */
 export const ItemStage: React.FC = () => {
-  const {
-    item,
-    playableMedia,
-    mediaRef,
-    isPlaying,
-    isInPlayer,
-    handlePlayPause,
-    mediaEventListeners,
-  } = useItemDetailContext();
-  // Remembers the file, because the next one has not started yet.
-  const [startedUrl, setStartedUrl] = useState<string | null>(null);
-  const url = playableMedia?.url;
+  const { item, playableMedia, isPlaying, isInPlayer, handlePlayPause } = useItemDetailContext();
+  // Remembers the find, because the next one has not started yet.
+  const [startedId, setStartedId] = useState<string | null>(null);
   useEffect(() => {
-    if (isPlaying && url) setStartedUrl(url);
-  }, [isPlaying, url]);
-  const hasStarted = !!url && startedUrl === url;
+    if (isPlaying) setStartedId(item.identifier);
+  }, [isPlaying, item.identifier]);
 
   const cover = <Cover item={item} isWhole className={FRAME} />;
   if (!playableMedia) return cover;
 
   const isVideo = playableMedia.type === 'video';
+  const isOnScreen = isVideo && startedId === item.identifier;
   return (
     <div className="space-y-3">
-      {isVideo && (
-        <video
-          ref={mediaRef}
-          src={playableMedia.url}
-          aria-label={item.title}
-          className={hasStarted ? FRAME : 'hidden'}
-          {...mediaEventListeners}
-          controls
-        />
-      )}
-      {!(isVideo && hasStarted) && (
+      {isVideo && <FilmScreen isVisible={isOnScreen} className={FRAME} />}
+      {!isOnScreen && (
         // A shortcut for pointers. The button below does the same and has a name.
         <div onClick={handlePlayPause} role="presentation" className="cursor-pointer">
           {cover}

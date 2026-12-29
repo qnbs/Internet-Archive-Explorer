@@ -7,7 +7,7 @@ import type { ArchiveFile } from '@/types';
 import { buildArchiveDetailsUrl, isRestrictedBookFile } from '@/utils/bookLending';
 import { formatBytes } from '@/utils/formatter';
 import { fileUrl, managedSize } from '@/utils/itemFacts';
-import { SECONDARY_ACTION } from './ui/formStyles';
+import { LIST_ROW, SECONDARY_ACTION } from './ui/formStyles';
 
 interface ItemDetailFilesTabProps {
   files: ArchiveFile[];
@@ -20,8 +20,6 @@ interface ItemDetailFilesTabProps {
 /** Some finds have thousands of files. */
 const SHOWN_AT_FIRST = 20;
 
-const ROW_CLASS =
-  'flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left hover:bg-raised active:bg-line focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board';
 const ICON_LINK_CLASS =
   'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-link hover:bg-raised active:bg-line focus-visible:outline focus-visible:outline-board';
 
@@ -106,7 +104,7 @@ function FileRow({
       {bytes !== undefined && (
         <button
           type="button"
-          className={ROW_CLASS}
+          className={LIST_ROW}
           onClick={() => onStart(itemIdentifier, name, bytes)}
         >
           <span className="sr-only">{t('downloads:startAction')}: </span>
@@ -118,7 +116,7 @@ function FileRow({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t('downloads:directFile', { name })}
-        className={bytes === undefined ? ROW_CLASS : ICON_LINK_CLASS}
+        className={bytes === undefined ? LIST_ROW : ICON_LINK_CLASS}
       >
         {bytes === undefined ? info : <ExternalLink size={20} aria-hidden />}
       </a>

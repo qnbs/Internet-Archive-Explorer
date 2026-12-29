@@ -9,6 +9,7 @@ import { enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { resolveBookLendingInfo } from '@/utils/bookLending';
 import { AIToolsTab } from './AIToolsTab';
+import { FilmParts } from './detail/FilmParts';
 import { ItemActions } from './detail/ItemActions';
 import { ItemFacts } from './detail/ItemFacts';
 import { ItemStage } from './detail/ItemStage';
@@ -44,6 +45,7 @@ const DetailTabs: React.FC<{
     textError,
     isFetchingText,
     refetchText,
+    film,
   } = useItemDetailContext();
   const isAiEnabled = useAtomValue(enableAiFeaturesAtom);
   const idBase = useId();
@@ -53,11 +55,15 @@ const DetailTabs: React.FC<{
     { id: 'files', label: t('common:files') },
     { id: 'related', label: t('common:related') },
   ];
+  if (film.parts.length > 1) {
+    tabs.unshift({ id: 'parts', label: t('modals:details.parts', { count: film.parts.length }) });
+  }
   if (item.mediatype === 'texts' && isAiEnabled) {
     tabs.push({ id: 'ai', label: t('common:aiAnalysis') });
   }
 
   const panels: Readonly<Record<ItemDetailTab, () => React.ReactNode>> = {
+    parts: () => <FilmParts />,
     description: () => <ItemDetailDescriptionTab description={metadata.metadata.description} />,
     files: () => (
       <ItemDetailFilesTab

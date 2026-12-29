@@ -48,7 +48,14 @@
     "loadFailed": "This find could not be loaded",
     "notPlayable": "This program does not run in the browser. You can download it under Files.",
     "restrictedAiNote": "This item has restricted access on archive.org. Explorer does not fetch restricted text or send borrowed book content to AI providers.",
-    "fewerFiles": "Show fewer files"
+    "fewerFiles": "Show fewer files",
+    "parts": "Parts ({{count}})",
+    "allParts": "Show all {{count}} parts",
+    "fewerParts": "Show fewer parts",
+    "partPlaying": "Playing",
+    "partSeen": "Watched",
+    "partEnded": "This part is over.",
+    "nextPart": "Next: {{title}}"
   },
   "bookReader": {
     "frame": "Book reader: {{title}}",

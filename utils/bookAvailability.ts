@@ -10,7 +10,8 @@ import {
   isPrivateArchiveFile,
 } from '@/utils/bookLending';
 
-const isOpenFile = (file: ArchiveFile): boolean =>
+/** Whether everybody can load it without an account. */
+export const isOpenFile = (file: ArchiveFile): boolean =>
   !isPrivateArchiveFile(file) && !isEncryptedOrLicenseFile(file);
 
 /**
