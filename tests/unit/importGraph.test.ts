@@ -37,6 +37,16 @@ describe('what a change can reach', () => {
     expect(reachedFrom(['hooks/gone.ts'], importers)).toContain('tests/unit/store.test.ts');
   });
 
+  it.each([
+    ['./a.js', 'store/a.ts'],
+    ['./a', 'store/a/index.js'],
+    ['./a.mjs', 'store/a.mjs'],
+    ['./a.css', 'store/a.css'],
+  ])('knows that %s can mean %s', (name, file) => {
+    const sources = new Map([['store/b.ts', `import '${name}';`]]);
+    expect([...importersOf(sources, [file]).keys()]).toEqual([file]);
+  });
+
   it('comes to an end where files import each other', () => {
     const circle = new Map([
       ['a.ts', "import './b';"],

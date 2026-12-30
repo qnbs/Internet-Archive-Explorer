@@ -5,7 +5,6 @@
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import path from 'node:path';
 import { importersOf, reachedFrom } from './importGraph.mjs';
 
 /** What every test runs with, although none imports it. */
@@ -43,16 +42,20 @@ const sources = new Map(
 );
 const isTest = (file) => /^tests\/unit\/.*\.test\.tsx?$/.test(file) && sources.has(file);
 
-const reached = reachedFrom(changed, importersOf(sources, changed));
+const importers = importersOf(sources, changed);
+const reached = reachedFrom(changed, importers);
 const shared = SHARED.filter((file) => reached.has(file));
 const tests = [...(shared.length > 0 ? sources.keys() : reached)].filter(isTest).sort();
 
 say(`${changed.length} changed files can break ${tests.length} unit tests:`);
 for (const file of tests) console.log(`  ${file}`);
 
-const others = changed.filter((file) => !isCode(file));
+const isCovered = (file) => isCode(file) || importers.has(file) || SHARED.includes(file);
+const others = changed.filter((file) => !isCovered(file));
 if (others.length > 0) {
-  say(`${others.length} of the changed files are not code. Tests that read them are not found.`);
+  say(
+    `${others.length} of the changed files are imported by nothing. Tests that read them are not found.`,
+  );
 }
 
 if (shared.length > 0) {

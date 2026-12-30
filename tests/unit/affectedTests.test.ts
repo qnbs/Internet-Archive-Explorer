@@ -68,6 +68,17 @@ describe('the unit tests of a change, in a small repository', { timeout: 60_000 
     expect(affected().tests).toEqual([TESTS[0]]);
   });
 
+  it('finds who imports data, and does not warn about it', () => {
+    write(TESTS[1], "import data from '../../data.json';");
+    write('data.json', '{}');
+    git('add', '.');
+    git('commit', '-qm', 'data');
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    write('data.json', '{"a":1}');
+    expect(affected().tests).toEqual([TESTS[1]]);
+    expect(affected().text).not.toContain('imported by nothing');
+  });
+
   it('finds a new test with an accent and a space in its name', () => {
     write('tests/unit/café neu.test.ts', 'export {};');
     expect(affected().tests).toEqual(['tests/unit/café neu.test.ts']);
@@ -82,7 +93,7 @@ describe('the unit tests of a change, in a small repository', { timeout: 60_000 
   it('tells apart that nothing was found and that nobody can know', () => {
     write('README.md', 'Hello again');
     expect(affected()).toMatchObject({ tests: [], status: 0 });
-    expect(affected().text).toContain('1 of the changed files are not code');
+    expect(affected().text).toContain('1 of the changed files are imported by nothing');
     git('update-ref', '-d', 'refs/remotes/origin/main');
     expect(affected()).toMatchObject({ tests: [], status: 1 });
     expect(affected().text).toContain('git fetch origin main');

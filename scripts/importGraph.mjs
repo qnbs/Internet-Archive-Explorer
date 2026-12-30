@@ -1,7 +1,11 @@
 import path from 'node:path';
 import ts from 'typescript';
 
-const ENDINGS = ['', '.ts', '.tsx', '.mjs', '.js', '/index.ts', '/index.tsx'];
+const OPTIONS = {
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  allowJs: true,
+};
 
 /** Everything a file imports, also with `import()`, as TypeScript reads it. Types count too. */
 const importsOf = (source) =>
@@ -10,10 +14,15 @@ const importsOf = (source) =>
 /** The file of the project that an import means, or nothing for a package. */
 const resolveImport = (from, name, files) => {
   if (!/^(@\/|\.)/.test(name)) return undefined;
-  const base = name.startsWith('@/')
+  const target = name.startsWith('@/')
     ? name.slice(2)
     : path.posix.join(path.posix.dirname(from), name);
-  return ENDINGS.map((ending) => base + ending).find((file) => files.has(file));
+  // As it stands there: a script, or data and styles.
+  if (files.has(target)) return target;
+  // TypeScript knows all endings and folders. It sees the root of the project as `/`.
+  const host = { fileExists: (file) => files.has(file.slice(1)), readFile: () => undefined };
+  const { resolvedModule } = ts.resolveModuleName(`/${target}`, `/${from}`, OPTIONS, host);
+  return resolvedModule?.resolvedFileName.slice(1);
 };
 
 /**
