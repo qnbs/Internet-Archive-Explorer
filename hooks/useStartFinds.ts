@@ -47,9 +47,11 @@ const askEach = async (
   const found = answers.flatMap((answer) =>
     answer.status === 'fulfilled' ? (answer.value.response?.docs ?? []) : [],
   );
+  // One source that is missing is no reason for a message.
+  const failures = answers.filter((answer) => answer.status === 'rejected');
   return {
     items: fitToSuggest(found),
-    failed: answers.find((answer) => answer.status === 'rejected'),
+    failed: failures.length === answers.length ? failures[0] : undefined,
   };
 };
 
@@ -89,18 +91,22 @@ export const usePopularFinds = () => {
 const loadAdded = async (today: Date, signal: AbortSignal) => {
   const queries = START_SOURCES.map((source) => addedOnQuery(today, [source]));
   const { items, failed } = await askEach(queries, '-downloads', ADDED_PER_SOURCE, signal);
-  if (failed && items.length === 0) throw failed.reason;
+  if (failed) throw failed.reason;
   return items;
 };
 
-/** Finds that were added on this day of the year, without those that are popular anyway. */
-export const useAddedOnThisDay = () => {
+/**
+ * Finds that were added on this day of the year, without those that are popular anyway. Asks the
+ * archive only when `isWanted`.
+ */
+export const useAddedOnThisDay = (isWanted: boolean) => {
   const { t } = useLanguage();
   const popular = usePopularFinds();
   const today = new Date();
   const query = addedOnQuery(today);
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data, isPending, error, refetch } = useQuery({
     queryKey: ['startFinds', 'added', query],
+    enabled: isWanted,
     queryFn: ({ signal }) => loadAdded(today, signal),
     staleTime: HOUR_IN_MS,
     retry: 0,
@@ -113,7 +119,7 @@ export const useAddedOnThisDay = () => {
     query,
     items,
     // Waits for the other row, so that no find disappears again.
-    isLoading: isLoading || popular.isLoading,
+    isLoading: isPending || popular.isLoading,
     error: error ? formatArchiveError(error, t) : null,
     refetch,
   };

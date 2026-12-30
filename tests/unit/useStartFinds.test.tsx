@@ -41,7 +41,7 @@ const search = (query: string, rows: number): ArchiveItemSummary[] =>
 
 const openRow = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return renderHook(() => useAddedOnThisDay(), {
+  return renderHook(() => useAddedOnThisDay(true), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
@@ -73,6 +73,15 @@ describe('useAddedOnThisDay', () => {
     const row = openRow();
     await waitFor(() => expect(row.current.items).toHaveLength(15));
     expect(kindsOf(row.current.items)).not.toContain('audio');
+
+    // Nothing was added on this day, which is no reason for an error.
+    vi.mocked(searchArchive).mockImplementation(async (query) => {
+      if (query.includes(START_SOURCES[1])) throw new Error('offline');
+      return answer([]);
+    });
+    const empty = openRow();
+    await waitFor(() => expect(empty.current.isLoading).toBe(false));
+    expect(empty.current.error).toBeNull();
 
     vi.mocked(searchArchive).mockRejectedValue(new Error('offline'));
     const failed = openRow();

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -67,11 +67,20 @@ const titlesIn = (region: HTMLElement) =>
 
 /** Like a browser where nothing further down has come close to the screen yet. */
 class FarAway {
+  static all: FarAway[] = [];
   observe = vi.fn();
   disconnect = vi.fn();
+  constructor(readonly tell: (entries: { isIntersecting: boolean }[]) => void) {
+    FarAway.all.push(this);
+  }
 }
+const scrollDown = () =>
+  act(() => {
+    for (const { tell } of FarAway.all) tell([{ isIntersecting: true }]);
+  });
 
 beforeEach(() => {
+  FarAway.all = [];
   vi.stubGlobal('IntersectionObserver', FarAway);
   localStorage.clear();
   stored.clear();
@@ -91,17 +100,19 @@ describe.each([
     const popular = titlesIn(await row('explorer:trending'));
     expect(popular).toHaveLength(15);
     expect(popular.slice(0, 5)).toEqual(KINDS.map((kind) => `${kind} 1`));
+    scrollDown();
     const added = titlesIn(await row('explorer:onThisDay'));
     expect([...popular, ...added].join()).not.toMatch(/collection|Crawl/);
   });
 
-  it('shows no find twice and asks the archive six times before anybody scrolls', async () => {
+  it('shows no find twice and asks the archive five times before anybody scrolls', async () => {
     show(view);
     const popular = titlesIn(await row('explorer:trending'));
+    expect(searchArchive).toHaveBeenCalledTimes(5);
+    scrollDown();
     const added = titlesIn(await row('explorer:onThisDay'));
     expect(added).toHaveLength(10);
     expect(new Set([...popular, ...added]).size).toBe(popular.length + added.length);
-    expect(searchArchive).toHaveBeenCalledTimes(6);
   });
 });
 
