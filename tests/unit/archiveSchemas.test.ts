@@ -90,6 +90,82 @@ describe('archiveSchemas', () => {
     }
   });
 
+  const RECORD = {
+    identifier: 'odd-find',
+    title: 'Title',
+    publicdate: '2020-01-01',
+    mediatype: 'texts',
+  };
+  it.each([
+    ['a list as title', { title: ['First', 'Second'] }, { title: 'First' }],
+    ['an empty list as title', { title: [] }, { title: 'odd-find' }],
+    ['no title', { title: undefined }, { title: 'odd-find' }],
+    ['a number as title', { title: 1984 }, { title: '1984' }],
+    ['no date of upload', { publicdate: undefined }, { publicdate: '' }],
+    ['a list as date of upload', { publicdate: ['2001', '2002'] }, { publicdate: '2001' }],
+    [
+      'several licenses',
+      { licenseurl: ['https://one', 'https://two'] },
+      { licenseurl: 'https://one' },
+    ],
+    ['several dates', { date: ['1928', '1929'] }, { date: '1928' }],
+    ['several years', { year: ['1928', '1929'] }, { year: '1928' }],
+    ['a number as year', { year: 1928 }, { year: '1928' }],
+    ['several uploaders', { uploader: ['a@example.org', 'b'] }, { uploader: 'a@example.org' }],
+    ['several notes on rights', { rights: ['Free', 'Really'] }, { rights: 'Free' }],
+    ['an odd creator', { creator: { name: 'x' } }, { creator: undefined }],
+    ['a creator list with a gap', { creator: ['One', null] }, { creator: ['One'] }],
+    ['a number as description', { description: 7 }, { description: '7' }],
+    ['an odd lock', { 'access-restricted-item': 'maybe' }, { 'access-restricted-item': undefined }],
+  ])('shows a find with %s', (_name, odd, expected) => {
+    const data = { metadata: { ...RECORD, ...odd }, files: [] };
+    expect(archiveMetadataSchema.parse(data).metadata).toMatchObject(expected);
+  });
+
+  it('shows a find whose files, reviews or similar finds are odd', () => {
+    const files = [
+      { name: 'one.mp3', source: 'original', title: ['Part', 'One'], length: ['60'], track: null },
+      { name: 'two.mp3', title: 2 },
+      { source: 'original' },
+      null,
+    ];
+    const odd = archiveMetadataSchema.parse({
+      metadata: RECORD,
+      files,
+      reviews: 'none',
+      similars: [],
+    });
+    expect(odd.files).toMatchObject([
+      { name: 'one.mp3', title: 'Part', length: '60', track: undefined },
+      { name: 'two.mp3', source: '', title: '2' },
+    ]);
+    expect(odd.reviews).toBeUndefined();
+    expect(archiveMetadataSchema.safeParse({ metadata: {}, files: [] }).success).toBe(false);
+  });
+
+  it('keeps a search result with several dates, uploaders or an empty title', () => {
+    const docs = [
+      {
+        identifier: 'a',
+        title: '',
+        publicdate: ['2001', '2002'],
+        uploader: ['x', 'y'],
+        creator: {},
+      },
+      {
+        identifier: 'b',
+        year: [1928, 1929],
+        reviewdate: ['2003'],
+        reviewer: ['One', null, 'Three'],
+      },
+    ];
+    const result = archiveSearchResponseSchema.parse({ response: { numFound: 2, start: 0, docs } });
+    expect(result.response.docs).toMatchObject([
+      { title: 'a', publicdate: '2001', uploader: 'x', creator: undefined },
+      { title: 'b', year: '1928', reviewdate: '2003', reviewer: ['One', '', 'Three'] },
+    ]);
+  });
+
   it('closestSnapshotSchema accepts a copy, no copy, and nothing else', () => {
     const isValid = (value: unknown) => closestSnapshotSchema.safeParse(value).success;
     const closest = { status: '200', available: true, timestamp: '20100615232831' };
