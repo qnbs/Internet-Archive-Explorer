@@ -8,6 +8,9 @@ export type UploaderTab =
   | 'posts'
   | 'webArchive';
 
+/** Also what only curated profiles have. Not to be chosen in the settings. */
+export type ProfileTab = UploaderTab | 'about';
+
 export type UploaderCategory =
   | 'archivist'
   | 'institution'

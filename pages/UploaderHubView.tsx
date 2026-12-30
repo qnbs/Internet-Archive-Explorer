@@ -3,11 +3,10 @@ import type React from 'react';
 import { useId, useMemo, useState } from 'react';
 import { SourceGuide } from '@/components/discovery/SourceGuide';
 import { Icon } from '@/components/icons/Icon';
-import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SECONDARY_ACTION, TOGGLE } from '@/components/ui/formStyles';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
-import { ProfileCard } from '@/components/uploader/ProfileCard';
+import { ProfileSection } from '@/components/uploader/ProfileSection';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
 import { useSources } from '@/hooks/useSources';
@@ -15,40 +14,15 @@ import { UPLOADER_CATEGORIES, UPLOADER_DATA } from '@/pages/uploaderData';
 import { uploaderFavoritesAtom } from '@/store/favorites';
 import { uploaderHubSearchQueryAtom } from '@/store/search';
 import type { Profile, UploaderCategory } from '@/types';
-import { uploaderProfile } from '@/utils/curatedProfiles';
+import { sortProfilesByName, uploaderProfile } from '@/utils/curatedProfiles';
 import { isEmail } from '@/utils/profileUtils';
 import { matchesWords } from '@/utils/sourceGuide';
-
-function sortProfilesByName(profiles: readonly Profile[]): Profile[] {
-  return [...profiles].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-  );
-}
 
 type CategoryChoice = UploaderCategory | 'all' | 'followed';
 
 const ALL_PROFILES = UPLOADER_DATA.map(({ searchUploader }) => uploaderProfile(searchUploader));
 
 const isFeatured = ({ curatedData }: Profile) => Boolean(curatedData?.featured);
-
-const ProfileSection: React.FC<{
-  title: string;
-  profiles: Profile[];
-  onSelect: (profile: Profile) => void;
-}> = ({ title, profiles, onSelect }) => (
-  <section aria-label={title}>
-    <div className="flex border-b-[3px] border-board">
-      <LabelHeading>{title}</LabelHeading>
-    </div>
-    <ul className="grid gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
-      {profiles.map((profile) => (
-        <li key={profile.searchIdentifier}>
-          <ProfileCard profile={profile} onSelect={onSelect} />
-        </li>
-      ))}
-    </ul>
-  </section>
-);
 
 /** The profiles that match the search, sorted into the choices above the list. */
 const useProfiles = (query: string, followed: readonly string[]) => {

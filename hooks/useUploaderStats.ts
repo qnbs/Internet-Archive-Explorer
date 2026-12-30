@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemCount } from '@/services/archiveService';
-import { countAccountUploads } from '@/services/profileUploads';
+import { countAccountUploads, partsQuery } from '@/services/profileUploads';
 import type { Profile, UploaderStats } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
@@ -10,6 +10,7 @@ import {
   getAccount,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isCollection,
   isSearchOnly,
   reviewerOf,
 } from '@/utils/profileUtils';
@@ -38,7 +39,12 @@ const buildUploaderStatTasks = (
       const clause = type === 'audio' ? '(audio OR etree)' : type;
       return () => getItemCount(`${baseQuery} AND mediatype:${clause}`);
     }),
-    countOrZero(!isSearch, `uploader:("${escapedAccount}") AND mediatype:collection`),
+    countOrZero(
+      !isSearch || isCollection(profile),
+      isCollection(profile)
+        ? partsQuery(profile)
+        : `uploader:("${escapedAccount}") AND mediatype:collection`,
+    ),
     countOrZero(!isSearch && Boolean(escapedScreenname), `collection:("fav-${escapedScreenname}")`),
     countOrZero(!isSearch, `reviewer:("${escapeArchiveQueryLiteral(reviewerOf(profile))}")`),
   ];

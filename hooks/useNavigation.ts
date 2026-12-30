@@ -25,7 +25,8 @@ export const useNavigation = () => {
 
   const navigateToProfile = useCallback(
     (profile: Profile) => {
-      setProfileReturnView(currentView);
+      // From one profile to the next, the way back still leads to where the first was opened.
+      if (currentView !== 'uploaderDetail') setProfileReturnView(currentView);
       setSelectedProfile(profile);
       setActiveView('uploaderDetail');
     },

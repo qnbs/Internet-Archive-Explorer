@@ -23,3 +23,15 @@ export const uploaderProfile = (searchIdentifier: string): Profile =>
     searchIdentifier,
     type: 'uploader',
   });
+
+export const sortProfilesByName = (profiles: readonly Profile[]): Profile[] =>
+  [...profiles].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+/** The others of the same category. */
+export const similarProfiles = ({ curatedData, searchIdentifier }: Profile): Profile[] =>
+  sortProfilesByName(
+    UPLOADER_DATA.filter(
+      ({ category, searchUploader }) =>
+        category === curatedData?.category && searchUploader !== searchIdentifier,
+    ).map(({ searchUploader }) => uploaderProfile(searchUploader)),
+  );

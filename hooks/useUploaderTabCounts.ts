@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { getItemCount } from '@/services/archiveService';
-import { countAccountUploads } from '@/services/profileUploads';
-import type { Profile, UploaderTab } from '@/types';
+import { countAccountUploads, partsQuery } from '@/services/profileUploads';
+import type { Profile, ProfileTab, UploaderTab } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import {
   accountOf,
   getAccount,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isCollection,
   isSearchOnly,
   reviewerOf,
 } from '@/utils/profileUtils';
@@ -29,7 +30,20 @@ const UPLOADS: UploaderTab[] = ['uploads'];
 const ACCOUNT_WITH_FAVORITES: UploaderTab[] = ['uploads', 'collections', 'favorites'];
 const ACCOUNT_NO_FAVORITES: UploaderTab[] = ['uploads', 'collections'];
 
+/** The collections within a collection show up as soon as there are any. */
+const useParts = (profile: Profile): UploaderTab[] => {
+  const { data } = useQuery({
+    queryKey: ['profileParts', getProfileApiQuery(profile)],
+    enabled: isCollection(profile),
+    staleTime: 300_000,
+    refetchOnWindowFocus: false,
+    queryFn: () => getItemCount(partsQuery(profile)),
+  });
+  return data ? ['collections'] : [];
+};
+
 export const useUploaderTabCounts = (profile: Profile) => {
+  const parts = useParts(profile);
   const isSearch = isSearchOnly(profile);
   const hasVerifiedScreenname = Boolean(getVerifiedScreenname(profile));
   const baseTabs = hasVerifiedScreenname ? ACCOUNT_WITH_FAVORITES : ACCOUNT_NO_FAVORITES;
@@ -54,8 +68,12 @@ export const useUploaderTabCounts = (profile: Profile) => {
       ];
     },
   });
+  const [first, ...others] = isSearch ? [...UPLOADS, ...parts] : (data ?? baseTabs);
+  const visibleTabs: ProfileTab[] = profile.curatedData
+    ? [first, 'about', ...others]
+    : [first, ...others];
   return {
-    visibleTabs: isSearch ? UPLOADS : (data ?? baseTabs),
+    visibleTabs,
     isLoading: !isSearch && isLoading,
   };
 };
