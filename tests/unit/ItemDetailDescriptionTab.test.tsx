@@ -44,6 +44,37 @@ describe('the description of a find', () => {
     expect(page.querySelectorAll('p')).toHaveLength(2);
   });
 
+  it('calls a link around a picture without a name by where it leads', () => {
+    const page = show('<a href="https://b.example/x"><img src="https://b.example/x.png"></a>');
+    expect(page.querySelector('a[href="https://b.example/x"] img')?.getAttribute('alt')).toBe(
+      'b.example',
+    );
+    expect(page.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+  });
+
+  it('keeps the lines of a text within bold or other marks', () => {
+    const page = show('<b>01 First track\n02 Second <i>track\nand more</i></b>');
+    expect(page.querySelector('p')?.innerHTML).toBe(
+      '<b>01 First track<br>02 Second <i>track<br>and more</i></b>',
+    );
+  });
+
+  it('leaves what stands between two entries where it is', () => {
+    const page = show('<li>One</li><hr><li>Two</li>');
+    expect([...(page.firstElementChild?.children ?? [])].map(({ tagName }) => tagName)).toEqual([
+      'UL',
+      'HR',
+      'UL',
+    ]);
+  });
+
+  it('puts headings below the title of the dialog', () => {
+    const page = show('<h1>About</h1><p>Text</p><h2>More</h2><h4>Least</h4>');
+    expect(textsOf(page, 'h3')).toEqual(['About', 'More']);
+    expect(page.querySelector('h1,h2')).toBeNull();
+    expect(textsOf(page, 'h4')).toEqual(['Least']);
+  });
+
   it('makes a paragraph of each line of a plain text', () => {
     const lines = ['One & two', 'Three < four', 'Five <i>six</i>'];
     expect(textsOf(show('One & two\r\n\r\nThree < four<br><br />Five <i>six</i>'), 'p')).toEqual(
@@ -61,10 +92,14 @@ describe('the description of a find', () => {
     expect(page.textContent).toContain('Text');
   });
 
-  it.each([undefined, '', ' \n ', '<p><br></p>'])(
-    'says so if there is none (%j)',
-    (description) => {
-      expect(show(description).textContent).toBe('common:noDescription');
-    },
-  );
+  it.each([
+    undefined,
+    '',
+    ' \n ',
+    '<p><br></p>',
+    '<ul><li><br></li></ul>',
+    '<div><iframe></iframe></div>',
+  ])('says so if there is none (%j)', (description) => {
+    expect(show(description).textContent).toBe('common:noDescription');
+  });
 });
