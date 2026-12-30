@@ -9,7 +9,8 @@ export const PartFailed: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
-    showToast({ type: 'error', i18nKey: 'common:hubError.description' });
+    const reason = navigator.onLine ? 'description' : 'offline';
+    showToast({ type: 'error', i18nKey: `common:hubError.${reason}` });
     close.current();
   }, [showToast]);
   return null;

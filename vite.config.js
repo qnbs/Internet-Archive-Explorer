@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { analyzer } from 'vite-bundle-analyzer';
+import { offlineFiles } from './scripts/offlineFiles.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,6 +59,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       licenseDocuments(),
+      offlineFiles(),
       analyzer({
         enabled: isAnalyzeMode,
         analyzerMode: 'json',

@@ -18,7 +18,7 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 ### Quality Standards
 
 - **WCAG 2.2 AA** accessibility — semantic HTML, aria labels, focus management, reduced-motion
-- **PWA** with service worker (`sw.js`) — multi-strategy caching (network-first nav, stale-while-revalidate API, cache-first images, SWR static assets). Bump `CACHE_VERSION` when cache behavior changes.
+- **PWA** with service worker (`sw.js`) — the whole app per version, stale-while-revalidate API, cache-first covers. Bump `CACHE_VERSION` when the handling of answers or covers changes.
 - **i18n** — 34 namespace files per language in `locales/{en,de}/{namespace}.json`
 - Never break existing hubs (Videothek, Audiothek, Rec Room, Images, Scriptorium, etc.)
 - Always add proper error handling, loading skeletons, and error feedback next to what failed, with a way to try again (a toast only if the failure would otherwise stay invisible)
@@ -107,11 +107,11 @@ You are an expert full-stack React 19 + TypeScript architect specialized in mode
 
 ### Service Worker Strategy (`sw.js`)
 
-- **Navigation**: Network-First with 15s timeout, offline fallback HTML
+- **App files**: one cache per version, filled as a whole, used first. The build writes version and file list into the worker (`scripts/offlineFiles.mjs`); the files of the version before stay while a tab uses them
 - **Archive API** (`archive.org` / `web.archive.org` non-image): Stale-while-revalidate with **~30s** network timeout for JSON (not 15s — slow `advancedsearch`/`metadata` must not be aborted early)
-- **Images** (`archive.org` thumbnails): Cache-First with background refresh
-- **Static assets**: Stale-While-Revalidate
-- Cache versioning via `CACHE_VERSION` / per-cache names; old caches cleaned on activate
+- **Covers** (from `/cors/`, with `crossorigin`): Cache-First, looked up again after 30 days
+- **Films, sound, `/download/`**: network only, never stored
+- `CACHE_VERSION` counts for answers and covers only
 
 ---
 

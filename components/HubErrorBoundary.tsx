@@ -2,14 +2,20 @@ import React, { ErrorInfo, ReactNode } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PRIMARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { reloadPage } from '@/utils/leavePage';
 import { logger } from '@/utils/logger';
 
 /** React keeps a failed file as failed, so only loading the page again helps. */
 const HubErrorFallback: React.FC = () => {
   const { t } = useLanguage();
+  const isOnline = useOnlineStatus();
   return (
-    <EmptyState isError title={t('common:hubError.title')} text={t('common:hubError.description')}>
+    <EmptyState
+      isError
+      title={t(isOnline ? 'common:hubError.title' : 'common:hubError.offlineTitle')}
+      text={t(isOnline ? 'common:hubError.description' : 'common:hubError.offline')}
+    >
       <button type="button" onClick={reloadPage} className={PRIMARY_ACTION}>
         {t('common:hubError.retry')}
       </button>

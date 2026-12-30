@@ -53,7 +53,7 @@ const json = (route: Route, body: unknown) =>
     body: JSON.stringify(body),
   });
 
-const fulfillArchive = (route: Route) => {
+export const fulfillArchive = (route: Route) => {
   const { pathname } = new URL(route.request().url());
   if (pathname.startsWith('/metadata/')) {
     return json(route, fixtureMetadata(decodeURIComponent(pathname.split('/')[2] ?? '')));
@@ -65,7 +65,7 @@ const fulfillArchive = (route: Route) => {
   if (pathname.startsWith('/embed/')) {
     return route.fulfill({ contentType: 'text/html', body: '<p>Embed fixture</p>' });
   }
-  if (pathname.startsWith('/cors/')) {
+  if (pathname.startsWith('/cors/') && !pathname.endsWith('.jpg')) {
     return route.fulfill({
       contentType: 'text/plain',
       headers: { 'access-control-allow-origin': '*' },

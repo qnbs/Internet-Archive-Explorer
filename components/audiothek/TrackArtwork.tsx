@@ -1,8 +1,8 @@
 import type React from 'react';
-import { useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { useCover } from '@/hooks/useCover';
 import type { PlayableTrack } from '@/types';
-import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
+import { coverAddresses, getItemImageUrl } from '@/utils/imageUtils';
 
 export const formatTrackCreator = (creator: PlayableTrack['creator']): string =>
   Array.isArray(creator) ? creator.join(', ') : (creator ?? '');
@@ -19,11 +19,14 @@ interface TrackArtworkProps {
 }
 
 export const TrackArtwork: React.FC<TrackArtworkProps> = ({ identifier, size = 'md' }) => {
-  const [stage, setStage] = useState<'primary' | 'fallback' | 'missing'>('primary');
+  const cover = useCover(identifier, [
+    ...coverAddresses(identifier),
+    { crossOrigin: 'anonymous', src: getItemImageUrl(identifier) },
+  ]);
   const boxClass = size === 'sm' ? 'h-10 w-10' : 'h-11 w-11';
   const iconClass = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
 
-  if (stage === 'missing') {
+  if (!cover) {
     return (
       <div
         aria-hidden="true"
@@ -34,19 +37,13 @@ export const TrackArtwork: React.FC<TrackArtworkProps> = ({ identifier, size = '
     );
   }
 
-  const src =
-    stage === 'primary'
-      ? getArchiveThumbnailUrl(identifier)
-      : `https://archive.org/services/get-item-image.php?identifier=${encodeURIComponent(identifier)}`;
-
   return (
     <img
-      src={src}
+      key={cover.src}
+      {...cover}
       alt=""
       loading="lazy"
       className={`${boxClass} flex-shrink-0 rounded-md border border-line bg-page object-cover`}
-      onLoad={({ currentTarget }) => isArchiveTemple(currentTarget) && setStage('missing')}
-      onError={() => setStage((prev) => (prev === 'primary' ? 'fallback' : 'missing'))}
     />
   );
 };

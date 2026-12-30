@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
+import { type CoverAddress, coverAddresses, isArchiveTemple } from '@/utils/imageUtils';
 
 const SECONDS_BACK = 15;
 const SECONDS_ON = 30;
@@ -84,7 +84,8 @@ const showNothing = () => {
 };
 
 /** The archive also sends a picture for finds that have none, so the app looks at it first. */
-const addCover = (metadata: MediaMetadata, identifier: string) => {
+const addCover = (metadata: MediaMetadata, [address, ...others]: CoverAddress[]) => {
+  if (!address) return;
   const cover = new Image();
   cover.onload = () => {
     // It may come late, for a find that nobody hears any more. Then this changes nothing.
@@ -92,7 +93,9 @@ const addCover = (metadata: MediaMetadata, identifier: string) => {
     const sizes = `${cover.naturalWidth}x${cover.naturalHeight}`;
     metadata.artwork = [{ src: cover.src, sizes }];
   };
-  cover.src = getArchiveThumbnailUrl(identifier);
+  cover.onerror = () => addCover(metadata, others);
+  if (address.crossOrigin) cover.crossOrigin = address.crossOrigin;
+  cover.src = address.src;
 };
 
 const PLACE_EVENTS = ['pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange'];
@@ -140,7 +143,7 @@ export const useMediaSession = (
     return follow(media, () => {
       const metadata = new MediaMetadata({ title, artist, album });
       navigator.mediaSession.metadata = metadata;
-      addCover(metadata, identifier);
+      addCover(metadata, coverAddresses(identifier));
       showButtons(media, () => latest.current, { hasNext, hasPrevious });
     });
   }, [media, identifier, title, artist, album, hasNext, hasPrevious]);

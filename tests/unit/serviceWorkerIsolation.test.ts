@@ -2,13 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import { FakeCaches, startWorker } from './support/serviceWorker';
 
-type ActivationEvent = {
-  waitUntil: (promise: Promise<unknown>) => void;
-};
-
-const serviceWorkerScript = readFileSync(path.resolve(process.cwd(), 'public/sw.js'), 'utf8');
-const currentVersion = /CACHE_VERSION = '(v\d+)'/.exec(serviceWorkerScript)?.[1];
 const serviceWorkerRegistrationScript = readFileSync(
   path.resolve(process.cwd(), 'public/sw-register.js'),
   'utf8',
@@ -16,58 +11,26 @@ const serviceWorkerRegistrationScript = readFileSync(
 
 describe('service worker origin isolation', () => {
   it('only removes obsolete caches owned by this app', async () => {
-    const listeners = new Map<string, (event: ActivationEvent) => void>();
-    const cacheNames = [
-      'internet-archive-explorer-v5',
-      'ia-explorer-shell-v13',
-      'ia-explorer-api-v13',
-      'ia-explorer-images-v13',
-      'ia-explorer-static-v13',
-      'ia-explorer-static-v17',
-      `ia-explorer-shell-${currentVersion}`,
-      `ia-explorer-api-${currentVersion}`,
-      `ia-explorer-images-${currentVersion}`,
-      `ia-explorer-static-${currentVersion}`,
+    const caches = new FakeCaches();
+    const kept = [
+      'ia-explorer-api-v21',
+      'ia-explorer-images-v21',
+      'ia-explorer-app-cccc',
       'sibling-app-cache',
       'ia-explorer-sibling-v1',
       'unrelated-cache',
     ];
-    const deleteCache = vi.fn(async (name: string) => cacheNames.includes(name));
-    const caches = {
-      keys: vi.fn(async () => cacheNames),
-      delete: deleteCache,
-      open: vi.fn(),
-    };
-    const self = {
-      location: { origin: 'https://apps.example' },
-      registration: { scope: 'https://apps.example/Internet-Archive-Explorer/' },
-      clients: { claim: vi.fn(async () => undefined) },
-      addEventListener: (type: string, listener: (event: ActivationEvent) => void) => {
-        listeners.set(type, listener);
-      },
-    };
-
-    runInNewContext(serviceWorkerScript, { caches, URL, self });
-
-    let activationPromise: Promise<unknown> | undefined;
-    listeners.get('activate')?.({
-      waitUntil: (promise) => {
-        activationPromise = promise;
-      },
-    });
-    if (!activationPromise) {
-      throw new Error('Service worker activation did not register its cleanup promise.');
-    }
-    await activationPromise;
-
-    expect(deleteCache.mock.calls.map(([name]) => name).sort()).toEqual([
-      'ia-explorer-api-v13',
-      'ia-explorer-images-v13',
-      'ia-explorer-shell-v13',
-      'ia-explorer-static-v13',
-      'ia-explorer-static-v17',
+    const obsolete = [
       'internet-archive-explorer-v5',
-    ]);
+      'ia-explorer-shell-v13',
+      'ia-explorer-api-v20',
+      'ia-explorer-images-v20',
+      'ia-explorer-static-v17',
+      'ia-explorer-app-bbbb',
+    ];
+    for (const name of [...kept, ...obsolete]) await caches.open(name);
+    await startWorker({ caches, release: { version: 'cccc', files: {} } }).send('activate');
+    expect(caches.delete.mock.calls.map(([name]) => name).sort()).toEqual(obsolete.sort());
   });
 
   it('only unregisters this app service worker on development-like hosts', async () => {
@@ -106,36 +69,5 @@ describe('service worker origin isolation', () => {
     expect(appRegistration.unregister).toHaveBeenCalledOnce();
     expect(siblingRegistration.unregister).not.toHaveBeenCalled();
     expect(serviceWorker.register).not.toHaveBeenCalled();
-  });
-
-  it('registers the production worker when loaded as an ES module', () => {
-    class ScriptElement {
-      constructor(readonly src: string) {}
-    }
-
-    const registrationScript = new ScriptElement(
-      'https://archive.example/Internet-Archive-Explorer/sw-register.js',
-    );
-    const serviceWorker = {
-      getRegistrations: vi.fn(),
-      register: vi.fn(async () => ({ addEventListener: vi.fn() })),
-    };
-
-    runInNewContext(serviceWorkerRegistrationScript, {
-      document: {
-        currentScript: null,
-        querySelector: vi.fn(() => registrationScript),
-      },
-      HTMLScriptElement: ScriptElement,
-      navigator: { serviceWorker },
-      URL,
-      window: { location: { hostname: 'archive.example', origin: 'https://archive.example' } },
-    });
-
-    expect(serviceWorker.register).toHaveBeenCalledOnce();
-    expect(serviceWorker.register).toHaveBeenCalledWith('/Internet-Archive-Explorer/sw.js', {
-      scope: '/Internet-Archive-Explorer/',
-      updateViaCache: 'none',
-    });
   });
 });

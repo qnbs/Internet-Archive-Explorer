@@ -116,13 +116,18 @@ type TranslationMap = Record<string, unknown>;
 const translationsCache = new Map<Language, TranslationMap>();
 const baseUrl = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
 
+/** Keeps the texts of one version apart from those of the next, in every cache on the way. */
+const TEXTS_VERSION = import.meta.env.VITE_TEXTS_VERSION
+  ? `?v=${import.meta.env.VITE_TEXTS_VERSION}`
+  : '';
+
 const withBaseUrl = (path: string): string => `${baseUrl}${path}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const fetchTexts = async (namespace: string, language: Language): Promise<TranslationMap> => {
-  const address = withBaseUrl(`locales/${language}/${namespace}.json`);
+  const address = withBaseUrl(`locales/${language}/${namespace}.json${TEXTS_VERSION}`);
   const response = await fetchWithTimeout(address, {}, 10000);
   if (!response.ok) throw new Error(`Texts '${namespace}' failed with status ${response.status}.`);
   const texts = (await response.json()) as unknown;

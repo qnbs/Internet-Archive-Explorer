@@ -83,9 +83,20 @@ describe('useMediaSession', () => {
     });
     showCover(180, 120);
     expect(session.metadata?.artwork).toEqual([
-      { src: 'https://archive.org/download/one/__ia_thumb.jpg', sizes: '180x120' },
+      { src: 'https://archive.org/cors/one/__ia_thumb.jpg', sizes: '180x120' },
     ]);
     expect(session.playbackState).toBe('playing');
+  });
+
+  it('tries the other address of the cover if the first one fails', () => {
+    render(<Player name="one" />);
+    start('one');
+    fireEvent.error(covers[covers.length - 1]);
+    showCover(180, 120);
+    const [cover] = session.metadata?.artwork ?? [];
+    expect(cover?.src).toBe('https://archive.org/download/one/__ia_thumb.jpg');
+    // This address may be shown, but not read.
+    expect(covers[covers.length - 1]?.hasAttribute('crossorigin')).toBe(false);
   });
 
   it('has no cover if the archive only sends its temple, or a late one of another find', () => {

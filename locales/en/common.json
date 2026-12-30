@@ -123,7 +123,9 @@
   "hubError": {
     "title": "This area did not load",
     "description": "There may be a new version, or the connection was lost. Load the app again. Your library and settings stay as they are.",
-    "retry": "Load again"
+    "retry": "Load again",
+    "offlineTitle": "No connection",
+    "offline": "This part is not stored on your device yet. Try again as soon as you are online. Your library and settings are still there."
   },
   "geminiKeyPrompt": {
     "text": "This uses AI and needs your own key. Everything else works without one.",

@@ -124,7 +124,7 @@ See `.env.example`. `VITE_*` variables used at build time are embedded in the cl
 
 ### SW serves stale bundles after deploy
 
-In **Settings → Data and app → Repair the app**, select **Load again** to remove Archive Explorer’s worker and offline caches. If a freshly deployed worker still fails, check whether `CACHE_VERSION` in `public/sw.js` was bumped with the cache behavior change.
+In **Settings → Data and app → Repair the app**, select **Load again** to remove Archive Explorer’s worker and offline caches. Every build with changed files is a new version for the worker: compare `app-version` in the published `index.html` with `RELEASE.version` in `sw.js`. Both must be the same.
 
 ### CI green but Pages smoke fails
 
