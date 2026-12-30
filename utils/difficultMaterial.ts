@@ -40,11 +40,11 @@ export const difficultiesOf = ({ creator, subject }: Known): Difficulty[] => {
   const topics = toList(subject)
     .flatMap((topic) => topic.split(';'))
     .map(wordsOf);
-  const aboutThem = topics.filter((topic) => names([topic], [JAPANESE_AMERICANS]));
+  const isInterned = names(topics, [JAPANESE_AMERICANS]) && names(topics, INTERNED);
   const holds: Record<Difficulty, boolean> = {
     wartime: names(makers, WAR_OFFICES),
     propaganda: names(makers, PARTY) || names(topics, PROPAGANDA),
-    racism: names(topics, RACISM) || names(aboutThem, INTERNED),
+    racism: names(topics, RACISM) || isInterned,
   };
   return (Object.keys(holds) as Difficulty[]).filter((key) => holds[key]);
 };

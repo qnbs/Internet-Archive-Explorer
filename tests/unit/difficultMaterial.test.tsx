@@ -36,6 +36,8 @@ describe('finds that need some context', () => {
     ['The Lion Tamer', { subject: ['racism', 'animation'] }, ['racism']],
     ['a film against it', { subject: ['Anti-racism', 'Institutional racism'] }, ['racism']],
     ['a camp', { subject: 'Japanese Americans -- Incarceration' }, ['racism']],
+    ['a camp in two words', { subject: ['Japanese Americans', 'Internment'] }, ['racism']],
+    ['a camp in one text', { subject: 'Japanese Americans; Internment' }, ['racism']],
     ['a festival', { subject: 'Japanese Americans; Festivals' }, []],
     ['a prison', { subject: ['Incarceration', 'Internment'] }, []],
     ['Duck and Cover', { creator: 'Archer Productions', subject: 'Civil defense' }, []],
