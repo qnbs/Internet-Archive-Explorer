@@ -6,51 +6,60 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { importersOf, reachedFrom } from './importGraph.mjs';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** What every test runs with, although none imports it. */
 const SHARED = ['tests/setup.ts', 'vitest.config.ts', 'pnpm-lock.yaml'];
+const isCode = (file) => /\.(tsx?|mts|m?js)$/.test(file);
+const say = (text) => console.log(`[affected-tests] ${text}`);
 
-const git = (...args) => {
-  const { status, stdout, stderr } = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+const git = (args, hint = '') => {
+  const { status, stdout, stderr } = spawnSync('git', args, { encoding: 'utf8' });
   if (status === 0) return stdout;
-  console.error(`[affected-tests] git ${args[0]} failed: ${stderr}`);
+  console.error(`[affected-tests] git ${args[0]} failed. ${stderr.trim()}${hint}`);
   process.exit(1);
 };
 /** With `-z` names with an accent or a space come as they are. */
 const files = (command, ...args) =>
-  git(command, '-z', ...args)
+  git([command, '-z', ...args])
     .split('\0')
     .filter(Boolean);
 
+const NO_BASE = `
+Without origin/main it is unknown what has changed. Get it with:
+  git fetch origin main:refs/remotes/origin/main
+In a shallow clone also: git fetch --unshallow`;
+
+process.chdir(git(['rev-parse', '--show-toplevel']).trim());
+const base = git(['merge-base', 'origin/main', 'HEAD'], NO_BASE).trim();
 const untracked = files('ls-files', '--others', '--exclude-standard');
-const base = git('merge-base', 'origin/main', 'HEAD').trim();
-// Also what was deleted: its importers are the ones that break.
-const changed = [...files('diff', '--name-only', '--no-renames', base), ...untracked];
+// Also what was deleted or renamed: its importers are the ones that break.
+const changed = [...new Set([...files('diff', '--name-only', '--no-renames', base), ...untracked])];
 
 const sources = new Map(
   [...files('ls-files'), ...untracked]
-    .filter((file) => /\.(tsx?|m?js)$/.test(file) && fs.existsSync(path.join(root, file)))
-    .map((file) => [file, fs.readFileSync(path.join(root, file), 'utf8')]),
+    .filter((file) => isCode(file) && fs.existsSync(file))
+    .map((file) => [file, fs.readFileSync(file, 'utf8')]),
 );
+const isTest = (file) => /^tests\/unit\/.*\.test\.tsx?$/.test(file) && sources.has(file);
 
-const isForAll = changed.some((file) => SHARED.includes(file));
-const reached = isForAll ? sources.keys() : reachedFrom(changed, importersOf(sources, changed));
+const reached = reachedFrom(changed, importersOf(sources, changed));
+const shared = SHARED.filter((file) => reached.has(file));
+const tests = [...(shared.length > 0 ? sources.keys() : reached)].filter(isTest).sort();
 
-const tests = [...reached]
-  .filter((file) => /^tests\/unit\/.*\.test\.tsx?$/.test(file) && sources.has(file))
-  .sort();
-
-console.log(
-  `[affected-tests] ${changed.length} changed files can break ${tests.length} unit tests:`,
-);
+say(`${changed.length} changed files can break ${tests.length} unit tests:`);
 for (const file of tests) console.log(`  ${file}`);
 
-if (tests.length > 0 && !process.argv.includes('--list')) {
+const others = changed.filter((file) => !isCode(file));
+if (others.length > 0) {
+  say(`${others.length} of the changed files are not code. Tests that read them are not found.`);
+}
+
+if (shared.length > 0) {
+  // Too much for a small computer to begin without being asked.
+  say(`Every test runs with ${shared.join(', ')}. Leave that to CI, or: pnpm run test:unit`);
+} else if (tests.length > 0 && !process.argv.includes('--list')) {
   // One worker, so that it also runs next to an editor on a small computer.
   const args = ['exec', 'vitest', 'run', '--maxWorkers=1', ...tests];
-  process.exit(spawnSync('pnpm', args, { cwd: root, stdio: 'inherit' }).status ?? 1);
+  process.exit(spawnSync('pnpm', args, { stdio: 'inherit' }).status ?? 1);
 }

@@ -1,17 +1,11 @@
 import path from 'node:path';
+import ts from 'typescript';
 
-const IMPORTS = [
-  // import a from './a', export { a } from './a', but not what is only a type
-  /(?:^|[\n;])\s*(?:import|export)\s+(?!type\s)[^'";]*?from\s*['"]([^'"]+)['"]/g,
-  // import './a'
-  /(?:^|[\n;])\s*import\s*['"]([^'"]+)['"]/g,
-  // import('./a'): how this app loads its areas and dialogs
-  /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-];
 const ENDINGS = ['', '.ts', '.tsx', '.mjs', '.js', '/index.ts', '/index.tsx'];
 
+/** Everything a file imports, also with `import()`, as TypeScript reads it. Types count too. */
 const importsOf = (source) =>
-  IMPORTS.flatMap((pattern) => [...source.matchAll(pattern)].map((match) => match[1]));
+  ts.preProcessFile(source, true, true).importedFiles.map(({ fileName }) => fileName);
 
 /** The file of the project that an import means, or nothing for a package. */
 const resolveImport = (from, name, files) => {

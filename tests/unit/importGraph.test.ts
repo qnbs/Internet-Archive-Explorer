@@ -11,7 +11,9 @@ const SOURCES = new Map([
   ['components/Host.tsx', "const Panel = lazy(() => withTexts(['x'], () => import('./Panel')));"],
   ['components/Late.tsx', "const load = () => import ('../utils/a');"],
   ['store/index.ts', "export { a } from '../utils/a';\nimport '../hooks/gone';"],
-  ['types/onlyType.ts', "import type { A } from '@/utils/a';"],
+  ['store/tight.ts', "export{a}from'../utils/a';"],
+  ['store/data.ts', "const a = import('../utils/a', { with: { type: 'json' } });"],
+  ['store/words.ts', "// import '../utils/a'\nconst text = \"import '../utils/a'\";"],
   ['tests/unit/store.test.ts', "import { a } from '@/store';"],
 ]);
 
@@ -22,7 +24,9 @@ describe('what a change can reach', () => {
       'components/Late.tsx',
       'components/Panel.tsx',
       'hooks/useA.ts',
+      'store/data.ts',
       'store/index.ts',
+      'store/tight.ts',
       'tests/unit/store.test.ts',
       'utils/a.ts',
     ]);
