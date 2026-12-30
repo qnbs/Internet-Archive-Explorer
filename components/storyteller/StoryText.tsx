@@ -1,6 +1,6 @@
 import { Copy } from 'lucide-react';
 import type React from 'react';
-import { Fragment, useRef } from 'react';
+import { Fragment, useMemo, useRef } from 'react';
 import { SourceItemCard } from '@/components/ai-archive/SourceItemCard';
 import { ReadAloudBar, ReadAloudButton } from '@/components/reading/ReadAloudBar';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
@@ -16,9 +16,13 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
   const { t } = useLanguage();
   const { addToast } = useToast();
   const textRef = useRef<HTMLDivElement>(null);
-  const paragraphs = story.text.split(/\n{2,}/).flatMap((text) => text.trim() || []);
+  const paragraphs = useMemo(
+    () => story.text.split(/\n{2,}/).flatMap((text) => text.trim() || []),
+    [story.text],
+  );
+  const text = useMemo(() => paragraphs.join(GAP), [paragraphs]);
   const spoken = useSpokenText({
-    text: paragraphs.join(GAP),
+    text,
     language: story.language,
     textRef,
   });
@@ -48,12 +52,12 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
       <div className="mt-2">
         <ReadAloudButton spoken={spoken} />
       </div>
-      {/* Below the header, which stays in place too. */}
+      {/* Below the header, which stays in place too, and is higher where fingers are used. */}
       <div
         data-covers="top"
         className={
           spoken.reading.isOpen
-            ? 'sticky top-14 z-10 border-b border-line md:top-[68px]'
+            ? 'sticky top-14 z-10 border-b border-line md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]'
             : undefined
         }
       >
