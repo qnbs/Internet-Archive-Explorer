@@ -110,7 +110,8 @@ type AreaNamespace =
   | 'books'
   | 'settings'
   | 'uploaders'
-  | 'gameCard';
+  | 'gameCard'
+  | 'readAloud';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

@@ -96,7 +96,34 @@ const findStartIndex = (
 export const pausePlayerAtom = atom(null, (_get, set) => {
   latestPlayRequestId += 1;
   set(isPlayingAtom, false);
+  set(claimAtom, null);
 });
+
+/** Who reads a text aloud. A book can open over another text, and only one of them speaks. */
+interface Reader {
+  id: string;
+  /** The voice is missing yet. Until it is there, a recording goes on. */
+  isWaiting: boolean;
+}
+const claimAtom = atom<Reader | null>(null);
+/** Only one sound at a time: a reader ends recordings, and whatever starts a recording ends it. */
+export const readerAtom = atom((get) => {
+  const reader = get(claimAtom);
+  return reader?.isWaiting || !get(isPlayingAtom) ? reader : null;
+});
+export const awaitVoiceAtom = atom(null, (_get, set, id: string) => {
+  set(claimAtom, { id, isWaiting: true });
+});
+/** A recording may have started in the very moment the voice came. Then the reader stays silent. */
+export const startReaderAtom = atom(null, (get, set, id: string) => {
+  if (get(claimAtom)?.id !== id) return;
+  set(pausePlayerAtom);
+  set(claimAtom, { id, isWaiting: false });
+});
+export const stopReaderAtom = atom(null, (get, set, id: string) => {
+  if (get(claimAtom)?.id === id) set(claimAtom, null);
+});
+export const isReadingAtom = atom((get) => get(readerAtom)?.isWaiting === false);
 
 /** Goes on with a find that is in the playlist. Returns whether it is. */
 const startFrom = (get: Getter, set: Setter, identifier: string): boolean => {

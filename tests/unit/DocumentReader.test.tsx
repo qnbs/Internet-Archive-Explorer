@@ -198,3 +198,41 @@ it('keeps restricted book references editable without auto-fetching OCR and keep
     restricted: false,
   });
 });
+
+describe('reading aloud', () => {
+  const book = {
+    identifier: 'r',
+    title: 'Doc',
+    publicdate: '2020',
+    mediatype: MediaType.Texts,
+    worksetId: 'w',
+    notes: '',
+    language: 'eng',
+  };
+  const start = () => screen.queryByRole('button', { name: 'readAloud:start' });
+  const show = (document: typeof book & { 'access-restricted-item'?: 'true' }) =>
+    render(<DocumentReader document={document} onBack={vi.fn()} />);
+
+  it('is offered for a text that is there', async () => {
+    vi.mocked(getItemPlainText).mockResolvedValueOnce('A text to hear.');
+    show(book);
+    expect(start()).toBeNull();
+    expect(await screen.findByText('A text to hear.')).toBeTruthy();
+    expect(start()).toBeTruthy();
+  });
+
+  it('is not offered for a book that can only be borrowed', () => {
+    vi.mocked(getItemPlainText).mockClear();
+    show({ ...book, 'access-restricted-item': 'true' });
+    expect(screen.getByText('scriptorium:reader.restrictedTitle')).toBeTruthy();
+    expect(start()).toBeNull();
+    expect(getItemPlainText).not.toHaveBeenCalled();
+  });
+
+  it('is not offered for a text that could not be loaded', async () => {
+    vi.mocked(getItemPlainText).mockRejectedValueOnce(new Error('busy'));
+    show(book);
+    expect(await screen.findByRole('button', { name: 'common:retry' })).toBeTruthy();
+    expect(start()).toBeNull();
+  });
+});

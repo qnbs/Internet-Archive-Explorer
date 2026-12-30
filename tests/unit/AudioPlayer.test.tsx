@@ -142,6 +142,8 @@ describe('AudioPlayer and PlaylistPanel', () => {
       </Provider>,
     );
 
+    // On a busy computer the first load alone can outlast the patience of the search below.
+    await import('@/components/audiothek/PlaylistPanel');
     fireEvent.click(screen.getByRole('button', { name: 'audiothek:player.playlist' }));
     const dialog = await screen.findByRole('dialog', { name: 'audiothek:player.playlist' });
     expect(dialog).toBeTruthy();

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Read books aloud in the Scriptorium and in the reader for books without scanned pages, from the selected words or from the first line in sight, with the voices of the device only. The sentence that is read is marked, paragraphs can be skipped, speed and voice are remembered, and music or a film stops for it. Without a voice for the language of the book the app says so, and sends the text to nobody (#238).
 - Add up to three finds from the library to an idea in the Storyteller. Only title, creator, kind and year go to the AI provider, and the finds stand below the story, marked as real next to a text that is made up (#144).
 - Finds made by war offices or listed under propaganda or racism come with a note that puts them in context, and never stand in "Added on this day" (#186).
 - Show every part of a film find, such as the episodes of a series, with its length and folder. After the end of a part the next one is offered, and starts by itself only if the settings say so (#181).

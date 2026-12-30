@@ -14,6 +14,13 @@
     @apply bg-page text-ink;
   }
 
+  /* What is read aloud right now, see `markRange`. */
+  ::highlight(read-aloud) {
+    /* Not the color of what a search has found. */
+    background-color: rgb(var(--board));
+    color: rgb(var(--page));
+  }
+
   h1,
   h2 {
     @apply font-title;
