@@ -26,6 +26,8 @@ export interface Uploader {
   searchField?: 'creator' | 'collection';
   /** Holds the collections, if `searchUploader` is not the account itself. */
   account?: string;
+  /** Whose picture stands for the profile, if it is not the account or collection itself. */
+  picture?: string;
   descriptionKey: string;
   category: UploaderCategory;
   featured?: boolean;

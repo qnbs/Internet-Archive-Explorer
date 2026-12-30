@@ -33,7 +33,9 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
             {profile.name}
           </button>
         </Heading>
-        <p className="line-clamp-3 text-ink">{t(describeProfile(profile))}</p>
+        <p className="line-clamp-3 text-ink max-[359px]:hyphens-auto [overflow-wrap:anywhere]">
+          {t(describeProfile(profile))}
+        </p>
         <p className="mt-1 text-sm text-soft">{t(kind)}</p>
       </div>
       <FollowButton profile={profile} isIconOnly />

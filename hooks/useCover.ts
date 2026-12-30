@@ -7,7 +7,7 @@ export const useCover = (identifier: string, addresses = coverAddresses(identifi
   // The same place can show another find later, and that one starts from the beginning.
   const count = failed.identifier === identifier ? failed.count : 0;
   const address = addresses[count];
-  if (!address) return null;
+  if (!address || !identifier) return null;
   return {
     ...address,
     onError: () => setFailed({ identifier, count: count + 1 }),

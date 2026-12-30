@@ -11,6 +11,8 @@ export interface Source {
   titleKey?: string;
   /** Other words somebody may look for it with. */
   alias?: string;
+  /** The archive shows its temple for it, which this app never does. */
+  hasTemple?: boolean;
 }
 
 /** Verified collection identifiers across all five media families (probed live against archive.org). */
@@ -24,6 +26,7 @@ export const SOURCES: readonly Source[] = [
     media: 'texts',
     title: 'Children’s Literature',
     titleKey: 'sources:titles.iacl',
+    hasTemple: true,
   },
   {
     id: 'europeanlibraries',
@@ -237,6 +240,10 @@ export const matchesWords = (query: string, fields: string[]) => {
     .split(/\s+/)
     .every((part) => haystack.includes(part));
 };
+
+/** The section somebody picked, or the first with anything in it if a search left that one empty. */
+export const openSection = (found: readonly Source[], picked: Section): Section =>
+  [picked, ...SECTIONS].find((section) => found.some(({ media }) => media === section)) ?? picked;
 
 /** A sample demonstrates contribution to this collection, never ownership of it. */
 export const distinctContributions = (items: readonly ArchiveItemSummary[]) => {

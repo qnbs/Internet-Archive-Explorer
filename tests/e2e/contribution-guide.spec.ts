@@ -24,21 +24,16 @@ test('the directory only samples a collection after an explicit action', async (
     });
   });
   await page.goto('./?view=uploaderHub');
-  const guide = page.getByRole('region', { name: 'Wer lädt hier hoch?' });
-  await guide.getByRole('button', { name: 'Sammlung', exact: true }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /^NASA ·/ })
-    .click();
+  await page.getByRole('tab', { name: /^Sammlungen/ }).click();
+  const guide = page.getByRole('tabpanel');
+  await guide.getByRole('button', { name: /^Bilder und Museen/ }).click();
+  await guide.getByRole('button', { name: /^NASA/ }).click();
   expect(calls.filter((q) => q.includes('collection:"nasa"'))).toHaveLength(0);
   await guide.getByRole('button', { name: 'Beiträge anzeigen' }).click();
   await expect(guide.getByRole('button', { name: /weitere Beiträge zeigen/ })).toHaveCount(2);
   await guide.getByRole('button', { name: /Wer „Object 0“/ }).click();
   await expect.poll(() => calls.includes('uploader:("one")')).toBe(true);
-  await guide.getByRole('button', { name: 'Sammlung', exact: true }).click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: /^Project Gutenberg ·/ })
-    .click();
+  await guide.getByRole('button', { name: /^Bücher und Texte/ }).click();
+  await guide.getByRole('button', { name: /^Project Gutenberg/ }).click();
   await expect(guide.getByRole('button', { name: /weitere Beiträge zeigen/ })).toHaveCount(0);
 });

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import type { ReactElement } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { ArchivePicture } from '@/components/uploader/ArchivePicture';
 import { MediaShare } from '@/components/uploader/MediaShare';
 import { ProfileHeader } from '@/components/uploader/ProfileHeader';
 import type { UploadsOrder } from '@/hooks/useUploaderUploads';
@@ -29,7 +30,7 @@ vi.mock('@/hooks/useUploaderStats', () => ({
   useUploaderStats: () => ({ stats: null, isLoading: false }),
 }));
 vi.mock('@/hooks/useUploaderTabCounts', () => ({ useUploaderTabCounts: () => tabs.current }));
-vi.mock('@/components/discovery/SourceGuide', () => ({ SourceGuide: () => null }));
+vi.mock('@/hooks/useSearchAndGo', () => ({ useSearchAndGo: () => vi.fn() }));
 vi.mock('@/components/uploader/UploadsTab', () => ({
   UploadsTab: ({ order }: { order: UploadsOrder }) => (
     <>
@@ -162,8 +163,79 @@ it('finds profiles by the search at the top and leads back from an empty list', 
 it('takes the search back when nobody fits', () => {
   store.set(uploaderHubSearchQueryAtom, 'nobody of that name');
   show(<UploaderHubView />);
-  expect(screen.getByText('uploaderHub:noResults.title')).toBeTruthy();
+  expect(screen.getByText('uploaderHub:noResults.profiles')).toBeTruthy();
   fireEvent.click(button('uploaderHub:guide.reset'));
   expect(store.get(uploaderHubSearchQueryAtom)).toBe('');
   expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(5);
+});
+
+it('leads to the collections when a search only finds something there', () => {
+  store.set(uploaderHubSearchQueryAtom, 'gutenberg');
+  show(<UploaderHubView />);
+  fireEvent.click(button('uploaderHub:tabs.sources'));
+  expect(button(/^Project Gutenberg/).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByText('uploaderHub:noResults.profiles')).toBeNull();
+});
+
+it('narrows the profiles to one category', () => {
+  show(<UploaderHubView />);
+  fireEvent.click(button(/categories\.music/));
+  const names = screen.getAllByRole('heading', { level: 3 }).map((name) => name.textContent);
+  expect(names).toEqual(['Aadam Jacobs', 'Live Music Archive', 'Netlabels']);
+  expect(button(/categories\.music/).getAttribute('aria-pressed')).toBe('true');
+});
+
+it('lists whom somebody follows, and keeps the line after the last star is gone', () => {
+  store.set(uploaderFavoritesAtom, ['@somebody', 'prelinger']);
+  show(<UploaderHubView />);
+  fireEvent.click(button(/categories\.followed/));
+  expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+  const star = button('uploaderProfileCard:followName somebody');
+  fireEvent.click(star);
+  expect(store.get(uploaderFavoritesAtom)).toEqual(['prelinger']);
+  expect(star.isConnected).toBe(true);
+});
+
+it('does not offer the followed ones to somebody who follows nobody', () => {
+  show(<UploaderHubView />);
+  expect(screen.queryByRole('button', { name: /categories\.followed/ })).toBeNull();
+});
+
+it('opens what can be done with a collection, and closes it again', () => {
+  store.set(uploaderHubSearchQueryAtom, 'nasa');
+  show(<UploaderHubView />);
+  fireEvent.click(screen.getByRole('tab', { name: 'uploaderHub:tabs.sources' }));
+  fireEvent.click(button(/guide\.image/));
+  const nasa = button(/^NASA/);
+  fireEvent.click(nasa);
+  expect(nasa.getAttribute('aria-expanded')).toBe('true');
+  expect(button('uploaderHub:guide.browse')).toBeTruthy();
+  fireEvent.click(nasa);
+  expect(screen.queryByRole('button', { name: 'uploaderHub:guide.browse' })).toBeNull();
+});
+
+it('never asks for a picture that is the temple of the archive', () => {
+  store.set(uploaderHubSearchQueryAtom, 'iacl');
+  show(<UploaderHubView />);
+  fireEvent.click(screen.getByRole('tab', { name: 'uploaderHub:tabs.sources' }));
+  const row = button(/titles\.iacl/);
+  expect(row.querySelector('svg')).toBeTruthy();
+  expect(row.querySelector('img')).toBeNull();
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('uploaderHub:guide.texts');
+});
+
+it('shows an object until the picture has come, or if there is none', () => {
+  const show = (identifier: string) =>
+    render(
+      <ArchivePicture identifier={identifier}>
+        <i>object</i>
+      </ArchivePicture>,
+    );
+  const { container, unmount } = show('prelinger');
+  expect(screen.getByText('object')).toBeTruthy();
+  fireEvent.load(container.querySelector('img') as HTMLImageElement);
+  expect(screen.queryByText('object')).toBeNull();
+  unmount();
+  expect(show('').container.querySelector('img')).toBeNull();
+  expect(screen.getByText('object')).toBeTruthy();
 });
