@@ -5,14 +5,16 @@ import { archiveAIGeneration } from '@/services/aiPersistenceService';
 import { generateStory } from '@/services/aiService';
 import { addAIArchiveEntryAtom } from '@/store/aiArchive';
 import { autoArchiveAIAtom } from '@/store/settings';
-import { storyAtom, storyDraftAtom } from '@/store/storyteller';
+import { storyAtom, storyDraftAtom, storyFindsAtom } from '@/store/storyteller';
 import { AIGenerationType } from '@/types';
 import type { AiOrigin } from '@/types/ai';
+import { storyPrompt } from '@/utils/storyFinds';
 
 /** The draft, the latest story and the way from one to the other. */
 export const useStoryteller = () => {
   const { language } = useLanguage();
   const [draft, setDraft] = useAtom(storyDraftAtom);
+  const finds = useAtomValue(storyFindsAtom);
   const [story, setStory] = useAtom(storyAtom);
   const addAIEntry = useSetAtom(addAIArchiveEntryAtom);
   const autoArchive = useAtomValue(autoArchiveAIAtom);
@@ -26,9 +28,9 @@ export const useStoryteller = () => {
       origin = info;
     };
     void run(
-      (signal) => generateStory(prompt, language, onReply, signal),
+      (signal) => generateStory(storyPrompt(prompt, finds), language, onReply, signal),
       (text) => {
-        setStory({ draft: prompt, text });
+        setStory({ draft: prompt, text, finds });
         archiveAIGeneration(
           { origin, type: AIGenerationType.Story, content: text, language, prompt },
           addAIEntry,

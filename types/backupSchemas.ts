@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MOST_STORY_FINDS } from '@/utils/storyFinds';
 import { MediaType } from './archive';
 import { MAX_NAME_LENGTH, MAX_TAG_LENGTH } from './library';
 import { progressListSchema } from './progress';
@@ -185,7 +186,12 @@ export const backupSchemaV1 = z.object({
 
 /** Texts of the Storyteller. A damaged one is left out and does not prevent the backup. */
 export const storyDraftSchema = boundedString();
-export const storySchema = z.object({ draft: boundedString(), text: boundedString(500_000) });
+export const storyFindsSchema = z.array(archiveItemSummarySchema).max(MOST_STORY_FINDS);
+export const storySchema = z.object({
+  draft: boundedString(),
+  text: boundedString(500_000),
+  finds: storyFindsSchema.optional().catch(undefined),
+});
 
 const shelfSchema = z.discriminatedUnion('type', [
   z.object({ type: z.enum(['all', 'notes', 'untagged']) }),
@@ -223,6 +229,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
   savedSearches: z.array(savedSearchSchema).optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
+  storyFinds: storyFindsSchema.optional(),
   progress: progressListSchema.optional(),
 });
 

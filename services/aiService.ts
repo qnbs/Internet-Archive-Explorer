@@ -88,7 +88,7 @@ export const generateStory = (
   generateText({
     onReply,
     signal,
-    system: `You are a creative storyteller. Write a short story based on the user's prompt. The story should be in ${language}.`,
+    system: `You are a creative storyteller. Write a short story based on the user's prompt. If the prompt lists finds from an archive, let them inspire places, things and mood, but claim nothing about the real works beyond what the list says. The story should be in ${language}.`,
     prompt,
   });
 

@@ -4,6 +4,7 @@ import { AILoadingIndicator } from '@/components/AILoadingIndicator';
 import { GeminiKeyPrompt } from '@/components/GeminiKeyPrompt';
 import { FIELD, FIELD_LABEL, PRIMARY_ACTION, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
+import { StoryFinds } from './StoryFinds';
 
 const SUGGESTIONS = ['lighthouse', 'tape', 'museum', 'arcade'] as const;
 /** Enough for a page of notes, without surprising costs. */
@@ -61,6 +62,7 @@ export const StoryForm: React.FC<StoryFormProps> = ({
           {t('storyteller:draftHint')}
         </p>
       </div>
+      <StoryFinds hintId={`${id}-finds`} />
       {!isReady && <GeminiKeyPrompt />}
       {isReady && !isWriting && (
         <button type="submit" disabled={!draft.trim()} className={PRIMARY_ACTION}>

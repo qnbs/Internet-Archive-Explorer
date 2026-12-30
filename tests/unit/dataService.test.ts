@@ -67,7 +67,11 @@ describe('dataService import/export', () => {
   });
 
   it('keeps the draft and the story of the Storyteller', () => {
-    const story = { draft: 'A lighthouse', text: 'It was dark.\n\nThen it was not.' };
+    const finds = [
+      { identifier: 'one', title: 'One', publicdate: '2004-01-01', mediatype: 'movies' },
+    ];
+    const story = { draft: 'A lighthouse', text: 'It was dark.\n\nThen it was not.', finds };
+    localStorage.setItem(STORY_KEYS.finds, JSON.stringify(finds));
     localStorage.setItem(STORY_KEYS.draft, JSON.stringify('Another idea'));
     localStorage.setItem(STORY_KEYS.story, JSON.stringify(story));
     const exported = exportAllData();
@@ -75,6 +79,7 @@ describe('dataService import/export', () => {
     importData(exported);
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.draft) ?? '')).toBe('Another idea');
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.story) ?? '')).toEqual(story);
+    expect(JSON.parse(localStorage.getItem(STORY_KEYS.finds) ?? '')).toEqual(finds);
   });
 
   it('keeps searches of the library and the time of a note', () => {

@@ -1,13 +1,17 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
 import StorytellerView from '@/pages/StorytellerView';
 import { AiError } from '@/services/ai/errors';
 import { generateStory } from '@/services/aiService';
+import { modalAtom } from '@/store/app';
+import { libraryItemsAtom } from '@/store/favorites';
+import { type LibraryItem, MediaType } from '@/types';
 
 vi.mock('@/hooks/useLanguage', () => {
-  const t = (key: string) => key.replace('storyteller:', '');
+  const t = (key: string, values?: { title?: string }) =>
+    [key.replace('storyteller:', ''), values?.title].filter(Boolean).join(' ');
   return { useLanguage: () => ({ language: 'de', t }) };
 });
 vi.mock('@/hooks/useNavigation', () => ({ useNavigation: () => ({ navigateTo: vi.fn() }) }));
@@ -37,6 +41,90 @@ beforeEach(() => {
   localStorage.clear();
   generate.mockReset();
   generate.mockResolvedValue('Es war einmal.\n\nEnde.');
+});
+
+const saved = (title: string, addedAt: number): LibraryItem => ({
+  identifier: title.toLowerCase(),
+  title,
+  creator: ['Edison'],
+  year: '1910',
+  publicdate: '2004-01-01',
+  mediatype: MediaType.Movies,
+  notes: 'My secret note',
+  tags: ['private'],
+  addedAt,
+  collections: [],
+});
+const showWithLibrary = (...titles: string[]) => {
+  const store = createStore();
+  const items = titles.map((title, index) => saved(title, index));
+  store.set(libraryItemsAtom, Object.fromEntries(items.map((item) => [item.identifier, item])));
+  render(
+    <Provider store={store}>
+      <ToastProvider>
+        <StorytellerView />
+      </ToastProvider>
+    </Provider>,
+  );
+  return store;
+};
+const choose = (title: string) => {
+  press('addFind');
+  fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: new RegExp(`^${title}`) }),
+  );
+};
+
+describe('finds for a story', () => {
+  it('go to the provider with title, creator, kind and year, and nothing private', async () => {
+    showWithLibrary('Frankenstein', 'Metropolis');
+    choose('Frankenstein');
+    type('A storm');
+    press('write');
+    await screen.findByText('Es war einmal.');
+    const [prompt] = generate.mock.calls[0];
+    expect(prompt).toBe(
+      'A storm\n\nFINDS FROM AN ARCHIVE:\n- "Frankenstein" by Edison (movies, 1910)',
+    );
+    expect(localStorage.getItem('storyteller-finds')).not.toContain('secret');
+  });
+
+  it('stand below the story and can be opened, also after the next idea has others', async () => {
+    const store = showWithLibrary('Frankenstein', 'Metropolis');
+    choose('Frankenstein');
+    type('A storm');
+    press('write');
+    const heading = await screen.findByText('withFinds');
+    press('removeFind Frankenstein');
+    fireEvent.click(
+      within(heading.parentElement as HTMLElement).getByRole('button', { name: /Frankenstein/ }),
+    );
+    expect(store.get(modalAtom)).toMatchObject({ item: { identifier: 'frankenstein' } });
+  });
+
+  it('are three at most, and only come once', () => {
+    showWithLibrary('One', 'Two', 'Three', 'Four');
+    press('addFind');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Four/ }));
+    press('addFind');
+    expect(within(screen.getByRole('dialog')).queryByRole('button', { name: /^Four/ })).toBeNull();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Two/ }));
+    choose('One');
+    expect(screen.getByRole('button', { name: 'addFind' }).hasAttribute('disabled')).toBe(true);
+    press('removeFind Two');
+    expect(screen.getByRole('button', { name: 'addFind' }).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('are not needed: without a library the view only says how to get some', async () => {
+    showWithLibrary();
+    expect(screen.getByText('noFinds')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'addFind' })).toBeNull();
+    type('A storm');
+    press('write');
+    await screen.findByText('Es war einmal.');
+    expect(generate.mock.calls[0][0]).toBe('A storm');
+    expect(screen.queryByText('withFinds')).toBeNull();
+  });
 });
 
 describe('StorytellerView', () => {
