@@ -44,7 +44,7 @@ const TOUCH_ONLY = '(hover: none) and (pointer: coarse)';
 const UPRIGHT_PHONE = '(orientation: portrait) and (max-width: 639px)';
 
 /** Here the keys fit next to the game without making its picture smaller. */
-const HAS_ROOM = '(min-width: 1024px) and (min-height: 560px)';
+const HAS_ROOM = '(orientation: landscape) and (min-width: 1024px) and (min-height: 560px)';
 
 /** Turning the picture works in full screen only, and not in every browser. */
 const enterFullscreen = async (stage: HTMLElement) => {
@@ -195,7 +195,7 @@ const useGameWindow = (item: ArchiveItemSummary, isRunning: boolean) => {
   const buttons: WindowButton[] = [
     {
       id: 'keys',
-      label: t(isPanelOpen ? 'recRoom:keys.hide' : 'recRoom:keys.show'),
+      label: t(isPanelOpen ? 'gameCard:keys.hide' : 'gameCard:keys.show'),
       Icon: Keyboard,
       action: () => setIsPanelWanted(!isPanelOpen),
       isShown: isRunning,

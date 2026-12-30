@@ -58,44 +58,5 @@
   "ai": {
     "title": "Mit KI suchen",
     "text": "Beschreib ein Spiel oder lass dir eine Notiz zu den Klassikern schreiben."
-  },
-  "keys": {
-    "title": "Tasten",
-    "show": "Tasten und Bestwert zeigen",
-    "hide": "Tasten und Bestwert ausblenden",
-    "names": {
-      "arrows": "Pfeiltasten",
-      "ctrl": "Strg links",
-      "alt": "Alt links",
-      "space": "Leertaste"
-    },
-    "actions": {
-      "coin": "Münze einwerfen",
-      "start": "Start",
-      "select": "Select",
-      "move": "Bewegen",
-      "button1": "Knopf 1",
-      "button2": "Knopf 2",
-      "button3": "Knopf 3",
-      "sinclair": "Sinclair-Joystick: links, rechts, runter, hoch, Feuer",
-      "cursor": "Cursor-Joystick: links, rechts, runter, hoch, Feuer"
-    },
-    "advice": {
-      "arcade": "Erst die Münze, dann Start. Nicht jeder Automat hat drei Knöpfe.",
-      "console": "Diese Tasten ersetzen den Controller. Viele Spiele beginnen mit der Starttaste.",
-      "spectrum": "Viele Spiele fragen am Anfang, womit du steuerst. Wählst du einen dieser Joysticks, gelten die Tasten oben.",
-      "apple": "Jedes Spiel hat eigene Tasten. Oft nennt das Spiel sie am Anfang selbst.",
-      "c64": "Jedes Spiel hat eigene Tasten, viele wollen einen Joystick. Oft nennt das Spiel sie am Anfang selbst.",
-      "dos": "Jedes Spiel hat eigene Tasten. Probier zuerst Pfeiltasten, Enter, Leertaste und Esc.",
-      "windows": "Du spielst meist mit der Maus. Die Tasten stehen im Hilfemenü des Spiels.",
-      "classic": "Jedes Spiel hat eigene Tasten. Probier zuerst Pfeiltasten, Enter, Leertaste und Esc.",
-      "unknown": "Jedes Spiel hat eigene Tasten. Oft nennt das Spiel sie am Anfang selbst."
-    }
-  },
-  "best": {
-    "title": "Dein Bestwert",
-    "placeholder": "12.400 Punkte, Level 7",
-    "hint": "Steht bei diesem Spiel in deiner Bibliothek.",
-    "savesGame": "Trägst du etwas ein, kommt das Spiel in deine Bibliothek."
   }
 }

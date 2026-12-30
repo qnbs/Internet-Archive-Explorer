@@ -67,7 +67,7 @@ const COMPUTERS: readonly [RegExp, GameSystem][] = [
 ];
 
 /** The archive names the machine by the short name of its emulator. */
-const CONSOLES: ReadonlyMap<string, string> = new Map([
+export const CONSOLES: ReadonlyMap<string, string> = new Map([
   ['a2600', 'Atari 2600'],
   ['a5200', 'Atari 5200'],
   ['a7800', 'Atari 7800'],

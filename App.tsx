@@ -38,7 +38,7 @@ import { withTexts } from './utils/withTexts';
 
 const ForYouView = lazy(withTexts('forYou', () => import('./pages/ForYouView')));
 const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
-const LibraryView = lazy(withTexts('uploaders', () => import('./pages/LibraryView')));
+const LibraryView = lazy(withTexts(['uploaders', 'gameCard'], () => import('./pages/LibraryView')));
 const BooksView = lazy(withTexts('books', () => import('./pages/BooksView')));
 const ScriptoriumView = lazy(withTexts('books', () => import('./pages/ScriptoriumView')));
 const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));

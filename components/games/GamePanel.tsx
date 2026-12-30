@@ -18,7 +18,7 @@ const Key: React.FC<{ name: string }> = ({ name }) => {
   const { t } = useLanguage();
   return (
     <kbd className="inline-flex min-w-7 items-center justify-center rounded border border-label-ink/50 border-b-[3px] px-1.5 py-0.5 font-sans text-sm font-semibold">
-      {NAMED_KEYS.has(name) ? t(`recRoom:keys.names.${name}`) : name}
+      {NAMED_KEYS.has(name) ? t(`gameCard:keys.names.${name}`) : name}
     </kbd>
   );
 };
@@ -31,7 +31,7 @@ export const KeyCard: React.FC<{ game: ArchiveItemSummary }> = ({ game }) => {
   return (
     <section aria-labelledby={titleId} className="space-y-3">
       <h3 id={titleId} className={HEADING}>
-        {t('recRoom:keys.title')}
+        {t('gameCard:keys.title')}
       </h3>
       {rows.length > 0 && (
         <dl>
@@ -40,7 +40,7 @@ export const KeyCard: React.FC<{ game: ArchiveItemSummary }> = ({ game }) => {
               key={action}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-label-ink/20 py-1.5"
             >
-              <dt>{t(`recRoom:keys.actions.${action}`)}</dt>
+              <dt>{t(`gameCard:keys.actions.${action}`)}</dt>
               <dd className="flex gap-1">
                 {keys.map((name) => (
                   <Key key={name} name={name} />
@@ -50,7 +50,7 @@ export const KeyCard: React.FC<{ game: ArchiveItemSummary }> = ({ game }) => {
           ))}
         </dl>
       )}
-      <p className="text-sm">{t(`recRoom:keys.advice.${advice}`)}</p>
+      <p className="text-sm">{t(`gameCard:keys.advice.${advice}`)}</p>
     </section>
   );
 };
@@ -71,7 +71,7 @@ export const BestResult: React.FC<{ game: ArchiveItemSummary; isOnCard?: boolean
     <div className="space-y-2">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={fieldId} className={isOnCard ? HEADING : 'font-semibold'}>
-          {t('recRoom:best.title')}
+          {t('gameCard:best.title')}
         </label>
         <span role="status" className="text-sm">
           {status === 'saving' && t('favorites:details.notesSaving')}
@@ -83,14 +83,14 @@ export const BestResult: React.FC<{ game: ArchiveItemSummary; isOnCard?: boolean
         value={text}
         onChange={(event) => change(event.target.value)}
         maxLength={MAX_RESULT_LENGTH}
-        placeholder={t('recRoom:best.placeholder')}
+        placeholder={t('gameCard:best.placeholder')}
         aria-describedby={isOnCard ? `${fieldId}-hint` : undefined}
         autoComplete="off"
         className={isOnCard ? CARD_FIELD : FIELD}
       />
       {isOnCard && (
         <p id={`${fieldId}-hint`} className="text-sm">
-          {t(saved ? 'recRoom:best.hint' : 'recRoom:best.savesGame')}
+          {t(saved ? 'gameCard:best.hint' : 'gameCard:best.savesGame')}
         </p>
       )}
     </div>
