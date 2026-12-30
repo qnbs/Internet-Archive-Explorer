@@ -22,6 +22,7 @@ export const UPLOADER_DATA: Uploader[] = [
   {
     username: 'Smithsonian Libraries',
     searchUploader: 'library-webmaster@si.edu',
+    picture: 'smithsonian',
     descriptionKey: 'uploaders:smithsonian_libraries.description',
     category: 'institution',
     featured: true,
@@ -29,6 +30,7 @@ export const UPLOADER_DATA: Uploader[] = [
   {
     username: 'Cleveland Museum of Art',
     searchUploader: 'openaccess@clevelandart.org',
+    picture: 'clevelandart',
     descriptionKey: 'uploaders:cleveland_museum_of_art.description',
     category: 'institution',
     featured: true,
@@ -36,6 +38,7 @@ export const UPLOADER_DATA: Uploader[] = [
   {
     username: 'Carl Malamud (Public.Resource.Org)',
     searchUploader: 'carl@media.org',
+    picture: 'FedFlix',
     descriptionKey: 'uploaders:carl_malamud.description',
     category: 'archivist',
     featured: true,
@@ -60,6 +63,7 @@ export const UPLOADER_DATA: Uploader[] = [
     searchField: 'creator',
     account: 'jscott@archive.org',
     screenname: 'jason_scott',
+    picture: 'jasonscott',
     descriptionKey: 'uploaders:jason_scott.description',
     category: 'archivist',
   },

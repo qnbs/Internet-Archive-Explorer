@@ -3,10 +3,7 @@
     "original": "On archive.org"
   },
   "guide": {
-    "title": "Who uploads here?",
     "examples": "One find per uploader",
-    "count_one": "{{count}} collection to choose from",
-    "count": "{{count}} collections to choose from",
     "load": "Show contributions",
     "close": "Hide contributions",
     "browse": "Browse collection",
@@ -16,13 +13,13 @@
     "noSample": "No uploaders found in this sample. Browse the collection or choose another.",
     "noMore": "No other matching uploads in this sample.",
     "offline": "You are offline. You can still browse the directory.",
-    "empty": "No matching collection. Try a title or topic.",
     "reset": "Reset search and filters",
     "texts": "Books and texts",
     "movies": "Film and video",
     "image": "Images and museums",
     "audio": "Music and radio",
-    "software": "Software and games"
+    "software": "Software and games",
+    "media": "Kind of collection"
   },
   "title": "Uploader Hub",
   "description": "Meet the people and institutions who fill the archive, and browse collections.",
@@ -32,14 +29,16 @@
   "categoryTitle": "Profiles: {{category}}",
   "searchPlaceholder": "Search profiles and collections",
   "noResults": {
-    "title": "No contributors match your filters",
-    "hint": "Try another name or choose all categories."
+    "profiles": "No matching profile",
+    "sources": "No matching collection",
+    "hint": "Try another word, or take the search and filters back."
   },
   "filters": {
     "category": "Profile category"
   },
   "categories": {
-    "all": "All Categories",
+    "all": "All",
+    "followed": "Following",
     "archivist": "Archivists",
     "institution": "Institutions",
     "music": "Music",
@@ -47,5 +46,10 @@
     "software": "Software",
     "video": "Video",
     "history": "History"
+  },
+  "tabs": {
+    "label": "What to browse",
+    "profiles": "Profiles ({{number}})",
+    "sources": "Collections ({{number}})"
   }
 }

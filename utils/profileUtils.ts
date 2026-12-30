@@ -57,6 +57,13 @@ export const getVerifiedScreenname = (profile: Profile): string | undefined => {
   return known.find((name) => name && SCREENNAME_PATTERN.test(name));
 };
 
+/** The item of the archive whose picture is that of the profile. */
+export const pictureOf = (profile: Profile): string | undefined => {
+  const known = profile.curatedData;
+  if (known?.picture) return known.picture;
+  return known?.searchField === 'collection' ? known.searchUploader : accountOf(profile);
+};
+
 /** The account whose collections and web pages belong to the profile. */
 export const getAccount = (profile: Profile): string =>
   profile.curatedData?.account ?? profile.searchIdentifier;

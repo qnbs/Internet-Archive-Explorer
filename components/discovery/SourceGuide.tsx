@@ -1,17 +1,21 @@
+import { ChevronDown } from 'lucide-react';
+import type React from 'react';
 import { useId, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
-import { LabelHeading } from '@/components/shelf/LabelHeading';
-import { ChoiceField, LanguageField } from '@/components/ui/ChoiceField';
-import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
+import { Icon } from '@/components/icons/Icon';
+import type { IconName } from '@/components/icons/iconPaths';
+import { LanguageField } from '@/components/ui/ChoiceField';
+import { FIELD_LABEL, SECONDARY_ACTION, TOGGLE } from '@/components/ui/formStyles';
+import { ArchivePicture } from '@/components/uploader/ArchivePicture';
 import { useContributionSample } from '@/hooks/useContributionSample';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSearchAndGo } from '@/hooks/useSearchAndGo';
 import type { ArchiveItemSummary, MediaType } from '@/types';
 import {
   distinctContributions,
-  matchesWords,
+  openSection,
   SECTIONS,
-  SOURCES,
+  type Section,
   type Source,
 } from '@/utils/sourceGuide';
 
@@ -104,7 +108,6 @@ function SelectedSource({ source }: { source: Source }) {
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-4">
-      <p>{t(`sources:tips.${source.id}`)}</p>
       <div className="max-w-sm">
         <label htmlFor={languageId} className={FIELD_LABEL}>
           {t('searchPopover:language')}
@@ -139,56 +142,105 @@ function SelectedSource({ source }: { source: Source }) {
   );
 }
 
-export function SourceGuide({ query }: { query: string }) {
-  const { t } = useLanguage();
-  const [chosen, setChosen] = useState('');
-  const id = useId();
-  const displayTitle = (entry: Source) => (entry.titleKey ? t(entry.titleKey) : entry.title);
-  const found = SOURCES.filter((entry) =>
-    matchesWords(query, [
-      displayTitle(entry),
-      entry.title,
-      entry.alias ?? '',
-      entry.id,
-      t(`uploaderHub:guide.${entry.media}`),
-      t(`sources:tips.${entry.id}`),
-    ]),
-  );
-  const current = found.find((entry) => entry.id === chosen) ?? found[0];
-  return (
-    <section aria-label={t('uploaderHub:guide.title')} className="min-w-0 space-y-4 text-ink">
-      <div className="flex border-b-[3px] border-board">
-        <LabelHeading>{t('uploaderHub:guide.title')}</LabelHeading>
-      </div>
-      {!current ? (
-        <p>{t('uploaderHub:guide.empty')}</p>
-      ) : (
-        <>
-          <div className="max-w-xl">
-            <label htmlFor={id} className={FIELD_LABEL}>
-              {t('searchPopover:collection')}
-            </label>
-            <ChoiceField
-              id={id}
-              value={current.id}
-              onPick={setChosen}
-              options={SECTIONS.flatMap((section) =>
-                found
-                  .filter((entry) => entry.media === section)
-                  .map((entry) => ({
-                    value: entry.id,
-                    label: `${displayTitle(entry)} · ${t(`uploaderHub:guide.${section}`)}`,
-                    keywords: `${entry.title} ${t(`sources:tips.${entry.id}`)}`,
-                  })),
-              )}
-            />
-            <p className="mt-2 text-sm text-soft">
-              {t('uploaderHub:guide.count', { count: found.length })}
-            </p>
-          </div>
-          <SelectedSource key={current.id} source={current} />
-        </>
-      )}
-    </section>
-  );
+const SECTION_ICONS: Record<Section, IconName> = {
+  texts: 'books',
+  movies: 'film',
+  audio: 'audio',
+  image: 'image',
+  software: 'game',
+};
+
+interface SourceRowProps {
+  source: Source;
+  title: string;
+  isOpen: boolean;
+  onToggle: () => void;
 }
+
+/** One collection. What can be done with it opens below, over the full width. */
+const SourceRow: React.FC<SourceRowProps> = ({ source, title, isOpen, onToggle }) => {
+  const { t } = useLanguage();
+  const id = useId();
+  return (
+    <li className={`min-w-0 border-b-2 border-line ${isOpen ? 'col-span-full' : ''}`}>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? id : undefined}
+          onClick={onToggle}
+          className="flex min-h-11 w-full items-start gap-3 py-3 text-left hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
+        >
+          <ArchivePicture identifier={source.hasTemple ? '' : source.id}>
+            <Icon name={SECTION_ICONS[source.media]} className="h-7 w-7" />
+          </ArchivePicture>
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold leading-tight text-ink [overflow-wrap:anywhere]">
+              {title}
+            </span>
+            <span className="block font-normal text-ink max-[359px]:hyphens-auto [overflow-wrap:anywhere]">
+              {t(`sources:tips.${source.id}`)}
+            </span>
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={`mt-1 h-5 w-5 shrink-0 text-soft ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+      </h3>
+      {isOpen && (
+        <div id={id} className="pb-4">
+          <SelectedSource source={source} />
+        </div>
+      )}
+    </li>
+  );
+};
+
+interface SourceGuideProps {
+  found: readonly Source[];
+  titleOf: (source: Source) => string;
+}
+
+/** The directory of collections, one medium at a time. */
+export const SourceGuide: React.FC<SourceGuideProps> = ({ found, titleOf }) => {
+  const { t } = useLanguage();
+  const [picked, setPicked] = useState<Section>('texts');
+  const [openId, setOpenId] = useState('');
+  const section = openSection(found, picked);
+  return (
+    <div className="min-w-0 space-y-4 text-ink">
+      <fieldset className="flex min-w-0 flex-wrap gap-2">
+        <legend className="sr-only">{t('uploaderHub:guide.media')}</legend>
+        {SECTIONS.map((media) => {
+          const count = found.filter((source) => source.media === media).length;
+          return count === 0 ? null : (
+            <button
+              key={media}
+              type="button"
+              aria-pressed={media === section}
+              onClick={() => setPicked(media)}
+              className={TOGGLE}
+            >
+              {t(`uploaderHub:guide.${media}`)}
+              <span className="font-normal tabular-nums">{count}</span>
+            </button>
+          );
+        })}
+      </fieldset>
+      <ul className="grid grid-flow-dense gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
+        {found
+          .filter(({ media }) => media === section)
+          .map((source) => (
+            <SourceRow
+              key={source.id}
+              source={source}
+              title={titleOf(source)}
+              isOpen={source.id === openId}
+              onToggle={() => setOpenId(source.id === openId ? '' : source.id)}
+            />
+          ))}
+      </ul>
+    </div>
+  );
+};
