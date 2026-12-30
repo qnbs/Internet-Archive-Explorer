@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OnThisDay } from '@/components/OnThisDay';
 import { ToastProvider } from '@/contexts/ToastContext';
 import ExplorerView from '@/pages/ExplorerView';
 import ForYouView from '@/pages/ForYouView';
@@ -113,6 +114,33 @@ describe.each([
     const added = titlesIn(await row('explorer:onThisDay'));
     expect(added).toHaveLength(10);
     expect(new Set([...popular, ...added]).size).toBe(popular.length + added.length);
+  });
+});
+
+describe('the row for this day', () => {
+  it('is gone without finds, and asks again after coming back', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 0 } } });
+    searchArchive.mockImplementation(async (query: string) =>
+      query.includes('publicdate:') ? answer([]) : archive(query),
+    );
+    const open = () =>
+      render(
+        <QueryClientProvider client={client}>
+          <ToastProvider>
+            <OnThisDay />
+          </ToastProvider>
+        </QueryClientProvider>,
+      );
+    const first = open();
+    scrollDown();
+    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
+    first.unmount();
+
+    searchArchive.mockImplementation(archive);
+    await client.invalidateQueries({ queryKey: ['startFinds', 'added'], refetchType: 'none' });
+    open();
+    scrollDown();
+    expect(titlesIn(await row('explorer:onThisDay'))).toHaveLength(10);
   });
 });
 
