@@ -142,7 +142,7 @@ export const findBestImageUrl = (files: ArchiveFile[], identifier: string): stri
 export const getArchiveThumbnailUrl = (identifier: string): string =>
   `https://archive.org/cors/${encodeURIComponent(identifier)}/__ia_thumb.jpg`;
 
-interface CoverAddress {
+export interface CoverAddress {
   // Before `src`, because the browser starts to load as soon as it knows the address.
   crossOrigin?: 'anonymous';
   src: string;

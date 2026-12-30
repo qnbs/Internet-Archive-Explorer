@@ -14,12 +14,15 @@ const workerOf = (version?: string) => ({
 });
 
 /** Opens the page of version "a" with the real `public/sw-register.js`. */
-const openPage = async (controller?: ReturnType<typeof workerOf>) => {
+const openPage = async (
+  controller?: ReturnType<typeof workerOf>,
+  update = async (): Promise<void> => undefined,
+) => {
   const workers = Object.assign(new EventTarget(), {
     controller,
     register: vi.fn(async () => registration),
   });
-  const registration = { update: vi.fn(async () => undefined), installing: null, waiting: null };
+  const registration = { update: vi.fn(update), installing: null, waiting: null };
   const window = Object.assign(new EventTarget(), {
     location: { hostname: 'archive.example', origin: 'https://archive.example' },
     isAppShown: true,
@@ -32,7 +35,10 @@ const openPage = async (controller?: ReturnType<typeof workerOf>) => {
   );
   const document = Object.assign(new EventTarget(), {
     currentScript: null,
-    querySelector: (selector: string) => (selector.startsWith('meta') ? { content: 'a' } : script),
+    querySelector: (selector: string) => {
+      if (selector === 'meta[name="app-version"]') return { content: 'a' };
+      return selector.startsWith('meta') ? null : script;
+    },
     documentElement: { lang: 'de' },
     readyState: 'complete',
     visibilityState: 'visible',
@@ -62,6 +68,13 @@ it('registers the worker for this app only, and past the cache of the browser', 
     scope: '/Internet-Archive-Explorer/',
     updateViaCache: 'none',
   });
+});
+
+it('compares the versions without a connection as well', async () => {
+  const { announced } = await openPage(workerOf('b'), async () => {
+    throw new TypeError('Failed to fetch');
+  });
+  expect(announced).toHaveBeenCalledOnce();
 });
 
 it('announces a new version when its worker takes over, but not the first worker', async () => {

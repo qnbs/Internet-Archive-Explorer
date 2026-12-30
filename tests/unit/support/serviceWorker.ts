@@ -1,9 +1,14 @@
+import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { vi } from 'vitest';
 
 export const ORIGIN = 'https://app.example';
 export const SCOPE = `${ORIGIN}/Internet-Archive-Explorer/`;
+
+/** As `scripts/offlineFiles.mjs` writes it into the worker. */
+export const hashOf = (content: string) =>
+  createHash('sha256').update(content).digest('hex').slice(0, 10);
 
 type Listener = (event: object) => void;
 interface Tab {
@@ -95,6 +100,7 @@ export const startWorker = ({
       Headers,
       Response,
       AbortController,
+      crypto: webcrypto,
       MessageChannel,
       setTimeout: (task: () => void, ms: number) => setTimeout(task, ms / speed),
       clearTimeout,

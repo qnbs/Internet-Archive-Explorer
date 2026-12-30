@@ -192,20 +192,21 @@ test('a visit after a release loads only what has changed', async ({ context }) 
   await expectApp(first);
   await expectStored(first);
   await first.close();
-  const all = new Map(host.sent.splice(0).map(({ file, kB }) => [file, kB]));
+  const all = host.sent.splice(0);
 
   host.publish(releases.two);
   const second = await visit(context);
   await expect(second.getByRole('status').filter({ hasText: NOTICE })).toBeVisible({
     timeout: 60_000,
   });
-  const changed = new Map(host.sent.map(({ file, kB }) => [file, kB]));
-  const sum = (files: typeof all) => [...files.values()].reduce((total, kB) => total + kB, 0);
-  console.log(`The whole app: ${sum(all).toFixed(1)} KB in ${all.size} files`);
-  console.log(`After a release: ${sum(changed).toFixed(1)} KB in ${changed.size} files`);
+  const changed = [...host.sent];
+  const sum = (sent: typeof all) => sent.reduce((total, { kB }) => total + kB, 0);
+  const names = (sent: typeof all) => [...new Set(sent.map(({ file }) => file))];
+  console.log(`The whole app: ${sum(all).toFixed(1)} KB in ${names(all).length} files`);
+  console.log(`After a release: ${sum(changed).toFixed(1)} KB in ${names(changed).length} files`);
   // The hash of a script changes with every script that it loads, so it is more than two files.
   expect(sum(changed)).toBeLessThan(sum(all) / 2);
-  expect([...changed.keys()].filter((file) => /\.(woff2|png)$/.test(file))).toEqual([]);
+  expect(names(changed).filter((file) => /\.(woff2|png)$/.test(file))).toEqual([]);
 });
 
 test('covers are there without a connection, and are not asked for twice', async ({ context }) => {

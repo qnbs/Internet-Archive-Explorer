@@ -1,25 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { FakeCaches, SCOPE, startWorker } from './support/serviceWorker';
+import { FakeCaches, hashOf, SCOPE, startWorker } from './support/serviceWorker';
 
+const CONTENT: Readonly<Record<string, string>> = {
+  'index.html': '<meta name="app-version" content="bbbb">',
+  'assets/app-b.js': 'new app',
+  'assets/font.woff2': 'the font',
+  'locales/de/common.json?v=b': 'Texte',
+  'locales/en/common.json?v=b': 'texts',
+};
 const release = {
   version: 'bbbb',
-  files: {
-    'index.html': 'page-b',
-    'assets/app-b.js': 'app-b',
-    'assets/font.woff2': 'font',
-    'locales/de/common.json?v=b': 'german',
-    'locales/en/common.json?v=b': 'english',
-  },
+  files: Object.fromEntries(
+    Object.entries(CONTENT).map(([file, content]) => [file, hashOf(content)]),
+  ),
 };
 const CACHE = 'ia-explorer-app-bbbb';
 const OLD_CACHE = 'ia-explorer-app-aaaa';
-const PAGE = '<meta name="app-version" content="bbbb">';
+const PAGE = CONTENT['index.html'];
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
 
 const host = async (request: string | { url: string }) => {
   const url = typeof request === 'string' ? request : request.url;
   const isPage = url === SCOPE || url.endsWith('index.html');
-  return new Response(isPage ? PAGE : url, { headers: isPage ? HTML : {} });
+  const content = isPage ? PAGE : (CONTENT[url.replace(SCOPE, '')] ?? url);
+  return new Response(content, { headers: isPage ? HTML : {} });
 };
 const silent = (_request: unknown, options?: RequestInit) =>
   new Promise<Response>((_, reject) => {
@@ -35,8 +39,12 @@ const oldRelease = () => {
   const caches = new FakeCaches();
   caches.put(OLD_CACHE, `${SCOPE}index.html`, 'old page');
   caches.put(OLD_CACHE, `${SCOPE}assets/app-a.js`, 'old app');
-  caches.put(OLD_CACHE, `${SCOPE}assets/font.woff2`, 'the font', { 'X-App-File': 'font' });
-  caches.put(OLD_CACHE, `${SCOPE}locales/de/common.json?v=a`, 'Texte', { 'X-App-File': 'german' });
+  caches.put(OLD_CACHE, `${SCOPE}assets/font.woff2`, 'the font', {
+    'X-App-File': hashOf('the font'),
+  });
+  caches.put(OLD_CACHE, `${SCOPE}locales/de/common.json?v=a`, 'Texte', {
+    'X-App-File': hashOf('Texte'),
+  });
   return caches;
 };
 const german = { version: 'aaaa', language: 'de' };
@@ -72,10 +80,23 @@ describe('a new version', () => {
     ['a file is missing', async () => new Response('', { status: 404 })],
     ['the host sends a page instead of a file', async () => new Response(PAGE, { headers: HTML })],
     ['the page is still the old one', async () => new Response('old page', { headers: HTML })],
+    [
+      'the texts belong to another version',
+      async (request: string | { url: string }) =>
+        String(request).includes('locales') ? new Response('Other texts') : host(request),
+    ],
     ['the connection breaks', offline],
   ])('is not installed when %s', async (_name, fetch) => {
     const { send } = startWorker({ release, fetch });
     await expect(send('install')).rejects.toThrow();
+  });
+
+  it('hands over a text of the next release, but does not keep it as its own', async () => {
+    const fetch = async () => new Response('Texts of the next release');
+    const worker = startWorker({ release, fetch });
+    const texts = `${SCOPE}locales/de/common.json?v=b`;
+    expect(await (await worker.request(texts))?.text()).toBe('Texts of the next release');
+    expect(names(worker.caches)).toEqual([]);
   });
 
   it('goes on where it stopped', async () => {

@@ -83,11 +83,27 @@ const findAppFile = async (url) => {
   return undefined;
 };
 
+/** As `scripts/offlineFiles.mjs` writes it into the list of files. */
+const hashOf = async (content) => {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', content));
+  const hex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0, 10);
+};
+
+/**
+ * During a release the host can already send the next version of a file under this address, because
+ * it does not look at what follows the "?". The page itself is recognized by its version.
+ */
 const putAppFile = async (url, response) => {
+  const hash = APP_FILES.get(url);
+  const content = await response.arrayBuffer();
+  if (url !== START_URL && (await hashOf(content)) !== hash) {
+    throw new Error(`From another version: ${url}`);
+  }
   const headers = new Headers(response.headers);
-  headers.set(FILE_HASH_HEADER, APP_FILES.get(url));
+  headers.set(FILE_HASH_HEADER, hash);
   const cache = await caches.open(CACHE_APP);
-  await cache.put(url, new Response(response.body, { status: 200, headers }));
+  await cache.put(url, new Response(content, { status: 200, headers }));
 };
 
 const storedUrls = async () => {

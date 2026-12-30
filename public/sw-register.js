@@ -74,8 +74,9 @@
     });
     document.addEventListener('visibilitychange', () => lookForNewVersion(registration));
     workers.controller?.postMessage({ type: 'PAGE_IS_THERE' });
-    // This page can be older than the worker, if it came out of the browser's own cache.
-    await registration.update();
+    // Without a connection the worker that is there can still be newer than this page, if the page
+    // came out of the browser's own cache.
+    await registration.update().catch(() => undefined);
     if (!registration.installing && !registration.waiting) await announceNewVersion();
   };
 

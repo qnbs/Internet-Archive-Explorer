@@ -88,6 +88,17 @@ describe('useMediaSession', () => {
     expect(session.playbackState).toBe('playing');
   });
 
+  it('tries the other address of the cover if the first one fails', () => {
+    render(<Player name="one" />);
+    start('one');
+    fireEvent.error(covers[covers.length - 1]);
+    showCover(180, 120);
+    const [cover] = session.metadata?.artwork ?? [];
+    expect(cover?.src).toBe('https://archive.org/download/one/__ia_thumb.jpg');
+    // This address may be shown, but not read.
+    expect(covers[covers.length - 1]?.hasAttribute('crossorigin')).toBe(false);
+  });
+
   it('has no cover if the archive only sends its temple, or a late one of another find', () => {
     render([<Player key="a" name="a" />, <Player key="b" name="b" />]);
     start('a');
