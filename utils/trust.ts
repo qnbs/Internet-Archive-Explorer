@@ -91,9 +91,9 @@ export const trustOf = (collections: readonly string[]): Trust | undefined =>
 export const isOpenCollection = (name: string): boolean =>
   /^(?:fav-|opensource)/.test(name) || COLLECTIONS.open.includes(name);
 
-/** Only finds from collections that somebody looks after, and from the given ones. */
+/** Only finds that somebody looks after or has looked at, and those from the given collections. */
 export const lookedAfterOr = (collections: readonly string[]): string =>
-  `collection:(${[...new Set([...TRUSTED, ...collections])].join(' OR ')})`;
+  `(collection:(${[...new Set([...TRUSTED, ...collections])].join(' OR ')}) OR identifier:(${CHECKED_FILMS.join(' OR ')}))`;
 
 /** The archive itself plays these down, for example because they are only for adults. */
 const PLAYED_DOWN = ['deemphasize', 'no-preview'];

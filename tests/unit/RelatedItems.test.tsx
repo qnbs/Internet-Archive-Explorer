@@ -78,6 +78,9 @@ describe('RelatedItems', () => {
     expect(await screen.findByText('Rails')).toBeTruthy();
     expect(rows()).toEqual([BY_CASTLE, 'modals:details.sameTopic']);
     expect(screen.getByText('Trains')).toBeTruthy();
+    // The title of the dialog is the second level.
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(0);
     // It already stands in the row above.
     expect(screen.getAllByText('Castle one')).toHaveLength(1);
     expect(searchArchive).toHaveBeenCalledTimes(2);
@@ -93,7 +96,9 @@ describe('RelatedItems', () => {
 
   it('says so if nothing goes with a find, without asking when there is nothing to go by', () => {
     show({ collection: 'opensource_movies' });
-    expect(screen.getByText('modals:details.noSimilar')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'modals:details.noSimilar' }),
+    ).toBeTruthy();
     expect(searchArchive).not.toHaveBeenCalled();
   });
 

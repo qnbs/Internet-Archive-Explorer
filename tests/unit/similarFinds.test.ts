@@ -62,6 +62,7 @@ describe('what a find has in common with others', () => {
     expect(creator).toContain('creator:("A \\"Creator\\"")');
     for (const query of [creator, topic]) {
       expect(query).toMatch(/collection:\(prelinger OR .* OR small-museum\)/);
+      expect(query).toContain(' OR identifier:(Frankenstein_1910');
       expect(query).toContain('mediatype:movies AND NOT access-restricted-item:true');
     }
   });
@@ -92,6 +93,23 @@ describe('finds like this one', () => {
       other('羅生門'),
     ];
     expect(titles(similarBy(game, finds))).toEqual(['Number Munchers', '七人の侍', '羅生門']);
+  });
+
+  it('are not taken for copies if only the title is the same', () => {
+    const poems = (identifier: string, creator?: string, year?: string) =>
+      other('Collected Poems', undefined, { identifier, creator, year });
+    const finds = [
+      other('History (Volume 1)', undefined, { identifier: 'one' }),
+      other('History (Volume 2)', undefined, { identifier: 'two' }),
+      other('History (Vol. 2) [scan]', undefined, { identifier: 'same-volume' }),
+      poems('yeats', 'Yeats, W. B. (William Butler)', '1933'),
+      poems('yeats-again', 'William Butler Yeats', '1950'),
+      poems('plath', 'Plath, Sylvia', '1981'),
+      poems('nobody'),
+      poems('publisher', 'Faber', '1981'),
+    ];
+    const ids = similarBy(find(), finds).map(({ identifier }) => identifier);
+    expect(ids).toEqual(['one', 'two', 'yeats', 'plath']);
   });
 
   it('put rare words in common before common ones, and near years before far ones', () => {

@@ -19,6 +19,7 @@ const hasSomething = ({ finds, isLoading, error }: Row) =>
 const SimilarRow: React.FC<{ title: string; note?: string; row: Row }> = ({ title, note, row }) =>
   hasSomething(row) && (
     <ContentCarousel
+      headingLevel={3}
       title={title}
       note={note}
       items={row.finds}
@@ -37,6 +38,7 @@ export const RelatedItems: React.FC<{ metadata: ArchiveMetadata }> = ({ metadata
     return (
       <EmptyState
         isCompact
+        headingLevel={3}
         title={t('modals:details.noSimilar')}
         text={t('modals:details.noSimilarText')}
       />

@@ -90,14 +90,45 @@ const nameOfWork = (title: string) => {
   return words || title.toLowerCase();
 };
 
+/** Volumes and parts of a work are not copies of each other, also if it says so in brackets. */
+const partOf = (title: string) =>
+  [...title.toLowerCase().matchAll(/\b(v|p|b)(?:ol(?:ume)?|art|t|ook|and)\b[ .]*(\d+|[ivx]+)\b/g)]
+    .map(([, unit, number]) => unit + number)
+    .join(' ');
+
+interface Work {
+  name: string;
+  words: string[];
+  year?: string;
+}
+
+const workOf = (title: string, creator: string | string[] | undefined, year?: string): Work => ({
+  name: `${nameOfWork(title)}|${partOf(title)}`,
+  words:
+    toList(creator)
+      .join(' ')
+      .toLowerCase()
+      .match(/\p{L}{3,}/gu) ?? [],
+  year,
+});
+
+/** Two poets can have "Collected Poems", and a film can be named by its studio or its director. */
+const isSameWork = (one: Work, two: Work) => {
+  if (one.name !== two.name) return false;
+  if (one.words.length === 0 || two.words.length === 0) return true;
+  if (one.words.some((word) => two.words.includes(word))) return true;
+  return one.year !== undefined && one.year === two.year;
+};
+
 /** Leaves out the find itself, other copies of the same work, and what nobody can open. */
 const othersOf = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
-  const seen = new Set([nameOfWork(find.title)]);
+  const seen = [workOf(find.title, find.creator, yearOfWork(find))];
   return preferTrusted(
     fitForShelf(finds).filter((other) => {
-      const name = nameOfWork(other.title);
-      if (other.identifier === find.identifier || seen.has(name)) return false;
-      seen.add(name);
+      const work = workOf(other.title, other.creator, other.year);
+      if (other.identifier === find.identifier) return false;
+      if (seen.some((known) => isSameWork(known, work))) return false;
+      seen.push(work);
       return true;
     }),
   );
