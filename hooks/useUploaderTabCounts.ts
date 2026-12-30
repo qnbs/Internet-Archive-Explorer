@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { getItemCount } from '@/services/archiveService';
-import { countAccountUploads, partsQuery } from '@/services/profileUploads';
+import { countAccountUploads } from '@/services/profileUploads';
 import type { Profile, ProfileTab, UploaderTab } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import {
@@ -27,24 +28,15 @@ const countWebPages = async (profile: Profile): Promise<number> => {
 };
 
 const UPLOADS: UploaderTab[] = ['uploads'];
+const WITH_PARTS: UploaderTab[] = ['uploads', 'collections'];
 const ACCOUNT_WITH_FAVORITES: UploaderTab[] = ['uploads', 'collections', 'favorites'];
 const ACCOUNT_NO_FAVORITES: UploaderTab[] = ['uploads', 'collections'];
 
-/** The collections within a collection show up as soon as there are any. */
-const useParts = (profile: Profile): UploaderTab[] => {
-  const { data } = useQuery({
-    queryKey: ['profileParts', getProfileApiQuery(profile)],
-    enabled: isCollection(profile),
-    staleTime: 300_000,
-    refetchOnWindowFocus: false,
-    queryFn: () => getItemCount(partsQuery(profile)),
-  });
-  return data ? ['collections'] : [];
-};
-
 export const useUploaderTabCounts = (profile: Profile) => {
-  const parts = useParts(profile);
-  const isSearch = isSearchOnly(profile);
+  // The page counts them for its header anyway, and offers another try there if that fails.
+  const { stats, isLoading: isCounting } = useUploaderStats(profile);
+  const isWhole = isCollection(profile);
+  const isSearch = isWhole || isSearchOnly(profile);
   const hasVerifiedScreenname = Boolean(getVerifiedScreenname(profile));
   const baseTabs = hasVerifiedScreenname ? ACCOUNT_WITH_FAVORITES : ACCOUNT_NO_FAVORITES;
   const { data, isLoading } = useQuery({
@@ -68,12 +60,13 @@ export const useUploaderTabCounts = (profile: Profile) => {
       ];
     },
   });
-  const [first, ...others] = isSearch ? [...UPLOADS, ...parts] : (data ?? baseTabs);
+  const searchTabs = isWhole && stats?.collections ? WITH_PARTS : UPLOADS;
+  const [first, ...others] = isSearch ? searchTabs : (data ?? baseTabs);
   const visibleTabs: ProfileTab[] = profile.curatedData
     ? [first, 'about', ...others]
     : [first, ...others];
   return {
     visibleTabs,
-    isLoading: !isSearch && isLoading,
+    isLoading: isSearch ? isWhole && isCounting : isLoading,
   };
 };

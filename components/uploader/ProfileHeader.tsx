@@ -122,7 +122,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         <ProfileTile profile={profile} />
         <div className="min-w-0 flex-1">
           <h1
-            ref={ownAccount?.takesFocus ? takeLostFocus : undefined}
+            // What opened the profile is gone, and the focus with it.
+            ref={!ownAccount || ownAccount.takesFocus ? takeLostFocus : undefined}
             tabIndex={-1}
             className="text-2xl font-bold text-ink outline-none [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board sm:text-3xl"
           >

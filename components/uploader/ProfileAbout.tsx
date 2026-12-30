@@ -30,6 +30,7 @@ const OwnWords: React.FC<{ collection: string }> = ({ collection }) => {
       {!data && error && (
         <LoadFailed
           isCompact
+          headingLevel={3}
           message={formatArchiveError(error, t)}
           isRetrying={isFetching}
           onRetry={() => void refetch()}

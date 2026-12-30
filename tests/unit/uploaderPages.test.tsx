@@ -125,6 +125,17 @@ it('stays on the tab somebody opened while others are still being counted', () =
   expect(screen.getByText('collections')).toBeTruthy();
 });
 
+it('takes the focus when a profile replaces the page it was opened from', () => {
+  const view = show(<button type="button">open</button>);
+  button('open').focus();
+  view.rerender(
+    <Provider store={store}>
+      <UploaderDetailView profile={ada} onBack={vi.fn()} />
+    </Provider>,
+  );
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+});
+
 it('keeps the chosen order while another tab is open', () => {
   show(<UploaderDetailView profile={ada} onBack={vi.fn()} />);
   fireEvent.click(button('by downloads'));

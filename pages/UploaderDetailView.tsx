@@ -18,7 +18,7 @@ import { useUploadsOrder } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
 import type { OwnAccountActions, Profile, ProfileTab, View } from '@/types';
 import { withCuratedData } from '@/utils/curatedProfiles';
-import { isSearchOnly } from '@/utils/profileUtils';
+import { showsUploads } from '@/utils/profileUtils';
 
 /** The tab that opens first in the settings, if this profile has it. */
 const useProfileTab = (profile: Profile) => {
@@ -91,7 +91,7 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
             tabs={tabs.map((id) => ({
               id,
               label: t(
-                `uploaderDetail:tabs.${id === 'uploads' && isSearchOnly(profile) ? 'finds' : id}`,
+                `uploaderDetail:tabs.${id === 'uploads' && !showsUploads(profile) ? 'finds' : id}`,
               ),
             }))}
             active={active}

@@ -5,7 +5,7 @@ import {
   getAccountUploads,
   searchArchive,
 } from '@/services/archiveService';
-import type { AccountUploads, ArchiveSearchResponse, MediaType, Profile } from '@/types';
+import { type AccountUploads, type ArchiveSearchResponse, MediaType, type Profile } from '@/types';
 import { SERVICE_I18N } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import { accountOf, getAccount, getProfileApiQuery, isCollection } from '@/utils/profileUtils';
@@ -59,7 +59,7 @@ export const loadProfileHoldings = (
   { page, limit }: { page: number; limit: number },
   options?: ArchiveRequestOptions,
 ): Promise<ArchiveSearchResponse> => {
-  if (isCollection(profile)) {
+  if (isCollection(profile) && mediaType === MediaType.Collection) {
     return searchArchive(partsQuery(profile), page, ['-downloads'], undefined, limit, options);
   }
   const request = { page, limit, sort: '-publicdate', mediaType };
