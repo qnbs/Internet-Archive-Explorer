@@ -79,7 +79,7 @@ describe('the profiles of the hub', () => {
   });
 
   it('claim no account for a mere search', () => {
-    for (const name of ['The Internet Archive', 'LibriVox', 'The LEGO Archive']) {
+    for (const name of ['The Internet Archive', 'LibriVox', 'Prelinger Archives']) {
       expect(isSearchOnly(profileOf(name))).toBe(true);
       expect(getVerifiedScreenname(profileOf(name))).toBeUndefined();
     }

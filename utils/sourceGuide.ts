@@ -34,7 +34,12 @@ export const SOURCES: readonly Source[] = [
   { id: 'medicalheritagelibrary', media: 'texts', title: 'Medical Heritage Library' },
   { id: 'getty', media: 'texts', title: 'Getty Research Institute' },
   { id: 'cornell', media: 'texts', title: 'Cornell University Library' },
-  { id: 'toronto', media: 'texts', title: 'University of Toronto Libraries' },
+  {
+    id: 'toronto',
+    media: 'texts',
+    title: 'Canadian Libraries',
+    titleKey: 'sources:titles.toronto',
+  },
   {
     id: 'americana',
     media: 'texts',

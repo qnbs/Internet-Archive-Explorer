@@ -23,13 +23,49 @@
   "jakej": {
     "description": "An account with almost three million items, mostly texts and sound recordings."
   },
-  "lego_archive": {
-    "description": "Find records with “The LEGO Archive” in the scanner field. This label does not establish account ownership."
-  },
   "librivox": {
     "description": "A community of volunteers from all over the world who record public domain texts: poetry, short stories, whole books, even dramatic works, in many different languages."
   },
   "archivo_nacional_aruba": {
     "description": "The national archive of Aruba with more than 90,000 photos, maps, registers and books on the history of the island."
+  },
+  "live_music_archive": {
+    "description": "Almost 300,000 concert recordings by many bands, including the Grateful Dead."
+  },
+  "aadam_jacobs": {
+    "description": "Went to a dozen concerts a month in Chicago with microphones and a tape deck, for more than twenty years. Among thousands of evenings: early Nirvana and R.E.M."
+  },
+  "netlabels": {
+    "description": "Small labels that only exist online and give their music away, often under Creative Commons."
+  },
+  "prelinger_archives": {
+    "description": "Advertising, teaching, industrial and amateur films, collected by Rick Prelinger since 1983."
+  },
+  "computer_chronicles": {
+    "description": "The television show about personal computers with Stewart Cheifet, from 1983 to 2002."
+  },
+  "nasa_johnson": {
+    "description": "Videos from the press office of the space centre in Houston: astronauts, the space station and views of the Earth."
+  },
+  "bitsavers": {
+    "description": "Has scanned manuals, circuit diagrams and program listings of old computers since the 1990s, over 90,000 so far."
+  },
+  "biodiversity_heritage": {
+    "description": "Libraries around the world open up their books on plants and animals."
+  },
+  "yiddish_book_center": {
+    "description": "Rescues Yiddish books and shares them: more than 12,000 texts, plus sound recordings and films."
+  },
+  "naropa_university": {
+    "description": "Readings and classes of the writing school in Boulder that Anne Waldman and Allen Ginsberg founded in 1974."
+  },
+  "amateur_radio": {
+    "description": "The history of radio amateurs: magazines, call books, recordings and videos."
+  },
+  "media_history": {
+    "description": "Old magazines and books about cinema, radio and records, for example Variety from 1920."
+  },
+  "whole_earth": {
+    "description": "The Whole Earth Catalog that Stewart Brand started in 1968, with the magazines and books that followed."
   }
 }

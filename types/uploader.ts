@@ -23,7 +23,7 @@ export interface Uploader {
   /** The name of an account, such as `@jason_scott`, or what `searchField` looks for. */
   searchUploader: string;
   /** Without it, `searchUploader` is an account or an uploader. */
-  searchField?: 'creator' | 'scanner' | 'collection';
+  searchField?: 'creator' | 'collection';
   /** Holds the collections, if `searchUploader` is not the account itself. */
   account?: string;
   descriptionKey: string;

@@ -23,13 +23,49 @@
   "jakej": {
     "description": "Ein Konto mit fast drei Millionen Einträgen, vor allem Texte und Tonaufnahmen."
   },
-  "lego_archive": {
-    "description": "Diese Suche zeigt Einträge mit dem Scanner-Vermerk „The LEGO Archive“. Das Feld belegt keine Kontoinhaberschaft."
-  },
   "librivox": {
     "description": "Eine weltweite Gemeinschaft von Freiwilligen, die gemeinfreie Gedichte, Kurzgeschichten, Romane und Theaterstücke in vielen Sprachen einliest."
   },
   "archivo_nacional_aruba": {
     "description": "Das Nationalarchiv von Aruba mit über 90.000 Fotos, Karten, Registern und Büchern zur Geschichte der Insel."
+  },
+  "live_music_archive": {
+    "description": "Fast 300.000 Konzertmitschnitte vieler Bands, darunter Grateful Dead."
+  },
+  "aadam_jacobs": {
+    "description": "Ging über zwanzig Jahre lang mit Mikrofonen und Bandgerät auf ein Dutzend Konzerte im Monat in Chicago. Unter tausenden Abenden: frühe Auftritte von Nirvana und R.E.M."
+  },
+  "netlabels": {
+    "description": "Kleine Labels, die es nur im Netz gibt und die ihre Musik verschenken, oft unter Creative Commons."
+  },
+  "prelinger_archives": {
+    "description": "Werbe-, Lehr-, Industrie- und Amateurfilme, seit 1983 gesammelt von Rick Prelinger."
+  },
+  "computer_chronicles": {
+    "description": "Die Fernsehsendung über Heimcomputer mit Stewart Cheifet, von 1983 bis 2002."
+  },
+  "nasa_johnson": {
+    "description": "Videos der Pressestelle des Raumfahrtzentrums in Houston: Astronauten, Raumstation und Blicke auf die Erde."
+  },
+  "bitsavers": {
+    "description": "Scannt seit den 1990ern Handbücher, Schaltpläne und Programmlisten alter Computer, bisher über 90.000."
+  },
+  "biodiversity_heritage": {
+    "description": "Bibliotheken aus aller Welt öffnen ihre Bücher über Pflanzen und Tiere."
+  },
+  "yiddish_book_center": {
+    "description": "Rettet jiddische Bücher und teilt sie: über 12.000 Texte, dazu Tonaufnahmen und Filme."
+  },
+  "naropa_university": {
+    "description": "Lesungen und Seminare der Schreibschule in Boulder, die Anne Waldman und Allen Ginsberg 1974 gegründet haben."
+  },
+  "amateur_radio": {
+    "description": "Die Geschichte der Funkamateure: Zeitschriften, Rufzeichenlisten, Aufnahmen und Videos."
+  },
+  "media_history": {
+    "description": "Alte Zeitschriften und Bücher über Kino, Radio und Schallplatten, etwa Variety von 1920."
+  },
+  "whole_earth": {
+    "description": "Der Whole Earth Catalog, den Stewart Brand 1968 begann, mit den Zeitschriften und Büchern danach."
   }
 }

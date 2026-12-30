@@ -1,6 +1,6 @@
 import { useAtomValue } from 'jotai';
 import type React from 'react';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Spinner } from '@/components/Spinner';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { ProfileHeader } from '@/components/uploader/ProfileHeader';
@@ -16,6 +16,7 @@ import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
 import { useUploadsOrder } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
 import type { OwnAccountActions, Profile, UploaderTab, View } from '@/types';
+import { withCuratedData } from '@/utils/curatedProfiles';
 
 /** The tab that opens first in the settings, if this profile has it. */
 const useProfileTab = (profile: Profile) => {
@@ -49,12 +50,17 @@ interface UploaderDetailViewProps {
 }
 
 const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
-  profile,
+  profile: opened,
   onBack,
   returnView,
   ownAccount,
 }) => {
   const { t } = useLanguage();
+  // The own account is shown as the archive names it.
+  const profile = useMemo(
+    () => (ownAccount ? opened : withCuratedData(opened)),
+    [opened, ownAccount],
+  );
   const idBase = useId();
   const { stats, isLoading, isRetrying, refetch } = useUploaderStats(profile);
   const { tabs, active, setPicked } = useProfileTab(profile);

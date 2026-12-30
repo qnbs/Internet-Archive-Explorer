@@ -3,7 +3,7 @@ import deSources from '@/locales/de/sources.json';
 import deUploaders from '@/locales/de/uploaders.json';
 import enSources from '@/locales/en/sources.json';
 import enUploaders from '@/locales/en/uploaders.json';
-import { UPLOADER_DATA } from '@/pages/uploaderData';
+import { UPLOADER_CATEGORIES, UPLOADER_DATA } from '@/pages/uploaderData';
 import { MediaType } from '@/types';
 import { getProfileApiQuery, getVerifiedScreenname } from '@/utils/profileUtils';
 import {
@@ -76,20 +76,13 @@ describe('contributor discovery', () => {
     expect(getProfileApiQuery(profile)).toBe('uploader:("one")');
   });
 
-  it('keeps the separate scanner query', () => {
-    const query = getProfileApiQuery({
-      type: 'uploader',
-      name: 'Scan',
-      searchIdentifier: 'source',
-      curatedData: {
-        searchField: 'scanner',
-        category: 'history',
-        descriptionKey: 'example',
-        username: 'Scan',
-        searchUploader: 'source',
-      },
-    });
-    expect(query).toBe('scanner:("source")');
+  it('has somebody to show in every category', () => {
+    for (const category of UPLOADER_CATEGORIES) {
+      expect(
+        UPLOADER_DATA.some((uploader) => uploader.category === category),
+        category,
+      ).toBe(true);
+    }
   });
 
   it('ships complete DE/EN tips for every verified collection', () => {

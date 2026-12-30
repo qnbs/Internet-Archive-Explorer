@@ -19,10 +19,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
   heading: Heading = 'h3',
 }) => {
   const { t } = useLanguage();
-  const kind =
-    profile.curatedData?.searchField === 'scanner'
-      ? 'uploaderHub:guide.scanner'
-      : `uploaderHub:categories.${profile.curatedData?.category ?? 'community'}`;
+  const kind = `uploaderHub:categories.${profile.curatedData?.category ?? 'community'}`;
   return (
     <article className="relative flex items-start gap-3 border-b-2 border-line py-3 hover:bg-raised">
       <ProfileTile profile={profile} />
