@@ -36,7 +36,7 @@ export const StoryFinds: React.FC<{ hintId: string }> = ({ hintId }) => {
   };
 
   return (
-    <fieldset aria-describedby={hintId}>
+    <fieldset aria-describedby={hintId} className="min-w-0">
       <legend className="mb-1 text-sm font-semibold text-ink">{t('storyteller:finds')}</legend>
       <p id={hintId} className="mb-3 text-sm text-soft">
         {t(options.length + finds.length > 0 ? 'storyteller:findsHint' : 'storyteller:noFinds')}
