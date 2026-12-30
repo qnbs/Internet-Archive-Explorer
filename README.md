@@ -27,7 +27,7 @@ An independent, client-side application for discovering, exploring, and organizi
 - Gather documents into Scriptorium worksets for reading, research, and note-taking.
 - Keep generated summaries, insights, and stories together in AI Archive.
 - Optionally use AI features with your own Gemini or OpenRouter key.
-- Install the PWA and revisit the app shell and previously cached content offline.
+- Open every area without a connection after one visit, with your own data and the covers and answers that were stored. Films, sound and new searches need a connection.
 - Use the interface in English or German.
 
 ## Architecture
@@ -39,7 +39,7 @@ An independent, client-side application for discovering, exploring, and organizi
 | State and requests | Jotai for client state; TanStack Query for Archive API data |
 | Archive access | Services call public `archive.org` endpoints, validate responses, and apply retry/concurrency controls |
 | Browser storage | Preferences and personal data stay in browser storage; IndexedDB and local-storage recovery support persistence, with no project backend or cloud sync |
-| Caching | IndexedDB caches selected Archive responses; the service worker caches the app shell, configured API responses, images, and static assets |
+| Caching | IndexedDB caches selected Archive responses; the service worker stores the whole app, one cache per version, and also Archive answers and covers |
 | Optional AI | The browser connects directly to the selected provider, Gemini or OpenRouter |
 | Localization | Namespace-based English and German translations |
 
@@ -102,7 +102,7 @@ CI=true PLAYWRIGHT_BASE_PATH=/Internet-Archive-Explorer/ pnpm exec playwright te
 
 ## PWA, accessibility, and offline use
 
-The service worker provides a network-first navigation path with an offline shell, stale-while-revalidate handling for configured Archive API and static requests, and cache-first images with background refresh. Cached responses and locally saved data may remain available offline, but fresh Archive browsing and every route are not guaranteed to work without a network connection.
+After the first visit the service worker loads the rest of the app in the background, with the texts of the language in use. From then on the app opens from the device. Each version has a cache of its own that only counts when it is complete, so a page never meets the scripts of another version. A notice says when a new version is ready. With data saving switched on in the browser, only what was used is stored. Archive answers are shown from the cache and refreshed in the background, and covers are kept for 30 days before they are looked up again. Films, sound and downloads always need a connection.
 
 The project targets WCAG 2.2 AA. CI includes automated axe scans and Lighthouse accessibility checks, plus keyboard, focus, and reduced-motion coverage. Automated checks are useful signals, not a guarantee of full accessibility conformance.
 

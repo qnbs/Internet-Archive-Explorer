@@ -78,7 +78,7 @@ Namespace-based runtime loading. Translations live in `locales/{en,de}/{namespac
 
 ### PWA / Service Worker
 
-`public/sw.js` multi-strategy caching (network-first navigation, SWR for API/static where configured). **IA JSON/API** uses a longer network timeout than images so slow `advancedsearch`/`metadata` responses are not cut off at 15s. Keep `archiveService` `REQUEST_TIMEOUT_MS` slightly above that value. Bump `CACHE_VERSION` when cache behavior changes. `public/sw-register.js` is loaded from `index.html` with the base path.
+`public/sw.js` serves the app from one cache per version; the build writes version and file list into it (`scripts/offlineFiles.mjs`). **IA JSON/API** has a longer timeout than covers, so slow `advancedsearch`/`metadata` answers are not cut off. Keep `archiveService` `REQUEST_TIMEOUT_MS` slightly above it. Bump `CACHE_VERSION` when the handling of answers or covers changes. Test with `tests/e2e/offline.spec.ts`.
 
 ### Vite Config and Base Path
 
