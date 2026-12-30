@@ -25,7 +25,7 @@ const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ voices, voice, onPickVoi
   const [speed, setSpeed] = useAtom(readingSpeedAtom);
   const id = useId();
   return (
-    <div className="grid grid-cols-2 gap-3 border-t border-line px-2 py-3">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-2 py-3">
       <div className="min-w-0">
         <span id={`${id}-voice`} className={FIELD_LABEL}>
           {t('readAloud:voice')}
@@ -116,7 +116,12 @@ interface ReadAloudBarProps extends VoiceChoiceProps {
 export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ...choice }) => {
   const { t } = useLanguage();
   const [hasOptions, setHasOptions] = useState(false);
-  const canChoose = choice.voices.length > 0;
+  const { voice, voices, onPickVoice } = choice;
+  // The first choice of a voice leaves them open, or the field would vanish under the finger.
+  const pickVoice = (voiceURI: string) => {
+    setHasOptions(true);
+    onPickVoice(voiceURI);
+  };
   return (
     <section
       aria-label={t('readAloud:title')}
@@ -126,8 +131,8 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
         {problem}
       </p>
       <div className="flex items-center px-1">
-        {choice.voice ? <PlayButtons reading={reading} /> : <span className="flex-1" />}
-        {canChoose && (
+        {voice ? <PlayButtons reading={reading} /> : <span className="flex-1" />}
+        {voice && (
           <button
             type="button"
             onClick={() => setHasOptions(!hasOptions)}
@@ -149,7 +154,9 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
           <X className="h-5 w-5" aria-hidden />
         </button>
       </div>
-      {canChoose && (hasOptions || !choice.voice) && <ReadAloudOptions {...choice} />}
+      {voices.length > 0 && (hasOptions || !voice) && (
+        <ReadAloudOptions voices={voices} voice={voice} onPickVoice={pickVoice} />
+      )}
     </section>
   );
 };

@@ -8,6 +8,8 @@ interface SpeakOptions {
   next: () => string | undefined;
   onEnd: () => void;
   onFail: () => void;
+  /** The page was left. The browser may bring it back later, silent. */
+  onLeave: () => void;
 }
 
 /**
@@ -17,7 +19,14 @@ interface SpeakOptions {
  * It has no pause: on Android `speechSynthesis.pause()` throws the text away. Whoever wants to go on
  * begins with the same piece again.
  */
-export const speak = ({ voice, rate, next, onEnd, onFail }: SpeakOptions): (() => void) => {
+export const speak = ({
+  voice,
+  rate,
+  next,
+  onEnd,
+  onFail,
+  onLeave,
+}: SpeakOptions): (() => void) => {
   const synth = window.speechSynthesis;
   let isOver = false;
   let patience: ReturnType<typeof setTimeout> | undefined;
@@ -26,7 +35,7 @@ export const speak = ({ voice, rate, next, onEnd, onFail }: SpeakOptions): (() =
     if (isOver) return;
     isOver = true;
     clearTimeout(patience);
-    window.removeEventListener('pagehide', stop);
+    window.removeEventListener('pagehide', leave);
     synth.cancel();
   };
   const finish = (report: () => void) => {
@@ -34,6 +43,7 @@ export const speak = ({ voice, rate, next, onEnd, onFail }: SpeakOptions): (() =
     stop();
     report();
   };
+  const leave = () => finish(onLeave);
   const sayNext = () => {
     if (isOver) return;
     const text = next();
@@ -53,14 +63,16 @@ export const speak = ({ voice, rate, next, onEnd, onFail }: SpeakOptions): (() =
       clearTimeout(patience);
       sayNext();
     };
-    utterance.onerror = () => finish(onFail);
+    utterance.onerror = () => {
+      if (!isSaid) finish(onFail);
+    };
     clearTimeout(patience);
     patience = setTimeout(() => finish(onFail), PATIENCE_MS);
     synth.speak(utterance);
   };
 
   // Some browsers go on talking after the page was left.
-  window.addEventListener('pagehide', stop);
+  window.addEventListener('pagehide', leave);
   synth.cancel();
   sayNext();
   return stop;

@@ -97,9 +97,12 @@ export const pausePlayerAtom = atom(null, (_get, set) => {
   latestPlayRequestId += 1;
   set(isPlayingAtom, false);
   set(readingAtom, false);
+  set(isReadingPlannedAtom, false);
 });
 
 const readingAtom = atom(false);
+/** Somebody wants to listen, but the voice is missing yet. Any other sound calls it off. */
+export const isReadingPlannedAtom = atom(false);
 /** Whether a text is read aloud right now. Only one sound at a time: recordings make room for it. */
 export const isReadingAtom = atom(
   // Whatever starts a recording ends the reading, without having to know about it.

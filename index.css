@@ -16,8 +16,9 @@
 
   /* What is read aloud right now, see `markRange`. */
   ::highlight(read-aloud) {
-    background-color: rgb(var(--label));
-    color: rgb(var(--label-ink));
+    /* Not the color of what a search has found. */
+    background-color: rgb(var(--board));
+    color: rgb(var(--page));
   }
 
   h1,

@@ -3,7 +3,7 @@ import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadableText } from '@/components/scriptorium/ReadableText';
 import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
-import { readingSpeedAtom } from '@/store/readAloud';
+import { chosenVoicesAtom, readingSpeedAtom } from '@/store/readAloud';
 import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
 import { rangeOf } from '@/utils/textPlaces';
 import { localVoices, voicesFor } from '@/utils/voices';
@@ -99,6 +99,9 @@ describe('what a voice gets to say', () => {
     expect(said('Das ist z. B. Dr. Faust. Er liest.', 'de')).toEqual([
       ['Das ist z. B. Dr. Faust.', 'Er liest.'],
     ]);
+    expect(said('Do it. Then leave. No. I stay.')).toEqual([
+      ['Do it.', 'Then leave.', 'No.', 'I stay.'],
+    ]);
   });
 
   it('cuts a sentence that is too long, and loses nothing', () => {
@@ -108,6 +111,8 @@ describe('what a voice gets to say', () => {
     expect(pieces.join('')).toBe(long);
     const [letters] = said('x'.repeat(500));
     expect(letters.join('')).toHaveLength(500);
+    const [halves] = said(`${'a'.repeat(219)}𐐀${'b'.repeat(10)}`);
+    expect(halves).toEqual(['a'.repeat(219), `𐐀${'b'.repeat(10)}`]);
   });
 
   it('finds the paragraph at a place', () => {
@@ -146,6 +151,17 @@ describe('voices', () => {
     ];
     expect(voicesFor(list, 'de-DE').map(({ lang }) => lang)).toEqual(['de-DE', 'de-CH', 'de_AT']);
     expect(voicesFor(list, 'de')[0].lang).toBe('de-CH');
+  });
+
+  it('takes the region from the archive, and falls back to the language', () => {
+    voices = [voiceOf('en-US', { default: true }), voiceOf('en-GB')];
+    const view = show('en-GB');
+    press('readAloud:start');
+    expect(last().voice?.lang).toBe('en-GB');
+    view.unmount();
+    show('en_AU');
+    press('readAloud:start');
+    expect(last().voice?.lang).toBe('en-US');
   });
 });
 
@@ -195,8 +211,10 @@ describe('reading a text aloud', () => {
     act(() => {
       first.onend?.();
       first.onend?.();
+      first.onerror?.();
     });
     expect(spoken.map(({ text }) => text)).toEqual(['One is here.', 'Two is there.']);
+    expect(store.get(isReadingAtom)).toBe(true);
     press('readAloud:next');
     expect(last().text).toBe('The second paragraph.');
     act(() => {
@@ -234,8 +252,13 @@ describe('reading a text aloud', () => {
     show();
     press('readAloud:start');
     cancel.mockClear();
-    window.dispatchEvent(new Event('pagehide'));
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
     expect(cancel).toHaveBeenCalled();
+    // The browser may bring the page back as it was.
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
   });
 });
 
@@ -305,12 +328,36 @@ describe('without a voice that fits', () => {
     expect(store.get(isPlayingAtom)).toBe(true);
   });
 
+  it('does not begin late over a film either', () => {
+    voices = [];
+    show();
+    press('readAloud:start');
+    act(() => store.set(pausePlayerAtom));
+    voices = [voiceOf('en-GB')];
+    act(() => vi.advanceTimersByTime(3000));
+    expect(spoken).toEqual([]);
+  });
+
+  it('keeps the voices for languages apart that the app does not know', () => {
+    store.set(chosenVoicesAtom, { klingon: 'de-DE' });
+    const view = show('Klingon');
+    press('readAloud:start');
+    expect(last().voice).toBe(voices[1]);
+    view.unmount();
+    show('Elvish');
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:unknownNamed Elvish');
+    expect(spoken).toHaveLength(1);
+  });
+
   it('lets somebody choose if the archive does not know the language', () => {
     show('');
     press('readAloud:start');
     expect(status()).toBe('readAloud:unknownLanguage');
     expect(spoken).toEqual([]);
     expect(screen.getByRole('button', { name: /readAloud:voice/ })).toBeTruthy();
+    // They cannot be closed yet, so nothing says that they are.
+    expect(screen.queryByRole('button', { name: 'readAloud:options' })).toBeNull();
   });
 
   it('says when a voice fails or never begins, and tries again', () => {

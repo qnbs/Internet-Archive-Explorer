@@ -1,7 +1,7 @@
 import { useAtom, useAtomValue } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speak } from '@/services/readAloud';
-import { isPlayingAtom, isReadingAtom } from '@/store/audioPlayer';
+import { isPlayingAtom, isReadingAtom, isReadingPlannedAtom } from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
 import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
 
@@ -23,12 +23,22 @@ interface Place {
  */
 export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
+  // To divide a long paragraph takes time, and every sentence of it asks.
+  const sentencesIn = useMemo(() => {
+    let known: { index: number; sentences: Stretch[] } | undefined;
+    return (index: number): Stretch[] => {
+      if (known?.index !== index) {
+        const stretch = paragraphs[index];
+        known = { index, sentences: stretch ? sentencesOf(text, stretch, language) : [] };
+      }
+      return known.sentences;
+    };
+  }, [text, paragraphs, language]);
   const [isReading, setIsReading] = useAtom(isReadingAtom);
   const isPlayerOn = useAtomValue(isPlayingAtom);
   const speed = useAtomValue(readingSpeedAtom);
   const [isOpen, setIsOpen] = useState(false);
-  /** Wanted, but there is no voice yet. Until then other sound goes on. */
-  const [isWaiting, setIsWaiting] = useState(false);
+  const [isPlanned, setIsPlanned] = useAtom(isReadingPlannedAtom);
   const [hasFailed, setHasFailed] = useState(false);
   const [paragraph, setParagraph] = useState(0);
   const [sentence, setSentence] = useState<Stretch | null>(null);
@@ -37,19 +47,20 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   const place = useRef(wish);
   const fulfilled = useRef(wish);
 
-  const close = useCallback(() => {
+  const pause = useCallback(() => {
     setIsReading(false);
-    setIsWaiting(false);
+    setIsPlanned(false);
+  }, [setIsReading, setIsPlanned]);
+  const close = useCallback(() => {
+    pause();
     setIsOpen(false);
     setSentence(null);
-  }, [setIsReading]);
+  }, [pause]);
 
   // Otherwise it would begin to speak again when the recording is paused.
   useEffect(() => {
-    if (!isPlayerOn) return;
-    setIsReading(false);
-    setIsWaiting(false);
-  }, [isPlayerOn, setIsReading]);
+    if (isPlayerOn) pause();
+  }, [isPlayerOn, pause]);
 
   useEffect(() => {
     if (!isReading || !voice) return;
@@ -63,7 +74,7 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
         next.paragraph < paragraphs.length;
         next = { paragraph: next.paragraph + 1, sentence: 0 }
       ) {
-        const said = sentencesOf(text, paragraphs[next.paragraph], language)[next.sentence];
+        const said = sentencesIn(next.paragraph)[next.sentence];
         if (!said) continue;
         place.current = next;
         setParagraph(next.paragraph);
@@ -78,19 +89,19 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
       rate: speed,
       next: sayNext,
       onEnd: close,
+      onLeave: pause,
       onFail: () => {
         setIsReading(false);
         setHasFailed(true);
       },
     });
-  }, [isReading, voice, speed, wish, paragraphs, text, language, setIsReading, close]);
+  }, [isReading, voice, speed, wish, paragraphs, sentencesIn, text, setIsReading, close, pause]);
 
-  useEffect(() => () => setIsReading(false), [setIsReading]);
+  useEffect(() => pause, [pause]);
 
   const goTo = (index: number, letter = 0) => {
     const target = Math.min(Math.max(index, 0), Math.max(paragraphs.length - 1, 0));
-    const stretch = paragraphs[target];
-    const sentences = stretch ? sentencesOf(text, stretch, language) : [];
+    const sentences = sentencesIn(target);
     const first = Math.max(
       sentences.findIndex(({ end }) => end > letter),
       0,
@@ -101,13 +112,11 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   };
   const play = useCallback(() => {
     setHasFailed(false);
-    setIsWaiting(true);
-  }, []);
+    setIsPlanned(true);
+  }, [setIsPlanned]);
   useEffect(() => {
-    if (!isWaiting || !voice) return;
-    setIsWaiting(false);
-    setIsReading(true);
-  }, [isWaiting, voice, setIsReading]);
+    if (isPlanned && voice) setIsReading(true);
+  }, [isPlanned, voice, setIsReading]);
 
   return {
     isOpen,
@@ -123,7 +132,7 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
       play();
     },
     play,
-    pause: () => setIsReading(false),
+    pause,
     next: () => goTo(paragraph + 1),
     previous: () => goTo(paragraph - 1),
     close,

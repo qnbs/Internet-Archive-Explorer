@@ -41,14 +41,17 @@ const cut = (text: string, { start, end }: Stretch): Stretch[] => {
     const comma = Math.max(...[', ', '; ', ': ', '\n'].map((mark) => part.lastIndexOf(mark)));
     const space = part.lastIndexOf(' ');
     const at = [comma, space].find((place) => place > MOST_LETTERS / 3) ?? MOST_LETTERS - 1;
-    pieces.push({ start: from, end: from + at + 1 });
-    from += at + 1;
+    // A letter such as "𐐀" takes two places, and stays in one piece.
+    const next = from + at + (/[\uD800-\uDBFF]/.test(text[from + at]) ? 0 : 1);
+    pieces.push({ start: from, end: next });
+    from = next;
   }
   return [...pieces, { start: from, end }];
 };
 
-/** "Mr.", "No.", "z. B.": after a word this short a full stop rarely ends a sentence. */
-const ENDS_SHORT = /(?<!\p{L})(\p{L}{1,2}|Mrs|Prof|Capt|Rev|bzw|usw|etc)\.\s*$/u;
+/** After "Mr.", "J." and "z. B." the sentence goes on. After "No." only if a number follows. */
+const GOES_ON =
+  /(?<!\p{L})(?:(?:\p{L}|Mrs?|Ms|Dr|St|Prof|Capt|Rev|Hr|Fr|bzw|vgl|ca)\.\s+|(?:No|Nr)\.\s+(?=\d))/gu;
 
 const sentenceEnds = (paragraph: string, language?: string): number[] => {
   if ('Segmenter' in Intl) {
@@ -64,9 +67,10 @@ const sentenceEnds = (paragraph: string, language?: string): number[] => {
 /** The sentences of a paragraph, in pieces that a voice gets through. */
 export const sentencesOf = (text: string, paragraph: Stretch, language?: string): Stretch[] => {
   const whole = text.slice(paragraph.start, paragraph.end);
-  const ends = sentenceEnds(whole, language).filter(
-    (end) => end === whole.length || !ENDS_SHORT.test(whole.slice(Math.max(end - 12, 0), end)),
+  const goesOn = new Set(
+    [...whole.matchAll(GOES_ON)].map((short) => short.index + short[0].length),
   );
+  const ends = sentenceEnds(whole, language).filter((end) => !goesOn.has(end));
   let from = paragraph.start;
   return ends.flatMap((end) => {
     const sentence = trimmed(text, from, paragraph.start + end);
