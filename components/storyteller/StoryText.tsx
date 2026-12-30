@@ -49,18 +49,12 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
           {story.draft}
         </p>
       </details>
-      <div className="mt-2">
-        <ReadAloudButton spoken={spoken} />
-      </div>
       {/* Below the header, which stays in place too, and is higher where fingers are used. */}
       <div
         data-covers="top"
-        className={
-          spoken.reading.isOpen
-            ? 'sticky top-14 z-10 border-b border-line md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]'
-            : undefined
-        }
+        className="sticky top-14 z-10 mt-2 border-b border-line bg-page md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]"
       >
+        <ReadAloudButton spoken={spoken} />
         <ReadAloudBar spoken={spoken} />
       </div>
       <div

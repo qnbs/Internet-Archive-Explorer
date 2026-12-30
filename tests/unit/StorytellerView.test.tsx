@@ -298,6 +298,20 @@ describe('reading a story aloud', () => {
     expect(spoken[1].text).toBe('Ende.');
   });
 
+  it('can be started and ended anywhere in the story without moving the page', async () => {
+    show();
+    await write('Es war einmal.');
+    const start = screen.getByRole('button', { name: 'readAloud:start' });
+    // The place that stays below the header.
+    expect(start.closest('.sticky')).not.toBeNull();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    press('readAloud:start');
+    press('readAloud:stop');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'readAloud:start' }));
+    expect(focus.mock.calls).toEqual([[{ preventScroll: true }], [{ preventScroll: true }]]);
+    focus.mockRestore();
+  });
+
   it('ends when another story takes its place', async () => {
     show();
     await write('Es war einmal.');

@@ -93,7 +93,7 @@ function useKeyboardSafeArea(): CSSProperties | undefined {
 function modalLayout(isChoice: boolean, colors: (typeof TONES)[ModalTone]) {
   if (isChoice) {
     return {
-      overlay: 'items-end sm:items-center sm:p-4',
+      overlay: 'items-end sm:items-center sm:p-4 sm:[@media(max-height:480px)]:p-2',
       panel: 'rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:rounded-[10px] sm:pb-0',
       panelStyle: { maxHeight: 'min(95%, 40rem)' } as React.CSSProperties,
       header: 'border-b-4 border-stripe bg-wall text-on-wall',
@@ -121,7 +121,7 @@ export const Modal: React.FC<ModalProps> = ({
   leading,
   actions,
   footer,
-  bodyClassName = 'p-4 sm:p-6',
+  bodyClassName = 'p-4 sm:p-6 [@media(max-height:480px)]:py-3',
   describedBy,
   closeLabel,
   isTextOnly = false,

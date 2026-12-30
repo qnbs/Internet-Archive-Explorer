@@ -9,7 +9,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import type { useSpokenText } from '@/hooks/useSpokenText';
 import { SPEEDS } from '@/store/playerSpeed';
 import { readingSpeedAtom } from '@/store/readAloud';
-import { takeLostFocus } from '@/utils/focus';
+import { takeLostFocusInPlace } from '@/utils/focus';
 
 const BUTTON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink hover:bg-raised aria-expanded:bg-label aria-expanded:text-label-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
@@ -124,7 +124,7 @@ export const ReadAloudButton: React.FC<SpokenProps> = ({ spoken: { reading, star
   if (reading.isOpen) return null;
   return (
     <button
-      ref={wasUsed ? takeLostFocus : undefined}
+      ref={wasUsed ? takeLostFocusInPlace : undefined}
       type="button"
       onClick={() => {
         setWasUsed(true);
@@ -167,7 +167,7 @@ const Controls: React.FC<SpokenProps> = ({ spoken: { reading, voice, voices, pic
       <button
         type="button"
         // The button that opened this bar is gone. Here it never starts or stops by accident.
-        ref={takeLostFocus}
+        ref={takeLostFocusInPlace}
         onClick={reading.close}
         aria-label={t('readAloud:stop')}
         className={BUTTON}
