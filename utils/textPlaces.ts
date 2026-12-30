@@ -109,6 +109,9 @@ export const keepInSight = (range: Range, box: HTMLElement | null): void => {
     const shown = range.getBoundingClientRect();
     const { top, bottom, scroller } = frameOf(box);
     if (shown.top >= top && shown.bottom <= bottom) return;
-    scroller.scrollBy({ top: shown.top - top - (bottom - top) / 4, behavior: 'instant' });
+    const free = Math.max(0, bottom - top - shown.height);
+    // Some of the text before it stays in sight, if there is room.
+    const above = Math.min((bottom - top) / 4, free);
+    scroller.scrollBy({ top: shown.top - top - above, behavior: 'instant' });
   }
 };

@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
@@ -305,10 +306,14 @@ describe('reading a story aloud', () => {
     // The place that stays below the header.
     expect(start.closest('.sticky')).not.toBeNull();
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-    press('readAloud:start');
-    press('readAloud:stop');
+    const user = userEvent.setup();
+    await user.click(start);
+    const stop = screen.getByRole('button', { name: 'readAloud:stop' });
+    expect(document.activeElement).toBe(stop);
+    await user.click(stop);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'readAloud:start' }));
-    expect(focus.mock.calls).toEqual([[{ preventScroll: true }], [{ preventScroll: true }]]);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(focus).not.toHaveBeenCalledWith();
     focus.mockRestore();
   });
 

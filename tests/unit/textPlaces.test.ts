@@ -15,12 +15,12 @@ const pageWith = (bars: [side: 'top' | 'bottom', top: number, height: number][])
 };
 
 /** Returns how far the page was scrolled until the line was in sight. */
-const scrolledFor = (lineTop: number): number => {
+const scrolledFor = (lineTop: number, height = 25): number => {
   let scrolled = 0;
   document.documentElement.scrollBy = ((options: ScrollToOptions) => {
     scrolled += options.top ?? 0;
   }) as typeof document.documentElement.scrollBy;
-  const line = { getBoundingClientRect: () => new DOMRect(0, lineTop - scrolled, 400, 25) };
+  const line = { getBoundingClientRect: () => new DOMRect(0, lineTop - scrolled, 400, height) };
   keepInSight(line as Range, null);
   return scrolled;
 };
@@ -49,6 +49,15 @@ describe('keeping the line in sight that is read aloud', () => {
     ]);
     expect(scrolledFor(130)).toBeLessThan(0);
     expect(scrolledFor(630)).toBeGreaterThan(0);
+  });
+
+  it('shows a tall sentence whole, or its beginning if it does not fit', () => {
+    pageWith([
+      ['top', 0, 56],
+      ['bottom', 156, 64],
+    ]);
+    expect(600 - scrolledFor(600, 90) + 90).toBeLessThanOrEqual(156);
+    expect(600 - scrolledFor(600, 300)).toBe(56);
   });
 
   it('takes no notice of bars that are hidden or not at their place yet', () => {
