@@ -1,6 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback } from 'react';
-import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { activeViewAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
 import { isBrowsingAllAtom, leaveSearchAtom } from '@/store/search';
 import type { Profile, View } from '@/types';
@@ -35,13 +34,12 @@ export const useNavigation = () => {
 
   const navigateToUploader = useCallback(
     (uploader: string) => {
+      // The page of the profile adds what the hub knows. Here that would weigh on every visit.
       const searchIdentifier = currentIdentifier(uploader);
-      const curatedData = UPLOADER_DATA.find((u) => u.searchUploader === searchIdentifier);
       const profile: Profile = {
-        name: curatedData?.username || nameFromIdentifier(searchIdentifier),
+        name: nameFromIdentifier(searchIdentifier),
         searchIdentifier,
         type: 'uploader',
-        curatedData: curatedData,
       };
       navigateToProfile(profile);
     },

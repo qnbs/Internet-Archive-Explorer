@@ -6,10 +6,8 @@ import { ProfileCard } from '@/components/uploader/ProfileCard';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
-import { UPLOADER_DATA } from '@/pages/uploaderData';
 import { uploaderFavoritesAtom } from '@/store/favorites';
-import type { Profile } from '@/types';
-import { nameFromIdentifier } from '@/utils/profileUtils';
+import { uploaderProfile } from '@/utils/curatedProfiles';
 
 export const UploaderFavoritesTab: React.FC = () => {
   const { t } = useLanguage();
@@ -20,18 +18,7 @@ export const UploaderFavoritesTab: React.FC = () => {
   const debouncedQuery = useDebounce(searchQuery, 300);
 
   const favoriteUploaderProfiles = useMemo(() => {
-    return favoriteUploaderIds
-      .map((id) => {
-        const curatedUploader = UPLOADER_DATA.find((u) => u.searchUploader === id);
-        const profile: Profile = {
-          name: curatedUploader?.username || nameFromIdentifier(id),
-          searchIdentifier: id,
-          type: 'uploader',
-          curatedData: curatedUploader,
-        };
-        return profile;
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
+    return favoriteUploaderIds.map(uploaderProfile).sort((a, b) => a.name.localeCompare(b.name));
   }, [favoriteUploaderIds]);
 
   const filteredProfiles = useMemo(() => {

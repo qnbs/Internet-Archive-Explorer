@@ -9,6 +9,8 @@ export interface Source {
   media: Section;
   title: string;
   titleKey?: string;
+  /** Other words somebody may look for it with. */
+  alias?: string;
 }
 
 /** Verified collection identifiers across all five media families (probed live against archive.org). */
@@ -34,7 +36,13 @@ export const SOURCES: readonly Source[] = [
   { id: 'medicalheritagelibrary', media: 'texts', title: 'Medical Heritage Library' },
   { id: 'getty', media: 'texts', title: 'Getty Research Institute' },
   { id: 'cornell', media: 'texts', title: 'Cornell University Library' },
-  { id: 'toronto', media: 'texts', title: 'University of Toronto Libraries' },
+  {
+    id: 'toronto',
+    media: 'texts',
+    title: 'Canadian Libraries',
+    titleKey: 'sources:titles.toronto',
+    alias: 'University of Toronto Libraries',
+  },
   {
     id: 'americana',
     media: 'texts',
