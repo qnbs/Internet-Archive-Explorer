@@ -48,6 +48,7 @@ const update = () => {
 /** Counted from when the graph was last committed: the commit it names is gone after a squash. */
 const reportAge = () => {
   const commit = git('log', '-1', '--format=%h', '--', 'graphify-out/GRAPH_REPORT.md');
+  if (!commit) return 'graphify: there is no graph in the repository yet';
   const age = Number(git('rev-list', '--count', `${commit}..HEAD`));
   return `graphify: the graph in the repository is ${age} commits old (${commit})`;
 };

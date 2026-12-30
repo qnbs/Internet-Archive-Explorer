@@ -11,6 +11,9 @@ import { importersOf, reachedFrom } from './importGraph.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/** What every test runs with, although none imports it. */
+const SHARED = ['tests/setup.ts', 'vitest.config.ts', 'pnpm-lock.yaml'];
+
 const git = (...args) => {
   const { status, stdout, stderr } = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   if (status !== 0) throw new Error(`git ${args[0]} failed: ${stderr}`);
@@ -28,7 +31,10 @@ const sources = new Map(
     .map((file) => [file, fs.readFileSync(path.join(root, file), 'utf8')]),
 );
 
-const tests = [...reachedFrom(changed, importersOf(sources, changed))]
+const isForAll = changed.some((file) => SHARED.includes(file));
+const reached = isForAll ? sources.keys() : reachedFrom(changed, importersOf(sources, changed));
+
+const tests = [...reached]
   .filter((file) => /^tests\/unit\/.*\.test\.tsx?$/.test(file) && sources.has(file))
   .sort();
 

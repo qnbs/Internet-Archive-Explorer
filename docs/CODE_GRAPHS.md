@@ -34,6 +34,8 @@ Installing or upgrading CodeGraph can write a section about itself into the glob
 
 `pnpm run test:affected` runs the unit tests that the changes since `main` can break, `--list` only names them. It needs neither of the two tools: `scripts/importGraph.mjs` follows the imports itself. CodeGraph 1.6.7 misses what is loaded later with `import()`, and this app loads every area that way.
 
+After a change of `tests/setup.ts`, `vitest.config.ts` or the lockfile it runs all of them.
+
 It is for quick feedback while working and can miss a test that depends on something else, such as a text file or a style. CI always runs everything.
 
 ## Rules
