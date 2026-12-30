@@ -20,10 +20,11 @@ const { getItemMetadata } = await import('@/services/archiveService');
 const RECORDS: Record<string, { mediatype: string; files: string[]; format: string }> = {
   book: { mediatype: 'audio', files: ['01 One.mp3', '02 Two.mp3'], format: 'VBR MP3' },
   series: { mediatype: 'movies', files: ['Show 1 Alpha.mp4', 'Show 2 Beta.mp4'], format: 'h.264' },
+  texts: { mediatype: 'texts', files: ['Read.mp3'], format: 'VBR MP3' },
   film: { mediatype: 'movies', files: ['Film.mp4'], format: 'h.264' },
 };
 const recordOf = async (identifier: string) => {
-  const { mediatype, files, format } = RECORDS[identifier];
+  const { mediatype, files, format } = RECORDS[identifier.replace(/^seen-.*/, 'film')];
   return {
     metadata: { identifier, title: `The ${identifier}`, mediatype, publicdate: '2020' },
     files: files.map((name) => ({ name, format, source: 'original', length: '1800' })),
@@ -69,6 +70,8 @@ describe('StartedShelf', () => {
     expect(names()).toEqual(['The series', 'The film']);
     // The first part was finished, so it goes on with the second one.
     expect(screen.getByText('2 Beta')).toBeTruthy();
+    const bars = screen.getAllByRole('progressbar');
+    expect(bars.map((bar) => bar.getAttribute('aria-valuenow'))).toEqual(['0', '33']);
     expect(screen.getAllByText(/^left/).map((text) => text.textContent)).toEqual(['left 20:00']);
   });
 
@@ -80,6 +83,25 @@ describe('StartedShelf', () => {
   it('is not there when everything was finished', async () => {
     openShelf(place('film', 'Film.mp4', 1800));
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
+  });
+
+  it('does not offer a part that was seen before, and looks further back instead', async () => {
+    const seen = Array.from({ length: 13 }, (_, index) => place(`seen-${index}`, 'Film.mp4', 1800));
+    openShelf(
+      place('film', 'Film.mp4'),
+      ...seen,
+      place('series', 'Show 2 Beta.mp4', 1800),
+      place('series', 'Show 1 Alpha.mp4', 1800),
+    );
+    await screen.findAllByRole('article');
+    expect(names()).toEqual(['The film']);
+  });
+
+  it('plays a find of another kind that has sound', async () => {
+    const store = openShelf(place('texts', 'Read.mp3'));
+    fireEvent.click(await screen.findByRole('button', { name: 'title: The texts' }));
+    await waitFor(() => expect(store.get(isPlayingAtom)).toBe(true));
+    expect(store.get(filmToStartAtom)).toBeNull();
   });
 
   it('goes on with a recording at once, and with a film in its details', async () => {

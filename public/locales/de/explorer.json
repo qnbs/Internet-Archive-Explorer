@@ -8,7 +8,8 @@
     "title": "Weiter",
     "left": "noch {{time}}",
     "remove": "{{title}} vom Regal nehmen und die Stelle vergessen",
-    "removeShort": "Vom Regal nehmen"
+    "removeShort": "Vom Regal nehmen",
+    "progress": "Wie weit du bist"
   },
   "quickSearch": "Schnellsuche",
   "searches": {

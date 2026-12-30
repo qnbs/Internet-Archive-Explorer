@@ -8,7 +8,8 @@
     "title": "Go on",
     "left": "{{time}} left",
     "remove": "Take {{title}} off the shelf and forget the place",
-    "removeShort": "Take off the shelf"
+    "removeShort": "Take off the shelf",
+    "progress": "How far you got"
   },
   "quickSearch": "Quick Searches",
   "searches": {

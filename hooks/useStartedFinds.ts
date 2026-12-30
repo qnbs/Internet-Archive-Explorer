@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { useAtomValue } from 'jotai';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { kindOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemMetadata } from '@/services/archiveService';
@@ -39,8 +39,9 @@ const toStartedFinds = (list: readonly Progress[], record: ArchiveMetadata): Sta
   const file = fileToGoOn(list, item.identifier, files);
   if (!file) return [];
   const progress = findProgress(list, { identifier: item.identifier, file });
+  if (progress && isDone(progress)) return [];
   const part = parts.length > 1 ? parts[files.indexOf(file)].title : undefined;
-  return [{ item, part, progress: progress && isDone(progress) ? undefined : progress }];
+  return [{ item, part, progress }];
 };
 
 const idsOf = (list: readonly Progress[]): string[] => [
@@ -52,14 +53,16 @@ const useSteadyIds = (list: readonly Progress[]): string[] => {
   const [atFirst] = useState(() => idsOf(list));
   const ids = idsOf(list);
   const added = ids.filter((id) => !atFirst.includes(id));
-  return [...added, ...atFirst.filter((id) => ids.includes(id))].slice(0, MAX_FINDS);
+  return [...added, ...atFirst.filter((id) => ids.includes(id))];
 };
 
 /** What somebody has begun to hear or see. Most of it comes from the device. */
 export const useStartedFinds = () => {
   const { t } = useLanguage();
   const list = useAtomValue(progressAtom);
-  const ids = useSteadyIds(list);
+  // Only their records tell that a find has no more parts. Older ones take their places.
+  const [finishedCount, setFinishedCount] = useState(0);
+  const ids = useSteadyIds(list).slice(0, MAX_FINDS + finishedCount);
   const answers = useQueries({
     queries: ids.map((id) => ({
       queryKey: ['metadata', id],
@@ -67,6 +70,8 @@ export const useStartedFinds = () => {
     })),
   });
   const finds = answers.flatMap(({ data }) => (data ? toStartedFinds(list, data) : []));
+  const doneCount = answers.filter(({ data }) => data).length - finds.length;
+  useEffect(() => setFinishedCount(doneCount), [doneCount]);
   const error = answers.find((answer) => answer.error)?.error;
   return {
     finds,

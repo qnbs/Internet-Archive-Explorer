@@ -1,4 +1,4 @@
-import { atom, type Getter } from 'jotai';
+import { atom, type Getter, type Setter } from 'jotai';
 import { type Progress, progressListSchema } from '@/types/progress';
 import { withProgress } from '@/utils/progress';
 import { readPersistedRaw } from './persistStorage';
@@ -37,10 +37,17 @@ const isUnsavedAtom = atom(false);
 const readList = (get: Getter): readonly Progress[] =>
   (get(isUnsavedAtom) ? undefined : readStored()) ?? get(progressAtom);
 
+const write = (set: Setter, list: readonly Progress[]) => {
+  set(storedAtom, list);
+  const stored = readStored();
+  const hasArrived = stored?.length === list.length && stored[0]?.usedAt === list[0]?.usedAt;
+  set(isUnsavedAtom, !hasArrived);
+};
+
 /** Forgets how far somebody got in all files of a find. */
 export const removeProgressAtom = atom(null, (get, set, identifier: string) => {
-  set(
-    storedAtom,
+  write(
+    set,
     readList(get).filter((entry) => entry.identifier !== identifier),
   );
 });
@@ -49,9 +56,7 @@ export const removeProgressAtom = atom(null, (get, set, identifier: string) => {
 export const filmToStartAtom = atom<string | null>(null);
 
 export const saveProgressAtom = atom(null, (get, set, next: Omit<Progress, 'usedAt'>) => {
-  const list = withProgress(readList(get), { ...next, usedAt: Date.now() });
-  set(storedAtom, list);
-  set(isUnsavedAtom, readStored()?.[0]?.usedAt !== list[0]?.usedAt);
+  write(set, withProgress(readList(get), { ...next, usedAt: Date.now() }));
 });
 
 /** The files of a find that were heard or seen to the end, as one text. */

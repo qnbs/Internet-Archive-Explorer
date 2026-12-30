@@ -2,6 +2,7 @@ import { useAtomValue } from 'jotai';
 import type React from 'react';
 import { lazy, Suspense } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { COVER_HEIGHT } from '@/components/shelf/FindCard';
 import { useLanguage } from '@/hooks/useLanguage';
 import { hasProgressAtom } from '@/store/progress';
 import { loadPart } from '@/utils/loadPart';
@@ -17,7 +18,7 @@ export const StartedShelfPlace: React.FC = () => {
       items={[]}
       isLoading
       error={null}
-      loadingRow={<div className="h-[23rem]" />}
+      loadingRow={<div className={`box-content pb-[233px] ${COVER_HEIGHT}`} />}
     />
   );
 };

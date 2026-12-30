@@ -33,6 +33,8 @@ const soundingIdAtom = atom((get) =>
 const useWish = (identifier: string) => {
   const [filmToStart, setFilmToStart] = useAtom(filmToStartAtom);
   const [wantedId, setWantedId] = useState<string | null>(null);
+  // Another find in the same place, before this one was there.
+  useEffect(() => () => setWantedId((id) => (id === identifier ? null : id)), [identifier]);
   useEffect(() => {
     if (filmToStart !== identifier) return;
     setWantedId(identifier);

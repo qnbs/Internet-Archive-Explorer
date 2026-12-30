@@ -26,7 +26,7 @@ const useGoOn = ({ item }: Find) => {
   const open = useSetAtom(selectItemAtom);
   const setFilmToStart = useSetAtom(filmToStartAtom);
   const goOn = () => {
-    if (kindOf(item) === 'audio') {
+    if (kindOf(item) !== 'film') {
       void play(item);
       return;
     }
@@ -38,17 +38,21 @@ const useGoOn = ({ item }: Find) => {
 
 const HowFar: React.FC<{ find: Find }> = ({ find: { part, progress } }) => {
   const { t } = useLanguage();
+  const ratio = progress ? progress.position / progress.length : 0;
   const left =
     progress && t('explorer:goOn.left', { time: formatTime(progress.length - progress.position) });
   return (
     <>
-      <div className="h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        {progress && (
-          <div
-            className="h-full bg-stripe"
-            style={{ width: `${(100 * progress.position) / progress.length}%` }}
-          />
-        )}
+      <div
+        role="progressbar"
+        aria-label={t('explorer:goOn.progress')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(100 * ratio)}
+        aria-valuetext={[part, left].filter(Boolean).join(', ')}
+        className="overflow-hidden rounded-full bg-line"
+      >
+        <div className="h-1.5 origin-left bg-board" style={{ transform: `scaleX(${ratio})` }} />
       </div>
       <p className="mt-1 text-sm text-soft">
         {part && <span className="line-clamp-2 [overflow-wrap:anywhere]">{part}</span>}
