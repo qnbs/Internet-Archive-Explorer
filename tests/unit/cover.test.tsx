@@ -32,6 +32,16 @@ describe.each(COVERS)('the picture of %s', (_name, cover) => {
     expect(container.querySelector('img')).toBeTruthy();
   });
 
+  it('comes from an address that may be stored, and from the other one if that fails', () => {
+    const { container } = render(cover);
+    const image = () => container.querySelector('img');
+    expect(image()?.getAttribute('src')).toMatch(/^https:\/\/archive\.org\/cors\//);
+    expect(image()?.getAttribute('crossorigin')).toBe('anonymous');
+    fireEvent.error(image() as HTMLImageElement);
+    expect(image()?.getAttribute('src')).toMatch(/^https:\/\/archive\.org\/download\//);
+    expect(image()?.hasAttribute('crossorigin')).toBe(false);
+  });
+
   it('is drawn if the archive answers with its temple', () => {
     const { container } = render(cover);
     loaded(container, 320, 220);

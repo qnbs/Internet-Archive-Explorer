@@ -92,6 +92,7 @@ const addCover = (metadata: MediaMetadata, identifier: string) => {
     const sizes = `${cover.naturalWidth}x${cover.naturalHeight}`;
     metadata.artwork = [{ src: cover.src, sizes }];
   };
+  cover.crossOrigin = 'anonymous';
   cover.src = getArchiveThumbnailUrl(identifier);
 };
 

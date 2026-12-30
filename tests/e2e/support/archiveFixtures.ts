@@ -65,7 +65,7 @@ export const fulfillArchive = (route: Route) => {
   if (pathname.startsWith('/embed/')) {
     return route.fulfill({ contentType: 'text/html', body: '<p>Embed fixture</p>' });
   }
-  if (pathname.startsWith('/cors/')) {
+  if (pathname.startsWith('/cors/') && !pathname.endsWith('.jpg')) {
     return route.fulfill({
       contentType: 'text/plain',
       headers: { 'access-control-allow-origin': '*' },

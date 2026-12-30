@@ -6,7 +6,9 @@ import { fetchWithTimeout } from '@/utils/fetchWithTimeout';
  */
 const PREFERRED_FORMATS = ['PNG', 'JPEG', 'Single Page Processed JP2 ZIP', 'GIF'];
 
-const ARCHIVE_CORS_IMAGE_BASE = 'https://archive.org/services/get-item-image.php?identifier=';
+/** A picture that the archive picks or draws itself, such as the wave of a recording. */
+export const getItemImageUrl = (identifier: string): string =>
+  `https://archive.org/services/get-item-image.php?identifier=${encodeURIComponent(identifier)}`;
 
 export class ImageCorsFetchError extends Error {
   readonly code = 'IMAGE_CORS_UNAVAILABLE' as const;
@@ -55,13 +57,13 @@ function buildDirectImageCandidates(imageUrl: string, fallbackIdentifier?: strin
 
   const downloadId = extractArchiveDownloadIdentifier(imageUrl);
   if (downloadId) {
-    addCandidate(`${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(downloadId)}`);
+    addCandidate(getItemImageUrl(downloadId));
   } else {
     addCandidate(imageUrl);
   }
 
   if (fallbackIdentifier) {
-    addCandidate(`${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(fallbackIdentifier)}`);
+    addCandidate(getItemImageUrl(fallbackIdentifier));
   }
 
   return candidates;
@@ -123,7 +125,7 @@ export const findBestImageUrl = (files: ArchiveFile[], identifier: string): stri
 
   // Final fallback: Use the item's main image service if all else fails.
   if (!bestFile && files.some((f) => f.format === 'Item Image')) {
-    return `${ARCHIVE_CORS_IMAGE_BASE}${encodeURIComponent(identifier)}`;
+    return getItemImageUrl(identifier);
   }
 
   if (bestFile) {
@@ -134,15 +136,23 @@ export const findBestImageUrl = (files: ArchiveFile[], identifier: string): stri
 };
 
 /**
- * Returns a thumbnail URL for an Internet Archive item.
- *
- * Uses the stable `__ia_thumb.jpg` file as the primary source because
- * `archive.org/services/get-item-image.php` can be blocked by the browser's
- * Opaque Response Blocking (ORB) for some cross-origin items. The service
- * endpoint is kept as a fallback for items that may not have a thumb file.
+ * The thumbnail of a find. `/cors/` sends the same file as `/download/`, but without a detour and
+ * with the permission to read it. Only then the service worker can store it.
  */
 export const getArchiveThumbnailUrl = (identifier: string): string =>
-  `https://archive.org/download/${encodeURIComponent(identifier)}/__ia_thumb.jpg`;
+  `https://archive.org/cors/${encodeURIComponent(identifier)}/__ia_thumb.jpg`;
+
+interface CoverAddress {
+  // Before `src`, because the browser starts to load as soon as it knows the address.
+  crossOrigin?: 'anonymous';
+  src: string;
+}
+
+/** Where the cover can be, the best place first. */
+export const coverAddresses = (identifier: string): CoverAddress[] => [
+  { crossOrigin: 'anonymous', src: getArchiveThumbnailUrl(identifier) },
+  { src: `https://archive.org/download/${encodeURIComponent(identifier)}/__ia_thumb.jpg` },
+];
 
 /**
  * For some finds without a picture the archive sends its temple, as if it were one. It is always
@@ -188,5 +198,4 @@ export const urlToBase64 = async (
 
 /** The best picture of a find, or the one that the archive shows for it. */
 export const bestImageUrl = (files: ArchiveFile[] | undefined, identifier: string): string =>
-  findBestImageUrl(files ?? [], identifier) ??
-  `https://archive.org/services/get-item-image.php?identifier=${encodeURIComponent(identifier)}`;
+  findBestImageUrl(files ?? [], identifier) ?? getItemImageUrl(identifier);

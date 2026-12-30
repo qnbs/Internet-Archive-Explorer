@@ -83,7 +83,7 @@ describe('useMediaSession', () => {
     });
     showCover(180, 120);
     expect(session.metadata?.artwork).toEqual([
-      { src: 'https://archive.org/download/one/__ia_thumb.jpg', sizes: '180x120' },
+      { src: 'https://archive.org/cors/one/__ia_thumb.jpg', sizes: '180x120' },
     ]);
     expect(session.playbackState).toBe('playing');
   });

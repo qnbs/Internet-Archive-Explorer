@@ -135,18 +135,22 @@ const languagesInUse = async () => {
   return known.length > 0 ? known : LANGUAGES;
 };
 
+const filesWithHash = async (name) => {
+  const cache = await caches.open(name);
+  const urls = (await cache.keys()).map(({ url }) => url);
+  const files = await Promise.all(
+    urls.map(async (url) => {
+      const hash = (await cache.match(url))?.headers.get(FILE_HASH_HEADER);
+      return [hash, { name, url }];
+    }),
+  );
+  return files.filter(([hash]) => hash);
+};
+
 /** Content → where an older version has stored the same content. */
 const olderFiles = async () => {
-  const found = new Map();
-  for (const name of await appFileCaches()) {
-    if (name === CACHE_APP) continue;
-    const cache = await caches.open(name);
-    for (const request of await cache.keys()) {
-      const hash = (await cache.match(request))?.headers.get(FILE_HASH_HEADER);
-      if (hash) found.set(hash, { name, url: request.url });
-    }
-  }
-  return found;
+  const older = (await appFileCaches()).filter((name) => name !== CACHE_APP);
+  return new Map((await Promise.all(older.map(filesWithHash))).flat());
 };
 
 const loadAppFile = async (url) => {

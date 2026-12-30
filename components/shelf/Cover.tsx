@@ -1,8 +1,7 @@
 import type React from 'react';
-import { useState } from 'react';
 import { MediaObject } from '@/components/icons/MediaObject';
+import { useCover } from '@/hooks/useCover';
 import type { ArchiveItemSummary } from '@/types';
-import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
 import { kindOf, OBJECT_OF_KIND } from './finds';
 
 const SLEEVE_COLORS = [
@@ -44,22 +43,19 @@ export const Cover: React.FC<{
   isWhole?: boolean;
   className?: string;
 }> = ({ item, isSmall = false, isWhole = false, className = '' }) => {
-  const [missingFor, setMissingFor] = useState<string | null>(null);
+  const cover = useCover(item.identifier);
   return (
     <span aria-hidden="true" className={`relative block overflow-hidden bg-brand-ink ${className}`}>
-      {missingFor === item.identifier ? (
-        <Sleeve item={item} isSmall={isSmall} />
-      ) : (
+      {cover ? (
         <img
-          src={getArchiveThumbnailUrl(item.identifier)}
+          key={cover.src}
+          {...cover}
           alt=""
           loading="lazy"
           className={`h-full w-full ${isWhole ? 'object-contain' : 'object-cover'}`}
-          onLoad={({ currentTarget }) =>
-            isArchiveTemple(currentTarget) && setMissingFor(item.identifier)
-          }
-          onError={() => setMissingFor(item.identifier)}
         />
+      ) : (
+        <Sleeve item={item} isSmall={isSmall} />
       )}
     </span>
   );
