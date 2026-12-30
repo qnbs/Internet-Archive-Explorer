@@ -39,6 +39,7 @@ describe('findSubtitles', () => {
       'pt-BR',
     ]);
     expect(read('DAND 1', 'DAND 1.zh-CN.vtt', 'DAND 1.en.vtt')).toEqual(['en', 'zh-CN']);
+    expect(read('E 1', 'E 1.eng.forced.srt', 'E 1.en.commentary.srt')).toEqual(['en', 'en']);
     expect(read('La Haine (1995)', '[English] La Haine.srt')).toEqual(['en']);
     expect(read('Kant.1972', 'eng.srt')).toEqual(['en']);
     expect(read('Lib', 'Lib.ned.srt', 'Lib.Kommentar.srt')).toEqual(['"Kommentar"', '"ned"']);
@@ -47,7 +48,12 @@ describe('findSubtitles', () => {
   it('keeps folders apart and leaves out texts of films that are missing', () => {
     const parts = [['Season 1/01'], ['Season 2/01'], ['Season 2/01 - Extra']];
     const found = findSubtitles(
-      files('Season 2/01.de.srt', 'Season 2/01 - Extra.srt', 'Season 1/01 Lost.srt', 'Subs/01.srt'),
+      files(
+        'Season 2/01.de.forced.srt',
+        'Season 2/01 - Extra.srt',
+        'Season 1/01 Lost.srt',
+        'Subs/01.srt',
+      ),
       parts,
     );
     expect(short(found)).toEqual([[], ['de'], ['']]);

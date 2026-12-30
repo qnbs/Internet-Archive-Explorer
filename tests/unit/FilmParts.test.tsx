@@ -196,6 +196,17 @@ describe('FilmParts', () => {
     expect(field.value).toBe('Series 1 Part a.de.srt');
   });
 
+  it('loads the very file that was chosen, also if two have the same language', async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:1', revokeObjectURL: vi.fn() });
+    vi.mocked(getSubtitles).mockClear().mockResolvedValue('WEBVTT');
+    await openSeries(2, [file(`${nameOf(0)}.English.srt`), file(`${nameOf(0)}.en.srt`)]);
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    fireEvent.click(screen.getByLabelText('subtitles'));
+    fireEvent.click(screen.getByRole('button', { name: 'English (Series 1 Part a.English.srt)' }));
+    await waitFor(() => expect(getSubtitles).toHaveBeenCalled());
+    expect(vi.mocked(getSubtitles).mock.calls[0][1]).toBe('Series 1 Part a.English.srt');
+  });
+
   it('says so if subtitles do not load, and tries again', async () => {
     vi.mocked(getSubtitles).mockRejectedValueOnce(new Error('offline'));
     await openSeries(2, [file(`${nameOf(0)}.asr.srt`)]);

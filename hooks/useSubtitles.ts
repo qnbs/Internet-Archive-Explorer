@@ -28,7 +28,8 @@ export const useSubtitles = (identifier: string, files: readonly SubtitleFile[])
   const [isOn, setIsOn] = useState(false);
   const chosen =
     wanted &&
-    (files.find((file) => keyOf(file) === keyOf(wanted)) ??
+    (files.find(({ name }) => name === wanted.name) ??
+      files.find((file) => keyOf(file) === keyOf(wanted)) ??
       files.find(({ language }) => language && language === wanted.language));
   const { data, error, refetch } = useQuery({
     queryKey: ['subtitles', identifier, chosen?.name],
