@@ -15,7 +15,7 @@
   },
   "borrow": "Zum Ausleihen",
   "restricted": "Eingeschränkt",
-  "withNote": "Mit Hinweis",
+  "withNote": "Hinweis",
   "views_one": "{{formattedCount}} Aufruf",
   "views_other": "{{formattedCount}} Aufrufe",
   "save": "{{title}} merken"

@@ -9,13 +9,13 @@ export const ContextNote: React.FC<Pick<ArchiveItemSummary, 'creator' | 'subject
   const difficulties = difficultiesOf(find);
   if (difficulties.length === 0) return null;
   return (
-    <aside
-      aria-label={t('modals:context.title')}
-      className="space-y-2 rounded-md border border-edge border-l-4 border-l-stripe bg-raised p-3 text-ink"
-    >
+    <div className="space-y-2 rounded-md border border-edge border-l-4 border-l-stripe bg-raised p-3 text-ink">
+      <h3 className="font-bold">{t('modals:context.title')}</h3>
       {difficulties.map((difficulty) => (
-        <p key={difficulty}>{t(`modals:context.${difficulty}`)}</p>
+        <p key={difficulty} className="max-w-[66ch]">
+          {t(`modals:context.${difficulty}`)}
+        </p>
       ))}
-    </aside>
+    </div>
   );
 };

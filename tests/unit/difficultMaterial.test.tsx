@@ -34,6 +34,9 @@ describe('finds that need some context', () => {
     ],
     ['Der Marsch', { creator: ['Reichspropagandaleitung der NSDAP'] }, ['propaganda']],
     ['The Lion Tamer', { subject: ['racism', 'animation'] }, ['racism']],
+    ['a film against it', { subject: ['Anti-racism', 'Institutional racism'] }, ['racism']],
+    ['a camp', { subject: 'Japanese Americans -- Incarceration' }, ['racism']],
+    ['a prison', { subject: ['Incarceration', 'Internment'] }, []],
     ['Duck and Cover', { creator: 'Archer Productions', subject: 'Civil defense' }, []],
     ['The Race', { subject: ['Racing', 'Car races', 'War'] }, []],
     ['Unknown', {}, []],
@@ -43,8 +46,9 @@ describe('finds that need some context', () => {
 
   it('say in the details what they are', () => {
     const page = render(<ContextNote {...JAPANESE_RELOCATION} />);
-    const note = screen.getByRole('complementary', { name: 'modals:context.title' });
-    expect(note.textContent).toBe('modals:context.wartimemodals:context.racism');
+    expect(screen.getByRole('heading', { level: 3, name: 'modals:context.title' })).toBeTruthy();
+    expect(screen.getByText('modals:context.wartime')).toBeTruthy();
+    expect(screen.getByText('modals:context.racism')).toBeTruthy();
     page.rerender(<ContextNote creator="Somebody" />);
     expect(page.container.textContent).toBe('');
   });
@@ -69,6 +73,10 @@ describe('finds that need some context', () => {
 
   it('never stand in what was added on this day', () => {
     const query = addedOnQuery(new Date(2026, 11, 30));
-    expect(query).toMatch(/ AND NOT \(creator:\("Office of War Information" OR .*"racism"/);
+    expect(query).toMatch(/ AND NOT \(creator:\("office of war information" OR .*"racism"/);
+    // Whatever gets a note is also left out here.
+    for (const word of ['reichspropagandaleitung', 'kriegspropaganda', 'japanese americans']) {
+      expect(query).toContain(`"${word}"`);
+    }
   });
 });

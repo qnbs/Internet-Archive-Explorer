@@ -15,7 +15,7 @@
   },
   "borrow": "To borrow",
   "restricted": "Restricted",
-  "withNote": "With a note",
+  "withNote": "Note",
   "views_one": "{{formattedCount}} view",
   "views_other": "{{formattedCount}} views",
   "save": "Save {{title}}"

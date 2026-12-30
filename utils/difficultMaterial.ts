@@ -1,5 +1,4 @@
 import type { ArchiveItemSummary } from '@/types';
-import { splitTopics } from '@/utils/interests';
 import { toList } from '@/utils/itemFacts';
 
 /**
@@ -9,46 +8,47 @@ import { toList } from '@/utils/itemFacts';
  */
 export type Difficulty = 'wartime' | 'propaganda' | 'racism';
 
+/** Whole words, in small letters and without signs. The archive is asked for the same ones. */
 const WAR_OFFICES = [
-  'Office of War Information',
-  'War Information Office',
-  'War Relocation Authority',
-] as const;
-const PARTY = /nsdap|reichspropaganda/i;
-const PROPAGANDA = /propaganda/i;
-const RACISM =
-  /^racis[mt]\b|blackface|minstrel show|ku klux klan|anti-?semiti|japanese americans.*(?:internment|incarceration)/i;
+  'office of war information',
+  'war information office',
+  'war relocation authority',
+];
+const PARTY = ['nsdap', 'reichspropagandaleitung', 'reichspropagandaministerium'];
+const PROPAGANDA = ['propaganda', 'kriegspropaganda'];
+const RACISM = [
+  'racism',
+  'racist',
+  'blackface',
+  'minstrel show',
+  'minstrel shows',
+  'ku klux klan',
+  'antisemitism',
+  'anti semitism',
+];
+const INTERNED = 'japanese americans';
 
 type Known = Pick<ArchiveItemSummary, 'creator' | 'subject'>;
 
+const wordsOf = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `;
+const names = (texts: string[], words: readonly string[]) =>
+  texts.some((text) => words.some((word) => text.includes(` ${word} `)));
+
 export const difficultiesOf = ({ creator, subject }: Known): Difficulty[] => {
-  const makers = toList(creator);
-  const topics = splitTopics(toList(subject)).map((topic) => topic.trim());
-  const isBy = (name: string) =>
-    makers.some((maker) => maker.toLowerCase().includes(name.toLowerCase()));
+  const makers = toList(creator).map(wordsOf);
+  const topics = toList(subject)
+    .flatMap((topic) => topic.split(';'))
+    .map(wordsOf);
+  const interned = topics.filter((topic) => names([topic], [INTERNED]));
   const holds: Record<Difficulty, boolean> = {
-    wartime: WAR_OFFICES.some(isBy),
-    propaganda:
-      makers.some((maker) => PARTY.test(maker)) || topics.some((topic) => PROPAGANDA.test(topic)),
-    racism: topics.some((topic) => RACISM.test(topic)),
+    wartime: names(makers, WAR_OFFICES),
+    propaganda: names(makers, PARTY) || names(topics, PROPAGANDA),
+    racism: names(topics, RACISM) || names(interned, ['internment', 'incarceration']),
   };
   return (Object.keys(holds) as Difficulty[]).filter((key) => holds[key]);
 };
 
-const anyOf = (names: readonly string[]) => names.map((name) => `"${name}"`).join(' OR ');
+const anyOf = (words: readonly string[]) => words.map((word) => `"${word}"`).join(' OR ');
 
 /** Something "of the day" stands there without a word about it. Such finds need one. */
-export const NOTHING_DIFFICULT = `NOT (creator:(${anyOf([...WAR_OFFICES, 'NSDAP'])}) OR title:NSDAP OR subject:(${anyOf(
-  [
-    'propaganda',
-    'racism',
-    'racist',
-    'blackface',
-    'minstrel show',
-    'minstrel shows',
-    'ku klux klan',
-    'antisemitism',
-    'anti-semitism',
-    'internment',
-  ],
-)}))`;
+export const NOTHING_DIFFICULT = `NOT (creator:(${anyOf([...WAR_OFFICES, ...PARTY])}) OR title:nsdap OR subject:(${anyOf([...PROPAGANDA, ...RACISM, INTERNED])}))`;
