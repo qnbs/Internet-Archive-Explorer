@@ -1,0 +1,48 @@
+{
+  "keys": {
+    "title": "Keys",
+    "show": "Show keys and best result",
+    "hide": "Hide keys and best result",
+    "names": {
+      "arrows": "Arrow keys",
+      "ctrl": "Left Ctrl",
+      "alt": "Left Alt",
+      "space": "Space",
+      "shift": "Left Shift",
+      "numpad": "Number pad"
+    },
+    "actions": {
+      "coin": "Insert coin",
+      "start": "Start",
+      "select": "Select",
+      "move": "Move",
+      "button1": "Button 1",
+      "button2": "Button 2",
+      "button3": "Button 3",
+      "button4": "Button 4",
+      "numbers": "Digits of the controller",
+      "options": "Option 1 and 2",
+      "pause": "Pause",
+      "sinclair": "Sinclair joystick: left, right, down, up, fire",
+      "cursor": "Cursor joystick: left, right, down, up, fire"
+    },
+    "advice": {
+      "arcade": "First the coin, then start. Not every machine has three buttons.",
+      "console": "These keys stand for the controller. If nothing happens, try button 1.",
+      "manyButtons": "These keys stand for the controller. It has more buttons than listed here.",
+      "spectrum": "Many games ask at the start how you want to steer. If you pick one of these joysticks, the keys above are valid.",
+      "apple": "Each game has its own keys. The game itself often names them at the start.",
+      "c64": "Each game has its own keys, and many want a joystick. The game itself often names them at the start.",
+      "dos": "Each game has its own keys. Arrow keys, Enter, Space and Esc are a good first try.",
+      "windows": "You mostly play with the mouse. The help menu of the game names the keys.",
+      "classic": "Each game has its own keys. Arrow keys, Enter, Space and Esc are a good first try.",
+      "unknown": "Each game has its own keys. The game itself often names them at the start."
+    }
+  },
+  "best": {
+    "title": "Your best result",
+    "placeholder": "12,400 points, level 7",
+    "hint": "Is kept with this game in your library.",
+    "savesGame": "If you enter something, the game goes into your library."
+  }
+}

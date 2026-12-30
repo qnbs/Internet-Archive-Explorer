@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A key card lies next to a running game, with the keys of its system or console where they are the same in every game, and a field for your best result. The result is kept in the library (#122).
 - Every public profile has an address of its own, to share, to bookmark, or to open in a new tab. No email address ever stands in it (#144).
 - The page of a profile has a tab “About”, with what a collection says about itself and similar profiles, and lists the collections within a collection, such as the 9,370 within the Live Music Archive (#144).
 - Browse the Uploader Hub by pictures: profiles and collections show their own sign from the archive, or a symbol where there is none. Profiles and collections have a tab each, the categories stand there with their numbers, whom somebody follows is one of them, and the 67 collections are a list instead of one field (#144).
@@ -40,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Saved games did not start any more after a backup was restored, because the backup left out their machine (#122).
 - “Back” on the page of a profile led to the start page if another profile was opened before. It now leads to where the first one was opened (#144).
 - Descriptions no longer break in the middle of a sentence, their lists stay whole, and links without a text are left out.
 - Open finds whose title, date, license or uploader is missing or a list. One odd field had hidden the whole find. A find without a title is shown with its identifier (#120).

@@ -37,6 +37,13 @@ export const useAutosavedText = (savedText: string, save: (text: string) => void
     };
   }, [flush]);
 
+  // Changed somewhere else, such as next to the running game. What is being typed here stays.
+  // The other place may have cut off spaces. They are not worth moving the cursor for.
+  useEffect(() => {
+    if (unsavedText.current !== null) return;
+    setText((shown) => (shown.trim() === savedText.trim() ? shown : savedText));
+  }, [savedText]);
+
   const change = useCallback(
     (next: string) => {
       setText(next);

@@ -24,7 +24,9 @@ const ImageDetailModal = lazy(() =>
   })),
 );
 const EmulatorModal = lazy(() =>
-  loadPart(() => import('./EmulatorModal')).then((module) => ({ default: module.EmulatorModal })),
+  withTexts('gameCard', () => import('./EmulatorModal'))().then((module) => ({
+    default: module.EmulatorModal,
+  })),
 );
 const CommandPalette = lazy(() =>
   // It also finds single settings.
