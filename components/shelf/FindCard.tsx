@@ -5,6 +5,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { selectItemAtom } from '@/store/app';
 import type { ArchiveItemSummary } from '@/types';
 import { accessLabel } from '@/utils/bookLending';
+import { difficultiesOf } from '@/utils/difficultMaterial';
 import { Cover } from './Cover';
 import { creditOf, type FindKind, kindOf } from './finds';
 import { KindLabel } from './KindLabel';
@@ -35,7 +36,7 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
   const selectItem = useSetAtom(selectItemAtom);
   const kind = kindOf(item);
   const width = isInGrid ? 'w-full' : WIDTHS[kind];
-  const access = accessLabel(item);
+  const labels = [accessLabel(item), difficultiesOf(item).length > 0 && 'withNote'].filter(Boolean);
   return (
     <article className="relative h-full">
       <button
@@ -53,11 +54,14 @@ export const FindCard: React.FC<FindCardProps> = React.memo(({ item, isInGrid = 
           className={`flex flex-wrap items-start gap-x-2 border-t-[3px] border-board pl-2 ${isInGrid ? 'pr-11' : `pr-2 ${width} box-content`}`}
         >
           <KindLabel kind={kind} />
-          {access && (
-            <span className="whitespace-nowrap pt-1 text-[13px] leading-none text-soft">
-              {t(`itemCard:${access}`)}
+          {labels.map((label) => (
+            <span
+              key={String(label)}
+              className="whitespace-nowrap pt-1 text-[13px] leading-none text-soft"
+            >
+              {t(`itemCard:${label}`)}
             </span>
-          )}
+          ))}
         </span>
         <span className={`block px-2 pt-1.5 ${isInGrid ? '' : `${width} box-content`}`}>
           <span

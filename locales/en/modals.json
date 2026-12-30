@@ -16,6 +16,12 @@
     "turnPhone": "Turn your phone sideways, then the picture is bigger.",
     "startAnyway": "Start anyway"
   },
+  "context": {
+    "title": "Some context",
+    "wartime": "A US government office published this in the Second World War. It shows the view of that office and leaves out other things.",
+    "propaganda": "The archive lists this under propaganda. It wants to win people over to one view and does not show the whole picture.",
+    "racism": "Racism is a topic here or can be seen. Pictures and words may hurt."
+  },
   "details": {
     "alsoBy": "Also by {{name}}",
     "sameTopic": "On the same topic",

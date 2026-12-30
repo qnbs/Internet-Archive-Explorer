@@ -16,6 +16,12 @@
     "turnPhone": "Halt dein Handy quer, dann ist das Bild größer.",
     "startAnyway": "Trotzdem starten"
   },
+  "context": {
+    "title": "Zur Einordnung",
+    "wartime": "Eine Behörde der USA hat das im Zweiten Weltkrieg herausgegeben. Es zeigt ihre Sicht und lässt anderes weg.",
+    "propaganda": "Das Archiv führt das unter Propaganda. Es will von einer Sicht überzeugen und zeigt nicht das ganze Bild.",
+    "racism": "Rassismus ist hier Thema oder zu sehen. Bilder und Worte können verletzen."
+  },
   "details": {
     "alsoBy": "Auch von {{name}}",
     "sameTopic": "Zum selben Thema",

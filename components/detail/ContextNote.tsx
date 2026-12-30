@@ -1,0 +1,21 @@
+import type React from 'react';
+import { useLanguage } from '@/hooks/useLanguage';
+import type { ArchiveItemSummary } from '@/types';
+import { difficultiesOf } from '@/utils/difficultMaterial';
+
+/** A few words to go with a find about war, propaganda or racism. */
+export const ContextNote: React.FC<Pick<ArchiveItemSummary, 'creator' | 'subject'>> = (find) => {
+  const { t } = useLanguage();
+  const difficulties = difficultiesOf(find);
+  if (difficulties.length === 0) return null;
+  return (
+    <aside
+      aria-label={t('modals:context.title')}
+      className="space-y-2 rounded-md border border-edge border-l-4 border-l-stripe bg-raised p-3 text-ink"
+    >
+      {difficulties.map((difficulty) => (
+        <p key={difficulty}>{t(`modals:context.${difficulty}`)}</p>
+      ))}
+    </aside>
+  );
+};
