@@ -6,7 +6,7 @@ const IMPORTS = [
   // import './a'
   /(?:^|[\n;])\s*import\s*['"]([^'"]+)['"]/g,
   // import('./a'): how this app loads its areas and dialogs
-  /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+  /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
 ];
 const ENDINGS = ['', '.ts', '.tsx', '.mjs', '.js', '/index.ts', '/index.tsx'];
 

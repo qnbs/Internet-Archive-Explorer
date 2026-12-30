@@ -36,6 +36,8 @@ Installing or upgrading CodeGraph can write a section about itself into the glob
 
 After a change of `tests/setup.ts`, `vitest.config.ts` or the lockfile it runs all of them.
 
+It compares with `origin/main`. If your clone does not have that, get it with `git fetch origin main:refs/remotes/origin/main`.
+
 It is for quick feedback while working and can miss a test that depends on something else, such as a text file or a style. CI always runs everything.
 
 ## Rules

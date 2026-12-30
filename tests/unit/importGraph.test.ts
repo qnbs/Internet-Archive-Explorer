@@ -9,6 +9,7 @@ const SOURCES = new Map([
     "import type { A } from '../utils/a';\nimport { useA } from '../hooks/useA';",
   ],
   ['components/Host.tsx', "const Panel = lazy(() => withTexts(['x'], () => import('./Panel')));"],
+  ['components/Late.tsx', "const load = () => import ('../utils/a');"],
   ['store/index.ts', "export { a } from '../utils/a';\nimport '../hooks/gone';"],
   ['types/onlyType.ts', "import type { A } from '@/utils/a';"],
   ['tests/unit/store.test.ts', "import { a } from '@/store';"],
@@ -18,6 +19,7 @@ describe('what a change can reach', () => {
   it('follows imports of every kind through all files', () => {
     expect([...reachedFrom(['utils/a.ts'], importersOf(SOURCES))].sort()).toEqual([
       'components/Host.tsx',
+      'components/Late.tsx',
       'components/Panel.tsx',
       'hooks/useA.ts',
       'store/index.ts',

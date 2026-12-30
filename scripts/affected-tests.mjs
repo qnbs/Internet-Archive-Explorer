@@ -16,17 +16,23 @@ const SHARED = ['tests/setup.ts', 'vitest.config.ts', 'pnpm-lock.yaml'];
 
 const git = (...args) => {
   const { status, stdout, stderr } = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  if (status !== 0) throw new Error(`git ${args[0]} failed: ${stderr}`);
-  return stdout.split('\n').filter(Boolean);
+  if (status === 0) return stdout;
+  console.error(`[affected-tests] git ${args[0]} failed: ${stderr}`);
+  process.exit(1);
 };
+/** With `-z` names with an accent or a space come as they are. */
+const files = (command, ...args) =>
+  git(command, '-z', ...args)
+    .split('\0')
+    .filter(Boolean);
 
-const untracked = git('ls-files', '--others', '--exclude-standard');
-const [base] = git('merge-base', 'origin/main', 'HEAD');
+const untracked = files('ls-files', '--others', '--exclude-standard');
+const base = git('merge-base', 'origin/main', 'HEAD').trim();
 // Also what was deleted: its importers are the ones that break.
-const changed = [...git('diff', '--name-only', '--no-renames', base), ...untracked];
+const changed = [...files('diff', '--name-only', '--no-renames', base), ...untracked];
 
 const sources = new Map(
-  [...git('ls-files'), ...untracked]
+  [...files('ls-files'), ...untracked]
     .filter((file) => /\.(tsx?|m?js)$/.test(file) && fs.existsSync(path.join(root, file)))
     .map((file) => [file, fs.readFileSync(path.join(root, file), 'utf8')]),
 );
