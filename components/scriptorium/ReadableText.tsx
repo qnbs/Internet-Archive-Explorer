@@ -28,6 +28,7 @@ const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text,
 };
 
 interface ReadableTextProps {
+  identifier: string;
   title: string;
   text: string;
   /** As the archive writes it, such as "eng" or "German". */
@@ -35,12 +36,17 @@ interface ReadableTextProps {
 }
 
 /** The text of a book in readable lines, with a search in it, and a voice that reads it. */
-export const ReadableText: React.FC<ReadableTextProps> = ({ title, text, language }) => {
+export const ReadableText: React.FC<ReadableTextProps> = ({
+  identifier,
+  title,
+  text,
+  language,
+}) => {
   const [query, setQuery] = useState('');
   const readable = useMemo(() => joinBrokenLines(text), [text]);
   const boxRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const spoken = useSpokenText({ text: readable, language, textRef, boxRef });
+  const spoken = useSpokenText({ id: identifier, text: readable, language, textRef, boxRef });
 
   return (
     <div className="flex h-full flex-col">

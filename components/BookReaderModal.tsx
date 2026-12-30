@@ -57,7 +57,9 @@ const BookText: React.FC<Pick<ArchiveItemSummary, 'identifier' | 'title' | 'lang
   const { t } = useLanguage();
   const { data: text, error, isFetching, refetch } = usePlainText(identifier);
   const renderText = () => {
-    if (text) return <ReadableText title={title} text={text} language={language} />;
+    if (text) {
+      return <ReadableText identifier={identifier} title={title} text={text} language={language} />;
+    }
     if (error) {
       return (
         <LoadFailed

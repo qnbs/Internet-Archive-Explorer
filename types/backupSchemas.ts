@@ -3,6 +3,7 @@ import { MOST_STORY_FINDS } from '@/utils/storyFinds';
 import { MediaType } from './archive';
 import { MAX_NAME_LENGTH, MAX_RESULT_LENGTH, MAX_TAG_LENGTH } from './library';
 import { progressListSchema } from './progress';
+import { readingPlacesSchema } from './readingPlace';
 
 export const BACKUP_VERSION_V1 = 1;
 export const BACKUP_VERSION_V2 = 2;
@@ -245,6 +246,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
   story: storySchema.optional(),
   storyFinds: storyFindsSchema.optional().catch(undefined),
   progress: progressListSchema.optional(),
+  readingPlaces: readingPlacesSchema.optional(),
 });
 
 export type ParsedBackupV2 = z.infer<typeof backupSchemaV2>;

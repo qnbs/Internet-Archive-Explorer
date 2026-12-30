@@ -17,6 +17,8 @@ interface ReadAloudOptions {
   /** The browser is still looking for voices, or there is one to choose. */
   isVoiceToCome: boolean;
   language: string | undefined;
+  /** The text was read to its end. */
+  onFinished: () => void;
 }
 
 /** Which piece is said next: a paragraph, and a sentence in it. */
@@ -141,7 +143,13 @@ const useReader = (hasVoice: boolean, isVoiceToCome: boolean) => {
  * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
  * ends with it. Other sound only pauses it, and it never goes on by itself.
  */
-export const useReadAloud = ({ text, voice, isVoiceToCome, language }: ReadAloudOptions) => {
+export const useReadAloud = ({
+  text,
+  voice,
+  isVoiceToCome,
+  language,
+  onFinished,
+}: ReadAloudOptions) => {
   const { paragraph, count, sentence, goOn, goTo, goToLetter, unmark } = usePlace(text, language);
   const { isReading, pause, wait } = useReader(voice !== undefined, isVoiceToCome);
   const speed = useAtomValue(readingSpeedAtom);
@@ -160,19 +168,28 @@ export const useReadAloud = ({ text, voice, isVoiceToCome, language }: ReadAloud
       voice,
       rate: speed,
       next: goOn(),
-      onEnd: close,
+      onEnd: () => {
+        close();
+        onFinished();
+      },
       onLeave: pause,
       onFail: () => {
         pause();
         setHasFailed(true);
       },
     });
-  }, [isReading, voice, speed, goOn, close, pause]);
+  }, [isReading, voice, speed, goOn, close, pause, onFinished]);
 
   const play = useCallback(() => {
     setHasFailed(false);
     wait();
   }, [wait]);
+
+  const open = (goToPlace: () => void) => {
+    goToPlace();
+    setIsOpen(true);
+    play();
+  };
 
   return {
     isOpen,
@@ -182,11 +199,8 @@ export const useReadAloud = ({ text, voice, isVoiceToCome, language }: ReadAloud
     count,
     /** What is said right now, or was said last. */
     sentence,
-    startAt: (letter: number) => {
-      goToLetter(letter);
-      setIsOpen(true);
-      play();
-    },
+    startAt: (letter: number) => open(() => goToLetter(letter)),
+    startAtParagraph: (index: number) => open(() => goTo(index)),
     play,
     pause,
     next: () => goTo(paragraph + 1),

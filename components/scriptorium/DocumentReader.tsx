@@ -94,6 +94,7 @@ export const DocumentReader: React.FC<DocumentReaderProps> = ({ document, onBack
       textContent && (
         <ReadableText
           key={document.identifier}
+          identifier={document.identifier}
           title={document.title}
           text={textContent}
           language={document.language}
