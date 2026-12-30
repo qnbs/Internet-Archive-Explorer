@@ -30,7 +30,7 @@ it('shows the signed-in connection after cached limits have expired', () => {
     aiProvider: 'openrouter',
   });
   render(<OpenRouterSettings />);
-  expect(screen.getByRole('status').textContent).toBe('settings:provider.signInConnected');
+  expect(screen.getByRole('status').textContent).toBe('common:openRouterSignIn.connected');
   expect(screen.queryByText('settings:provider.checked')).toBeNull();
 });
 

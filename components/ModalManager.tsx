@@ -7,17 +7,19 @@ import { loadPart } from '@/utils/loadPart';
 import { withTexts } from '@/utils/withTexts';
 import { type ModalState, modalAtom } from '../store';
 import { ConfirmationModal } from './ConfirmationModal';
+import HubErrorBoundary from './HubErrorBoundary';
+import { PartFailed } from './PartFailed';
 import { Spinner } from './Spinner';
 
 const ItemDetailModal = lazy(() =>
   // Books can be borrowed and read from here.
-  loadPart(withTexts('books', () => import('./ItemDetailModal'))).then((module) => ({
+  withTexts('books', () => import('./ItemDetailModal'))().then((module) => ({
     default: module.ItemDetailModal,
   })),
 );
 const ImageDetailModal = lazy(() =>
   // It names the source of the picture with the texts of that area.
-  loadPart(withTexts('imagesHub', () => import('./ImageDetailModal'))).then((module) => ({
+  withTexts('imagesHub', () => import('./ImageDetailModal'))().then((module) => ({
     default: module.ImageDetailModal,
   })),
 );
@@ -25,15 +27,18 @@ const EmulatorModal = lazy(() =>
   loadPart(() => import('./EmulatorModal')).then((module) => ({ default: module.EmulatorModal })),
 );
 const CommandPalette = lazy(() =>
-  loadPart(() => import('./CommandPalette')).then((module) => ({ default: module.CommandPalette })),
+  // It also finds single settings.
+  withTexts('settings', () => import('./CommandPalette'))().then((module) => ({
+    default: module.CommandPalette,
+  })),
 );
 const BookReaderModal = lazy(() =>
-  loadPart(withTexts('books', () => import('./BookReaderModal'))).then((module) => ({
+  withTexts('books', () => import('./BookReaderModal'))().then((module) => ({
     default: module.BookReaderModal,
   })),
 );
 const AddToScriptoriumModal = lazy(() =>
-  loadPart(withTexts('books', () => import('./books/AddToScriptoriumModal'))).then((module) => ({
+  withTexts('books', () => import('./books/AddToScriptoriumModal'))().then((module) => ({
     default: module.AddToScriptoriumModal,
   })),
 );
@@ -53,7 +58,7 @@ const AddTagsModal = lazy(() =>
   })),
 );
 const MagicOrganizeModal = lazy(() =>
-  loadPart(() => import('./library/MagicOrganizeModal')).then((module) => ({
+  withTexts('settings', () => import('./library/MagicOrganizeModal'))().then((module) => ({
     default: module.MagicOrganizeModal,
   })),
 );
@@ -188,7 +193,10 @@ export const ModalManager: React.FC = () => {
 
   return content ? (
     <IsKnownToHistory value>
-      <Suspense fallback={<ModalFallback />}>{content}</Suspense>
+      {/* A dialog that does not load costs only itself, and not the page behind it. */}
+      <HubErrorBoundary key={modal.type} fallback={<PartFailed onClose={closeModal} />}>
+        <Suspense fallback={<ModalFallback />}>{content}</Suspense>
+      </HubErrorBoundary>
     </IsKnownToHistory>
   ) : null;
 };

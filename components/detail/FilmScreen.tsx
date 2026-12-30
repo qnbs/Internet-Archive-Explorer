@@ -5,7 +5,10 @@ import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaProgress } from '@/hooks/useMediaProgress';
+import { useMediaSession } from '@/hooks/useMediaSession';
 import { useSubtitles } from '@/hooks/useSubtitles';
+import { logger } from '@/utils/logger';
+import type { FilmPart } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
 import { FilmOptions, useSubtitleLabel } from './FilmOptions';
 
@@ -80,6 +83,30 @@ const useGoToChosenPart = (
   }, [chosenCount, isVisible, mediaRef]);
 };
 
+/** The film on the lock screen, with the parts around it. */
+const useFilmSession = (screen: HTMLVideoElement | null) => {
+  const { item, film } = useItemDetailContext();
+  const { part, parts, playPart } = film;
+  const index = parts.findIndex(({ url }) => url === part?.url);
+  const toPart = (wanted: FilmPart | undefined) => wanted && (() => playPart(wanted.url));
+  const isSeries = parts.length > 1;
+  useMediaSession(
+    screen,
+    {
+      identifier: item.identifier,
+      title: isSeries && part ? part.title : item.title,
+      creator: item.creator,
+      album: isSeries ? item.title : '',
+    },
+    {
+      play: () => void screen?.play().catch((e) => logger.error('Media play failed:', e)),
+      pause: () => screen?.pause(),
+      next: toPart(parts[index + 1]),
+      previous: toPart(parts[index - 1]),
+    },
+  );
+};
+
 /** The film, or the part of it that is on. */
 export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = ({
   isVisible,
@@ -96,6 +123,7 @@ export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = (
     [mediaRef],
   );
   useMediaProgress(screen, item.identifier, part?.file ?? '');
+  useFilmSession(screen);
   const subtitles = useSubtitles(item.identifier, part?.subtitles ?? NO_SUBTITLES);
 
   useGoToChosenPart(film, mediaRef, isVisible);

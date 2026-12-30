@@ -179,7 +179,7 @@ function Usage() {
     value === null ? t('settings:provider.unlimited') : value === undefined ? '—' : value + ' USD';
   return (
     <>
-      {method === 'sign-in' && <p role="status">{t('settings:provider.signInConnected')}</p>}
+      {method === 'sign-in' && <p role="status">{t('common:openRouterSignIn.connected')}</p>}
       {limits && (
         <p role="status">
           {t('settings:provider.checked', {

@@ -15,8 +15,8 @@ export async function completeOpenRouterSignIn(
       type: 'error',
       i18nKey:
         result.kind === 'declined'
-          ? 'settings:provider.signInDeclined'
-          : 'settings:provider.signInInvalid',
+          ? 'common:openRouterSignIn.declined'
+          : 'common:openRouterSignIn.invalid',
     });
     return;
   }
@@ -27,10 +27,10 @@ export async function completeOpenRouterSignIn(
   try {
     const { session, info } = await connectFromOpenRouterReturn(result, controller.signal);
     queryClient.setQueryData([...openRouterUsageKey, session], info);
-    store.set(toastAtom, { type: 'success', i18nKey: 'settings:provider.signInConnected' });
+    store.set(toastAtom, { type: 'success', i18nKey: 'common:openRouterSignIn.connected' });
   } catch (error) {
     if (error instanceof AiError && ['CANCELLED', 'DISABLED'].includes(error.code)) return;
-    store.set(toastAtom, { type: 'error', i18nKey: 'settings:provider.signInFailed' });
+    store.set(toastAtom, { type: 'error', i18nKey: 'common:openRouterSignIn.failed' });
   } finally {
     window.removeEventListener('pagehide', cancel);
   }

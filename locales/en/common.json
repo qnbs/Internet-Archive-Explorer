@@ -109,7 +109,8 @@
     "truncated": "The answer was cut off. Try a shorter text or another model.",
     "empty": "The model sent an empty answer. Try again.",
     "invalidFormat": "The model answered in a form the app cannot read. Try again or choose another model.",
-    "unknown": "The AI request failed. Try again."
+    "unknown": "The AI request failed. Try again.",
+    "noKey": "Set up AI access in settings."
   },
   "errorBoundary": {
     "title": "Something got tangled up",
@@ -144,5 +145,11 @@
   "shelf": {
     "showAll": "Show all",
     "showAllCount": "Show all {{formattedCount}}"
+  },
+  "openRouterSignIn": {
+    "connected": "Connected through OpenRouter sign-in.",
+    "declined": "You cancelled the OpenRouter sign-in. You can try again or enter a key in Settings.",
+    "invalid": "This OpenRouter sign-in is no longer valid. Start a new sign-in in Settings.",
+    "failed": "OpenRouter sign-in could not finish. Try again or enter a key in Settings."
   }
 }

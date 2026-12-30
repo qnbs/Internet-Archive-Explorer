@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { fixtureMetadata, fixtureSummary } from './archiveFixtures';
 
 /** Every media element plays it, also one for films. */
 export function makeSilentWav(seconds: number): Buffer {
@@ -34,6 +35,28 @@ export const sendMedia = (route: Route, body: Buffer) => {
     },
     body: body.subarray(start),
   });
+};
+
+const LENGTH = 900;
+const SOUND = makeSilentWav(LENGTH);
+
+/** A find with three files of fifteen minutes. */
+export const mockMediaFind = async (page: Page, id: string, ending: string, format: string) => {
+  await page.route(`https://archive.org/metadata/${id}`, (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        metadata: { ...fixtureMetadata(id).metadata, ...fixtureSummary(id) },
+        files: ['one', 'two', 'three'].map((name, index) => ({
+          name: `Part 0${index + 1} ${name}.${ending}`,
+          source: 'original',
+          format,
+          length: String(LENGTH),
+        })),
+      },
+    }),
+  );
+  await page.route(`https://archive.org/download/${id}/**`, (route) => sendMedia(route, SOUND));
 };
 
 /** What can be heard right now, from the player at the bottom and from the opened find. */

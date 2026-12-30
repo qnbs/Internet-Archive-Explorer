@@ -310,6 +310,26 @@ describe('AudioPlayer and PlaylistPanel', () => {
       expect(store.get(progressAtom)).toMatchObject([{ file: '01.mp3', position: 120 }]);
     });
 
+    it('notices when a call or the headset stops it, and when that goes on', () => {
+      const { store, audio, start, runTo } = openPlayer(false);
+      act(() => store.set(isPlayingAtom, true));
+      start();
+      runTo(100);
+      const tell = (paused: boolean) => {
+        Object.defineProperty(audio, 'paused', { value: paused, configurable: true });
+        fireEvent(audio, new Event(paused ? 'pause' : 'play'));
+      };
+      tell(true);
+      expect(store.get(isPlayingAtom)).toBe(false);
+      expect(screen.getByRole('button', { name: 'audiothek:player.play' })).toBeTruthy();
+      tell(false);
+      expect(store.get(isPlayingAtom)).toBe(true);
+
+      // A message that comes late, after somebody has pressed play again.
+      fireEvent.pause(audio);
+      expect(store.get(isPlayingAtom)).toBe(true);
+    });
+
     it('starts from the beginning again after the end', () => {
       const { store, audio, start, runTo } = openPlayer(true);
       start();

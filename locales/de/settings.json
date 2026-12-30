@@ -8,10 +8,6 @@
     "signInAction": "Mit OpenRouter anmelden",
     "signInHint": "Erlaube auf der OpenRouter-Website einen Schlüssel für Archive Explorer.",
     "signInUnavailable": "In diesem Browser ist die OpenRouter-Anmeldung nicht verfügbar. Du kannst unten einen Schlüssel eingeben.",
-    "signInConnected": "Über die OpenRouter-Anmeldung verbunden.",
-    "signInDeclined": "Du hast die OpenRouter-Anmeldung abgebrochen. Du kannst es erneut versuchen oder in den Einstellungen einen Schlüssel eingeben.",
-    "signInInvalid": "Diese OpenRouter-Anmeldung ist nicht mehr gültig. Starte in den Einstellungen eine neue Anmeldung.",
-    "signInFailed": "Die OpenRouter-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut oder gib in den Einstellungen einen Schlüssel ein.",
     "disconnect": "Schlüssel hier vergessen",
     "checked": "Schlüssel geprüft. Verbrauch {{used}} · Schlüssellimit {{limit}} · Übrig {{remaining}}",
     "models": "Modell auswählen",
@@ -182,7 +178,6 @@
     "pasteFailed": "Zwischenablage konnte nicht gelesen werden",
     "clearConfirm": "Gespeicherten Gemini-API-Schlüssel entfernen?",
     "invalidFormat": "Das sieht nicht wie ein gültiger Gemini-API-Schlüssel aus (erwartetes Format: AIza...).",
-    "noKeyConfigured": "Richte deinen KI-Zugang in den Einstellungen ein.",
     "storageNote": "Der Schlüssel bleibt für die Dauer dieses Tabs im Sitzungsspeicher. Andere Skripte derselben Webadresse können darauf zugreifen."
   },
   "data": {
