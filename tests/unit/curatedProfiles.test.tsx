@@ -7,6 +7,7 @@ import { useNavigation } from '@/hooks/useNavigation';
 import { selectedProfileAtom } from '@/store/app';
 import type { Profile } from '@/types';
 import { uploaderProfile, withCuratedData } from '@/utils/curatedProfiles';
+import { describeProfile } from '@/utils/profileUtils';
 
 const openUploader = (uploader: string): Profile => {
   const store = createStore();
@@ -37,6 +38,23 @@ describe('what the hub knows about an uploader', () => {
     expect(withCuratedData(creator)).toBe(creator);
     const exact: Profile = { ...creator, type: 'uploader', exactUploader: true };
     expect(withCuratedData(exact)).toBe(exact);
+  });
+
+  it('goes by the list of today, not by what an old page of the history carries', () => {
+    const gone: Profile = {
+      name: 'The LEGO Archive',
+      searchIdentifier: 'The LEGO Archive',
+      type: 'uploader',
+      curatedData: {
+        username: 'The LEGO Archive',
+        searchUploader: 'The LEGO Archive',
+        descriptionKey: 'uploaders:lego_archive.description',
+        category: 'history',
+      },
+    };
+    const today = withCuratedData(gone);
+    expect(today.name).toBe('The LEGO Archive');
+    expect(describeProfile(today)).toBe('uploaderProfileCard:genericDescription');
   });
 
   it('stays out of the code that every visit loads', () => {

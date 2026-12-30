@@ -76,6 +76,12 @@ describe('contributor discovery', () => {
     expect(getProfileApiQuery(profile)).toBe('uploader:("one")');
   });
 
+  it('finds a collection by the name it had here before', () => {
+    const toronto = SOURCES.find(({ id }) => id === 'toronto');
+    expect(toronto?.title).toBe('Canadian Libraries');
+    expect(matchesWords('university of toronto', [toronto?.alias ?? ''])).toBe(true);
+  });
+
   it('has somebody to show in every category', () => {
     for (const category of UPLOADER_CATEGORIES) {
       expect(

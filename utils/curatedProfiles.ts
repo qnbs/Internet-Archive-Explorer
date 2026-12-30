@@ -7,11 +7,13 @@ import { nameFromIdentifier } from '@/utils/profileUtils';
  * Only for parts that load later: the list would weigh on every first visit.
  */
 export const withCuratedData = (profile: Profile): Profile => {
-  if (profile.type !== 'uploader' || profile.curatedData || profile.exactUploader) return profile;
+  if (profile.type !== 'uploader' || profile.exactUploader) return profile;
   const curatedData = UPLOADER_DATA.find(
     ({ searchUploader }) => searchUploader === profile.searchIdentifier,
   );
-  return curatedData ? { ...profile, name: curatedData.username, curatedData } : profile;
+  if (curatedData) return { ...profile, name: curatedData.username, curatedData };
+  // A page from the history can carry an entry that the hub no longer has, nor its text.
+  return profile.curatedData ? { ...profile, curatedData: undefined } : profile;
 };
 
 /** An uploader somebody follows or opens, by the name the archive finds them with. */

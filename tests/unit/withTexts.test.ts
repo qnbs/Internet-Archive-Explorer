@@ -20,6 +20,12 @@ describe('withTexts', () => {
     expect(loadAreaTexts).toHaveBeenCalledTimes(2);
   });
 
+  it('asks for the texts of two areas at once, so that none is fetched twice', async () => {
+    vi.mocked(loadAreaTexts).mockResolvedValue();
+    await withTexts(['sources', 'uploaders'], async () => part)();
+    expect(vi.mocked(loadAreaTexts).mock.calls).toEqual([['sources', 'uploaders']]);
+  });
+
   it('does not load the page again because of texts, only because of a missing part', async () => {
     vi.mocked(loadAreaTexts).mockRejectedValue(new Error('busy'));
     await expect(withTexts('settings', async () => part)()).rejects.toThrow('busy');

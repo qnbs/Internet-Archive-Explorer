@@ -38,15 +38,17 @@ import { withTexts } from './utils/withTexts';
 
 const ForYouView = lazy(withTexts('forYou', () => import('./pages/ForYouView')));
 const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
-const LibraryView = lazy(() => loadPart(() => import('./pages/LibraryView')));
+const LibraryView = lazy(withTexts('uploaders', () => import('./pages/LibraryView')));
 const BooksView = lazy(withTexts('books', () => import('./pages/BooksView')));
 const ScriptoriumView = lazy(withTexts('books', () => import('./pages/ScriptoriumView')));
 const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
 const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
 const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
 const ImagesHubView = lazy(withTexts('imagesHub', () => import('./pages/ImagesHubView')));
-const UploaderHubView = lazy(withTexts('sources', () => import('./pages/UploaderHubView')));
-const UploaderDetailView = lazy(() => loadPart(() => import('./pages/UploaderDetailView')));
+const UploaderHubView = lazy(
+  withTexts(['sources', 'uploaders'], () => import('./pages/UploaderHubView')),
+);
+const UploaderDetailView = lazy(withTexts('uploaders', () => import('./pages/UploaderDetailView')));
 const SettingsView = lazy(withTexts('settings', () => import('./pages/SettingsView')));
 const HelpView = lazy(withTexts('help', () => import('./pages/HelpView')));
 const StorytellerView = lazy(withTexts('storyteller', () => import('./pages/StorytellerView')));

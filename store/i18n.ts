@@ -89,7 +89,6 @@ const NAMESPACES = [
   'modals',
   'aiTools',
   'commandPalette',
-  'uploaders',
   'myArchive',
   'uploaderHub',
   'aiArchive',
@@ -109,7 +108,8 @@ type AreaNamespace =
   | 'forYou'
   | 'imagesHub'
   | 'books'
-  | 'settings';
+  | 'settings'
+  | 'uploaders';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;
@@ -173,14 +173,15 @@ const languageTranslationsAtom = atom((get) => {
 });
 
 /** Call it while the area loads, so that it never opens without its texts. */
-export const loadAreaTexts = async (namespace: AreaNamespace): Promise<void> => {
+export const loadAreaTexts = async (...namespaces: AreaNamespace[]): Promise<void> => {
   const store = getDefaultStore();
-  openedAreas.add(namespace);
+  const added = namespaces.filter((namespace) => !openedAreas.has(namespace));
+  for (const namespace of added) openedAreas.add(namespace);
   try {
     await loadTranslations(store.get(languageAtom));
   } catch (error) {
     // Otherwise the next change of the language would fail with it.
-    openedAreas.delete(namespace);
+    for (const namespace of added) openedAreas.delete(namespace);
     throw error;
   }
   store.set(areaTextsAtom, (count) => count + 1);

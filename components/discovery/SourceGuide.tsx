@@ -148,6 +148,7 @@ export function SourceGuide({ query }: { query: string }) {
     matchesWords(query, [
       displayTitle(entry),
       entry.title,
+      entry.alias ?? '',
       entry.id,
       t(`uploaderHub:guide.${entry.media}`),
       t(`sources:tips.${entry.id}`),
