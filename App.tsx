@@ -195,6 +195,12 @@ const AppContent: React.FC = () => {
     };
   }, [setDeferredPrompt, setIsAppInstalled]);
 
+  // The rest of the app is stored in the language of the page, see public/sw-register.js.
+  useEffect(() => {
+    window.isAppShown = true;
+    window.dispatchEvent(new CustomEvent('appShown'));
+  }, []);
+
   // Effect for PWA update management
   useEffect(() => {
     const handleUpdateReady = () => {
@@ -203,6 +209,8 @@ const AppContent: React.FC = () => {
       }
     };
 
+    // It can have come before the app was there.
+    handleUpdateReady();
     window.addEventListener('swUpdateReady', handleUpdateReady as EventListener);
 
     return () => {

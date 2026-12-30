@@ -39,24 +39,73 @@
     return;
   }
 
-  navigator.serviceWorker
-    .register(`${appBase}sw.js`, { scope: appBase, updateViaCache: 'none' })
-    .then((reg) => {
-      reg.addEventListener('updatefound', () => {
-        const newWorker = reg.installing;
-        if (!newWorker) {
-          return;
-        }
+  const workers = navigator.serviceWorker;
+  const ownVersion = document.querySelector('meta[name="app-version"]')?.content;
 
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-            window.waitingServiceWorker = newWorker;
-            window.dispatchEvent(new CustomEvent('swUpdateReady'));
-          }
-        });
-      });
-    })
+  /** Workers before this one do not answer. Then nothing happens. */
+  const ask = (worker) =>
+    new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data }) => resolve(data);
+      worker.postMessage({ type: 'WHICH_VERSION' }, [port2]);
+    });
+
+  /** The worker already has the new version, so loading the page again is all it takes. */
+  const announceNewVersion = async () => {
+    const worker = workers.controller;
+    if (!worker || (await ask(worker)) === ownVersion) return;
+    window.waitingServiceWorker = worker;
+    window.dispatchEvent(new CustomEvent('swUpdateReady'));
+  };
+
+  const HOUR_MS = 60 * 60 * 1000;
+  let lookedAt = Date.now();
+  /** Some tabs stay open for days, and the browser itself only looks when a page loads. */
+  const lookForNewVersion = (registration) => {
+    if (document.visibilityState !== 'visible' || Date.now() - lookedAt < HOUR_MS) return;
+    lookedAt = Date.now();
+    registration.update().catch(() => undefined);
+  };
+
+  const register = async () => {
+    const registration = await workers.register(`${appBase}sw.js`, {
+      scope: appBase,
+      updateViaCache: 'none',
+    });
+    document.addEventListener('visibilitychange', () => lookForNewVersion(registration));
+    workers.controller?.postMessage({ type: 'PAGE_IS_THERE' });
+    // This page can be older than the worker, if it came out of the browser's own cache.
+    await registration.update();
+    if (!registration.installing && !registration.waiting) await announceNewVersion();
+  };
+
+  workers.addEventListener('message', ({ data, ports }) => {
+    if (data?.type !== 'WHAT_DO_YOU_RUN') return;
+    ports[0]?.postMessage({ version: ownVersion, language: document.documentElement.lang });
+  });
+  workers.addEventListener('controllerchange', announceNewVersion);
+
+  /** Then the language is known as well. An app that does not start still gets a new version. */
+  const appShown = new Promise((resolve) => {
+    if (window.isAppShown) resolve();
+    window.addEventListener('appShown', resolve, { once: true });
+    setTimeout(resolve, 15_000);
+  });
+  const pageLoaded = new Promise((resolve) => {
+    if (document.readyState === 'complete') resolve();
+    window.addEventListener('load', resolve, { once: true });
+  });
+  /** The first visit has the connection for itself. After that the rest of the app is loaded. */
+  const quietMoment = () =>
+    new Promise((resolve) => {
+      if (window.requestIdleCallback) requestIdleCallback(resolve, { timeout: 3000 });
+      else setTimeout(resolve, 1);
+    });
+
+  Promise.all([appShown, pageLoaded])
+    .then(quietMoment)
+    .then(register)
     .catch(() => {
-      // no-op in production
+      // Without a connection, or without permission, the app works as before.
     });
 })();

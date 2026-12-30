@@ -123,7 +123,9 @@
   "hubError": {
     "title": "Dieser Bereich wurde nicht geladen",
     "description": "Vielleicht gibt es eine neue Version, oder die Verbindung war weg. Lade die App neu. Deine Bibliothek und Einstellungen bleiben erhalten.",
-    "retry": "Neu laden"
+    "retry": "Neu laden",
+    "offlineTitle": "Keine Verbindung",
+    "offline": "Dieser Teil ist noch nicht auf deinem Gerät gespeichert. Versuch es wieder, sobald du online bist. Deine Bibliothek und Einstellungen sind noch da."
   },
   "geminiKeyPrompt": {
     "text": "Das hier nutzt KI und braucht deinen eigenen Schlüssel. Alles andere geht auch ohne.",

@@ -1,6 +1,6 @@
-// Match the current cache families in public/sw.js and the original single-cache releases.
+// The same names as in public/sw.js: one cache per version of the app, and those of old releases.
 const APP_CACHE_NAME =
-  /^(?:ia-explorer-(?:shell|api|images|static)|internet-archive-explorer)-v\d+$/;
+  /^(?:ia-explorer-app-[0-9a-z]+|(?:ia-explorer-(?:shell|api|images|static)|internet-archive-explorer)-v\d+)$/;
 
 async function unregisterAppWorker() {
   if (!('serviceWorker' in navigator)) return;
