@@ -21,9 +21,8 @@ const StartedShelf: React.FC = () => {
   const remove = (identifier: string) => {
     const index = finds.findIndex(({ item }) => item.identifier === identifier);
     // Whoever uses the keyboard goes on with the neighbour and not at the top of the page.
-    const neighbour = shelfRef.current
-      ?.querySelectorAll('li')
-      [index === finds.length - 1 ? index - 1 : index + 1]?.querySelector<HTMLElement>('button');
+    const cards = shelfRef.current?.querySelectorAll('li') ?? [];
+    const neighbour = (cards[index + 1] ?? cards[index - 1])?.querySelector<HTMLElement>('button');
     if (neighbour) neighbour.focus();
     else focusMainContent();
     removeProgress(identifier);
