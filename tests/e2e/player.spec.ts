@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { mockArchive, seedStorage } from './support/archiveFixtures';
-import { mockMediaFind, sounding } from './support/media';
+import { MP3, mockMediaFind, sounding } from './support/media';
 
 declare global {
   interface Window {
@@ -32,8 +32,8 @@ test('the lock screen gets the title and buttons of a recording and of a film', 
 }) => {
   await seedStorage(page);
   await mockArchive(page);
-  await mockMediaFind(page, 'fixture-audio', 'mp3', 'VBR MP3');
-  await mockMediaFind(page, 'fixture-movie', 'mp4', 'h.264');
+  await mockMediaFind(page, 'fixture-audio', MP3);
+  await mockMediaFind(page, 'fixture-movie', { ending: 'mp4', format: 'h.264' });
   await watchLockScreen(page);
   await page.goto('./?view=audio&modal=itemDetail&id=fixture-audio');
   await page.getByRole('dialog').getByRole('button', { name: 'Anhören' }).click();
@@ -73,7 +73,7 @@ test('speed and sleep timer work with the keyboard, and the speed is there next 
 }) => {
   await seedStorage(page);
   await mockArchive(page);
-  await mockMediaFind(page, 'fixture-audio', 'mp3', 'VBR MP3', 'librivoxaudio');
+  await mockMediaFind(page, 'fixture-audio', { ...MP3, collection: 'librivoxaudio' });
   await page.goto('./?view=audio&modal=itemDetail&id=fixture-audio');
   await page.getByRole('dialog').getByRole('button', { name: 'Anhören' }).click();
   await expect.poll(() => sounding(page)).toHaveLength(1);

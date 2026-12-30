@@ -40,13 +40,13 @@ export const sendMedia = (route: Route, body: Buffer) => {
 const LENGTH = 900;
 const SOUND = makeSilentWav(LENGTH);
 
+export const MP3 = { ending: 'mp3', format: 'VBR MP3' };
+
 /** A find with three files of fifteen minutes. */
 export const mockMediaFind = async (
   page: Page,
   id: string,
-  ending: string,
-  format: string,
-  collection?: string,
+  { ending, format, collection }: { ending: string; format: string; collection?: string },
 ) => {
   await page.route(`https://archive.org/metadata/${id}`, (route) =>
     route.fulfill({

@@ -37,10 +37,13 @@ const PANELS = {
 };
 type PanelName = keyof typeof PANELS;
 
-/** The sound goes on without the lock screen if this file does not load. */
+/**
+ * The sound goes on if this file does not load, but without the lock screen, speed and sleep timer.
+ * So the button for these two only shows once it is there.
+ */
 const PlayerSession = lazy(() =>
   import('./PlayerSession').catch((error) => {
-    logger.warn('No buttons on the lock screen', error);
+    logger.warn('No lock screen, speed and sleep timer', error);
     return { default: () => null };
   }),
 );
@@ -144,6 +147,8 @@ export const AudioPlayer: React.FC = () => {
     onToggle: () => setOpenPanel((open) => (open === name ? null : name)),
   });
   const Panel = openPanel && PANELS[openPanel];
+  const [hasSession, setHasSession] = useState(false);
+  const onSessionReady = useCallback(() => setHasSession(true), []);
 
   const currentTrack = useAtomValue(currentTrackAtom);
   const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
@@ -196,12 +201,12 @@ export const AudioPlayer: React.FC = () => {
           </div>
           <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
             <PlayerTimeline className="min-w-0 flex-1" />
-            <OptionsButton {...openerOf('options')} />
+            {hasSession && <OptionsButton {...openerOf('options')} />}
           </div>
           <PlayerVolume className="max-lg:!hidden" />
         </div>
         <Suspense fallback={null}>
-          <PlayerSession track={currentTrack} />
+          <PlayerSession track={currentTrack} onReady={onSessionReady} />
         </Suspense>
         <Suspense fallback={null}>{Panel && <Panel onClose={closePanel} />}</Suspense>
         <audio ref={audioRef} />
