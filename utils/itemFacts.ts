@@ -5,6 +5,15 @@ type Metadata = ArchiveMetadata['metadata'];
 export const toList = (value: string | string[] | undefined): string[] =>
   value === undefined ? [] : [value].flat().filter((entry) => entry.trim() !== '');
 
+/**
+ * "Austen, Jane, 1775-1817" as "Jane Austen". Only years show that it is a person: "MECC, The
+ * Learning Company" stays as it is.
+ */
+export const readableName = (name: string): string => {
+  const [, family, given] = /^([^,\d]+), ([^,\d]+), (?:ca?\. ?|b\. ?)?\d{4}/.exec(name) ?? [];
+  return family && given ? `${given.replace(/ \(.*\)$/, '')} ${family}` : name;
+};
+
 const YEAR = /^\d{4}/;
 
 /** The year in which the work appeared, or undefined if the archive does not know it. */

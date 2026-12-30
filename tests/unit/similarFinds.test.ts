@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type ArchiveItemSummary, type ArchiveMetadata, MediaType } from '@/types';
+import { readableName } from '@/utils/itemFacts';
 import { similarBy, similarByTopic, similarQueries, tiesOf } from '@/utils/similarFinds';
 
 type Metadata = ArchiveMetadata['metadata'];
@@ -111,4 +112,15 @@ describe('finds like this one', () => {
     ]);
     expect(similar.topics).toEqual(['Animation', 'Civil defense']);
   });
+});
+
+it.each([
+  ['Austen, Jane, 1775-1817', 'Jane Austen'],
+  ['Thomson, Hugh, 1860-1920, ill', 'Hugh Thomson'],
+  ['Wells, H. G. (Herbert George), 1866-1946', 'H. G. Wells'],
+  ['MECC, The Learning Company', 'MECC, The Learning Company'],
+  ['Archer Productions, Inc.', 'Archer Productions, Inc.'],
+  ['F. Scott Fitzgerald', 'F. Scott Fitzgerald'],
+])('writes the name %s as %s', (name, readable) => {
+  expect(readableName(name)).toBe(readable);
 });

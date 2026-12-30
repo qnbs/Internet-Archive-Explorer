@@ -2,6 +2,7 @@ import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSimilarFinds } from '@/hooks/useSimilarFinds';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import { readableName } from '@/utils/itemFacts';
 import { ContentCarousel } from './ContentCarousel';
 import { EmptyState } from './ui/EmptyState';
 
@@ -43,7 +44,10 @@ export const RelatedItems: React.FC<{ metadata: ArchiveMetadata }> = ({ metadata
   }
   return (
     <div className="space-y-8">
-      <SimilarRow title={t('modals:details.alsoBy', { name: creators.join(', ') })} row={creator} />
+      <SimilarRow
+        title={t('modals:details.alsoBy', { name: creators.map(readableName).join(', ') })}
+        row={creator}
+      />
       <SimilarRow
         title={t('modals:details.sameTopic')}
         note={topic.topics.join(', ')}
