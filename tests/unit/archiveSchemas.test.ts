@@ -117,6 +117,8 @@ describe('archiveSchemas', () => {
     ['an odd creator', { creator: { name: 'x' } }, { creator: undefined }],
     ['a creator list with a gap', { creator: ['One', null] }, { creator: ['One'] }],
     ['a number as description', { description: 7 }, { description: '7' }],
+    ['one language', { language: 'ger' }, { language: 'ger' }],
+    ['a number as language', { language: 42 }, { language: undefined }],
     ['an odd lock', { 'access-restricted-item': 'maybe' }, { 'access-restricted-item': undefined }],
   ])('shows a find with %s', (_name, odd, expected) => {
     const data = { metadata: { ...RECORD, ...odd }, files: [] };

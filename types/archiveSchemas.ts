@@ -57,6 +57,12 @@ const optionalTexts = z.preprocess((value) => {
   return texts.length > 0 ? texts : undefined;
 }, optionalList);
 
+/** A number is no language, whatever stands next to it. */
+const optionalLanguages = z.preprocess((value) => {
+  if (Array.isArray(value)) return value.filter((entry) => typeof entry !== 'number');
+  return typeof value === 'number' ? undefined : value;
+}, optionalTexts);
+
 /** The lists about reviews belong together by position, so an odd entry leaves a gap. */
 const textsInOrder = z.preprocess((value) => {
   const textOf = (entry: unknown) => (isText(entry) ? String(entry) : '');
@@ -79,7 +85,7 @@ export const archiveItemSummarySchema = z
     identifier: z.string(),
     title: optionalText,
     thumbnail: optionalText,
-    language: optionalTexts,
+    language: optionalLanguages,
     creator: optionalTexts,
     publicdate: optionalText,
     year: optionalText,
@@ -173,7 +179,7 @@ export const archiveMetadataSchema = z
         emulator: optionalText,
         year: optionalText,
         date: optionalText,
-        language: optionalTexts,
+        language: optionalLanguages,
         collection: optionalTexts,
         openlibrary_edition: optionalTexts,
         'access-restricted-item': optionalLock,
