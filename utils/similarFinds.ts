@@ -15,7 +15,7 @@ const MOST_CREATORS = 2;
 const MOST_TOPICS = 8;
 const MOST_COLLECTIONS = 4;
 /** So many finds fit a row. */
-export const MOST_SIMILAR = 12;
+const MOST_SIMILAR = 12;
 
 /** Every audio book is an audio book. They say what kind of find it is, and not what it is about. */
 const KIND_WORDS = new Set([
@@ -120,9 +120,17 @@ const isSameWork = (one: Work, two: Work) => {
   return one.year !== undefined && one.year === two.year;
 };
 
-/** Leaves out the find itself, other copies of the same work, and what nobody can open. */
-const othersOf = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
-  const seen = [workOf(find.title, find.creator, yearOfWork(find))];
+type Finds = readonly ArchiveItemSummary[];
+
+/**
+ * Leaves out the find itself, what another row shows, other copies of these works, and what
+ * nobody can open.
+ */
+const othersOf = (find: Metadata, finds: Finds, shown: Finds) => {
+  const seen = [
+    workOf(find.title, find.creator, yearOfWork(find)),
+    ...shown.map(({ title, creator, year }) => workOf(title, creator, year)),
+  ];
   return preferTrusted(
     fitForShelf(finds).filter((other) => {
       const work = workOf(other.title, other.creator, other.year);
@@ -134,8 +142,8 @@ const othersOf = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
   );
 };
 
-export const similarBy = (find: Metadata, finds: readonly ArchiveItemSummary[]) =>
-  othersOf(find, finds).slice(0, MOST_SIMILAR);
+export const similarBy = (find: Metadata, finds: Finds, shown: Finds = []) =>
+  othersOf(find, finds, shown).slice(0, MOST_SIMILAR);
 
 const YEARS_APART = 20;
 const nearness = (year: string | undefined, other: string | undefined) => {
@@ -144,14 +152,14 @@ const nearness = (year: string | undefined, other: string | undefined) => {
 };
 
 /** The finds that share the most telling key words first. A rare one says more than a common one. */
-export const similarByTopic = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
+export const similarByTopic = (find: Metadata, finds: Finds, shown: Finds = []) => {
   const own = new Map(topicsOf(find).map((topic) => [topic.toLowerCase(), topic]));
   const sharedBy = (other: ArchiveItemSummary) =>
     topicsOf(other)
       .map((topic) => topic.toLowerCase())
       .filter((topic) => own.has(topic));
   const counts = new Map<string, number>();
-  const others = othersOf(find, finds).map((other) => ({ other, shared: sharedBy(other) }));
+  const others = othersOf(find, finds, shown).map((other) => ({ other, shared: sharedBy(other) }));
   for (const topic of others.flatMap(({ shared }) => shared)) {
     counts.set(topic, (counts.get(topic) ?? 0) + 1);
   }

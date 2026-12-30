@@ -86,6 +86,20 @@ describe('RelatedItems', () => {
     expect(searchArchive).toHaveBeenCalledTimes(2);
   });
 
+  it('shows a work in one row only, also if another row found another copy', async () => {
+    const copy = (identifier: string) =>
+      find('The Great Gatsby', { identifier, creator: 'Fitzgerald', subject: 'Trains' });
+    answerWith({
+      creator: [copy('first')],
+      subject: [copy('second'), find('Rails', { subject: 'Trains' })],
+      collection: [copy('third'), find('Rails', { identifier: 'rails-again' }), find('Museum')],
+    });
+    show({ creator: 'Castle Films', subject: 'Trains' });
+    expect(await screen.findByText('Museum')).toBeTruthy();
+    expect(screen.getAllByText('The Great Gatsby')).toHaveLength(1);
+    expect(screen.getAllByText('Rails')).toHaveLength(1);
+  });
+
   it('only turns to the collection if there is too little else', async () => {
     answerWith({ creator: [find('Castle')], collection: [find('Castle'), ...many('Museum')] });
     show({ creator: 'Castle Films' });

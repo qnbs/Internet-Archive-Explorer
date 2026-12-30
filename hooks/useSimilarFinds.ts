@@ -4,13 +4,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { searchArchive } from '@/services/archiveService';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
-import {
-  MOST_SIMILAR,
-  similarBy,
-  similarByTopic,
-  similarQueries,
-  tiesOf,
-} from '@/utils/similarFinds';
+import { similarBy, similarByTopic, similarQueries, tiesOf } from '@/utils/similarFinds';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Many share one key word. Only a longer list has those that share several. */
@@ -62,18 +56,15 @@ export const useSimilarFinds = ({ metadata }: ArchiveMetadata) => {
     () => similarBy(metadata, byCreator.found),
     [metadata, byCreator.found],
   );
-  const topic = useMemo(() => {
-    const shown = new Set(creatorFinds.map(({ identifier }) => identifier));
-    const others = byTopic.found.filter(({ identifier }) => !shown.has(identifier));
-    return similarByTopic(metadata, others);
-  }, [metadata, byTopic.found, creatorFinds]);
+  const topic = useMemo(
+    () => similarByTopic(metadata, byTopic.found, creatorFinds),
+    [metadata, byTopic.found, creatorFinds],
+  );
 
   const shown = [...creatorFinds, ...topic.finds];
   const isSearching = byCreator.isLoading || byTopic.isLoading;
   const needsCollection = !isSearching && shown.length < ENOUGH;
   const byCollection = useFinds(needsCollection ? queries.collection : '');
-  const isShown = ({ identifier }: ArchiveItemSummary) =>
-    shown.some((find) => find.identifier === identifier);
 
   return {
     creators: tiesOf(metadata).creators,
@@ -81,10 +72,7 @@ export const useSimilarFinds = ({ metadata }: ArchiveMetadata) => {
     topic: { ...byTopic, ...topic },
     collection: {
       ...byCollection,
-      finds: similarBy(
-        metadata,
-        byCollection.found.filter((find) => !isShown(find)),
-      ).slice(0, MOST_SIMILAR),
+      finds: similarBy(metadata, byCollection.found, shown),
     },
   };
 };
