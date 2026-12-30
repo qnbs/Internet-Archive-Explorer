@@ -106,9 +106,9 @@ describe('about a profile', () => {
     const { container } = render(<ProfileAbout profile={music} />, { wrapper });
     expect(await screen.findByText('community')).toBeTruthy();
     expect(container.querySelector('script')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Netlabels' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Netlabels' }));
     expect(navigateToProfile.mock.calls[0][0].searchIdentifier).toBe('netlabels');
-    expect(screen.queryByRole('button', { name: 'Live Music Archive' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Live Music Archive' })).toBeNull();
   });
 
   it('says that the text is missing, and still leads on', async () => {
@@ -117,7 +117,7 @@ describe('about a profile', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: 'common:loadFailed' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'common:retry' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Netlabels' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Netlabels' })).toBeTruthy();
   });
 
   it('asks for no text of an account', () => {

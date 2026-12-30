@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Every public profile has an address of its own, to share, to bookmark, or to open in a new tab. No email address ever stands in it (#144).
 - The page of a profile has a tab “About”, with what a collection says about itself and similar profiles, and lists the collections within a collection, such as the 9,370 within the Live Music Archive (#144).
 - Browse the Uploader Hub by pictures: profiles and collections show their own sign from the archive, or a symbol where there is none. Profiles and collections have a tab each, the categories stand there with their numbers, whom somebody follows is one of them, and the 67 collections are a list instead of one field (#144).
 - Add thirteen profiles to the Uploader Hub, each looked up in the archive. Music, video and software had none at all. “The LEGO Archive” is gone, because the archive finds nothing under that name any more. The collection `toronto` is now called “Canadian Libraries”, as in the archive (#144).

@@ -3,6 +3,7 @@ import { MediaObject, type MediaObjectName } from '@/components/icons/MediaObjec
 import { useLanguage } from '@/hooks/useLanguage';
 import { useNavigation } from '@/hooks/useNavigation';
 import type { View } from '@/types';
+import { isPlainClick } from '@/utils/linkClicks';
 
 const SHELF: readonly { view: View; object: MediaObjectName; label: string }[] = [
   { view: 'movies', object: 'film', label: 'videothek' },
@@ -12,10 +13,6 @@ const SHELF: readonly { view: View; object: MediaObjectName; label: string }[] =
   { view: 'image', object: 'image', label: 'imagesHub' },
   { view: 'webArchive', object: 'web', label: 'webArchive' },
 ];
-
-/** With one of these keys a link opens in a new tab or window. */
-const opensElsewhere = (event: React.MouseEvent) =>
-  [event.metaKey, event.ctrlKey, event.shiftKey, event.altKey].some(Boolean);
 
 /** The entrance: six objects on a shelf, each one the door to an area. */
 export const HomeWall: React.FC = () => {
@@ -35,7 +32,7 @@ export const HomeWall: React.FC = () => {
             <a
               href={`?view=${view}`}
               onClick={(event) => {
-                if (opensElsewhere(event)) return;
+                if (!isPlainClick(event)) return;
                 event.preventDefault();
                 navigateTo(view);
               }}

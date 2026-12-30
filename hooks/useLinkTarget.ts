@@ -2,9 +2,7 @@ import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { openLinksInSameTabAtom } from '@/store/settings';
 import { leavePage } from '@/utils/leavePage';
-
-const isPlainClick = ({ button, ctrlKey, metaKey, shiftKey, altKey }: MouseEvent) =>
-  button === 0 && !ctrlKey && !metaKey && !shiftKey && !altKey;
+import { isPlainClick } from '@/utils/linkClicks';
 
 const findOutsideLink = (target: EventTarget | null): HTMLAnchorElement | null => {
   const link = target instanceof Element ? target.closest('a') : null;

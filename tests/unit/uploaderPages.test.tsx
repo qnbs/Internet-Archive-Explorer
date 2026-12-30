@@ -136,6 +136,13 @@ it('takes the focus when a profile replaces the page it was opened from', () => 
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
 });
 
+it('leaves the focus alone on a page that has just been opened by a link', () => {
+  vi.stubGlobal('navigator', { userActivation: { hasBeenActive: false } });
+  show(<UploaderDetailView profile={ada} onBack={vi.fn()} />);
+  expect(document.activeElement).toBe(document.body);
+  vi.unstubAllGlobals();
+});
+
 it('keeps the chosen order while another tab is open', () => {
   show(<UploaderDetailView profile={ada} onBack={vi.fn()} />);
   fireEvent.click(button('by downloads'));
@@ -167,7 +174,7 @@ it('finds profiles by the search at the top and leads back from an empty list', 
   store.set(uploaderHubSearchQueryAtom, 'Cleveland');
   show(<UploaderHubView />);
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
-  fireEvent.click(button('Cleveland Museum of Art'));
+  fireEvent.click(screen.getByRole('link', { name: 'Cleveland Museum of Art' }));
   expect(navigateToProfile).toHaveBeenCalledOnce();
 });
 

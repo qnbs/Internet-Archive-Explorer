@@ -58,6 +58,8 @@ describe('what the hub knows about an uploader', () => {
   });
 
   it('stays out of the code that every visit loads', () => {
-    expect(readFileSync('hooks/useNavigation.ts', 'utf8')).not.toContain('uploaderData');
+    for (const file of ['hooks/useNavigation.ts', 'utils/profileAddress.ts']) {
+      expect(readFileSync(file, 'utf8')).not.toMatch(/from '.*(uploaderData|curatedProfiles)'/);
+    }
   });
 });

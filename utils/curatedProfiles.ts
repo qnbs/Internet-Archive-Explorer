@@ -8,10 +8,14 @@ import { nameFromIdentifier } from '@/utils/profileUtils';
  */
 export const withCuratedData = (profile: Profile): Profile => {
   if (profile.type !== 'uploader' || profile.exactUploader) return profile;
-  const curatedData = UPLOADER_DATA.find(
-    ({ searchUploader }) => searchUploader === profile.searchIdentifier,
-  );
-  if (curatedData) return { ...profile, name: curatedData.username, curatedData };
+  // Somebody who is only known by an email address stands in links with the name.
+  const curatedData =
+    UPLOADER_DATA.find(({ searchUploader }) => searchUploader === profile.searchIdentifier) ??
+    UPLOADER_DATA.find(({ username }) => username === profile.searchIdentifier);
+  if (curatedData) {
+    const { username: name, searchUploader: searchIdentifier } = curatedData;
+    return { ...profile, name, searchIdentifier, curatedData };
+  }
   // A page from the history can carry an entry that the hub no longer has, nor its text.
   return profile.curatedData ? { ...profile, curatedData: undefined } : profile;
 };

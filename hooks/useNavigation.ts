@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { activeViewAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
 import { isBrowsingAllAtom, leaveSearchAtom } from '@/store/search';
 import type { Profile, View } from '@/types';
-import { currentIdentifier, nameFromIdentifier } from '@/utils/profileUtils';
+import { creatorProfile, plainUploader } from '@/utils/profileAddress';
 
 export const useNavigation = () => {
   const setActiveView = useSetAtom(activeViewAtom);
@@ -34,28 +34,12 @@ export const useNavigation = () => {
   );
 
   const navigateToUploader = useCallback(
-    (uploader: string) => {
-      // The page of the profile adds what the hub knows. Here that would weigh on every visit.
-      const searchIdentifier = currentIdentifier(uploader);
-      const profile: Profile = {
-        name: nameFromIdentifier(searchIdentifier),
-        searchIdentifier,
-        type: 'uploader',
-      };
-      navigateToProfile(profile);
-    },
+    (uploader: string) => navigateToProfile(plainUploader(uploader)),
     [navigateToProfile],
   );
 
   const navigateToCreator = useCallback(
-    (creatorName: string) => {
-      const profile: Profile = {
-        name: creatorName,
-        searchIdentifier: creatorName,
-        type: 'creator',
-      };
-      navigateToProfile(profile);
-    },
+    (creatorName: string) => navigateToProfile(creatorProfile(creatorName)),
     [navigateToProfile],
   );
 
