@@ -3,7 +3,7 @@ import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
-import { fileToGoOn, findProgress } from '@/utils/progress';
+import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
 import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
@@ -110,7 +110,8 @@ const isAtHeardTrack = (get: Getter): boolean => {
   const audio = get(playerElementAtom);
   if (!track?.fileName || (audio && audio.currentTime > 0 && !audio.ended)) return false;
   const file = { identifier: track.identifier, file: track.fileName };
-  return findProgress(get(progressAtom), file)?.isFinished === true;
+  const progress = findProgress(get(progressAtom), file);
+  return progress !== undefined && isDone(progress);
 };
 
 /**

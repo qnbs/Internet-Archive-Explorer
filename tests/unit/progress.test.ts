@@ -48,20 +48,31 @@ describe('the place in a file', () => {
     expect(more.some(({ file }) => file === '199.mp3')).toBe(false);
   });
 
+  it('keeps the place of somebody who begins a finished book again', () => {
+    const [again] = withProgress(
+      [entry({ position: 1800, isFinished: true })],
+      entry({ position: 400 }),
+    );
+    expect(startOf(again)).toBe(395);
+    expect(fileToGoOn([again], 'book', ['01.mp3', '02.mp3'])).toBe('01.mp3');
+    // It still counts as heard.
+    expect(again.isFinished).toBe(true);
+  });
+
   it('does not count a short look, and does not forget the end because of one', () => {
     expect(withProgress([], entry({ position: 9 }))).toEqual([]);
-    const finished = [entry({ isFinished: true })];
+    const finished = [entry({ position: 1800, isFinished: true })];
     expect(withProgress(finished, entry({ position: 2 }))).toBe(finished);
     expect(withProgress([entry()], entry({ position: 0 }))[0].position).toBe(0);
   });
 
   it('finds the file to go on with', () => {
     const files = ['01.mp3', '02.mp3', '03.mp3'];
-    const list = [entry({ file: '02.mp3' }), entry({ isFinished: true })];
+    const list = [entry({ file: '02.mp3' }), entry({ position: 1800, isFinished: true })];
     expect(fileToGoOn(list, 'book', files)).toBe('02.mp3');
-    expect(fileToGoOn([entry({ isFinished: true })], 'book', files)).toBe('02.mp3');
+    expect(fileToGoOn([entry({ position: 1800, isFinished: true })], 'book', files)).toBe('02.mp3');
     expect(
-      fileToGoOn([entry({ file: '03.mp3', isFinished: true })], 'book', files),
+      fileToGoOn([entry({ file: '03.mp3', position: 1800, isFinished: true })], 'book', files),
     ).toBeUndefined();
     expect(fileToGoOn(list, 'other', files)).toBeUndefined();
     expect(fileToGoOn([entry({ file: 'gone.mp3' })], 'book', files)).toBeUndefined();
@@ -103,8 +114,14 @@ describe('the store of the places', () => {
   });
 
   it('takes no more than its limit from a backup, and no place behind the end', () => {
-    const many = Array.from({ length: 250 }, (_, index) => entry({ file: `${index}.mp3` }));
-    const progress = [entry({ file: 'odd.mp3', position: 1801 }), ...many];
+    const many = Array.from({ length: 250 }, (_, index) =>
+      entry({ file: `${index}.mp3`, usedAt: 1000 - index }),
+    );
+    const progress = [
+      entry({ file: 'odd.mp3', position: 1801 }),
+      ...many.slice(100),
+      ...many.slice(0, 100),
+    ];
     importData(JSON.stringify({ version: 2, progress }));
     expect(stored()).toEqual(many.slice(0, MAX_PROGRESS_ENTRIES));
   });

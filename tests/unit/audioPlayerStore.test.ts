@@ -282,7 +282,7 @@ describe('audioPlayer store', () => {
     const place = { identifier: 'book', file: '2.mp3', position: 300, length: 1800 };
     const open = (isFinished: boolean) => {
       const store = createStore();
-      store.set(saveProgressAtom, { ...place, isFinished });
+      store.set(saveProgressAtom, { ...place, position: isFinished ? 1800 : 300, isFinished });
       return store;
     };
 
@@ -306,7 +306,7 @@ describe('audioPlayer store', () => {
       const store = open(false);
       void store.set(playItemAtom, makeItem('book'), files);
       store.set(pausePlayerAtom);
-      store.set(saveProgressAtom, { ...place, isFinished: true });
+      store.set(saveProgressAtom, { ...place, position: 1780, isFinished: true });
       // Paused shortly before the end, it goes on there as long as the app is open.
       store.set(playerElementAtom, { currentTime: 1780, ended: false } as HTMLAudioElement);
       press(store);

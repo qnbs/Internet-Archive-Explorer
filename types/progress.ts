@@ -17,6 +17,7 @@ export const progressSchema = z
     length: seconds,
     /** Milliseconds since 1970. */
     usedAt: seconds,
+    /** Was heard or seen to the end once, also if somebody has begun it again. */
     isFinished: z.boolean(),
   })
   .refine(({ position, length }) => position <= length);
@@ -28,7 +29,10 @@ const readEntry = (entry: unknown): Progress[] => {
   return data ? [data] : [];
 };
 
-/** A damaged entry is left out and does not cost the others. */
-export const progressListSchema = z
-  .array(z.unknown())
-  .transform((list) => list.flatMap(readEntry).slice(0, MAX_PROGRESS_ENTRIES));
+/** The last one used first. A damaged entry is left out and does not cost the others. */
+export const progressListSchema = z.array(z.unknown()).transform((list) =>
+  list
+    .flatMap(readEntry)
+    .sort((a, b) => b.usedAt - a.usedAt)
+    .slice(0, MAX_PROGRESS_ENTRIES),
+);

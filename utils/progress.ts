@@ -18,14 +18,20 @@ export const findProgress = (list: readonly Progress[], file: MediaFile): Progre
 export const isNearEnd = (position: number, length: number): boolean =>
   length - position < Math.min(30, length / 10);
 
+/** Heard or seen to the end, and not begun again since then. */
+export const isDone = ({ isFinished, position, length }: Progress): boolean =>
+  isFinished && (position >= length || isNearEnd(position, length));
+
 /** The last one used comes first, and the oldest ones go. */
 export const withProgress = (list: readonly Progress[], next: Progress): readonly Progress[] => {
   const before = findProgress(list, next);
   const isShortLook = !next.isFinished && next.position < SECONDS_BEFORE_IT_COUNTS;
-  const isUnderWay = before?.isFinished === false;
+  const isUnderWay = before !== undefined && !isDone(before);
   if (isShortLook && !isUnderWay) return list;
   const others = list.filter((entry) => !isSame(entry, next));
-  return [next, ...others].slice(0, MAX_PROGRESS_ENTRIES);
+  // Whoever begins it again has still seen it.
+  const kept = { ...next, isFinished: next.isFinished || before?.isFinished === true };
+  return [kept, ...others].slice(0, MAX_PROGRESS_ENTRIES);
 };
 
 /**
@@ -33,7 +39,7 @@ export const withProgress = (list: readonly Progress[], next: Progress): readonl
  * a chapter of a book.
  */
 export const startOf = (progress: Progress | undefined, isSkipped = false): number => {
-  if (!progress || progress.isFinished) return 0;
+  if (!progress || isDone(progress)) return 0;
   if (isSkipped && progress.length < SECONDS_OF_SOMETHING_LONG) return 0;
   return Math.max(0, progress.position - OVERLAP_SECONDS);
 };
@@ -54,5 +60,5 @@ export const fileToGoOn = (
   files: readonly string[],
 ): string | undefined => {
   const last = list.find((entry) => entry.identifier === identifier && files.includes(entry.file));
-  return last?.isFinished ? files[files.indexOf(last.file) + 1] : last?.file;
+  return last && isDone(last) ? files[files.indexOf(last.file) + 1] : last?.file;
 };

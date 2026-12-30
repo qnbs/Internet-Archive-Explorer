@@ -64,7 +64,7 @@ const openSeries = async (count: number, more: ArchiveFile[] = []) => {
     </QueryClientProvider>,
   );
   await screen.findAllByRole('listitem');
-  return Object.assign(container.querySelector('video') as HTMLVideoElement, { unmount });
+  return Object.assign(container.querySelector('video') as HTMLVideoElement, { unmount, client });
 };
 
 const textTrack = { mode: 'disabled' };
@@ -289,6 +289,19 @@ describe('FilmParts', () => {
     fireEvent.loadedMetadata(video);
     expect(video.currentTime).toBe(0);
     expect(video.src).toContain('2%20Part%20b.mp4');
+  });
+
+  it('stays with its part when the archive sends a newer record', async () => {
+    const video = await openSeries(3);
+    playToEnd(video);
+    const key = ['metadata', 'series'];
+    const record = video.client.getQueryData<ArchiveMetadata>(key);
+    await act(async () => {
+      video.client.setQueryData(key, { ...record, item_size: 7 });
+      // The answer reaches the page a moment later.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(partOf(video)).toBe('1');
   });
 
   it('does not forget the place if the size changes before the start', async () => {

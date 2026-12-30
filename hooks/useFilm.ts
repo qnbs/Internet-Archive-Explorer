@@ -30,14 +30,16 @@ const useScreen = () => {
   return { mediaRef, isPlaying, start, pause, onPlay, onStop };
 };
 
-/** The part to go on with. It stays the same while the find is open. */
+/** The part to go on with. It stays the same while the find is open, also if its files change. */
 const useFirstPart = (identifier: string, parts: readonly FilmPart[]): string | undefined => {
   const store = useStore();
-  return useMemo(() => {
+  const first = useRef<{ identifier: string; file: string } | null>(null);
+  if (parts.length > 0 && first.current?.identifier !== identifier) {
     const files = parts.map(({ file }) => file);
-    const file = fileToGoOn(store.get(progressAtom), identifier, files);
-    return parts.find((part) => part.file === file)?.url;
-  }, [store, identifier, parts]);
+    const file = fileToGoOn(store.get(progressAtom), identifier, files) ?? files[0];
+    first.current = { identifier, file };
+  }
+  return parts.find(({ file }) => file === first.current?.file)?.url;
 };
 
 /** Which part is on. Addresses belong to one find, so another find starts with its own part. */
