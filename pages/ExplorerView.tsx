@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import { DailyInsight } from '@/components/home/DailyInsight';
 import { DailyTrail } from '@/components/home/DailyTrail';
+import { GoOn } from '@/components/home/GoOn';
 import { HomeWall } from '@/components/home/HomeWall';
 import { PopularFinds } from '@/components/home/PopularFinds';
 import { OnThisDay } from '@/components/OnThisDay';
@@ -26,6 +27,7 @@ const HomeHub: React.FC = () => {
   return (
     <div className="space-y-6 md:space-y-10">
       <HomeWall />
+      <GoOn />
       <PublicDomainDay place="start" />
       <PopularFinds />
       <DailyTrail />

@@ -4,6 +4,14 @@
   "trendingNote": "Most viewed in collections we picked, across all media.",
   "onThisDay": "Added on {{date}}",
   "onThisDayNote": "From the same collections, put into the Internet Archive on this day in different years.",
+  "goOn": {
+    "title": "Go on",
+    "left": "{{time}} left",
+    "remove": "Take {{title}} off the shelf and forget the place",
+    "removeShort": "Take off the shelf",
+    "progress": "How far you got",
+    "incomplete": "Not everything could be loaded."
+  },
   "quickSearch": "Quick Searches",
   "searches": {
     "classicFilms": "Classic Films",

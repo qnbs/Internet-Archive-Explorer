@@ -51,8 +51,9 @@ export const timeToShow = (list: readonly Progress[], file: MediaFile, isSkipped
 };
 
 /**
- * Which file of a find to go on with: the last one used, or the one after it if that was finished.
- * Undefined if nothing was begun, or if the last file was finished.
+ * Which file of a find to go on with: the last one used. If that was finished, the first one behind
+ * it that was not, or simply the next one. Undefined if nothing was begun, or if the last file was
+ * finished.
  */
 export const fileToGoOn = (
   list: readonly Progress[],
@@ -60,5 +61,11 @@ export const fileToGoOn = (
   files: readonly string[],
 ): string | undefined => {
   const last = list.find((entry) => entry.identifier === identifier && files.includes(entry.file));
-  return last && isDone(last) ? files[files.indexOf(last.file) + 1] : last?.file;
+  if (!last || !isDone(last)) return last?.file;
+  const rest = files.slice(files.indexOf(last.file) + 1);
+  const isNew = (file: string) => {
+    const progress = findProgress(list, { identifier, file });
+    return !progress || !isDone(progress);
+  };
+  return rest.find(isNew) ?? rest[0];
 };

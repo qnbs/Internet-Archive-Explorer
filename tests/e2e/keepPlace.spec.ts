@@ -85,4 +85,20 @@ test('a series goes on in the same part at the same place', async ({ page }) => 
   await expect.poll(() => sounding(page)).toEqual(['fixture-movie/Part 02 two.mp4']);
   await expect.poll(() => place(page)).toBeGreaterThan(294);
   expect(await place(page)).toBeLessThan(310);
+
+  // The start page offers it as well, and one press is enough.
+  await page.goto('./');
+  const shelf = page.getByRole('region', { name: 'Weiter', exact: true });
+  await expect(shelf.getByText('02 two')).toBeVisible();
+  await expect(shelf.getByText(/^noch 10:0\d$/)).toBeVisible();
+  await shelf.getByRole('button', { name: /^Weiter: / }).click();
+  await expect.poll(() => sounding(page)).toEqual(['fixture-movie/Part 02 two.mp4']);
+  await expect.poll(() => place(page)).toBeGreaterThan(289);
+  await page.keyboard.press('Escape');
+
+  await shelf.getByRole('button', { name: /vom Regal nehmen/ }).click();
+  await expect(shelf).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await expect(shelf).toBeHidden();
 });

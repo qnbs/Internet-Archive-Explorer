@@ -81,7 +81,6 @@ const NAMESPACES = [
   'recRoom',
   'videothek',
   'audiothek',
-  'books',
   'scriptorium',
   'favorites',
   'uploaderProfileCard',
@@ -109,7 +108,8 @@ type AreaNamespace =
   | 'storyteller'
   | 'webArchive'
   | 'forYou'
-  | 'imagesHub';
+  | 'imagesHub'
+  | 'books';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

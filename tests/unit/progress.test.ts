@@ -1,7 +1,7 @@
 import { createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exportAllData, importData } from '@/services/dataService';
-import { progressAtom, STORAGE_KEY, saveProgressAtom } from '@/store/progress';
+import { progressAtom, removeProgressAtom, STORAGE_KEY, saveProgressAtom } from '@/store/progress';
 import { MAX_PROGRESS_ENTRIES, type Progress } from '@/types/progress';
 import { fileToGoOn, isNearEnd, startOf, withProgress } from '@/utils/progress';
 
@@ -59,6 +59,14 @@ describe('the place in a file', () => {
     expect(again.isFinished).toBe(true);
   });
 
+  it('passes over parts that were heard before, unless there is nothing else', () => {
+    const done = (file: string) => entry({ file, position: 1800, isFinished: true });
+    const files = ['01.mp3', '02.mp3', '03.mp3'];
+    expect(fileToGoOn([done('01.mp3'), done('02.mp3')], 'book', files)).toBe('03.mp3');
+    const all = [done('01.mp3'), done('02.mp3'), done('03.mp3')];
+    expect(fileToGoOn(all, 'book', files)).toBe('02.mp3');
+  });
+
   it('does not count a short look, and does not forget the end because of one', () => {
     expect(withProgress([], entry({ position: 9 }))).toEqual([]);
     const finished = [entry({ position: 1800, isFinished: true })];
@@ -92,6 +100,17 @@ describe('the store of the places', () => {
     there.set(saveProgressAtom, { ...place, file: 'there.mp3' });
     here.set(saveProgressAtom, place);
     expect(stored().map(({ file }) => file)).toEqual(['01.mp3', 'there.mp3']);
+  });
+
+  it('does not bring a removed find back if the storage is full', () => {
+    const store = createStore();
+    store.set(saveProgressAtom, place);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    store.set(removeProgressAtom, place.identifier);
+    store.set(saveProgressAtom, { ...place, identifier: 'other' });
+    expect(store.get(progressAtom).map(({ identifier }) => identifier)).toEqual(['other']);
   });
 
   it('works until the app is closed if the storage is full', () => {

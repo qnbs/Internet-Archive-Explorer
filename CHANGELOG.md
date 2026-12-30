@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show every part of a film find, such as the episodes of a series, with its length and folder. After the end of a part the next one is offered, and starts by itself only if the settings say so (#181).
 - Offer the subtitles of films, also those that the archive made automatically, and the size of the picture if there are several. The same film in two qualities counts as one film (#181).
+- Add the shelf “Go on” at the top of the start page, with the books, series and recordings that were begun, how far that is, and a button to take one off. It is only there, and only loaded, if something was begun (#183).
 - Remember the place in every recording and film, also after closing the app, and go on there. Books and series open with the part that was on, and seen parts stay marked. The places are only on the device and part of the backup (#183).
 - Add the shelf “Free at last” for Public Domain Day: nine works that are free in the United States and in Germany, each checked by hand, with the reason for both countries, and a list of what is missing and why. It stands on the start page through January 2027 and then in Books (#184).
 - Add the Books lending discovery filter (`collection:inlibrary`), validated single Open Library edition links (`OL…M`), safe provider handoff panels (`BookLendingPanel`, `BooksLendingLinks`), restricted file/OCR/AI guards, explicit public metadata refresh, abortable Scriptorium document switching, and updated DE/EN LCP borrowing help (#143).

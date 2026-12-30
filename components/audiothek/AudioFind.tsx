@@ -3,6 +3,7 @@ import { ListPlus, Pause } from 'lucide-react';
 import type React from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { FindCard } from '@/components/shelf/FindCard';
+import { ROW_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   addToQueueAtom,
@@ -12,9 +13,6 @@ import {
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
 import type { ArchiveItemSummary } from '@/types';
-
-const BUTTON =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 font-semibold text-link hover:bg-raised focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
 
 /** A recording on a shelf that can be heard right there. */
 export const AudioFind: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
@@ -39,7 +37,7 @@ export const AudioFind: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
           aria-label={t(isPlaying ? 'audiothek:pauseItem' : 'audiothek:playItem', {
             title: item.title,
           })}
-          className={BUTTON}
+          className={ROW_ACTION}
         >
           {isPlaying ? (
             <Pause className="h-5 w-5" fill="currentColor" aria-hidden />
@@ -53,7 +51,7 @@ export const AudioFind: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
           onClick={() => void addToQueue(item)}
           aria-label={t('audiothek:queueItem', { title: item.title })}
           title={t('audiothek:player.addToQueue')}
-          className={BUTTON}
+          className={ROW_ACTION}
         >
           <ListPlus className="h-5 w-5" aria-hidden />
         </button>

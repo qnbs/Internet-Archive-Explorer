@@ -26,6 +26,17 @@ function licenseDocuments() {
   };
 }
 
+/** Only a shelf that most first visits do not have asks many questions at once. */
+const LOADED_LATER = /\/@tanstack\/.*\/(useQueries|queriesObserver)\./;
+
+/** Libraries that change rarely. Everything else from outside goes to "vendor". */
+const CHUNKS = [
+  ['react-core', /\/(react|react-dom|scheduler)\//],
+  ['query-core', /\/@tanstack\/react-query\//],
+  ['ui-kit', /\/(lucide-react|cmdk)\//],
+  ['state-core', /\/jotai\//],
+];
+
 export default defineConfig(({ mode }) => {
   const isAnalyzeMode = process.env.ANALYZE === 'true' || mode === 'analyze';
   const normalizedBasePath = (() => {
@@ -66,29 +77,8 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (!id.includes('node_modules')) return;
-
-            if (
-              id.includes('/react/') ||
-              id.includes('/react-dom/') ||
-              id.includes('/scheduler/')
-            ) {
-              return 'react-core';
-            }
-
-            if (id.includes('/@tanstack/react-query/')) {
-              return 'query-core';
-            }
-
-            if (id.includes('/lucide-react/') || id.includes('/cmdk/')) {
-              return 'ui-kit';
-            }
-
-            if (id.includes('/jotai/')) {
-              return 'state-core';
-            }
-
-            return 'vendor';
+            if (!id.includes('node_modules') || LOADED_LATER.test(id)) return;
+            return CHUNKS.find(([, files]) => files.test(id))?.[0] ?? 'vendor';
           },
         },
       },

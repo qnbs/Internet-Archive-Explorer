@@ -1,6 +1,6 @@
 import { useStore } from 'jotai';
 import { useEffect, useRef } from 'react';
-import { progressAtom, saveProgressAtom } from '@/store/progress';
+import { progressAtom, rememberAgainAtom, saveProgressAtom } from '@/store/progress';
 import { findProgress, isNearEnd, startOf } from '@/utils/progress';
 
 const SAVE_EVERY_MS = 5000;
@@ -15,12 +15,14 @@ const MEDIA_EVENTS = [
   'emptied',
 ];
 
+interface Tracker {
+  placeOf: () => number;
+  begin: () => void;
+  save: (position: number, length: number, isEnded: boolean) => void;
+}
+
 /** Follows one file in the element. Returns what ends that. */
-const follow = (
-  media: HTMLMediaElement,
-  placeOf: () => number,
-  save: (position: number, length: number, isEnded: boolean) => void,
-): (() => void) => {
+const follow = (media: HTMLMediaElement, { placeOf, begin, save }: Tracker): (() => void) => {
   /** The element has this file, and not the one before or none yet. */
   let isLoaded = media.readyState > 0;
   /** From here on the element knows the place better than the store. */
@@ -53,7 +55,10 @@ const follow = (
       isLoaded = true;
       goToPlace();
     },
-    play: goToPlace,
+    play: () => {
+      begin();
+      goToPlace();
+    },
     seeking: () => {
       if (isLoaded) hasPlace = true;
     },
@@ -104,16 +109,16 @@ export const useMediaProgress = (
   useEffect(() => {
     if (!media || !file) return;
     const own = { identifier, file };
-    return follow(
-      media,
-      () => startOf(findProgress(store.get(progressAtom), own), isSkippedRef.current),
-      (position, length, isEnded) =>
+    return follow(media, {
+      placeOf: () => startOf(findProgress(store.get(progressAtom), own), isSkippedRef.current),
+      begin: () => store.set(rememberAgainAtom, identifier),
+      save: (position, length, isEnded) =>
         store.set(saveProgressAtom, {
           ...own,
           position,
           length,
           isFinished: isEnded || isNearEnd(position, length),
         }),
-    );
+    });
   }, [media, identifier, file, store]);
 };
