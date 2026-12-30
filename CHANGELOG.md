@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Reading aloud says so when the browser refuses at once or a voice falls silent without a word, and can be tried again. A voice that is only installed later no longer begins by itself (#238).
 - Every name in the bottom bar is whole again on phones up to 360 px wide, and dialogs leave more room for their content on a phone held sideways.
 - Saved games did not start any more after a backup was restored, because the backup left out their machine (#122).
 - “Back” on the page of a profile led to the start page if another profile was opened before. It now leads to where the first one was opened (#144).
