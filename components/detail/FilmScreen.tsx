@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
@@ -29,19 +29,30 @@ const NextPart: React.FC = () => {
   );
 };
 
-/** Shows its text at once. Browsers leave it switched off if it is added later. */
-const showTrack = (element: HTMLTrackElement | null) => {
-  if (element) element.track.mode = 'showing';
-};
-
 const SubtitleTrack: React.FC<{ subtitles: ReturnType<typeof useSubtitles> }> = ({ subtitles }) => {
   const labelOf = useSubtitleLabel();
-  const { chosen, address } = subtitles;
+  const trackRef = useRef<HTMLTrackElement>(null);
+  const { chosen, address, isOn, setIsOn } = subtitles;
+
+  // Browsers leave a text switched off if it is added later.
+  useEffect(() => {
+    if (address && trackRef.current) trackRef.current.track.mode = isOn ? 'showing' : 'disabled';
+  }, [address, isOn]);
+  // The film has a menu for it as well, the only one in full screen.
+  useEffect(() => {
+    const element = trackRef.current;
+    const tracks = element?.closest('video')?.textTracks;
+    if (!address || !element || !tracks) return;
+    const follow = () => setIsOn(element.track.mode === 'showing');
+    tracks.addEventListener('change', follow);
+    return () => tracks.removeEventListener('change', follow);
+  }, [address, setIsOn]);
+
   if (!chosen || !address) return null;
   return (
     <track
       key={address}
-      ref={showTrack}
+      ref={trackRef}
       kind="subtitles"
       src={address}
       srcLang={chosen.language}

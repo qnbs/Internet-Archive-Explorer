@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FilmParts } from '@/components/detail/FilmParts';
@@ -64,13 +64,24 @@ const openSeries = async (count: number, more: ArchiveFile[] = []) => {
   return Object.assign(container.querySelector('video') as HTMLVideoElement, { unmount });
 };
 
+const textTrack = { mode: 'disabled' };
+const textTracks = new EventTarget();
+
 const partOf = (video: HTMLVideoElement) => /Series%20(\d+)/.exec(video.src)?.[1];
 
 describe('FilmParts', () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
     // Neither does it know text tracks.
-    Object.defineProperty(HTMLTrackElement.prototype, 'track', { value: {}, configurable: true });
+    textTrack.mode = 'disabled';
+    Object.defineProperty(HTMLTrackElement.prototype, 'track', {
+      value: textTrack,
+      configurable: true,
+    });
+    Object.defineProperty(HTMLMediaElement.prototype, 'textTracks', {
+      value: textTracks,
+      configurable: true,
+    });
     // jsdom plays nothing, so the events come from here.
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async function (
       this: HTMLMediaElement,
@@ -161,6 +172,28 @@ describe('FilmParts', () => {
     await waitFor(() => expect(video.querySelector('track')?.src).toBe('blob:3'));
     video.unmount();
     expect(revokeObjectURL.mock.calls.flat()).toEqual(['blob:1', 'blob:2', 'blob:3']);
+  });
+
+  it('follows the menu of the film when that switches the subtitles', async () => {
+    Object.assign(URL, { createObjectURL: () => 'blob:1', revokeObjectURL: vi.fn() });
+    vi.mocked(getSubtitles).mockResolvedValue('WEBVTT');
+    const video = await openSeries(2, [file(`${nameOf(0)}.de.srt`)]);
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    fireEvent.click(screen.getByLabelText('subtitles'));
+    fireEvent.click(screen.getByRole('button', { name: 'German' }));
+    await waitFor(() => expect(textTrack.mode).toBe('showing'));
+
+    const switchInFilm = (mode: string) => {
+      textTrack.mode = mode;
+      act(() => void textTracks.dispatchEvent(new Event('change')));
+    };
+    const field = screen.getByLabelText<HTMLButtonElement>('subtitles');
+    switchInFilm('disabled');
+    expect(field.value).toBe('');
+    // It stays, so that the menu can switch it on again.
+    expect(video.querySelector('track')).not.toBeNull();
+    switchInFilm('showing');
+    expect(field.value).toBe('Series 1 Part a.de.srt');
   });
 
   it('says so if subtitles do not load, and tries again', async () => {

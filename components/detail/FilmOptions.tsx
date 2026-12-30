@@ -64,7 +64,7 @@ export const FilmOptions: React.FC<FilmOptionsProps> = ({ part, src, onHeight, s
         {part.subtitles.length > 0 && (
           <Field
             label={t('modals:details.subtitles')}
-            value={subtitles.chosen?.name ?? ''}
+            value={(subtitles.isOn && subtitles.chosen?.name) || ''}
             options={[
               { value: '', label: t('modals:details.subtitlesOff') },
               ...part.subtitles.map((file, index) => ({ value: file.name, label: labelAt(index) })),

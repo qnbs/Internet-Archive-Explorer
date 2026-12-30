@@ -340,7 +340,7 @@ const readTextFile = async (
   recordCacheAge(response);
   if (!response.ok) {
     throw new ArchiveServiceError(
-      `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
+      `Failed to fetch a text file of ${identifier}. Status: ${response.status}`,
       response.status,
       keyOfStatus(response.status),
     );

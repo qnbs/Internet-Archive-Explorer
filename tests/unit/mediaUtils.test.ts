@@ -53,7 +53,9 @@ describe('findPlayableVideoFiles', () => {
       '_256k.mp4': 'MPEG4',
     };
     const parts = findPlayableVideoFiles(
-      endings.map((end) => film(name + end, { format: formats[end] ?? '512Kb MPEG4' })),
+      endings.map((end) =>
+        film(name + end, { format: formats[end] ?? '512Kb MPEG4', length: '615.2' }),
+      ),
       'find',
     );
     expect(parts.map(({ url }) => decodeURIComponent(url))).toEqual([
@@ -64,9 +66,9 @@ describe('findPlayableVideoFiles', () => {
   it('offers each height once, and keeps what plays best', () => {
     const [part] = findPlayableVideoFiles(
       [
-        film('Lost_512kb.mp4', { format: '512Kb MPEG4', height: '240', size: '300' }),
-        film('Lost.mp4', { format: 'h.264', height: '480', size: '400' }),
-        film('Lost_edit.mp4', { format: 'HiRes MPEG4', height: 480 }),
+        film('Lost_512kb.mp4', { format: '512Kb MPEG4', height: '240', size: '300', length: '99' }),
+        film('Lost.mp4', { format: 'h.264', height: '480', size: '400', length: '99' }),
+        film('Lost_edit.mp4', { format: 'HiRes MPEG4', height: 480, length: '99' }),
         film('Lost.ogv', { format: 'Ogg Video', height: '304' }),
       ],
       'find',
@@ -77,6 +79,18 @@ describe('findPlayableVideoFiles', () => {
       { url: `${url}.mp4`, height: 480, size: '400' },
       { url: `${url}_512kb.mp4`, height: 240, size: '300' },
     ]);
+  });
+
+  it('offers no other size if the height of the first version is unknown', () => {
+    const [part] = findPlayableVideoFiles(
+      [
+        film('Lost.mp4', { format: 'h.264' }),
+        film('Lost_512kb.mp4', { format: '512Kb MPEG4', height: '240' }),
+        film('Lost.ia.mp4', { format: 'MPEG4', height: '360' }),
+      ],
+      'find',
+    );
+    expect(part.versions).toEqual([]);
   });
 
   it('takes two qualities as one film if they are equally long', () => {
@@ -98,6 +112,8 @@ describe('findPlayableVideoFiles', () => {
   });
 
   it.each([
+    ['two seconds more', ['Reel.mp4', '600'], ['Reel_HD.mp4', '602'], ['Reel', 'Reel HD']],
+    ['no length', ['Reel.mp4', ''], ['Reel_HD.mp4', ''], ['Reel', 'Reel HD']],
     ['another length', ['Reel.mp4', '600'], ['Reel_HD.mp4', '900'], ['Reel', 'Reel HD']],
     [
       'another name',

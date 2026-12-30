@@ -125,15 +125,19 @@ const versionsOf = (files: ArchiveFile[], itemIdentifier: string): FilmVersion[]
     if (!(height > 0) || byHeight.has(height)) continue;
     byHeight.set(height, { url: downloadUrl(file, itemIdentifier), height, size: file.size });
   }
+  // Without the height of the first one, nobody could go back to it.
+  const hasFirst = Number(files[0]?.height) > 0;
   const versions = [...byHeight.values()].sort((a, b) => b.height - a.height);
-  return versions.length > 1 ? versions : [];
+  return hasFirst && versions.length > 1 ? versions : [];
 };
 
-/** Two encodings of one film differ by a few hundredths of a second. */
+/**
+ * Two encodings of one film differ by a few hundredths of a second. Without a length nothing
+ * proves that it is the same film, and a part must not disappear.
+ */
 const isSameLength = (a: ArchiveFile, b: ArchiveFile): boolean => {
   const [first, second] = [secondsOf(a), secondsOf(b)];
-  if (first === undefined || second === undefined) return true;
-  return Math.abs(first - second) <= Math.max(2, first / 100);
+  return first !== undefined && second !== undefined && Math.abs(first - second) <= 1;
 };
 
 const groupBy = <Value>(values: Value[], nameOf: (value: Value) => string): Value[][] => {

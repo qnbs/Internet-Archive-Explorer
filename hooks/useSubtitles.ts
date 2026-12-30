@@ -24,6 +24,8 @@ const keyOf = ({ language, note, isAutomatic }: SubtitleFile) =>
 /** The texts of the film that is on. The choice stays for the next part, if that has one too. */
 export const useSubtitles = (identifier: string, files: readonly SubtitleFile[]) => {
   const [wanted, setWanted] = useState<SubtitleFile | null>(null);
+  // Switched off, a loaded text stays, because the menu of the film can switch it on again.
+  const [isOn, setIsOn] = useState(false);
   const chosen =
     wanted &&
     (files.find((file) => keyOf(file) === keyOf(wanted)) ??
@@ -31,13 +33,19 @@ export const useSubtitles = (identifier: string, files: readonly SubtitleFile[])
   const { data, error, refetch } = useQuery({
     queryKey: ['subtitles', identifier, chosen?.name],
     queryFn: ({ signal }) => getSubtitles(identifier, chosen?.name ?? '', { signal }),
-    enabled: Boolean(chosen),
+    enabled: Boolean(chosen) && isOn,
   });
   return {
     chosen: chosen || undefined,
+    isOn,
+    setIsOn,
     address: useTextAddress(chosen ? data : undefined),
-    hasFailed: Boolean(chosen && error),
+    hasFailed: Boolean(chosen && isOn && error),
     retry: () => void refetch(),
-    pick: (name: string) => setWanted(files.find((file) => file.name === name) ?? null),
+    pick: (name: string) => {
+      const file = files.find((own) => own.name === name);
+      setIsOn(Boolean(file));
+      if (file) setWanted(file);
+    },
   };
 };
