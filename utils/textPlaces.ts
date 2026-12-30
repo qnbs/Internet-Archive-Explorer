@@ -60,11 +60,23 @@ interface Frame {
   scroller: Element;
 }
 
-/** The box of a text, or what the bars at the top and bottom leave of the page. */
+const coveringBars = (side: 'top' | 'bottom'): DOMRect[] =>
+  [...document.querySelectorAll(`[data-covers="${side}"]`)]
+    .map((bar) => bar.getBoundingClientRect())
+    .filter(({ height }) => height > 0);
+
+/** What the bars leave of the page. One that has not reached its place yet covers nothing. */
+const pageFrame = (): Frame => ({
+  top: coveringBars('top')
+    .sort((a, b) => a.top - b.top)
+    .reduce((edge, bar) => (bar.top <= edge + 1 ? Math.max(edge, bar.bottom) : edge), 0),
+  bottom: Math.min(window.innerHeight, ...coveringBars('bottom').map(({ top }) => top)),
+  scroller: document.documentElement,
+});
+
+/** The box of a text, or the page if it has none. */
 const frameOf = (box: HTMLElement | null): Frame => {
-  if (!box) {
-    return { top: 120, bottom: window.innerHeight * 0.7, scroller: document.documentElement };
-  }
+  if (!box) return pageFrame();
   const { top, bottom } = box.getBoundingClientRect();
   return { top, bottom, scroller: box };
 };
@@ -92,8 +104,11 @@ export const markRange = (range: Range | null): void => {
 
 /** Scrolls the box, or else the page, only if the range is not in sight. */
 export const keepInSight = (range: Range, box: HTMLElement | null): void => {
-  const shown = range.getBoundingClientRect();
-  const { top, bottom, scroller } = frameOf(box);
-  if (shown.top >= top && shown.bottom <= bottom) return;
-  scroller.scrollBy({ top: shown.top - top - (bottom - top) / 4, behavior: 'instant' });
+  // The second time for a bar that only came to its place while the page was scrolled.
+  for (let round = 0; round < 2; round += 1) {
+    const shown = range.getBoundingClientRect();
+    const { top, bottom, scroller } = frameOf(box);
+    if (shown.top >= top && shown.bottom <= bottom) return;
+    scroller.scrollBy({ top: shown.top - top - (bottom - top) / 4, behavior: 'instant' });
+  }
 };

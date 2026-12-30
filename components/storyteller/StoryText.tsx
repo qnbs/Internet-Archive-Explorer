@@ -49,7 +49,14 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
         <ReadAloudButton spoken={spoken} />
       </div>
       {/* Below the header, which stays in place too. */}
-      <div className="sticky top-14 z-10 border-line shadow-[0_1px_0_rgb(var(--line))] md:top-[68px]">
+      <div
+        data-covers="top"
+        className={
+          spoken.reading.isOpen
+            ? 'sticky top-14 z-10 border-b border-line md:top-[68px]'
+            : undefined
+        }
+      >
         <ReadAloudBar spoken={spoken} />
       </div>
       <div

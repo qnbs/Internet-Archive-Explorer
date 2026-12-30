@@ -193,6 +193,11 @@ test('bottom bar: every name is whole on the narrowest phone', async ({ page }) 
   await page.goto('./?view=library');
   const names = page.getByRole('navigation', { name: 'Schnellzugriff' }).getByRole('button');
   await expect(names).toHaveCount(5);
+  // What is hidden has no width, and so nothing that could be cut.
+  for (const name of await names.locator('span').all()) {
+    await expect(name).toBeVisible();
+    await expect(name).toHaveText(/\S/);
+  }
   const cut = await names
     .locator('span')
     .evaluateAll((all) =>

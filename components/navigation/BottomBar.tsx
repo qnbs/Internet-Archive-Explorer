@@ -9,6 +9,7 @@ export const BottomBar: React.FC<NavigationProps> = (navigation) => {
   return (
     <nav
       aria-label={t('sideMenu:quickLabel')}
+      data-covers="bottom"
       className="fixed inset-x-0 bottom-0 z-20 flex h-[calc(4rem+env(safe-area-inset-bottom))] gap-0.5 bg-wall px-1.5 pb-[calc(0.25rem+env(safe-area-inset-bottom))] pt-1 md:hidden"
     >
       {BOTTOM_AREAS.map((area) => (
