@@ -16,11 +16,23 @@ const primary = (language: string) => tag(language).split('-')[0];
 export const localVoices = <V extends Voice>(voices: readonly V[]): V[] =>
   voices.filter(({ localService, name }) => localService === true && !VARIANT.test(name));
 
+const localeOf = (value: string): Intl.Locale | undefined => {
+  try {
+    const locale = new Intl.Locale(value.replace(/_/g, '-'));
+    // "zh-Hant" names a script. The region that goes with it leads to the voice.
+    return locale.script ? locale.maximize() : locale;
+  } catch {
+    return undefined;
+  }
+};
+
 /** The archive mostly writes "eng" or "English", and sometimes a region too: "en-GB". */
 export const languageTag = (value: string): string | undefined => {
-  const [, base, region] = /^([a-z]{2,3})[-_]([a-z]{2}|[a-z]{4}|\d{3})$/i.exec(value) ?? [];
-  const code = languageCode(value) ?? (base && languageCode(base));
-  return code && region ? `${code}-${region}` : code;
+  const whole = languageCode(value);
+  if (whole) return whole;
+  const locale = localeOf(value);
+  const code = locale && languageCode(locale.language);
+  return code && locale.region ? `${code}-${locale.region}` : code;
 };
 
 /**

@@ -15,17 +15,20 @@ const BUTTON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink hover:bg-raised aria-expanded:bg-label aria-expanded:text-label-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
 
 interface VoiceChoiceProps {
+  id: string;
   voices: readonly SpeechSynthesisVoice[];
   voice: SpeechSynthesisVoice | undefined;
   onPickVoice: (voiceURI: string) => void;
 }
 
-const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ voices, voice, onPickVoice }) => {
+const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ id, voices, voice, onPickVoice }) => {
   const { t, language } = useLanguage();
   const [speed, setSpeed] = useAtom(readingSpeedAtom);
-  const id = useId();
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-2 py-3">
+    <div
+      id={id}
+      className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-2 py-3"
+    >
       <div className="min-w-0">
         <span id={`${id}-voice`} className={FIELD_LABEL}>
           {t('readAloud:voice')}
@@ -106,7 +109,7 @@ const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
   );
 };
 
-interface ReadAloudBarProps extends VoiceChoiceProps {
+interface ReadAloudBarProps extends Omit<VoiceChoiceProps, 'id'> {
   reading: Reading;
   /** Why nothing can be heard. */
   problem: string | null;
@@ -116,6 +119,7 @@ interface ReadAloudBarProps extends VoiceChoiceProps {
 export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ...choice }) => {
   const { t } = useLanguage();
   const [hasOptions, setHasOptions] = useState(false);
+  const optionsId = useId();
   const { voice, voices, onPickVoice } = choice;
   // The first choice of a voice leaves them open, or the field would vanish under the finger.
   const pickVoice = (voiceURI: string) => {
@@ -137,6 +141,7 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
             type="button"
             onClick={() => setHasOptions(!hasOptions)}
             aria-expanded={hasOptions}
+            aria-controls={optionsId}
             aria-label={t('readAloud:options')}
             className={BUTTON}
           >
@@ -155,7 +160,7 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
         </button>
       </div>
       {voices.length > 0 && (hasOptions || !voice) && (
-        <ReadAloudOptions voices={voices} voice={voice} onPickVoice={pickVoice} />
+        <ReadAloudOptions id={optionsId} voices={voices} voice={voice} onPickVoice={pickVoice} />
       )}
     </section>
   );

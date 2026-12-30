@@ -14,8 +14,12 @@ export const useLocalVoices = (): SpeechSynthesisVoice[] | null => {
   });
   useEffect(() => {
     if (!('speechSynthesis' in window)) return;
-    const update = () => setVoices(read());
-    const timer = setTimeout(update, LONGEST_WAIT_MS);
+    const update = () =>
+      setVoices((known) => {
+        const found = read();
+        return known === null && found.length === 0 ? null : found;
+      });
+    const timer = setTimeout(() => setVoices(read()), LONGEST_WAIT_MS);
     window.speechSynthesis.addEventListener?.('voiceschanged', update);
     return () => {
       clearTimeout(timer);

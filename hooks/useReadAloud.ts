@@ -17,11 +17,8 @@ interface Place {
   sentence: number;
 }
 
-/**
- * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
- * ends with it. Other sound only pauses it, and it never goes on by itself.
- */
-export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
+/** The paragraphs of a text, and the sentences of each. */
+const useSentences = (text: string, language: string | undefined) => {
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
   // To divide a long paragraph takes time, and every sentence of it asks.
   const sentencesIn = useMemo(() => {
@@ -34,11 +31,23 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
       return known.sentences;
     };
   }, [text, paragraphs, language]);
-  const [isReading, setIsReading] = useAtom(isReadingAtom);
+  return { paragraphs, sentencesIn };
+};
+
+/**
+ * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
+ * ends with it. Other sound only pauses it, and it never goes on by itself.
+ */
+export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
+  const { paragraphs, sentencesIn } = useSentences(text, language);
+  const [isOneRead, setIsReading] = useAtom(isReadingAtom);
+  const [isOnePlanned, setIsPlanned] = useAtom(isReadingPlannedAtom);
   const isPlayerOn = useAtomValue(isPlayingAtom);
   const speed = useAtomValue(readingSpeedAtom);
   const [isOpen, setIsOpen] = useState(false);
-  const [isPlanned, setIsPlanned] = useAtom(isReadingPlannedAtom);
+  // Another text may still be read while this one takes its place.
+  const isReading = isOpen && isOneRead;
+  const isPlanned = isOpen && isOnePlanned;
   const [hasFailed, setHasFailed] = useState(false);
   const [paragraph, setParagraph] = useState(0);
   const [sentence, setSentence] = useState<Stretch | null>(null);
@@ -91,11 +100,11 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
       onEnd: close,
       onLeave: pause,
       onFail: () => {
-        setIsReading(false);
+        pause();
         setHasFailed(true);
       },
     });
-  }, [isReading, voice, speed, wish, paragraphs, sentencesIn, text, setIsReading, close, pause]);
+  }, [isReading, voice, speed, wish, paragraphs, sentencesIn, text, close, pause]);
 
   useEffect(() => pause, [pause]);
 

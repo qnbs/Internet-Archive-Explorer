@@ -6,7 +6,7 @@ import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlay
 import { chosenVoicesAtom, readingSpeedAtom } from '@/store/readAloud';
 import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
 import { rangeOf } from '@/utils/textPlaces';
-import { localVoices, voicesFor } from '@/utils/voices';
+import { languageTag, localVoices, voicesFor } from '@/utils/voices';
 import en from '../../locales/en/readAloud.json';
 
 vi.mock('@/hooks/useLanguage', () => ({
@@ -163,6 +163,20 @@ describe('voices', () => {
     press('readAloud:start');
     expect(last().voice?.lang).toBe('en-US');
   });
+
+  it('understands every way to write a language', () => {
+    const written = ['eng', 'German', 'en-gb', 'en_GB', 'zh-Hans-CN', 'zh-Hant', 'Klingon', '?'];
+    expect(written.map(languageTag)).toEqual([
+      'en',
+      'de',
+      'en-GB',
+      'en-GB',
+      'zh-CN',
+      'zh-TW',
+      undefined,
+      undefined,
+    ]);
+  });
 });
 
 describe('reading a text aloud', () => {
@@ -248,6 +262,19 @@ describe('reading a text aloud', () => {
     expect(spoken).toHaveLength(1);
   });
 
+  it('does not go on with another text that takes the place of this one', () => {
+    const page = (text: string) => (
+      <Provider store={store}>
+        <ReadableText key={text} title="Book" text={text} language="eng" />
+      </Provider>
+    );
+    const view = render(page('The first book.'));
+    press('readAloud:start');
+    view.rerender(page('The second book.'));
+    expect(spoken).toHaveLength(1);
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+
   it('is silent when somebody leaves the site', () => {
     show();
     press('readAloud:start');
@@ -306,6 +333,24 @@ describe('without a voice that fits', () => {
     expect(status()).toBe('readAloud:looking');
     act(() => vi.advanceTimersByTime(3000));
     expect(status()).toBe('readAloud:noVoices');
+  });
+
+  it('keeps looking if the browser reports voices and has none yet', () => {
+    voices = [];
+    let report = () => undefined as void;
+    Object.assign(window.speechSynthesis, {
+      addEventListener: (_: string, listener: () => void) => {
+        report = listener;
+      },
+      removeEventListener: vi.fn(),
+    });
+    show();
+    press('readAloud:start');
+    act(() => report());
+    expect(status()).toBe('readAloud:looking');
+    voices = [voiceOf('en-GB')];
+    act(() => report());
+    expect(last().text).toBe('One is here.');
   });
 
   it('begins when the voices come late', () => {
@@ -368,6 +413,9 @@ describe('without a voice that fits', () => {
     press('readAloud:goOn');
     expect(status()).toBe('');
     expect(spoken).toHaveLength(2);
+    // What the sentence before still reports does not count for this one.
+    finishLast();
+    act(() => spoken[1].onstart?.());
     act(() => vi.advanceTimersByTime(8000));
     expect(status()).toBe('readAloud:failed');
   });

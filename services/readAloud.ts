@@ -56,7 +56,9 @@ export const speak = ({
     utterance.lang = voice.lang;
     utterance.rate = rate;
     let isSaid = false;
-    utterance.onstart = () => clearTimeout(patience);
+    utterance.onstart = () => {
+      if (!isSaid) clearTimeout(patience);
+    };
     utterance.onend = () => {
       if (isSaid) return;
       isSaid = true;
