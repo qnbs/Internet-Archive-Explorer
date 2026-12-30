@@ -6,6 +6,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useStartedFinds } from '@/hooks/useStartedFinds';
 import { removeProgressAtom } from '@/store/progress';
 import { focusMainContent } from '@/utils/focus';
+import { StartedShelfPlace } from './GoOn';
 import { StartedFind } from './StartedFind';
 
 /** Books, series and recordings that somebody has begun. Empty means that it is not there. */
@@ -14,7 +15,8 @@ const StartedShelf: React.FC = () => {
   const shelfRef = useRef<HTMLDivElement>(null);
   const { finds, isLoading, error, refetch } = useStartedFinds();
   const removeProgress = useSetAtom(removeProgressAtom);
-  if (finds.length === 0 && !isLoading && !error) return null;
+  if (isLoading) return <StartedShelfPlace />;
+  if (finds.length === 0 && !error) return null;
 
   const remove = (identifier: string) => {
     const index = finds.findIndex(({ item }) => item.identifier === identifier);
@@ -32,7 +34,7 @@ const StartedShelf: React.FC = () => {
       <ContentCarousel
         title={t('explorer:goOn.title')}
         items={finds.map(({ item }) => item)}
-        isLoading={isLoading}
+        isLoading={false}
         error={error}
         onRetry={refetch}
         renderItem={({ identifier }) => {
