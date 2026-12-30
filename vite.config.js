@@ -68,6 +68,9 @@ export default defineConfig(({ mode }) => {
           manualChunks(id) {
             if (!id.includes('node_modules')) return;
 
+            // Only a shelf that most first visits do not have asks many questions at once.
+            if (/\/@tanstack\/.*\/(useQueries|queriesObserver)\./.test(id)) return;
+
             if (
               id.includes('/react/') ||
               id.includes('/react-dom/') ||

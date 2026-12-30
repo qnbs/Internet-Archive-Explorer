@@ -10,7 +10,8 @@ import { ConfirmationModal } from './ConfirmationModal';
 import { Spinner } from './Spinner';
 
 const ItemDetailModal = lazy(() =>
-  loadPart(() => import('./ItemDetailModal')).then((module) => ({
+  // Books can be borrowed and read from here.
+  loadPart(withTexts('books', () => import('./ItemDetailModal'))).then((module) => ({
     default: module.ItemDetailModal,
   })),
 );
@@ -27,12 +28,12 @@ const CommandPalette = lazy(() =>
   loadPart(() => import('./CommandPalette')).then((module) => ({ default: module.CommandPalette })),
 );
 const BookReaderModal = lazy(() =>
-  loadPart(() => import('./BookReaderModal')).then((module) => ({
+  loadPart(withTexts('books', () => import('./BookReaderModal'))).then((module) => ({
     default: module.BookReaderModal,
   })),
 );
 const AddToScriptoriumModal = lazy(() =>
-  loadPart(() => import('./books/AddToScriptoriumModal')).then((module) => ({
+  loadPart(withTexts('books', () => import('./books/AddToScriptoriumModal'))).then((module) => ({
     default: module.AddToScriptoriumModal,
   })),
 );
