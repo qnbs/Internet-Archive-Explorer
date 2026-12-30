@@ -36,6 +36,7 @@ describe('finds that need some context', () => {
     ['The Lion Tamer', { subject: ['racism', 'animation'] }, ['racism']],
     ['a film against it', { subject: ['Anti-racism', 'Institutional racism'] }, ['racism']],
     ['a camp', { subject: 'Japanese Americans -- Incarceration' }, ['racism']],
+    ['a festival', { subject: 'Japanese Americans; Festivals' }, []],
     ['a prison', { subject: ['Incarceration', 'Internment'] }, []],
     ['Duck and Cover', { creator: 'Archer Productions', subject: 'Civil defense' }, []],
     ['The Race', { subject: ['Racing', 'Car races', 'War'] }, []],
@@ -75,8 +76,11 @@ describe('finds that need some context', () => {
     const query = addedOnQuery(new Date(2026, 11, 30));
     expect(query).toMatch(/ AND NOT \(creator:\("office of war information" OR .*"racism"/);
     // Whatever gets a note is also left out here.
-    for (const word of ['reichspropagandaleitung', 'kriegspropaganda', 'japanese americans']) {
+    for (const word of ['reichspropagandaleitung', 'kriegspropaganda']) {
       expect(query).toContain(`"${word}"`);
     }
+    expect(query).toContain(
+      '(subject:"japanese americans" AND subject:("internment" OR "incarceration"))',
+    );
   });
 });

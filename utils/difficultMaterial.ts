@@ -26,7 +26,8 @@ const RACISM = [
   'antisemitism',
   'anti semitism',
 ];
-const INTERNED = 'japanese americans';
+const JAPANESE_AMERICANS = 'japanese americans';
+const INTERNED = ['internment', 'incarceration'];
 
 type Known = Pick<ArchiveItemSummary, 'creator' | 'subject'>;
 
@@ -39,11 +40,11 @@ export const difficultiesOf = ({ creator, subject }: Known): Difficulty[] => {
   const topics = toList(subject)
     .flatMap((topic) => topic.split(';'))
     .map(wordsOf);
-  const interned = topics.filter((topic) => names([topic], [INTERNED]));
+  const aboutThem = topics.filter((topic) => names([topic], [JAPANESE_AMERICANS]));
   const holds: Record<Difficulty, boolean> = {
     wartime: names(makers, WAR_OFFICES),
     propaganda: names(makers, PARTY) || names(topics, PROPAGANDA),
-    racism: names(topics, RACISM) || names(interned, ['internment', 'incarceration']),
+    racism: names(topics, RACISM) || names(aboutThem, INTERNED),
   };
   return (Object.keys(holds) as Difficulty[]).filter((key) => holds[key]);
 };
@@ -51,4 +52,4 @@ export const difficultiesOf = ({ creator, subject }: Known): Difficulty[] => {
 const anyOf = (words: readonly string[]) => words.map((word) => `"${word}"`).join(' OR ');
 
 /** Something "of the day" stands there without a word about it. Such finds need one. */
-export const NOTHING_DIFFICULT = `NOT (creator:(${anyOf([...WAR_OFFICES, ...PARTY])}) OR title:nsdap OR subject:(${anyOf([...PROPAGANDA, ...RACISM, INTERNED])}))`;
+export const NOTHING_DIFFICULT = `NOT (creator:(${anyOf([...WAR_OFFICES, ...PARTY])}) OR title:nsdap OR subject:(${anyOf([...PROPAGANDA, ...RACISM])}) OR (subject:"${JAPANESE_AMERICANS}" AND subject:(${anyOf(INTERNED)})))`;
