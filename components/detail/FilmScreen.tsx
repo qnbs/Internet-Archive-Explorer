@@ -67,13 +67,26 @@ const nameOf = (title: string, { part, parts }: Pick<Film, 'part' | 'parts'>): s
 
 const NO_SUBTITLES: readonly SubtitleFile[] = [];
 
+const useGoToChosenPart = (
+  { chosenCount }: Pick<Film, 'chosenCount'>,
+  mediaRef: ReturnType<typeof useItemDetailContext>['mediaRef'],
+  isVisible: boolean,
+) => {
+  // Whoever chose a part further down goes on at the film, with the eyes and with the keys.
+  useEffect(() => {
+    if (chosenCount === 0 || !isVisible) return;
+    mediaRef.current?.focus({ preventScroll: true });
+    mediaRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [chosenCount, isVisible, mediaRef]);
+};
+
 /** The film, or the part of it that is on. */
 export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = ({
   isVisible,
   className,
 }) => {
   const { item, mediaRef, mediaEventListeners, film } = useItemDetailContext();
-  const { part, src, pickHeight, chosenCount } = film;
+  const { part, src, pickHeight } = film;
   const [screen, setScreen] = useState<HTMLVideoElement | null>(null);
   const screenRef = useCallback(
     (video: HTMLVideoElement | null) => {
@@ -82,15 +95,10 @@ export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = (
     },
     [mediaRef],
   );
-  useMediaProgress(screen, item.identifier, part?.file);
+  useMediaProgress(screen, item.identifier, part?.file ?? '');
   const subtitles = useSubtitles(item.identifier, part?.subtitles ?? NO_SUBTITLES);
 
-  // Whoever chose a part further down goes on at the film, with the eyes and with the keys.
-  useEffect(() => {
-    if (chosenCount === 0 || !isVisible) return;
-    mediaRef.current?.focus({ preventScroll: true });
-    mediaRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [chosenCount, isVisible, mediaRef]);
+  useGoToChosenPart(film, mediaRef, isVisible);
 
   return (
     <>

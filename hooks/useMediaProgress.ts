@@ -34,17 +34,19 @@ const follow = (
     latest = null;
     savedAt = Date.now();
   };
+  // Only for whoever wants to see or hear it: going there loads data.
+  const isWaitingForPlace = () => [!hasPlace, isLoaded, !media.paused].every(Boolean);
   const goToPlace = () => {
-    // Only for whoever wants to see or hear it: going there loads data.
-    if (hasPlace || !isLoaded || media.paused) return;
+    if (!isWaitingForPlace()) return;
     hasPlace = true;
     const place = placeOf();
     if (place > 0) media.currentTime = place;
   };
   const note = () => {
+    if (!isLoaded || !hasPlace) return;
     const { currentTime: position, duration: length } = media;
-    if (isLoaded && hasPlace && Number.isFinite(length) && length > 0)
-      latest = { position, length };
+    // A live stream has no end.
+    if (Number.isFinite(length)) latest = { position, length };
   };
   const on: Record<string, () => void> = {
     loadedmetadata: () => {
@@ -92,7 +94,8 @@ const follow = (
 export const useMediaProgress = (
   media: HTMLMediaElement | null,
   identifier: string,
-  file: string | undefined,
+  /** Empty as long as there is none. */
+  file: string,
   isSkipped = false,
 ) => {
   const store = useStore();

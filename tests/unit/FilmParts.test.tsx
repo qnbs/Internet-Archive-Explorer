@@ -142,7 +142,8 @@ describe('FilmParts', () => {
   it('goes on by itself only if the settings say so', async () => {
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
     const video = await openSeries(3);
-    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    // This setting also starts the first one.
+    await screen.findByRole('button', { name: /^common:pause: 1 Part a/ });
     playToEnd(video);
     expect(partOf(video)).toBe('2');
     expect(

@@ -22,8 +22,9 @@ export const isNearEnd = (position: number, length: number): boolean =>
 /** The last one used comes first, and the oldest ones go. */
 export const withProgress = (list: readonly Progress[], next: Progress): readonly Progress[] => {
   const before = findProgress(list, next);
-  const hasBegun = next.isFinished || next.position >= SECONDS_BEFORE_IT_COUNTS;
-  if (!hasBegun && (!before || before.isFinished)) return list;
+  const isShortLook = !next.isFinished && next.position < SECONDS_BEFORE_IT_COUNTS;
+  const isUnderWay = before?.isFinished === false;
+  if (isShortLook && !isUnderWay) return list;
   const others = list.filter((entry) => !isSame(entry, next));
   return [next, ...others].slice(0, MAX_PROGRESS_ENTRIES);
 };
@@ -36,6 +37,12 @@ export const startOf = (progress: Progress | undefined, isSkipped = false): numb
   if (!progress || progress.isFinished) return 0;
   if (isSkipped && progress.length < SECONDS_OF_SOMETHING_LONG) return 0;
   return Math.max(0, progress.position - OVERLAP_SECONDS);
+};
+
+/** For a player that has not loaded the file yet. */
+export const timeToShow = (list: readonly Progress[], file: MediaFile, isSkipped: boolean) => {
+  const progress = findProgress(list, file);
+  return { currentTime: startOf(progress, isSkipped), duration: progress?.length ?? 0 };
 };
 
 /**

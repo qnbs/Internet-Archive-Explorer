@@ -10,7 +10,7 @@ import {
 import { progressAtom } from '@/store/progress';
 import type { PlayableTrack } from '@/types';
 import { logger } from '@/utils/logger';
-import { findProgress, startOf } from '@/utils/progress';
+import { timeToShow } from '@/utils/progress';
 
 interface UseAudioElementOptions {
   track: PlayableTrack | null;
@@ -19,8 +19,13 @@ interface UseAudioElementOptions {
   onPlaybackStop: () => void;
 }
 
+const NO_TRACK: Pick<PlayableTrack, 'playableUrl' | 'identifier' | 'fileName'> = {
+  playableUrl: '',
+  identifier: '',
+};
+
 interface ListenerHandlers {
-  activeUrlRef: RefObject<string | null>;
+  activeUrlRef: RefObject<string>;
   onTime: (seconds: number) => void;
   onDuration: (seconds: number) => void;
   onEnded: () => void;
@@ -34,7 +39,7 @@ const isAbortError = (error: unknown): boolean => {
   );
 };
 
-const isActiveTrack = (audio: HTMLAudioElement, activeUrl: string | null): boolean =>
+const isActiveTrack = (audio: HTMLAudioElement, activeUrl: string): boolean =>
   Boolean(activeUrl) && audio.getAttribute('data-track-url') === activeUrl;
 
 const readFiniteNonNegative = (value: number): number | null =>
@@ -78,7 +83,7 @@ const attachAudioListeners = (
 
 const shouldIgnorePlayError = (
   cancelled: boolean,
-  activeUrl: string | null,
+  activeUrl: string,
   trackUrl: string,
   error: unknown,
 ): boolean => cancelled || activeUrl !== trackUrl || isAbortError(error);
@@ -101,14 +106,12 @@ export const useAudioElement = ({
   onEnded,
   onPlaybackStop,
 }: UseAudioElementOptions) => {
-  const trackUrl = track?.playableUrl ?? null;
-  const identifier = track?.identifier ?? '';
-  const file = track?.fileName;
+  const { playableUrl: trackUrl, identifier, fileName: file = '' } = track ?? NO_TRACK;
   const store = useStore();
   const isSkipped = useAtomValue(isSkippedAtom);
   // The element comes later than the player if the first recording was only queued.
   const [audio, audioRef] = useAtom(playerElementAtom);
-  const activeUrlRef = useRef<string | null>(trackUrl);
+  const activeUrlRef = useRef(trackUrl);
   const setTime = useSetAtom(playerTimeAtom);
   const volume = useAtomValue(playerVolumeAtom);
   const [playbackError, setPlaybackError] = useState(false);
@@ -122,9 +125,7 @@ export const useAudioElement = ({
 
   const resetTrackState = useCallback(() => {
     // Shows where it goes on, also before anybody starts it.
-    const progress = file && findProgress(store.get(progressAtom), { identifier, file });
-    const currentTime = progress ? startOf(progress, store.get(isSkippedAtom)) : 0;
-    setTime({ currentTime, duration: progress ? progress.length : 0 });
+    setTime(timeToShow(store.get(progressAtom), { identifier, file }, store.get(isSkippedAtom)));
     setPlaybackError(false);
   }, [setTime, store, identifier, file]);
 
