@@ -157,6 +157,8 @@ test('image detail shows a usable image viewer on every screen', async ({ page }
   const dialog = topDialog(page);
   await expectSettled(dialog);
   const stage = dialog.getByRole('img', { name: LONG_TITLE, exact: true }).first();
+  // Its texts belong to another area than the start page behind it.
+  await expect(dialog.getByRole('heading', { name: 'Bildnachweis' })).toBeAttached();
 
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport);

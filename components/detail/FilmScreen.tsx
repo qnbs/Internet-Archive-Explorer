@@ -1,9 +1,10 @@
 import type React from 'react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useMediaProgress } from '@/hooks/useMediaProgress';
 import { useSubtitles } from '@/hooks/useSubtitles';
 import type { SubtitleFile } from '@/utils/subtitles';
 import { FilmOptions, useSubtitleLabel } from './FilmOptions';
@@ -66,26 +67,43 @@ const nameOf = (title: string, { part, parts }: Pick<Film, 'part' | 'parts'>): s
 
 const NO_SUBTITLES: readonly SubtitleFile[] = [];
 
-/** The film, or the part of it that is on. */
-export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = ({
-  isVisible,
-  className,
-}) => {
-  const { item, mediaRef, mediaEventListeners, film } = useItemDetailContext();
-  const { part, src, pickHeight, chosenCount } = film;
-  const subtitles = useSubtitles(item.identifier, part?.subtitles ?? NO_SUBTITLES);
-
+const useGoToChosenPart = (
+  { chosenCount }: Pick<Film, 'chosenCount'>,
+  mediaRef: ReturnType<typeof useItemDetailContext>['mediaRef'],
+  isVisible: boolean,
+) => {
   // Whoever chose a part further down goes on at the film, with the eyes and with the keys.
   useEffect(() => {
     if (chosenCount === 0 || !isVisible) return;
     mediaRef.current?.focus({ preventScroll: true });
     mediaRef.current?.scrollIntoView({ block: 'nearest' });
   }, [chosenCount, isVisible, mediaRef]);
+};
+
+/** The film, or the part of it that is on. */
+export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = ({
+  isVisible,
+  className,
+}) => {
+  const { item, mediaRef, mediaEventListeners, film } = useItemDetailContext();
+  const { part, src, pickHeight } = film;
+  const [screen, setScreen] = useState<HTMLVideoElement | null>(null);
+  const screenRef = useCallback(
+    (video: HTMLVideoElement | null) => {
+      mediaRef.current = video;
+      setScreen(video);
+    },
+    [mediaRef],
+  );
+  useMediaProgress(screen, item.identifier, part?.file ?? '');
+  const subtitles = useSubtitles(item.identifier, part?.subtitles ?? NO_SUBTITLES);
+
+  useGoToChosenPart(film, mediaRef, isVisible);
 
   return (
     <>
       <video
-        ref={mediaRef}
+        ref={screenRef}
         src={src}
         aria-label={nameOf(item.title, film)}
         className={isVisible ? className : 'hidden'}

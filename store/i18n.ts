@@ -79,7 +79,6 @@ const NAMESPACES = [
   'searchPopover',
   'itemCard',
   'recRoom',
-  'imagesHub',
   'videothek',
   'audiothek',
   'books',
@@ -103,7 +102,14 @@ const NAMESPACES = [
   'pwa',
 ];
 /** Texts that only one area shows. They load together with it, see `loadAreaTexts`. */
-type AreaNamespace = 'help' | 'sources' | 'publicDomain' | 'storyteller' | 'webArchive' | 'forYou';
+type AreaNamespace =
+  | 'help'
+  | 'sources'
+  | 'publicDomain'
+  | 'storyteller'
+  | 'webArchive'
+  | 'forYou'
+  | 'imagesHub';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

@@ -1,0 +1,49 @@
+import { atom } from 'jotai';
+import { type Progress, progressListSchema } from '@/types/progress';
+import { withProgress } from '@/utils/progress';
+import { readPersistedRaw } from './persistStorage';
+import { safeAtomWithStorage } from './safeStorage';
+
+/**
+ * How far somebody got in recordings and films. Everything reads and writes it through this
+ * module, so that it can move to another place without touching the player.
+ */
+export const STORAGE_KEY = 'app-media-progress-v1';
+
+const storedAtom = safeAtomWithStorage<unknown>(STORAGE_KEY, []);
+
+/** The last one used comes first. */
+export const progressAtom = atom<readonly Progress[]>(
+  (get) => progressListSchema.safeParse(get(storedAtom)).data ?? [],
+);
+
+/** Undefined if the browser does not let the app store anything. */
+const readStored = (): readonly Progress[] | undefined => {
+  try {
+    const stored: unknown = JSON.parse(readPersistedRaw(STORAGE_KEY) ?? '[]');
+    return progressListSchema.safeParse(stored).data;
+  } catch {
+    return undefined;
+  }
+};
+
+/** The storage is full, so only the memory has everything. */
+const isUnsavedAtom = atom(false);
+
+export const saveProgressAtom = atom(null, (get, set, next: Omit<Progress, 'usedAt'>) => {
+  // Another tab may have stored something since this one started.
+  const known = get(isUnsavedAtom) ? undefined : readStored();
+  const list = withProgress(known ?? get(progressAtom), { ...next, usedAt: Date.now() });
+  set(storedAtom, list);
+  set(isUnsavedAtom, readStored()?.[0]?.usedAt !== list[0]?.usedAt);
+});
+
+/** The files of a find that were heard or seen to the end, as one text. */
+export const finishedFilesAtom = (identifier: string) =>
+  atom((get) =>
+    JSON.stringify(
+      get(progressAtom).flatMap((own) =>
+        own.identifier === identifier && own.isFinished ? [own.file] : [],
+      ),
+    ),
+  );

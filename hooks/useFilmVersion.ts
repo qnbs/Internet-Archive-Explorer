@@ -17,7 +17,8 @@ const placeOf = ({ currentTime, playbackRate, paused }: HTMLVideoElement, url: s
 
 const goTo = (media: HTMLVideoElement | null, place: Place | null) => {
   if (!media || !place) return;
-  media.currentTime = place.time;
+  // A jump to the beginning would look as if somebody had chosen it.
+  if (place.time > 0) media.currentTime = place.time;
   media.playbackRate = place.speed;
 };
 

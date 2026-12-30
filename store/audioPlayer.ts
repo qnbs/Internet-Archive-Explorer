@@ -1,7 +1,10 @@
-import { atom } from 'jotai';
+import { atom, type Getter, type Setter } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
+import type { Progress } from '@/types/progress';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
+import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
+import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
 
@@ -21,6 +24,9 @@ export const seekAtom = atom(null, (get, set, seconds: number) => {
   audio.currentTime = seconds;
   set(playerTimeAtom, (time) => ({ ...time, currentTime: seconds }));
 });
+
+/** Whether the track is only the next one in the row, and not one that somebody looked for. */
+export const isSkippedAtom = atom(false);
 
 let latestPlayRequestId = 0;
 let playlistGeneration = 0;
@@ -65,6 +71,21 @@ const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableT
   }
 };
 
+/** The track of a find to go on with, or its first one. -1 if the playlist has none of it. */
+const findStartIndex = (
+  progress: readonly Progress[],
+  playlist: PlayableTrack[],
+  identifier: string,
+): number => {
+  const names = playlist.flatMap((track) =>
+    track.identifier === identifier && track.fileName ? [track.fileName] : [],
+  );
+  const name = fileToGoOn(progress, identifier, names);
+  const isOfFind = (track: PlayableTrack) => track.identifier === identifier;
+  const index = playlist.findIndex((track) => isOfFind(track) && name && track.fileName === name);
+  return index === -1 ? playlist.findIndex(isOfFind) : index;
+};
+
 // --- Action Atoms (Write-only) ---
 
 /** Makes room for another sound, also if a recording is only about to start. */
@@ -73,6 +94,26 @@ export const pausePlayerAtom = atom(null, (_get, set) => {
   set(isPlayingAtom, false);
 });
 
+/** Goes on with a find that is in the playlist. Returns whether it is. */
+const startFrom = (get: Getter, set: Setter, identifier: string): boolean => {
+  const index = findStartIndex(get(progressAtom), get(playlistAtom), identifier);
+  if (index === -1) return false;
+  set(isSkippedAtom, false);
+  set(currentTrackIndexAtom, index);
+  set(isPlayingAtom, true);
+  return true;
+};
+
+/** After a reload the playlist can still be at a chapter that was heard to its end. */
+const isAtHeardTrack = (get: Getter): boolean => {
+  const track = get(currentTrackAtom);
+  const audio = get(playerElementAtom);
+  if (!track?.fileName || (audio && audio.currentTime > 0 && !audio.ended)) return false;
+  const file = { identifier: track.identifier, file: track.fileName };
+  const progress = findProgress(get(progressAtom), file);
+  return progress !== undefined && isDone(progress);
+};
+
 /**
  * With `files` it starts at once, within the click. Some browsers only allow sound then.
  */
@@ -80,20 +121,12 @@ export const playItemAtom = atom(
   null,
   async (get, set, item: ArchiveItemSummary, files?: ArchiveFile[]) => {
     const requestId = ++latestPlayRequestId;
-    if (get(currentTrackAtom)?.identifier === item.identifier) {
+    if (get(currentTrackAtom)?.identifier === item.identifier && !isAtHeardTrack(get)) {
       // It goes on where it was, and not from the first track.
       set(isPlayingAtom, true);
       return;
     }
-    const existingIndex = get(playlistAtom).findIndex(
-      (track) => track.identifier === item.identifier,
-    );
-
-    if (existingIndex !== -1) {
-      set(currentTrackIndexAtom, existingIndex);
-      set(isPlayingAtom, true);
-      return;
-    }
+    if (startFrom(get, set, item.identifier)) return;
 
     const newTracks = files ? tracksOf(item, files) : await findAndPrepareTracks(item);
     if (requestId !== latestPlayRequestId) return;
@@ -102,19 +135,9 @@ export const playItemAtom = atom(
       set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
       return;
     }
-
-    const freshPlaylist = get(playlistAtom);
-    const addedIndex = freshPlaylist.findIndex((track) => track.identifier === item.identifier);
-    if (addedIndex !== -1) {
-      set(currentTrackIndexAtom, addedIndex);
-      set(isPlayingAtom, true);
-      return;
-    }
-
-    const nextPlaylist = [...freshPlaylist, ...newTracks];
-    set(playlistAtom, nextPlaylist);
-    set(currentTrackIndexAtom, freshPlaylist.length);
-    set(isPlayingAtom, true);
+    if (startFrom(get, set, item.identifier)) return;
+    set(playlistAtom, [...get(playlistAtom), ...newTracks]);
+    startFrom(get, set, item.identifier);
   },
 );
 
@@ -165,14 +188,19 @@ export const playTrackAtIndexAtom = atom(null, (get, set, index: number) => {
   const playlist = get(playlistAtom);
   if (index < 0 || index >= playlist.length) return;
   latestPlayRequestId += 1;
+  set(isSkippedAtom, false);
   set(currentTrackIndexAtom, index);
   set(isPlayingAtom, true);
 });
 
 export const togglePlayPauseAtom = atom(null, (get, set) => {
-  if (get(playlistAtom).length > 0) {
-    set(isPlayingAtom, (v) => !v);
+  if (get(playlistAtom).length === 0) return;
+  const track = get(currentTrackAtom);
+  if (track && !get(isPlayingAtom) && isAtHeardTrack(get)) {
+    startFrom(get, set, track.identifier);
+    return;
   }
+  set(isPlayingAtom, (v) => !v);
 });
 
 /**
@@ -184,6 +212,7 @@ export const advanceOnTrackEndAtom = atom(null, (get, set) => {
   if (playlist.length === 0) return;
   const currentIndex = get(currentTrackIndexAtom);
   if (currentIndex + 1 < playlist.length) {
+    set(isSkippedAtom, true);
     set(currentTrackIndexAtom, currentIndex + 1);
     set(isPlayingAtom, true);
   } else {
@@ -191,23 +220,20 @@ export const advanceOnTrackEndAtom = atom(null, (get, set) => {
   }
 });
 
-export const nextTrackAtom = atom(null, (get, set) => {
-  const playlist = get(playlistAtom);
-  if (playlist.length === 0) return;
+/** Goes on in the row, from the last track to the first one and back. */
+const skip = (get: Getter, set: Setter, steps: 1 | -1) => {
+  const { length } = get(playlistAtom);
+  if (length === 0) return;
   latestPlayRequestId += 1;
-  const currentIndex = get(currentTrackIndexAtom);
-  set(currentTrackIndexAtom, (currentIndex + 1) % playlist.length);
+  // The same track again, which nobody loads a second time.
+  if (length === 1) set(seekAtom, 0);
+  set(isSkippedAtom, true);
+  set(currentTrackIndexAtom, (get(currentTrackIndexAtom) + steps + length) % length);
   set(isPlayingAtom, true);
-});
+};
 
-export const prevTrackAtom = atom(null, (get, set) => {
-  const playlist = get(playlistAtom);
-  if (playlist.length === 0) return;
-  latestPlayRequestId += 1;
-  const currentIndex = get(currentTrackIndexAtom);
-  set(currentTrackIndexAtom, (currentIndex - 1 + playlist.length) % playlist.length);
-  set(isPlayingAtom, true);
-});
+export const nextTrackAtom = atom(null, (get, set) => skip(get, set, 1));
+export const prevTrackAtom = atom(null, (get, set) => skip(get, set, -1));
 
 export const removeFromPlaylistAtom = atom(null, (get, set, index: number) => {
   const playlist = get(playlistAtom);

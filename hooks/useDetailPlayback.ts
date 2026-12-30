@@ -80,7 +80,7 @@ export const useDetailPlayback = (
   const startedUrl = useRef<string | null>(null);
   const { films, recordingUrl } = useMemo(() => findMedia(item, metadata?.files), [metadata, item]);
   const recording = useRecording(item, metadata?.files);
-  const { mediaRef, mediaEventListeners, film, ...filmControl } = useFilm(films);
+  const { mediaRef, mediaEventListeners, film, ...filmControl } = useFilm(item.identifier, films);
   const playableMedia = mediaOf(film.part, recordingUrl);
   const url = playableMedia?.url;
   const { isPlaying, start, pause } = film.part ? filmControl : recording;
