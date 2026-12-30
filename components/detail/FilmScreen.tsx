@@ -1,9 +1,14 @@
 import type React from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useItemDetailContext } from '@/contexts/ItemDetailContext';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useSubtitles } from '@/hooks/useSubtitles';
+import type { SubtitleFile } from '@/utils/subtitles';
+import { FilmOptions, useSubtitleLabel } from './FilmOptions';
+
+type Film = ReturnType<typeof useItemDetailContext>['film'];
 
 /** Only after the end of a part, and never by surprise. */
 const NextPart: React.FC = () => {
@@ -24,13 +29,51 @@ const NextPart: React.FC = () => {
   );
 };
 
+const SubtitleTrack: React.FC<{ subtitles: ReturnType<typeof useSubtitles> }> = ({ subtitles }) => {
+  const labelOf = useSubtitleLabel();
+  const trackRef = useRef<HTMLTrackElement>(null);
+  const { chosen, address, isOn, setIsOn } = subtitles;
+
+  // Browsers leave a text switched off if it is added later.
+  useEffect(() => {
+    if (address && trackRef.current) trackRef.current.track.mode = isOn ? 'showing' : 'disabled';
+  }, [address, isOn]);
+  // The film has a menu for it as well, the only one in full screen.
+  useEffect(() => {
+    const element = trackRef.current;
+    const tracks = element?.closest('video')?.textTracks;
+    if (!address || !element || !tracks) return;
+    const follow = () => setIsOn(element.track.mode === 'showing');
+    tracks.addEventListener('change', follow);
+    return () => tracks.removeEventListener('change', follow);
+  }, [address, setIsOn]);
+
+  if (!chosen || !address) return null;
+  return (
+    <track
+      key={address}
+      ref={trackRef}
+      kind="subtitles"
+      src={address}
+      srcLang={chosen.language}
+      label={labelOf(chosen)}
+    />
+  );
+};
+
+const nameOf = (title: string, { part, parts }: Pick<Film, 'part' | 'parts'>): string =>
+  part && parts.length > 1 ? `${title}: ${part.title}` : title;
+
+const NO_SUBTITLES: readonly SubtitleFile[] = [];
+
 /** The film, or the part of it that is on. */
 export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = ({
   isVisible,
   className,
 }) => {
-  const { item, playableMedia, mediaRef, mediaEventListeners, film } = useItemDetailContext();
-  const { part, parts, chosenCount } = film;
+  const { item, mediaRef, mediaEventListeners, film } = useItemDetailContext();
+  const { part, src, pickHeight, chosenCount } = film;
+  const subtitles = useSubtitles(item.identifier, part?.subtitles ?? NO_SUBTITLES);
 
   // Whoever chose a part further down goes on at the film, with the eyes and with the keys.
   useEffect(() => {
@@ -43,13 +86,18 @@ export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = (
     <>
       <video
         ref={mediaRef}
-        src={playableMedia?.url}
-        aria-label={parts.length > 1 && part ? `${item.title}: ${part.title}` : item.title}
+        src={src}
+        aria-label={nameOf(item.title, film)}
         className={isVisible ? className : 'hidden'}
         {...mediaEventListeners}
         controls
-      />
+      >
+        <SubtitleTrack subtitles={subtitles} />
+      </video>
       <NextPart />
+      {isVisible && part && (
+        <FilmOptions part={part} src={src} onHeight={pickHeight} subtitles={subtitles} />
+      )}
     </>
   );
 };

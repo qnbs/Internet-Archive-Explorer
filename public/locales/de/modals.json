@@ -55,7 +55,14 @@
     "partPlaying": "Läuft",
     "partSeen": "Gesehen",
     "partEnded": "Dieser Teil ist zu Ende.",
-    "nextPart": "Weiter: {{title}}"
+    "nextPart": "Weiter: {{title}}",
+    "subtitles": "Untertitel",
+    "subtitlesOff": "Aus",
+    "subtitlesPlain": "Ohne Sprachangabe",
+    "subtitlesAutomatic": "{{name}}, automatisch erstellt",
+    "subtitlesOnlyAutomatic": "Automatisch erstellt",
+    "subtitlesFailed": "Die Untertitel konnten nicht geladen werden.",
+    "quality": "Bildqualität"
   },
   "bookReader": {
     "frame": "Buchansicht: {{title}}",

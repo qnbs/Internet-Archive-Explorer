@@ -55,7 +55,14 @@
     "partPlaying": "Playing",
     "partSeen": "Watched",
     "partEnded": "This part is over.",
-    "nextPart": "Next: {{title}}"
+    "nextPart": "Next: {{title}}",
+    "subtitles": "Subtitles",
+    "subtitlesOff": "Off",
+    "subtitlesPlain": "Without a language",
+    "subtitlesAutomatic": "{{name}}, created automatically",
+    "subtitlesOnlyAutomatic": "Created automatically",
+    "subtitlesFailed": "The subtitles could not be loaded.",
+    "quality": "Picture quality"
   },
   "bookReader": {
     "frame": "Book reader: {{title}}",

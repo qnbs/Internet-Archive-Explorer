@@ -339,7 +339,7 @@ const readTextFile = async (
   recordCacheAge(response);
   if (!response.ok) {
     throw new ArchiveServiceError(
-      `Failed to fetch plain text for ${identifier}. Status: ${response.status}`,
+      `Failed to fetch a text file of ${identifier}. Status: ${response.status}`,
       response.status,
       keyOfStatus(response.status),
     );
@@ -353,6 +353,29 @@ const readTextFile = async (
   }
 };
 
+/**
+ * `/cors/` is the address for other websites: `/stream/` answers with a web page that browsers do
+ * not hand over, and `/download/` leads to servers the CSP does not allow.
+ */
+const loadTextFile = (identifier: string, name: string, options?: ArchiveRequestOptions) => {
+  const path = name.split('/').map(encodeURIComponent).join('/');
+  const url = archiveUrl(`cors/${encodeURIComponent(identifier)}/${path}`);
+  return withArchiveOrgConcurrency(() => readTextFile(url, identifier, options));
+};
+
+/** Loads the subtitles of a film as they are, as SubRip or WebVTT. */
+export const getSubtitles = async (
+  identifier: string,
+  name: string,
+  options?: ArchiveRequestOptions,
+): Promise<string> => {
+  try {
+    return await loadTextFile(identifier, name, options);
+  } catch (error) {
+    return handleFetchError(error, `subtitles of ${identifier}`);
+  }
+};
+
 const noTextError = ({ metadata }: ArchiveMetadata) =>
   new ArchiveServiceError(
     `There is no plain text for ${metadata.identifier}.`,
@@ -360,10 +383,6 @@ const noTextError = ({ metadata }: ArchiveMetadata) =>
     SERVICE_I18N.archive.noText,
   );
 
-/**
- * Loads the text of a book. `/cors/` is the address for other websites: `/stream/` answers with a
- * web page that browsers do not hand over, and `/download/` leads to servers the CSP does not allow.
- */
 const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
   const id = item.metadata.identifier;
   if (item.metadata['access-restricted-item'] === 'true') {
@@ -380,24 +399,20 @@ const resolvePublicPlainTextName = (item: ArchiveMetadata): string => {
   return name;
 };
 
+/** Loads the text of a book. */
 export const getItemPlainText = async (
   identifier: string,
   options?: ArchiveRequestOptions,
 ): Promise<string> => {
   const item = await getItemMetadata(identifier, options);
   const name = resolvePublicPlainTextName(item);
-  const path = name.split('/').map(encodeURIComponent).join('/');
-  const url = archiveUrl(`cors/${encodeURIComponent(identifier)}/${path}`);
-
-  return withArchiveOrgConcurrency(async () => {
-    try {
-      const text = (await readTextFile(url, identifier, options)).replace(/\r\n?/g, '\n').trim();
-      if (!text) throw noTextError(item);
-      return text;
-    } catch (error) {
-      return handleFetchError(error, `plain text for ${identifier}`);
-    }
-  });
+  try {
+    const text = (await loadTextFile(identifier, name, options)).replace(/\r\n?/g, '\n').trim();
+    if (!text) throw noTextError(item);
+    return text;
+  } catch (error) {
+    return handleFetchError(error, `plain text for ${identifier}`);
+  }
 };
 
 /**

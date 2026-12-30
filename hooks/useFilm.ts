@@ -1,5 +1,6 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFilmVersion } from '@/hooks/useFilmVersion';
 import { isPlayingAtom, pausePlayerAtom } from '@/store/audioPlayer';
 import { autoplayMediaAtom } from '@/store/settings';
 import { logger } from '@/utils/logger';
@@ -65,6 +66,7 @@ export const useFilm = (parts: readonly FilmPart[]) => {
   const [chosenCount, setChosenCount] = useState(0);
   const startsNext = useAtomValue(autoplayMediaAtom);
   const url = part?.url;
+  const { src, pickHeight, goOnAtPlace } = useFilmVersion(part, screen.mediaRef, screen.start);
 
   const mediaEventListeners = {
     onPlay: () => {
@@ -72,8 +74,9 @@ export const useFilm = (parts: readonly FilmPart[]) => {
       onPlay();
     },
     onPause: onStop,
-    // Another part was chosen.
+    // Another part or size was chosen.
     onEmptied: onStop,
+    onLoadedMetadata: goOnAtPlace,
     onEnded: () => {
       onStop();
       if (!url) return;
@@ -90,6 +93,15 @@ export const useFilm = (parts: readonly FilmPart[]) => {
   return {
     ...screen,
     mediaEventListeners,
-    film: { parts, part, next: hasEnded ? next : undefined, seenUrls, chosenCount, playPart },
+    film: {
+      parts,
+      part,
+      src,
+      pickHeight,
+      next: hasEnded ? next : undefined,
+      seenUrls,
+      chosenCount,
+      playPart,
+    },
   };
 };
