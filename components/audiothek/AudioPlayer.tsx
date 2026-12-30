@@ -16,7 +16,6 @@ import {
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
 import { speedAtom } from '@/store/playerSpeed';
-import { loadPart } from '@/utils/loadPart';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
 import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
@@ -24,9 +23,10 @@ import { useAudioElement } from './useAudioElement';
 
 type PanelProps = { onClose: () => void };
 
+/** Without `loadPart`: loading the page again would stop the sound and forget the sleep timer. */
 const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
   lazy(() =>
-    loadPart(load).then(
+    load().then(
       (Panel) => ({ default: Panel }),
       () => ({ default: PartFailed }),
     ),

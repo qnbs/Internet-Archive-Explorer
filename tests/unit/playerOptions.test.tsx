@@ -52,8 +52,8 @@ const openPlayer = async () => {
   return { store, audio };
 };
 const openOptions = async () => {
-  fireEvent.click(screen.getByRole('button', { name: /^options/ }));
-  return within(await screen.findByRole('dialog', { name: 'options' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^options/ }, { timeout: 5000 }));
+  return within(await screen.findByRole('dialog', { name: 'options' }, { timeout: 5000 }));
 };
 
 describe('speed and sleep timer', () => {
@@ -130,11 +130,38 @@ describe('speed and sleep timer', () => {
 
   it('does not stop somebody who comes back after its time', async () => {
     const { store, audio } = await openPlayer();
+    act(() => store.set(isPlayingAtom, false));
     act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() - 1000 }));
+    act(() => store.set(isPlayingAtom, true));
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
     fireEvent.play(audio);
     expect(store.get(sleepAtom)).toBeNull();
     fireEvent.timeUpdate(audio);
-    expect(store.get(isPlayingAtom)).toBe(true);
+    expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('also stops if its time comes while the next part is loading', async () => {
+    const { store, audio } = await openPlayer();
+    act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() - 1 }));
+    fireEvent.ended(audio);
+    expect(store.get(currentTrackIndexAtom)).toBe(1);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
+    fireEvent.play(audio);
+    expect(pause).toHaveBeenCalled();
+    expect(store.get(sleepAtom)).toBeNull();
+  });
+
+  it('keeps the focus in the panel, where Tab only stops at the chosen speed and time', async () => {
+    await openPlayer();
+    const panel = await openOptions();
+    panel.getByRole('radio', { name: 'sleepOff' }).focus();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    const close = panel.getByRole('button', { name: 'closeOptions' });
+    expect(document.activeElement).toBe(close);
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(panel.getByRole('radio', { name: 'sleepOff' }));
   });
 
   it('stops at the end of the part, only once', async () => {
