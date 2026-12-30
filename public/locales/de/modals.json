@@ -17,6 +17,11 @@
     "startAnyway": "Trotzdem starten"
   },
   "details": {
+    "alsoBy": "Auch von {{name}}",
+    "sameTopic": "Zum selben Thema",
+    "sameCollection": "Aus derselben Sammlung",
+    "noSimilar": "Keine ähnlichen Funde",
+    "noSimilarText": "In den betreuten Sammlungen gibt es nichts, was zu diesem Fund passt.",
     "searchByCreator": "Suche nach mehr von {{creator}}",
     "viewUploaderProfile": "Uploader-Profil von {{uploader}} ansehen",
     "restrictedAccess": "Eingeschränkter Zugriff",

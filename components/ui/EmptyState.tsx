@@ -11,6 +11,8 @@ interface EmptyStateProps {
   isCompact?: boolean;
   /** When it stands for the whole page. */
   isPage?: boolean;
+  /** 3 within a dialog, whose title is the second level. */
+  headingLevel?: 2 | 3;
 }
 
 /** For empty lists, errors and no connection: the cassette, what happened, and what to do. */
@@ -21,8 +23,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   isError,
   isCompact,
   isPage,
+  headingLevel = 2,
 }) => {
-  const Heading = isPage ? 'h1' : 'h2';
+  const Heading = isPage ? 'h1' : (`h${headingLevel}` as const);
   return (
     <div
       role={isError ? 'alert' : undefined}

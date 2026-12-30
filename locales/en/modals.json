@@ -17,6 +17,11 @@
     "startAnyway": "Start anyway"
   },
   "details": {
+    "alsoBy": "Also by {{name}}",
+    "sameTopic": "On the same topic",
+    "sameCollection": "From the same collection",
+    "noSimilar": "No similar finds",
+    "noSimilarText": "The collections that somebody looks after hold nothing that goes with this find.",
     "searchByCreator": "Search for more by {{creator}}",
     "viewUploaderProfile": "View uploader profile for {{uploader}}",
     "restrictedAccess": "Restricted Access",

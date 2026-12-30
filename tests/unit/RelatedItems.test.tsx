@@ -1,188 +1,149 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RelatedItems } from '@/components/RelatedItems';
 import { searchArchive } from '@/services/archiveService';
-import type { ArchiveItemSummary, ArchiveMetadata, ArchiveSearchResponse } from '@/types';
+import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { MediaType } from '@/types';
 
-const { mockTranslate } = vi.hoisted(() => ({
-  mockTranslate: (key: string) => key,
+vi.mock('@/hooks/useLanguage', () => {
+  const t = (key: string, values?: Record<string, string>) =>
+    values?.name ? `${key} ${values.name}` : key;
+  return { useLanguage: () => ({ t, language: 'en' }) };
+});
+vi.mock('@/services/archiveService', () => ({ searchArchive: vi.fn() }));
+vi.mock('@/components/shelf/FindCard', async (load) => ({
+  ...(await load<object>()),
+  FindCard: ({ item }: { item: ArchiveItemSummary }) => <span>{item.title}</span>,
 }));
 
-vi.mock('@/hooks/useLanguage', () => ({
-  useLanguage: () => ({
-    t: mockTranslate,
-    language: 'en',
-  }),
-}));
+const find = (title: string, extra: Partial<ArchiveItemSummary> = {}): ArchiveItemSummary => ({
+  identifier: title,
+  title,
+  publicdate: '',
+  mediatype: MediaType.Movies,
+  collection: ['prelinger'],
+  ...extra,
+});
+const many = (name: string, extra?: Partial<ArchiveItemSummary>) =>
+  ['one', 'two', 'three', 'four', 'five', 'six'].map((word) => find(`${name} ${word}`, extra));
 
-vi.mock('@/services/archiveService', () => ({
-  searchArchive: vi.fn(),
-}));
-
-vi.mock('@/utils/logger', () => ({
-  logger: { error: vi.fn() },
-}));
-
-vi.mock('@/components/ContentCarousel', () => ({
-  ContentCarousel: ({
-    items,
-    isLoading,
-    error,
-  }: {
-    items: ArchiveItemSummary[];
-    isLoading: boolean;
-    error: string | null;
-  }) => (
-    <div data-testid="related-carousel" data-loading={isLoading ? 'true' : 'false'}>
-      {error}
-      {items.map((item) => (
-        <span key={item.identifier}>{item.title}</span>
-      ))}
-    </div>
-  ),
-}));
-
-const emptyResponse: ArchiveSearchResponse = {
-  response: { numFound: 0, start: 0, docs: [] },
-};
-
-const baseMetadata: ArchiveMetadata = {
-  metadata: {
-    identifier: 'current-item',
-    title: 'Current item',
-    publicdate: '2020-01-01',
-    mediatype: MediaType.Texts,
-  },
-  files: [],
-};
-
-const relatedItem: ArchiveItemSummary = {
-  identifier: 'related-item',
-  title: 'Latest result',
-  publicdate: '2021-01-01',
-  mediatype: MediaType.Texts,
-};
-
-function makeMetadata(metadata: Partial<ArchiveMetadata['metadata']> = {}): ArchiveMetadata {
-  return { ...baseMetadata, metadata: { ...baseMetadata.metadata, ...metadata } };
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>((resolvePromise) => {
-    resolve = resolvePromise;
+type Answers = Partial<Record<'creator' | 'subject' | 'collection', ArchiveItemSummary[] | Error>>;
+/** Answers by what the search begins with. */
+const answerWith = (answers: Answers) =>
+  vi.mocked(searchArchive).mockImplementation(async (query) => {
+    const field = query.slice(0, query.indexOf(':')) as keyof Answers;
+    const docs = answers[field] ?? [];
+    if (docs instanceof Error) throw docs;
+    return { response: { numFound: docs.length, start: 0, docs } };
   });
 
-  return { promise, resolve };
-}
+const metadataOf = (extra: Partial<ArchiveMetadata['metadata']>): ArchiveMetadata => ({
+  metadata: {
+    identifier: 'own',
+    title: 'Own',
+    publicdate: '',
+    mediatype: MediaType.Movies,
+    collection: 'prelinger',
+    ...extra,
+  },
+  files: [],
+});
+
+const show = (extra: Partial<ArchiveMetadata['metadata']> = {}) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const element = () => (
+    <QueryClientProvider client={client}>
+      <RelatedItems metadata={metadataOf(extra)} />
+    </QueryClientProvider>
+  );
+  const view = render(element());
+  return { ...view, again: () => render(element()) };
+};
+
+const rows = () => screen.queryAllByRole('region').map((row) => row.getAttribute('aria-label'));
+const BY_CASTLE = 'modals:details.alsoBy Castle Films';
 
 describe('RelatedItems', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     vi.mocked(searchArchive).mockReset();
-    vi.mocked(searchArchive).mockResolvedValue(emptyResponse);
   });
 
-  it('prefers and escapes a collection query over the creator', async () => {
-    render(
-      <RelatedItems
-        metadata={makeMetadata({
-          collection: ['My "Collection"\\Archive'],
-          creator: 'A Creator',
-        })}
-        currentItemIdentifier="current-item"
-      />,
-    );
-
-    await waitFor(() =>
-      expect(searchArchive).toHaveBeenCalledWith(
-        'collection:("My \\"Collection\\"\\\\Archive")',
-        1,
-        ['-downloads'],
-      ),
-    );
+  it('says why a find is there, and names the topics', async () => {
+    answerWith({
+      creator: many('Castle'),
+      subject: [find('Castle one', { subject: 'Trains' }), find('Rails', { subject: 'trains' })],
+    });
+    show({ creator: 'Castle Films', subject: ['Trains', 'Bananas'] });
+    expect(await screen.findByText('Rails')).toBeTruthy();
+    expect(rows()).toEqual([BY_CASTLE, 'modals:details.sameTopic']);
+    expect(screen.getByText('Trains')).toBeTruthy();
+    // The title of the dialog is the second level.
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 3 }).length).toBeGreaterThan(0);
+    // It already stands in the row above.
+    expect(screen.getAllByText('Castle one')).toHaveLength(1);
+    expect(searchArchive).toHaveBeenCalledTimes(2);
   });
 
-  it('skips empty creator values and escapes the first usable creator', async () => {
-    render(
-      <RelatedItems
-        metadata={makeMetadata({ collection: [], creator: ['', '  ', 'A "Creator"'] })}
-        currentItemIdentifier="current-item"
-      />,
-    );
-
-    await waitFor(() =>
-      expect(searchArchive).toHaveBeenCalledWith('creator:("A \\"Creator\\"")', 1, ['-downloads']),
-    );
+  it('shows a work in one row only, also if another row found another copy', async () => {
+    const copy = (identifier: string) =>
+      find('The Great Gatsby', { identifier, creator: 'Fitzgerald', subject: 'Trains' });
+    answerWith({
+      creator: [copy('first')],
+      subject: [copy('second'), find('Rails', { subject: 'Trains' })],
+      collection: [copy('third'), find('Rails', { identifier: 'rails-again' }), find('Museum')],
+    });
+    show({ creator: 'Castle Films', subject: 'Trains' });
+    expect(await screen.findByText('Museum')).toBeTruthy();
+    expect(screen.getAllByText('The Great Gatsby')).toHaveLength(1);
+    expect(screen.getAllByText('Rails')).toHaveLength(1);
   });
 
-  it('finishes loading without searching when creator and collection are empty', async () => {
-    const { container } = render(
-      <RelatedItems
-        metadata={makeMetadata({ collection: [], creator: [] })}
-        currentItemIdentifier="current-item"
-      />,
-    );
+  it('only turns to the collection if there is too little else', async () => {
+    answerWith({ creator: [find('Castle')], collection: [find('Castle'), ...many('Museum')] });
+    show({ creator: 'Castle Films' });
+    expect(await screen.findByText('Museum one')).toBeTruthy();
+    expect(rows()).toEqual([BY_CASTLE, 'modals:details.sameCollection']);
+    expect(screen.getAllByText('Castle')).toHaveLength(1);
+  });
 
-    await waitFor(() => expect(container.firstChild).toBeNull());
+  it('says so if nothing goes with a find, without asking when there is nothing to go by', () => {
+    show({ collection: 'opensource_movies' });
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'modals:details.noSimilar' }),
+    ).toBeTruthy();
     expect(searchArchive).not.toHaveBeenCalled();
   });
 
-  it('shows an error and finishes loading when the search fails', async () => {
-    vi.mocked(searchArchive).mockRejectedValue(new Error('network unavailable'));
-    render(
-      <RelatedItems
-        metadata={makeMetadata({ creator: 'A Creator' })}
-        currentItemIdentifier="current-item"
-      />,
-    );
+  it('offers to try again next to the row that failed, and keeps the other', async () => {
+    answerWith({ creator: new Error('offline'), subject: many('Rails', { subject: 'Trains' }) });
+    show({ creator: 'Castle Films', subject: 'Trains' });
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(await screen.findByText('Rails one')).toBeTruthy();
 
-    expect(await screen.findByText('common:error')).toBeTruthy();
-    expect(screen.getByTestId('related-carousel').getAttribute('data-loading')).toBe('false');
+    answerWith({ creator: many('Castle') });
+    fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
+    expect(await screen.findByText('Castle one')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('ignores a stale response after metadata changes', async () => {
-    const firstRequest = deferred<ArchiveSearchResponse>();
-    const latestRequest = deferred<ArchiveSearchResponse>();
-    vi.mocked(searchArchive)
-      .mockReturnValueOnce(firstRequest.promise)
-      .mockReturnValueOnce(latestRequest.promise);
+  it('does not ask again when the same find is opened again', async () => {
+    answerWith({ creator: many('Castle') });
+    const { unmount, again } = show({ creator: 'Castle Films' });
+    await screen.findByText('Castle one');
+    unmount();
+    again();
+    expect(screen.getByText('Castle one')).toBeTruthy();
+    expect(searchArchive).toHaveBeenCalledTimes(1);
+  });
 
-    const { rerender } = render(
-      <RelatedItems
-        metadata={makeMetadata({ creator: 'First Creator' })}
-        currentItemIdentifier="current-item"
-      />,
-    );
-    await waitFor(() => expect(searchArchive).toHaveBeenCalledTimes(1));
-
-    rerender(
-      <RelatedItems
-        metadata={makeMetadata({ creator: 'Latest Creator' })}
-        currentItemIdentifier="current-item"
-      />,
-    );
-    await waitFor(() => expect(searchArchive).toHaveBeenCalledTimes(2));
-
-    await act(async () => {
-      latestRequest.resolve({ response: { numFound: 1, start: 0, docs: [relatedItem] } });
-      await latestRequest.promise;
-    });
-    expect(await screen.findByText('Latest result')).toBeTruthy();
-
-    await act(async () => {
-      firstRequest.resolve({
-        response: {
-          numFound: 1,
-          start: 0,
-          docs: [{ ...relatedItem, identifier: 'stale-item', title: 'Stale result' }],
-        },
-      });
-      await firstRequest.promise;
-    });
-
-    expect(screen.getByText('Latest result')).toBeTruthy();
-    expect(screen.queryByText('Stale result')).toBeNull();
+  it('ends its requests when the details are closed', async () => {
+    vi.mocked(searchArchive).mockReturnValue(new Promise<never>(() => undefined));
+    const { unmount } = show({ creator: 'Castle Films' });
+    await waitFor(() => expect(searchArchive).toHaveBeenCalled());
+    unmount();
+    const [, , , , , options] = vi.mocked(searchArchive).mock.calls[0] ?? [];
+    expect(options?.signal?.aborted).toBe(true);
   });
 });

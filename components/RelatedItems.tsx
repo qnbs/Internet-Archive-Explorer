@@ -1,89 +1,61 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { searchArchive } from '@/services/archiveService';
+import { useSimilarFinds } from '@/hooks/useSimilarFinds';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
-import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { logger } from '@/utils/logger';
+import { readableName } from '@/utils/itemFacts';
 import { ContentCarousel } from './ContentCarousel';
+import { EmptyState } from './ui/EmptyState';
 
-interface RelatedItemsProps {
-  metadata: ArchiveMetadata;
-  currentItemIdentifier: string;
+interface Row {
+  finds: ArchiveItemSummary[];
+  isLoading: boolean;
+  error: string | null;
+  retry: () => void;
 }
 
-const firstNonEmptyString = (value: unknown): string | undefined => {
-  const candidates = Array.isArray(value) ? value : [value];
-  return candidates.find(
-    (candidate): candidate is string =>
-      typeof candidate === 'string' && candidate.trim().length > 0,
-  );
-};
+const hasSomething = ({ finds, isLoading, error }: Row) =>
+  isLoading || error !== null || finds.length > 0;
 
-const buildRelatedItemsQuery = (metadata: ArchiveMetadata): string | undefined => {
-  const collection = firstNonEmptyString(metadata?.metadata?.collection);
-  if (collection) return `collection:("${escapeArchiveQueryLiteral(collection)}")`;
-
-  const creator = firstNonEmptyString(metadata?.metadata?.creator);
-  if (creator) return `creator:("${escapeArchiveQueryLiteral(creator)}")`;
-
-  return undefined;
-};
-
-export const RelatedItems: React.FC<RelatedItemsProps> = ({ metadata, currentItemIdentifier }) => {
-  const [related, setRelated] = useState<ArchiveItemSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { t } = useLanguage();
-  const requestIdRef = useRef(0);
-
-  const fetchRelated = useCallback(async () => {
-    const requestId = ++requestIdRef.current;
-    const isCurrentRequest = () => requestIdRef.current === requestId;
-
-    setIsLoading(true);
-    setError(null);
-    setRelated([]);
-
-    try {
-      const query = buildRelatedItemsQuery(metadata);
-
-      if (!query) return;
-
-      const data = await searchArchive(query, 1, ['-downloads']);
-      if (!isCurrentRequest()) return;
-
-      const docs = data?.response?.docs;
-      const filteredResults = Array.isArray(docs)
-        ? docs.filter((doc) => doc.identifier !== currentItemIdentifier).slice(0, 10)
-        : [];
-      setRelated(filteredResults);
-    } catch (err) {
-      if (!isCurrentRequest()) return;
-      logger.error('Failed to fetch related items:', err);
-      setError(t('common:error'));
-    } finally {
-      if (isCurrentRequest()) setIsLoading(false);
-    }
-  }, [metadata, currentItemIdentifier, t]);
-
-  useEffect(() => {
-    void fetchRelated();
-    return () => {
-      requestIdRef.current += 1;
-    };
-  }, [fetchRelated]);
-
-  if (!isLoading && related.length === 0 && !error) {
-    return null; // Don't show the section if there are no related items
-  }
-
-  return (
+const SimilarRow: React.FC<{ title: string; note?: string; row: Row }> = ({ title, note, row }) =>
+  hasSomething(row) && (
     <ContentCarousel
-      title={t('common:similarItems')}
-      items={related}
-      isLoading={isLoading}
-      error={error}
-      onRetry={fetchRelated}
+      headingLevel={3}
+      title={title}
+      note={note}
+      items={row.finds}
+      isLoading={row.isLoading}
+      error={row.error}
+      onRetry={row.retry}
     />
+  );
+
+/** Finds that go with this one. Every row says what they have in common. */
+export const RelatedItems: React.FC<{ metadata: ArchiveMetadata }> = ({ metadata }) => {
+  const { t } = useLanguage();
+  const { creators, creator, topic, collection } = useSimilarFinds(metadata);
+
+  if (![creator, topic, collection].some(hasSomething)) {
+    return (
+      <EmptyState
+        isCompact
+        headingLevel={3}
+        title={t('modals:details.noSimilar')}
+        text={t('modals:details.noSimilarText')}
+      />
+    );
+  }
+  return (
+    <div className="space-y-8">
+      <SimilarRow
+        title={t('modals:details.alsoBy', { name: creators.map(readableName).join(', ') })}
+        row={creator}
+      />
+      <SimilarRow
+        title={t('modals:details.sameTopic')}
+        note={topic.topics.join(', ')}
+        row={topic}
+      />
+      <SimilarRow title={t('modals:details.sameCollection')} row={collection} />
+    </div>
   );
 };

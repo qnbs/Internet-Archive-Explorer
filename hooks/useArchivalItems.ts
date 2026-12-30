@@ -34,7 +34,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
     Error
   >({
     queryKey: ['archivalItems', query, limit, sortKey],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const cacheKey = buildSearchCacheKey('archivalItems', query, 1, sorts, limit);
 
       const cachedEntry = await getCachedSearchEntry(cacheKey);
@@ -68,7 +68,7 @@ export const useArchivalItems = (query: string, limit = 15, sorts: string[] = ['
         throw new Error('Offline and nothing stored.');
       }
 
-      const result = await searchArchive(query, 1, sorts, undefined, limit);
+      const result = await searchArchive(query, 1, sorts, undefined, limit, { signal });
       await setCachedSearchResult(cacheKey, result);
       jotaiStore.set(lastCacheAgeAtom, Date.now());
       return {

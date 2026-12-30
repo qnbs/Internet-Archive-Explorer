@@ -26,6 +26,8 @@ interface ContentCarouselProps {
   /** Draws a find in another way than as a cover. */
   renderItem?: (item: ArchiveItemSummary) => React.ReactNode;
   loadingRow?: React.ReactNode;
+  /** 3 within a dialog, whose title is the second level. */
+  headingLevel?: 2 | 3;
 }
 
 const FOCUS =
@@ -75,6 +77,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
   headerAddon,
   renderItem = (item) => <FindCard item={item} />,
   loadingRow = <LoadingRow />,
+  headingLevel,
 }) => {
   const { t } = useLanguage();
   const rowId = useId();
@@ -102,7 +105,7 @@ export const ContentCarousel: React.FC<ContentCarouselProps> = ({
     <section aria-label={title} aria-busy={isLoading}>
       {!hideTitle && (
         <div className="mb-4 flex items-end justify-between gap-3 border-b-[3px] border-board">
-          <LabelHeading>{title}</LabelHeading>
+          <LabelHeading level={headingLevel}>{title}</LabelHeading>
           <div className="flex shrink-0 items-center gap-1">
             {headerAddon}
             {viewMoreAction && (

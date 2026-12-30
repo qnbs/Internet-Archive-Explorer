@@ -55,6 +55,17 @@ describe('useArchivalItems', () => {
     expect(archiveService.searchArchive).not.toHaveBeenCalled();
   });
 
+  it('ends its request when somebody leaves the shelf', async () => {
+    vi.mocked(searchCache.getCachedSearchEntry).mockResolvedValue(undefined);
+    vi.mocked(archiveService.searchArchive).mockReturnValue(new Promise<never>(() => undefined));
+    const { unmount } = renderHook(() => useArchivalItems('mediatype:(movies)', 15), { wrapper });
+    await waitFor(() => expect(archiveService.searchArchive).toHaveBeenCalled());
+    const [, , , , , options] = vi.mocked(archiveService.searchArchive).mock.calls[0] ?? [];
+    expect(options?.signal?.aborted).toBe(false);
+    unmount();
+    expect(options?.signal?.aborted).toBe(true);
+  });
+
   it('fetches from network when online and cache is empty', async () => {
     vi.mocked(searchCache.getCachedSearchEntry).mockResolvedValue(undefined);
     vi.mocked(archiveService.searchArchive).mockResolvedValue({
