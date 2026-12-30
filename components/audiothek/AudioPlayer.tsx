@@ -1,7 +1,7 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { AlertCircle, ListMusic, Pause, SkipBack, SkipForward } from 'lucide-react';
+import { AlertCircle, ListMusic, Moon, Pause, SkipBack, SkipForward } from 'lucide-react';
 import type React from 'react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
@@ -11,16 +11,41 @@ import {
   nextTrackAtom,
   playlistAtom,
   prevTrackAtom,
+  sleepAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { speedAtom } from '@/store/playerSpeed';
+import { toastAtom } from '@/store/toast';
+import { loadPart } from '@/utils/loadPart';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
 import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
 import { useAudioElement } from './useAudioElement';
 
-const PlaylistPanel = lazy(() =>
-  import('./PlaylistPanel').then((module) => ({ default: module.PlaylistPanel })),
-);
+type PanelProps = { onClose: () => void };
+
+/** React keeps a failed file as failed, so it says that every time, and the sound goes on. */
+const PanelFailed: React.FC<PanelProps> = ({ onClose }) => {
+  const showToast = useSetAtom(toastAtom);
+  useEffect(() => {
+    showToast({ type: 'error', i18nKey: 'common:hubError.description' });
+    onClose();
+  }, [showToast, onClose]);
+  return null;
+};
+
+const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
+  lazy(() =>
+    loadPart(load).then(
+      (Panel) => ({ default: Panel }),
+      () => ({ default: PanelFailed }),
+    ),
+  );
+const PANELS = {
+  playlist: lazyPanel(() => import('./PlaylistPanel').then((part) => part.PlaylistPanel)),
+  options: lazyPanel(() => import('./PlayerOptions').then((part) => part.PlayerOptions)),
+};
+type PanelName = keyof typeof PANELS;
 
 /** The sound goes on without the lock screen if this file does not load. */
 const PlayerSession = lazy(() =>
@@ -76,12 +101,61 @@ const TransportControls: React.FC<TransportProps> = ({ isPlaying, onPrev, onTogg
   );
 };
 
+interface OpenerProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+const PlaylistButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t } = useLanguage();
+  const { length } = useAtomValue(playlistAtom);
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={t('audiothek:player.playlist')}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`relative ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      <ListMusic className="h-5 w-5" aria-hidden="true" />
+      {length > 1 && <span className="ml-1 text-xs font-semibold tabular-nums">{length}</span>}
+    </button>
+  );
+};
+
+/** Shows the speed, and a moon while the sleep timer runs. */
+const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t, language } = useLanguage();
+  const speed = `${useAtomValue(speedAtom).toLocaleString(language)}×`;
+  const isSleepOn = useAtomValue(sleepAtom) !== null;
+  const state = [speed, isSleepOn && t('audiothek:player.sleepIsOn')].filter(Boolean).join(', ');
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`${t('audiothek:player.options')}: ${state}`}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`flex-shrink-0 gap-1 text-sm font-semibold tabular-nums ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      {isSleepOn && <Moon className="h-4 w-4" aria-hidden="true" />}
+      {speed}
+    </button>
+  );
+};
+
 export const AudioPlayer: React.FC = () => {
   const { t } = useLanguage();
-  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<PanelName | null>(null);
+  const closePanel = useCallback(() => setOpenPanel(null), []);
+  const openerOf = (name: PanelName) => ({
+    isOpen: openPanel === name,
+    onToggle: () => setOpenPanel((open) => (open === name ? null : name)),
+  });
+  const Panel = openPanel && PANELS[openPanel];
 
   const currentTrack = useAtomValue(currentTrackAtom);
-  const playlist = useAtomValue(playlistAtom);
   const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
   const next = useSetAtom(nextTrackAtom);
   const advanceOnTrackEnd = useSetAtom(advanceOnTrackEndAtom);
@@ -128,29 +202,18 @@ export const AudioPlayer: React.FC = () => {
               onToggle={togglePlayPause}
               onNext={next}
             />
-            <button
-              type="button"
-              onClick={() => setIsPlaylistOpen((open) => !open)}
-              aria-label={t('audiothek:player.playlist')}
-              aria-expanded={isPlaylistOpen}
-              aria-haspopup="dialog"
-              className={`relative ${ICON_BUTTON} ${isPlaylistOpen ? 'bg-accent-500/15 text-link' : ''}`}
-            >
-              <ListMusic className="h-5 w-5" aria-hidden="true" />
-              {playlist.length > 1 && (
-                <span className="ml-1 text-xs font-semibold tabular-nums">{playlist.length}</span>
-              )}
-            </button>
+            <PlaylistButton {...openerOf('playlist')} />
           </div>
-          <PlayerTimeline className="w-full lg:max-w-xs lg:flex-1" />
+          <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
+            <PlayerTimeline className="min-w-0 flex-1" />
+            <OptionsButton {...openerOf('options')} />
+          </div>
           <PlayerVolume className="max-lg:!hidden" />
         </div>
         <Suspense fallback={null}>
           <PlayerSession track={currentTrack} />
         </Suspense>
-        <Suspense fallback={null}>
-          {isPlaylistOpen && <PlaylistPanel onClose={() => setIsPlaylistOpen(false)} />}
-        </Suspense>
+        <Suspense fallback={null}>{Panel && <Panel onClose={closePanel} />}</Suspense>
         <audio ref={audioRef} />
       </div>
     </section>
