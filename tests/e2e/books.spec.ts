@@ -174,7 +174,9 @@ async function mockLendingRoutes(page: Page) {
   );
 
   await page.route('https://archive.org/cors/**', (route) => {
-    corsRequests.push(route.request().url());
+    const url = route.request().url();
+    // Covers are for everybody. The text of a locked book is not.
+    if (!url.endsWith('/__ia_thumb.jpg')) corsRequests.push(url);
     return route.fulfill({
       status: 200,
       contentType: 'text/plain',
