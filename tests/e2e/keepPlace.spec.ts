@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { mockArchive, seedStorage } from './support/archiveFixtures';
-import { mockMediaFind, sounding } from './support/media';
+import { MP3, mockMediaFind, sounding } from './support/media';
 
 const jumpTo = (page: Page, seconds: number) =>
   page.evaluate((time) => {
@@ -19,7 +19,7 @@ const place = (page: Page) =>
 test('a book goes on in the same chapter at the same place after a reload', async ({ page }) => {
   await seedStorage(page);
   await mockArchive(page);
-  await mockMediaFind(page, 'fixture-audio', 'mp3', 'VBR MP3');
+  await mockMediaFind(page, 'fixture-audio', MP3);
   await page.goto('./?view=audio&modal=itemDetail&id=fixture-audio');
   await page.getByRole('dialog').getByRole('button', { name: 'Anhören' }).click();
   await expect.poll(() => sounding(page)).toEqual(['fixture-audio/Part 01 one.mp3']);
@@ -45,7 +45,7 @@ test('a book goes on in the same chapter at the same place after a reload', asyn
 test('a series goes on in the same part at the same place', async ({ page }) => {
   await seedStorage(page);
   await mockArchive(page);
-  await mockMediaFind(page, 'fixture-movie', 'mp4', 'MPEG4');
+  await mockMediaFind(page, 'fixture-movie', { ending: 'mp4', format: 'MPEG4' });
   await page.goto('./?view=movies&modal=itemDetail&id=fixture-movie');
   const details = page.getByRole('dialog');
   await details.getByRole('button', { name: '02 two' }).click();

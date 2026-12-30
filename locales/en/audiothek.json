@@ -43,7 +43,17 @@
     "trackCount_one": "{{count}} track",
     "trackCount": "{{count}} tracks",
     "playbackError": "Could not play this audio file.",
-    "volume": "Volume"
+    "volume": "Volume",
+    "options": "Speed and sleep timer",
+    "closeOptions": "Close speed and sleep timer",
+    "speed": "Speed",
+    "sleep": "Sleep timer",
+    "sleepOff": "Off",
+    "sleepMinutes": "{{count}} min",
+    "sleepEndOfPart": "This part",
+    "sleepAt": "Fades out and stops at {{time}}.",
+    "sleepIsOn": "Sleep timer is on",
+    "sleepAfterPart": "Stops after this part."
   },
   "toast": {
     "noPlayableAudio": "No playable audio found for this item.",

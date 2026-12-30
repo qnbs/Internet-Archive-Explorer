@@ -25,6 +25,10 @@ export const seekAtom = atom(null, (get, set, seconds: number) => {
   set(playerTimeAtom, (time) => ({ ...time, currentTime: seconds }));
 });
 
+/** When it stops by itself: at a time, in milliseconds since 1970, or at the end of the part. */
+export type Sleep = { minutes: number; endsAt: number } | 'endOfPart' | null;
+export const sleepAtom = atom<Sleep>(null);
+
 /** Whether the track is only the next one in the row, and not one that somebody looked for. */
 export const isSkippedAtom = atom(false);
 
@@ -210,6 +214,11 @@ export const togglePlayPauseAtom = atom(null, (get, set) => {
 export const advanceOnTrackEndAtom = atom(null, (get, set) => {
   const playlist = get(playlistAtom);
   if (playlist.length === 0) return;
+  if (get(sleepAtom) === 'endOfPart') {
+    set(sleepAtom, null);
+    set(isPlayingAtom, false);
+    return;
+  }
   const currentIndex = get(currentTrackIndexAtom);
   if (currentIndex + 1 < playlist.length) {
     set(isSkippedAtom, true);

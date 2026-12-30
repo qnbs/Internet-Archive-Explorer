@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { mockArchive, seedStorage } from './support/archiveFixtures';
-import { mockMediaFind, sounding } from './support/media';
+import { MP3, mockMediaFind, sounding } from './support/media';
 
 declare global {
   interface Window {
@@ -32,8 +32,8 @@ test('the lock screen gets the title and buttons of a recording and of a film', 
 }) => {
   await seedStorage(page);
   await mockArchive(page);
-  await mockMediaFind(page, 'fixture-audio', 'mp3', 'VBR MP3');
-  await mockMediaFind(page, 'fixture-movie', 'mp4', 'h.264');
+  await mockMediaFind(page, 'fixture-audio', MP3);
+  await mockMediaFind(page, 'fixture-movie', { ending: 'mp4', format: 'h.264' });
   await watchLockScreen(page);
   await page.goto('./?view=audio&modal=itemDetail&id=fixture-audio');
   await page.getByRole('dialog').getByRole('button', { name: 'Anhören' }).click();
@@ -66,4 +66,36 @@ test('the lock screen gets the title and buttons of a recording and of a film', 
     });
   await page.keyboard.press('Escape');
   await expect.poll(() => shown(page)).toMatchObject({ state: 'none', buttons: [] });
+});
+
+test('speed and sleep timer work with the keyboard, and the speed is there next time', async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await mockArchive(page);
+  await mockMediaFind(page, 'fixture-audio', { ...MP3, collection: 'librivoxaudio' });
+  await page.goto('./?view=audio&modal=itemDetail&id=fixture-audio');
+  await page.getByRole('dialog').getByRole('button', { name: 'Anhören' }).click();
+  await expect.poll(() => sounding(page)).toHaveLength(1);
+  await page.keyboard.press('Escape');
+
+  const opener = page.getByRole('button', { name: /^Tempo und Einschlaf-Timer: / });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const panel = page.getByRole('dialog', { name: 'Tempo und Einschlaf-Timer' });
+  await panel.getByRole('radio', { name: '1×', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(panel.getByRole('radio', { name: '1,25×' })).toBeChecked();
+  await panel.getByRole('radio', { name: 'Aus' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(panel.getByText(/^Wird leiser und endet um/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+  await expect(opener).toHaveAccessibleName(/1,25×, Einschlaf-Timer ist an$/);
+
+  const speed = () => page.evaluate(() => document.querySelector('audio')?.playbackRate);
+  expect(await speed()).toBe(1.25);
+  await page.reload();
+  await expect.poll(speed).toBe(1.25);
+  await expect(opener).toHaveAccessibleName(/1,25×$/);
 });

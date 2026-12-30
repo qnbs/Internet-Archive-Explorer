@@ -43,7 +43,17 @@
     "trackCount_one": "{{count}} Titel",
     "trackCount": "{{count}} Titel",
     "playbackError": "Diese Audiodatei konnte nicht abgespielt werden.",
-    "volume": "Lautstärke"
+    "volume": "Lautstärke",
+    "options": "Tempo und Einschlaf-Timer",
+    "closeOptions": "Tempo und Einschlaf-Timer schließen",
+    "speed": "Tempo",
+    "sleep": "Einschlaf-Timer",
+    "sleepOff": "Aus",
+    "sleepMinutes": "{{count}} Min.",
+    "sleepEndOfPart": "Dieser Teil",
+    "sleepAt": "Wird leiser und endet um {{time}} Uhr.",
+    "sleepIsOn": "Einschlaf-Timer ist an",
+    "sleepAfterPart": "Endet nach diesem Teil."
   },
   "toast": {
     "noPlayableAudio": "Für diesen Eintrag wurde keine abspielbare Audiodatei gefunden.",

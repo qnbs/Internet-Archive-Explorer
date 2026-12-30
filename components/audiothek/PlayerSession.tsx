@@ -1,6 +1,9 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import type React from 'react';
+import { useEffect } from 'react';
 import { useMediaSession } from '@/hooks/useMediaSession';
+import { useSleepTimer } from '@/hooks/useSleepTimer';
+import { useSpeed } from '@/hooks/useSpeed';
 import {
   isPlayingAtom,
   nextTrackAtom,
@@ -12,16 +15,23 @@ import {
 } from '@/store/audioPlayer';
 import type { PlayableTrack } from '@/types';
 
-/** The player on the lock screen. Only whoever has a playlist loads it. */
-export const PlayerSession: React.FC<{ track: PlayableTrack }> = ({ track }) => {
+/** Lock screen, speed and sleep timer of the player. Only whoever has a playlist loads it. */
+export const PlayerSession: React.FC<{ track: PlayableTrack; onReady: () => void }> = ({
+  track,
+  onReady,
+}) => {
+  useEffect(onReady, [onReady]);
   const store = useStore();
+  const audio = useAtomValue(playerElementAtom);
+  useSpeed(audio);
+  useSleepTimer(audio);
   const hasOthers = useAtomValue(playlistAtom).length > 1;
   const toggle = useSetAtom(togglePlayPauseAtom);
   const pause = useSetAtom(pausePlayerAtom);
   const next = useSetAtom(nextTrackAtom);
   const previous = useSetAtom(prevTrackAtom);
   useMediaSession(
-    useAtomValue(playerElementAtom),
+    audio,
     {
       identifier: track.identifier,
       title: track.trackTitle || track.title,

@@ -2,12 +2,13 @@ import { useAtom, useAtomValue } from 'jotai';
 import { BookOpen, Monitor, Moon, Sun } from 'lucide-react';
 import type React from 'react';
 import { ChoiceField } from '@/components/ui/ChoiceField';
+import { Options } from '@/components/ui/Options';
 import { useLanguage } from '@/hooks/useLanguage';
 import { browserLanguageAtom, languagePreferenceAtom } from '@/store/i18n';
 import { themeAtom } from '@/store/settings';
 import type { AccentColor, LanguagePreference } from '@/types';
 import { ACCENT_COLORS } from '@/utils/accentColors';
-import { Options, OptionsSetting, useSetting } from './controls';
+import { OptionsSetting, useSetting } from './controls';
 import { SettingRow } from './SettingRow';
 
 const THEMES = [

@@ -17,6 +17,8 @@ export function toArchiveItemSummary(metadata: ArchiveMetadata): ArchiveItemSumm
     year: yearOfWork(meta),
     emulator: meta.emulator,
     mediatype: meta.mediatype,
+    language: meta.language,
+    collection: meta.collection,
     'access-restricted-item': meta['access-restricted-item'],
   };
 }

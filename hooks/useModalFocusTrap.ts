@@ -17,10 +17,19 @@ export const IsKnownToHistory = createContext(false);
 /** Open dialogs, last one on top. Only the top dialog reacts to keys. */
 const openDialogs: symbol[] = [];
 
+/** The Tab key stops only once in a group of choices: at the chosen one. */
+const isSkippedByTab = (element: HTMLElement, root: HTMLElement): boolean => {
+  if (!element.matches('input[type="radio"]:not(:checked)')) return false;
+  const name = JSON.stringify(element.getAttribute('name') ?? '');
+  return root.querySelector(`input[type="radio"][name=${name}]:checked`) !== null;
+};
+
 const getFocusable = (root: HTMLElement | null): HTMLElement[] =>
   root
     ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (element) => !root.closest('[data-choice-layer]') || element.tabIndex >= 0,
+        (element) =>
+          (!root.closest('[data-choice-layer]') || element.tabIndex >= 0) &&
+          !isSkippedByTab(element, root),
       )
     : [];
 

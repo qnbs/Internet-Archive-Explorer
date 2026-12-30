@@ -1,8 +1,9 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { AlertCircle, ListMusic, Pause, SkipBack, SkipForward } from 'lucide-react';
+import { AlertCircle, ListMusic, Moon, Pause, SkipBack, SkipForward } from 'lucide-react';
 import type React from 'react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { PartFailed } from '@/components/PartFailed';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   advanceOnTrackEndAtom,
@@ -11,21 +12,38 @@ import {
   nextTrackAtom,
   playlistAtom,
   prevTrackAtom,
+  sleepAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { speedAtom } from '@/store/playerSpeed';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
 import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
 import { useAudioElement } from './useAudioElement';
 
-const PlaylistPanel = lazy(() =>
-  import('./PlaylistPanel').then((module) => ({ default: module.PlaylistPanel })),
-);
+type PanelProps = { onClose: () => void };
 
-/** The sound goes on without the lock screen if this file does not load. */
+/** Without `loadPart`: loading the page again would stop the sound and forget the sleep timer. */
+const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
+  lazy(() =>
+    load().then(
+      (Panel) => ({ default: Panel }),
+      () => ({ default: PartFailed }),
+    ),
+  );
+const PANELS = {
+  playlist: lazyPanel(() => import('./PlaylistPanel').then((part) => part.PlaylistPanel)),
+  options: lazyPanel(() => import('./PlayerOptions').then((part) => part.PlayerOptions)),
+};
+type PanelName = keyof typeof PANELS;
+
+/**
+ * The sound goes on if this file does not load, but without the lock screen, speed and sleep timer.
+ * So the button for these two only shows once it is there.
+ */
 const PlayerSession = lazy(() =>
   import('./PlayerSession').catch((error) => {
-    logger.warn('No buttons on the lock screen', error);
+    logger.warn('No lock screen, speed and sleep timer', error);
     return { default: () => null };
   }),
 );
@@ -76,12 +94,63 @@ const TransportControls: React.FC<TransportProps> = ({ isPlaying, onPrev, onTogg
   );
 };
 
+interface OpenerProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+const PlaylistButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t } = useLanguage();
+  const { length } = useAtomValue(playlistAtom);
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={t('audiothek:player.playlist')}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`relative ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      <ListMusic className="h-5 w-5" aria-hidden="true" />
+      {length > 1 && <span className="ml-1 text-xs font-semibold tabular-nums">{length}</span>}
+    </button>
+  );
+};
+
+/** Shows the speed, and a moon while the sleep timer runs. */
+const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t, language } = useLanguage();
+  const speed = `${useAtomValue(speedAtom).toLocaleString(language)}×`;
+  const isSleepOn = useAtomValue(sleepAtom) !== null;
+  const state = [speed, isSleepOn && t('audiothek:player.sleepIsOn')].filter(Boolean).join(', ');
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`${t('audiothek:player.options')}: ${state}`}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`flex-shrink-0 gap-1 px-2 text-sm font-semibold tabular-nums ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      {isSleepOn && <Moon className="h-4 w-4" aria-hidden="true" />}
+      {speed}
+    </button>
+  );
+};
+
 export const AudioPlayer: React.FC = () => {
   const { t } = useLanguage();
-  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
+  const [openPanel, setOpenPanel] = useState<PanelName | null>(null);
+  const closePanel = useCallback(() => setOpenPanel(null), []);
+  const openerOf = (name: PanelName) => ({
+    isOpen: openPanel === name,
+    onToggle: () => setOpenPanel((open) => (open === name ? null : name)),
+  });
+  const Panel = openPanel && PANELS[openPanel];
+  const [hasSession, setHasSession] = useState(false);
+  const onSessionReady = useCallback(() => setHasSession(true), []);
 
   const currentTrack = useAtomValue(currentTrackAtom);
-  const playlist = useAtomValue(playlistAtom);
   const [isPlaying, setIsPlaying] = useAtom(isPlayingAtom);
   const next = useSetAtom(nextTrackAtom);
   const advanceOnTrackEnd = useSetAtom(advanceOnTrackEndAtom);
@@ -128,29 +197,18 @@ export const AudioPlayer: React.FC = () => {
               onToggle={togglePlayPause}
               onNext={next}
             />
-            <button
-              type="button"
-              onClick={() => setIsPlaylistOpen((open) => !open)}
-              aria-label={t('audiothek:player.playlist')}
-              aria-expanded={isPlaylistOpen}
-              aria-haspopup="dialog"
-              className={`relative ${ICON_BUTTON} ${isPlaylistOpen ? 'bg-accent-500/15 text-link' : ''}`}
-            >
-              <ListMusic className="h-5 w-5" aria-hidden="true" />
-              {playlist.length > 1 && (
-                <span className="ml-1 text-xs font-semibold tabular-nums">{playlist.length}</span>
-              )}
-            </button>
+            <PlaylistButton {...openerOf('playlist')} />
           </div>
-          <PlayerTimeline className="w-full lg:max-w-xs lg:flex-1" />
+          <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
+            <PlayerTimeline className="min-w-0 flex-1" />
+            {hasSession && <OptionsButton {...openerOf('options')} />}
+          </div>
           <PlayerVolume className="max-lg:!hidden" />
         </div>
         <Suspense fallback={null}>
-          <PlayerSession track={currentTrack} />
+          <PlayerSession track={currentTrack} onReady={onSessionReady} />
         </Suspense>
-        <Suspense fallback={null}>
-          {isPlaylistOpen && <PlaylistPanel onClose={() => setIsPlaylistOpen(false)} />}
-        </Suspense>
+        <Suspense fallback={null}>{Panel && <Panel onClose={closePanel} />}</Suspense>
         <audio ref={audioRef} />
       </div>
     </section>
