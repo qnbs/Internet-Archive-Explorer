@@ -1,4 +1,4 @@
-import { atom, useAtomValue, useSetAtom, useStore } from 'jotai';
+import { atom, useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { kindOf } from '@/components/shelf/finds';
 import { useFilm } from '@/hooks/useFilm';
@@ -8,6 +8,7 @@ import {
   pausePlayerAtom,
   playItemAtom,
 } from '@/store/audioPlayer';
+import { filmToStartAtom } from '@/store/progress';
 import { autoplayMediaAtom } from '@/store/settings';
 import type { ArchiveFile, ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { findPlayableAudioFile } from '@/utils/audioUtils';
@@ -36,7 +37,9 @@ const useAutoplay = (
   start: () => void,
 ) => {
   const store = useStore();
-  const isWanted = useAtomValue(autoplayMediaAtom);
+  const [filmToStart, setFilmToStart] = useAtom(filmToStartAtom);
+  const startsAlways = useAtomValue(autoplayMediaAtom);
+  const isWanted = startsAlways || filmToStart === identifier;
   // Taken when the find opens, because its files may take a while to arrive.
   const idBefore = useRef<string | null>(null);
   useEffect(() => {
@@ -49,9 +52,10 @@ const useAutoplay = (
       const id = store.get(soundingIdAtom);
       const hasOtherBegun = id !== null && id !== idBefore.current;
       if (startedUrl.current !== url && !hasOtherBegun) start();
+      setFilmToStart(null);
     }, 100);
     return () => clearTimeout(timer);
-  }, [url, isWanted, startedUrl, start, store]);
+  }, [url, isWanted, startedUrl, start, store, setFilmToStart]);
 };
 
 /** Recordings run in the player of the app, so that they go on when the details are closed. */

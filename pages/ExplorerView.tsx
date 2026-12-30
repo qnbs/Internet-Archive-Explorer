@@ -1,5 +1,5 @@
 import { useAtomValue, useSetAtom } from 'jotai';
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { DailyInsight } from '@/components/home/DailyInsight';
 import { DailyTrail } from '@/components/home/DailyTrail';
 import { HomeWall } from '@/components/home/HomeWall';
@@ -12,6 +12,7 @@ import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useExplorerSearch } from '@/hooks/useExplorerSearch';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePopularFinds } from '@/hooks/useStartFinds';
+import { hasProgressAtom } from '@/store/progress';
 import {
   activeFilterCountAtom,
   clearFiltersAtom,
@@ -20,12 +21,22 @@ import {
 } from '@/store/search';
 import { showExplorerHubAtom } from '@/store/settings';
 import { focusMainContent } from '@/utils/focus';
+import { loadPart } from '@/utils/loadPart';
+
+const StartedShelf = lazy(() => loadPart(() => import('@/components/home/StartedShelf')));
 
 const HomeHub: React.FC = () => {
   const { items } = usePopularFinds();
+  const hasStarted = useAtomValue(hasProgressAtom);
   return (
     <div className="space-y-6 md:space-y-10">
       <HomeWall />
+      {/* Most visitors have nothing to go on with and do not load it. */}
+      {hasStarted && (
+        <Suspense fallback={null}>
+          <StartedShelf />
+        </Suspense>
+      )}
       <PublicDomainDay place="start" />
       <PopularFinds />
       <DailyTrail />

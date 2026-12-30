@@ -4,6 +4,12 @@
   "trendingNote": "Meistgesehen in ausgewählten Sammlungen, quer durch alle Medien.",
   "onThisDay": "Hinzugefügt am {{date}}",
   "onThisDayNote": "Aus denselben Sammlungen, an diesem Tag in verschiedenen Jahren ins Internet Archive gekommen.",
+  "goOn": {
+    "title": "Weiter",
+    "left": "noch {{time}}",
+    "remove": "{{title}} vom Regal nehmen und die Stelle vergessen",
+    "removeShort": "Vom Regal nehmen"
+  },
   "quickSearch": "Schnellsuche",
   "searches": {
     "classicFilms": "Filmklassiker",
