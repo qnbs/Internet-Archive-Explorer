@@ -14,7 +14,8 @@ import { fitToSuggest } from '@/utils/trust';
 const ROW_LENGTH = 15;
 /** Some more than needed, for finds that are missing elsewhere. */
 const FINDS_PER_SOURCE = 6;
-const ADDED_FINDS = 60;
+/** Enough for a whole row if only two kinds have finds, also after leaving out the popular ones. */
+const ADDED_PER_SOURCE = 14;
 const HOUR_IN_MS = 60 * 60 * 1000;
 
 interface PopularFinds extends Pick<CachedHubItems, 'items'> {
@@ -29,24 +30,40 @@ const loadStored = async (): Promise<PopularFinds | null> => {
   return stored && items.length > 0 ? { ...stored, items } : null;
 };
 
-const loadPopular = async (signal: AbortSignal): Promise<PopularFinds> => {
+/**
+ * Asks each source on its own. In one search for all of them, sorted by views, the kind with the
+ * most views would leave no room for the others.
+ */
+const askEach = async (
+  queries: readonly string[],
+  sort: string,
+  rows: number,
+  signal: AbortSignal,
+) => {
   const answers = await Promise.allSettled(
-    START_SOURCES.map((source) =>
-      searchArchive(source, 1, ['-week'], undefined, FINDS_PER_SOURCE, { signal }),
-    ),
+    queries.map((query) => searchArchive(query, 1, [sort], undefined, rows, { signal })),
   );
   signal.throwIfAborted();
   const found = answers.flatMap((answer) =>
     answer.status === 'fulfilled' ? (answer.value.response?.docs ?? []) : [],
   );
-  const items = mixKinds(fitToSuggest(found), ROW_LENGTH);
+  // One source that is missing is no reason for a message.
+  const failures = answers.filter((answer) => answer.status === 'rejected');
+  return {
+    items: fitToSuggest(found),
+    failed: failures.length === answers.length ? failures[0] : undefined,
+  };
+};
+
+const loadPopular = async (signal: AbortSignal): Promise<PopularFinds> => {
+  const { items: found, failed } = await askEach(START_SOURCES, '-week', FINDS_PER_SOURCE, signal);
+  const items = mixKinds(found, ROW_LENGTH);
   if (items.length > 0) {
     await persistPopularFinds(items);
     return { items, savedAt: null };
   }
   const stored = await loadStored();
   if (stored) return stored;
-  const failed = answers.find((answer) => answer.status === 'rejected');
   if (failed) throw failed.reason;
   return { items, savedAt: null };
 };
@@ -71,27 +88,38 @@ export const usePopularFinds = () => {
   };
 };
 
-/** Finds that were added on this day of the year, without those that are popular anyway. */
-export const useAddedOnThisDay = () => {
+const loadAdded = async (today: Date, signal: AbortSignal) => {
+  const queries = START_SOURCES.map((source) => addedOnQuery(today, [source]));
+  const { items, failed } = await askEach(queries, '-downloads', ADDED_PER_SOURCE, signal);
+  if (failed) throw failed.reason;
+  return items;
+};
+
+/**
+ * Finds that were added on this day of the year, without those that are popular anyway. Asks the
+ * archive only when `isWanted`.
+ */
+export const useAddedOnThisDay = (isWanted: boolean) => {
   const { t } = useLanguage();
   const popular = usePopularFinds();
-  const query = addedOnQuery(new Date());
-  const { data, isLoading, error, refetch } = useQuery({
+  const today = new Date();
+  const query = addedOnQuery(today);
+  const { data, isPending, error, refetch } = useQuery({
     queryKey: ['startFinds', 'added', query],
-    queryFn: ({ signal }) =>
-      searchArchive(query, 1, ['-downloads'], undefined, ADDED_FINDS, { signal }),
+    enabled: isWanted,
+    queryFn: ({ signal }) => loadAdded(today, signal),
     staleTime: HOUR_IN_MS,
     retry: 0,
   });
   const items = useMemo(
-    () => mixKinds(fitToSuggest(data?.response?.docs ?? []), ROW_LENGTH, popular.items),
+    () => mixKinds(data ?? [], ROW_LENGTH, popular.items),
     [data, popular.items],
   );
   return {
     query,
     items,
     // Waits for the other row, so that no find disappears again.
-    isLoading: isLoading || popular.isLoading,
+    isLoading: isPending || popular.isLoading,
     error: error ? formatArchiveError(error, t) : null,
     refetch,
   };

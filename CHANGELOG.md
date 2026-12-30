@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Show every kind of find in "Added on this day". The recordings have the most views and had left no room for films, books, games and pictures.
 - Play only one sound at a time. Recordings in the details of a find run in the player of the app and go on when the details are closed. A film and the player stop each other, and a game stops the player. The player has a volume control for the mouse (#180).
 - Draw a sleeve instead of the temple that the archive sends for some finds without a picture (#184).
 - Open books that only have text, such as the ones of Project Gutenberg, as readable text with a search. The reader of the archive stayed empty for them. Pictures that lie next to the text have a button of their own (#184).

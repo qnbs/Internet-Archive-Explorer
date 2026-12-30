@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { OnThisDay } from '@/components/OnThisDay';
 import { ToastProvider } from '@/contexts/ToastContext';
 import ExplorerView from '@/pages/ExplorerView';
 import ForYouView from '@/pages/ForYouView';
@@ -67,11 +68,20 @@ const titlesIn = (region: HTMLElement) =>
 
 /** Like a browser where nothing further down has come close to the screen yet. */
 class FarAway {
+  static all: FarAway[] = [];
   observe = vi.fn();
   disconnect = vi.fn();
+  constructor(readonly tell: (entries: { isIntersecting: boolean }[]) => void) {
+    FarAway.all.push(this);
+  }
 }
+const scrollDown = () =>
+  act(() => {
+    for (const { tell } of FarAway.all) tell([{ isIntersecting: true }]);
+  });
 
 beforeEach(() => {
+  FarAway.all = [];
   vi.stubGlobal('IntersectionObserver', FarAway);
   localStorage.clear();
   stored.clear();
@@ -91,17 +101,46 @@ describe.each([
     const popular = titlesIn(await row('explorer:trending'));
     expect(popular).toHaveLength(15);
     expect(popular.slice(0, 5)).toEqual(KINDS.map((kind) => `${kind} 1`));
+    scrollDown();
     const added = titlesIn(await row('explorer:onThisDay'));
     expect([...popular, ...added].join()).not.toMatch(/collection|Crawl/);
   });
 
-  it('shows no find twice and asks the archive six times before anybody scrolls', async () => {
+  it('shows no find twice and asks the archive five times before anybody scrolls', async () => {
     show(view);
     const popular = titlesIn(await row('explorer:trending'));
+    expect(searchArchive).toHaveBeenCalledTimes(5);
+    scrollDown();
     const added = titlesIn(await row('explorer:onThisDay'));
     expect(added).toHaveLength(10);
     expect(new Set([...popular, ...added]).size).toBe(popular.length + added.length);
-    expect(searchArchive).toHaveBeenCalledTimes(6);
+  });
+});
+
+describe('the row for this day', () => {
+  it('is gone without finds, and asks again after coming back', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 0 } } });
+    searchArchive.mockImplementation(async (query: string) =>
+      query.includes('publicdate:') ? answer([]) : archive(query),
+    );
+    const open = () =>
+      render(
+        <QueryClientProvider client={client}>
+          <ToastProvider>
+            <OnThisDay />
+          </ToastProvider>
+        </QueryClientProvider>,
+      );
+    const first = open();
+    scrollDown();
+    await waitFor(() => expect(screen.queryByRole('region')).toBeNull());
+    first.unmount();
+
+    searchArchive.mockImplementation(archive);
+    await client.invalidateQueries({ queryKey: ['startFinds', 'added'], refetchType: 'none' });
+    open();
+    scrollDown();
+    expect(titlesIn(await row('explorer:onThisDay'))).toHaveLength(10);
   });
 });
 

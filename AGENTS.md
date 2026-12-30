@@ -6,12 +6,13 @@ Quick reference for AI coding agents working on this project. Expected tools: **
 
 Overview and status: issue #40, details of the new part: epic #178. Work in this order, one small pull request at a time. After a merge, look at the live site, close the issue with evidence, tick it in the epic and go on with the next point.
 
-1. **First, what people see or hear:** #179 trusted sources, #184 public domain day, #180 one sound at a time, #181 series, #183 keep the place, #182 covers in the worker, the metadata fault in #120, #185 real similarity.
+1. **First, what people see or hear:** #179 trusted sources, #184 public domain day, #180 one sound at a time, #181 series, #183 keep the place, #219 the app without a connection together with #182 covers in the worker (same file, raise `CACHE_VERSION` only once), the metadata fault in #120, #185 real similarity.
 2. **The rest of wave 2:** #117, #144 (07), then the catalog (#186), the Rec Room (#122: 3, 4, 5 with #189, then #190), search inside books (#187).
 3. **Wave 3, AI with your own key:** #119, #47.
 4. **Wave 3b, content:** #191, #192, #193, #194, #188, #195, #198, #199, #196, #197.
 5. **Wave 4, checking everything:** #129 to #131, #41, #42, #49, also the new rooms.
 6. **Wave 5, closing:** #121, #123, #44, #66 to #69, and version 1.5.0 as a pull request. Everything in the epic belongs to it.
+7. **Version 1.6.0:** #205, beginning with #206 and #207, with the first desktop version. #207 has to stand before #78 begins. The web app and the desktop app are equals.
 
 Decided: the first visit to the start page stays within 288 KB. The total budget may grow to 500 KB, with a reason in the pull request; beyond that, ask the owner with numbers.
 
@@ -26,7 +27,7 @@ Decided: the first visit to the start page stays within 288 KB. The total budget
 - Finds chosen by hand are looked at one by one: content, rights, whether children may see them, whether they play. Never choose by views. Trust levels are in `utils/trust.ts`; open collections never feed the start page, "New" or For You.
 - What only a real phone can show is not claimed. Collect it in #121.
 - After every fifth merge and at the end of a session: a short status in #40.
-- Ask first: tags, releases, repository settings, paid services, deleting data or branches, removing any function or area, other hosts than `iiif.archive.org` and `be-api.us.archive.org`. The desktop app (#74 to #85) is not up yet.
+- Ask first: tags, releases, repository settings, paid services, deleting data or branches, removing any function or area, other hosts than `iiif.archive.org` and `be-api.us.archive.org`. The desktop app (#74 to #85) comes with 1.6.0 and is not up yet.
 - Keys come only from the user inside the app, never in code, tests, logs or chat.
 - The app is independent of the Internet Archive. Name, logo and texts keep that clear.
 - Go easy on archive.org: tests use mocked answers (`tests/e2e/support/archiveFixtures.ts`).

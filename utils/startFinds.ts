@@ -25,7 +25,7 @@ const FIRST_YEAR = 1996;
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 /** Finds from the same collections that were added on this day of any year. */
-export const addedOnQuery = (today: Date): string => {
+export const addedOnQuery = (today: Date, from: readonly string[] = START_SOURCES): string => {
   const [month, day] = [today.getMonth(), today.getDate()];
   const dates: string[] = [];
   for (let year = today.getFullYear(); year >= FIRST_YEAR; year--) {
@@ -33,7 +33,7 @@ export const addedOnQuery = (today: Date): string => {
     if (new Date(year, month, day).getMonth() !== month) continue;
     dates.push(`${year}-${twoDigits(month + 1)}-${twoDigits(day)}`);
   }
-  const sources = START_SOURCES.map((source) => `(${source})`).join(' OR ');
+  const sources = from.map((source) => `(${source})`).join(' OR ');
   return `(${sources}) AND publicdate:(${dates.join(' OR ')})`;
 };
 
