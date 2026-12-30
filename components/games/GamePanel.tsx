@@ -55,7 +55,7 @@ export const KeyCard: React.FC<{ game: ArchiveItemSummary }> = ({ game }) => {
   );
 };
 
-/** The own best result. It belongs to the library entry, so the game is saved along with it. */
+/** The own best result. It belongs to the library entry, so the card saves the game along with it. */
 export const BestResult: React.FC<{ game: ArchiveItemSummary; isOnCard?: boolean }> = ({
   game,
   isOnCard,
@@ -65,7 +65,7 @@ export const BestResult: React.FC<{ game: ArchiveItemSummary; isOnCard?: boolean
   const saved = useAtomValue(libraryItemsAtom)[game.identifier];
   const update = useSetAtom(updateBestResultAtom);
   const { text, change, status } = useAutosavedText(saved?.bestResult ?? '', (result) =>
-    update({ game, result }),
+    update({ game, result, addsGame: isOnCard }),
   );
   return (
     <div className="space-y-2">

@@ -41,14 +41,20 @@ export const addLibraryItemAtom = atom(null, (get, set, item: ArchiveItemSummary
   set(libraryItemsAtom, { ...currentItems, [item.identifier]: newLibraryItem(item) });
 });
 
-/** Saves the game too if it is not in the library yet. */
+interface BestResultUpdate {
+  game: ArchiveItemSummary;
+  result: string;
+  /** Saves the game too if it is not in the library. Without it, a removed game stays away. */
+  addsGame?: boolean;
+}
+
 export const updateBestResultAtom = atom(
   null,
-  (_get, set, { game, result }: { game: ArchiveItemSummary; result: string }) => {
+  (_get, set, { game, result, addsGame }: BestResultUpdate) => {
     const bestResult = result.trim() || undefined;
     set(libraryItemsAtom, (items) => {
       const saved = items[game.identifier];
-      if (saved?.bestResult === bestResult) return items;
+      if (saved?.bestResult === bestResult || !(saved || addsGame)) return items;
       return { ...items, [game.identifier]: { ...(saved ?? newLibraryItem(game)), bestResult } };
     });
   },

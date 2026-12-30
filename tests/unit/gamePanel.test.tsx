@@ -6,6 +6,7 @@ import { EmulatorModal } from '@/components/EmulatorModal';
 import { BestResult, KeyCard } from '@/components/games/GamePanel';
 import {
   libraryItemsAtom,
+  removeLibraryItemsAtom,
   updateBestResultAtom,
   updateLibraryItemNotesAtom,
 } from '@/store/favorites';
@@ -130,14 +131,14 @@ describe('best result', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value } });
 
   it('saves the game along with the first result', () => {
-    const { unmount } = show(<BestResult game={doom} />);
+    const { unmount } = show(<BestResult game={doom} isOnCard />);
     enter(' level 7 ');
     unmount();
     expect(savedDoom()).toMatchObject({ bestResult: 'level 7', emulator: 'dosbox', notes: '' });
   });
 
   it('does not save a game for an empty field', () => {
-    const { unmount } = show(<BestResult game={doom} />);
+    const { unmount } = show(<BestResult game={doom} isOnCard />);
     enter('7');
     enter(' ');
     unmount();
@@ -145,20 +146,29 @@ describe('best result', () => {
   });
 
   it('keeps the notes of a saved game, and can be emptied again', () => {
-    const first = show(<BestResult game={doom} />);
+    const first = show(<BestResult game={doom} isOnCard />);
     enter('7');
     first.unmount();
     store.set(updateLibraryItemNotesAtom, { id: doom.identifier, notes: 'E1M3' });
-    const second = show(<BestResult game={doom} />);
+    const second = show(<BestResult game={doom} isOnCard />);
     enter('');
     second.unmount();
     expect(savedDoom()).toMatchObject({ notes: 'E1M3' });
     expect(savedDoom()?.bestResult).toBeUndefined();
   });
 
-  it('shows a result that was entered next to the running game, and does not undo it', () => {
-    store.set(updateBestResultAtom, { game: doom, result: 'level 1' });
+  it('does not bring back a game that was removed right after typing', () => {
+    store.set(updateBestResultAtom, { game: doom, result: 'level 1', addsGame: true });
     const { unmount } = show(<BestResult game={doom} />);
+    enter('level 2');
+    act(() => store.set(removeLibraryItemsAtom, [doom.identifier]));
+    unmount();
+    expect(savedDoom()).toBeUndefined();
+  });
+
+  it('shows a result that was entered next to the running game, and does not undo it', () => {
+    store.set(updateBestResultAtom, { game: doom, result: 'level 1', addsGame: true });
+    const { unmount } = show(<BestResult game={doom} isOnCard />);
     const field = screen.getByRole<HTMLInputElement>('textbox');
     act(() => store.set(updateBestResultAtom, { game: doom, result: 'level 9' }));
     expect(field.value).toBe('level 9');
@@ -171,7 +181,7 @@ describe('best result', () => {
 
   it('keeps a space at the end while somebody pauses', () => {
     vi.useFakeTimers();
-    show(<BestResult game={doom} />);
+    show(<BestResult game={doom} isOnCard />);
     enter('level ');
     act(() => vi.advanceTimersByTime(1500));
     expect(savedDoom()?.bestResult).toBe('level');
