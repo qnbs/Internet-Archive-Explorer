@@ -143,7 +143,11 @@ describe('speed and sleep timer', () => {
 
   it('also stops if its time comes while the next part is loading', async () => {
     const { store, audio } = await openPlayer();
-    act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() - 1 }));
+    // A pause before the timer was set says nothing about it.
+    act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(isPlayingAtom, true));
+    act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() + 50 }));
+    await new Promise((resolve) => setTimeout(resolve, 60));
     fireEvent.ended(audio);
     expect(store.get(currentTrackIndexAtom)).toBe(1);
     const pause = vi.mocked(HTMLMediaElement.prototype.pause);

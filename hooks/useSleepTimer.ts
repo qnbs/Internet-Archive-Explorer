@@ -5,20 +5,16 @@ import { isPlayingAtom, playerVolumeAtom, sleepAtom } from '@/store/audioPlayer'
 const FADE_MS = 10_000;
 
 /**
- * Tells once whether the player has stopped since the last start. From one part to the next it never
- * does, only a person stops it.
+ * When somebody has started the player. From one part to the next it never stops, so that does not
+ * count as a start.
  */
-const useWasStopped = () => {
+const useStartedAt = () => {
   const isPlaying = useAtomValue(isPlayingAtom);
-  const wasStopped = useRef(false);
+  const startedAt = useRef<number | null>(null);
   useEffect(() => {
-    if (!isPlaying) wasStopped.current = true;
+    startedAt.current = isPlaying ? Date.now() : null;
   }, [isPlaying]);
-  return useCallback(() => {
-    const answer = wasStopped.current;
-    wasStopped.current = false;
-    return answer;
-  }, []);
+  return useCallback(() => startedAt.current ?? Date.now(), []);
 };
 
 /**
@@ -30,7 +26,7 @@ export const useSleepTimer = (audio: HTMLAudioElement | null) => {
   const volume = useAtomValue(playerVolumeAtom);
   const endsAt = sleep === null || sleep === 'endOfPart' ? null : sleep.endsAt;
 
-  const wasStopped = useWasStopped();
+  const startedAt = useStartedAt();
   useEffect(() => {
     if (!audio || endsAt === null) return;
     const stop = () => {
@@ -44,10 +40,9 @@ export const useSleepTimer = (audio: HTMLAudioElement | null) => {
       else stop();
     };
     const checkAtStart = () => {
-      const isWanted = wasStopped();
       if (endsAt > Date.now()) return;
       // Its time came while the next part was loading, or somebody has come back after it.
-      if (isWanted) setSleep(null);
+      if (startedAt() >= endsAt) setSleep(null);
       else stop();
     };
     audio.addEventListener('timeupdate', fade);
@@ -57,5 +52,5 @@ export const useSleepTimer = (audio: HTMLAudioElement | null) => {
       audio.removeEventListener('play', checkAtStart);
       audio.volume = volume;
     };
-  }, [audio, endsAt, volume, setSleep, wasStopped]);
+  }, [audio, endsAt, volume, setSleep, startedAt]);
 };
