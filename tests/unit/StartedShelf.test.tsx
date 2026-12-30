@@ -110,6 +110,8 @@ describe('StartedShelf', () => {
     await waitFor(() => expect(store.get(isPlayingAtom)).toBe(true));
     expect(store.get(currentTrackAtom)?.fileName).toBe('02 Two.mp3');
     expect(screen.getByRole('button', { name: 'common:pause: The book' })).toBeTruthy();
+    // Its files are known, so it starts within the click and without a second question.
+    expect(getItemMetadata).toHaveBeenCalledTimes(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'title: The film' }));
     expect(store.get(filmToStartAtom)).toBe('film');

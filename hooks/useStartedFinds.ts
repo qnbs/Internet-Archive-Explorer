@@ -5,7 +5,7 @@ import { kindOf } from '@/components/shelf/finds';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getItemMetadata } from '@/services/archiveService';
 import { progressAtom } from '@/store/progress';
-import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
+import type { ArchiveFile, ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import type { Progress } from '@/types/progress';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
@@ -16,6 +16,7 @@ const MAX_FINDS = 12;
 
 export interface StartedFind {
   item: ArchiveItemSummary;
+  files: ArchiveFile[];
   /** The part to go on with, if there are several. */
   part?: string;
   /** Missing if the part has not been begun, because the one before it was finished. */
@@ -41,7 +42,7 @@ const toStartedFinds = (list: readonly Progress[], record: ArchiveMetadata): Sta
   const progress = findProgress(list, { identifier: item.identifier, file });
   if (progress && isDone(progress)) return [];
   const part = parts.length > 1 ? parts[files.indexOf(file)].title : undefined;
-  return [{ item, part, progress }];
+  return [{ item, files: record.files, part, progress }];
 };
 
 const idsOf = (list: readonly Progress[]): string[] => [

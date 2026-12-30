@@ -18,7 +18,7 @@ import { filmToStartAtom } from '@/store/progress';
 import { formatTime } from '@/utils/audioUtils';
 
 /** Recordings go on right there, films in their details. */
-const useGoOn = ({ item }: Find) => {
+const useGoOn = ({ item, files }: Find) => {
   const track = useAtomValue(currentTrackAtom);
   const isPlaying = useAtomValue(isPlayingAtom) && track?.identifier === item.identifier;
   const play = useSetAtom(playItemAtom);
@@ -27,7 +27,7 @@ const useGoOn = ({ item }: Find) => {
   const setFilmToStart = useSetAtom(filmToStartAtom);
   const goOn = () => {
     if (kindOf(item) !== 'film') {
-      void play(item);
+      void play(item, files);
       return;
     }
     setFilmToStart(item.identifier);
