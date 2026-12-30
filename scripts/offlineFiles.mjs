@@ -60,11 +60,14 @@ export function offlineFiles() {
             ]),
         );
         const version = hash(JSON.stringify(files) + readFileSync(path.join(outDir, 'sw.js')));
+        const page = path.join(outDir, 'index.html');
         replaceOnce(
-          path.join(outDir, 'index.html'),
+          page,
           '<meta name="app-version" content="dev"',
           `<meta name="app-version" content="${version}"`,
         );
+        // The page now names its version, so it must not count as the same file in the next one.
+        files['index.html'] = hash(readFileSync(page));
         replaceOnce(
           path.join(outDir, 'sw.js'),
           "const RELEASE = { version: 'dev', files: {} };",

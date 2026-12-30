@@ -39,11 +39,13 @@ describe('credit line', () => {
 });
 
 describe('shelf', () => {
-  it('draws a sleeve when the picture is missing, without asking another server', () => {
+  it('draws a sleeve when both addresses of the archive have no picture', () => {
     const { container } = renderShelf();
-    const picture = container.querySelector('img');
-    expect(picture?.src).toContain('archive.org');
-    fireEvent.error(picture as HTMLImageElement);
+    for (const address of ['https://archive.org/cors/', 'https://archive.org/download/']) {
+      const picture = container.querySelector('img');
+      expect(picture?.src).toContain(address);
+      fireEvent.error(picture as HTMLImageElement);
+    }
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getAllByText('A Trip to the Moon')).toHaveLength(2);
   });
