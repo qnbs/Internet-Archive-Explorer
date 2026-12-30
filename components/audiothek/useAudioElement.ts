@@ -1,10 +1,19 @@
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
-import { playerElementAtom, playerTimeAtom, playerVolumeAtom } from '@/store/audioPlayer';
+import { useMediaProgress } from '@/hooks/useMediaProgress';
+import {
+  isSkippedAtom,
+  playerElementAtom,
+  playerTimeAtom,
+  playerVolumeAtom,
+} from '@/store/audioPlayer';
+import { progressAtom } from '@/store/progress';
+import type { PlayableTrack } from '@/types';
 import { logger } from '@/utils/logger';
+import { findProgress, startOf } from '@/utils/progress';
 
 interface UseAudioElementOptions {
-  trackUrl: string | null;
+  track: PlayableTrack | null;
   isPlaying: boolean;
   onEnded: () => void;
   onPlaybackStop: () => void;
@@ -87,11 +96,16 @@ const loadTrackIfChanged = (
 };
 
 export const useAudioElement = ({
-  trackUrl,
+  track,
   isPlaying,
   onEnded,
   onPlaybackStop,
 }: UseAudioElementOptions) => {
+  const trackUrl = track?.playableUrl ?? null;
+  const identifier = track?.identifier ?? '';
+  const file = track?.fileName;
+  const store = useStore();
+  const isSkipped = useAtomValue(isSkippedAtom);
   // The element comes later than the player if the first recording was only queued.
   const [audio, audioRef] = useAtom(playerElementAtom);
   const activeUrlRef = useRef<string | null>(trackUrl);
@@ -107,9 +121,12 @@ export const useAudioElement = ({
   }, [onPlaybackStop]);
 
   const resetTrackState = useCallback(() => {
-    setTime({ currentTime: 0, duration: 0 });
+    // Shows where it goes on, also before anybody starts it.
+    const progress = file && findProgress(store.get(progressAtom), { identifier, file });
+    const currentTime = progress ? startOf(progress, store.get(isSkippedAtom)) : 0;
+    setTime({ currentTime, duration: progress ? progress.length : 0 });
     setPlaybackError(false);
-  }, [setTime]);
+  }, [setTime, store, identifier, file]);
 
   useEffect(() => {
     if (audio) audio.volume = Math.min(Math.max(volume, 0), 1);
@@ -148,6 +165,9 @@ export const useAudioElement = ({
       cancelled = true;
     };
   }, [audio, trackUrl, isPlaying, handleElementError, resetTrackState]);
+
+  // After the effect that gives the element its address.
+  useMediaProgress(audio, identifier, file, isSkipped);
 
   return { audioRef, playbackError };
 };

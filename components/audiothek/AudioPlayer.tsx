@@ -81,7 +81,7 @@ export const AudioPlayer: React.FC = () => {
   const stopPlayback = useCallback(() => setIsPlaying(false), [setIsPlaying]);
 
   const { audioRef, playbackError } = useAudioElement({
-    trackUrl: currentTrack?.playableUrl ?? null,
+    track: currentTrack,
     isPlaying,
     onEnded: advanceOnTrackEnd,
     onPlaybackStop: stopPlayback,

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 /** Every media element plays it, also one for films. */
 export function makeSilentWav(seconds: number): Buffer {
@@ -19,6 +19,22 @@ export function makeSilentWav(seconds: number): Buffer {
   buffer.writeUInt32LE(dataSize, 40);
   return buffer;
 }
+
+/** Answers with the part that the browser asks for, as the archive does. Needed to jump in it. */
+export const sendMedia = (route: Route, body: Buffer) => {
+  const [, from] = /bytes=(\d+)-/.exec(route.request().headers().range ?? '') ?? [];
+  const start = Number(from ?? 0);
+  return route.fulfill({
+    status: from ? 206 : 200,
+    contentType: 'audio/wav',
+    headers: {
+      'access-control-allow-origin': '*',
+      'accept-ranges': 'bytes',
+      ...(from && { 'content-range': `bytes ${start}-${body.length - 1}/${body.length}` }),
+    },
+    body: body.subarray(start),
+  });
+};
 
 /** What can be heard right now, from the player at the bottom and from the opened find. */
 export const sounding = (page: Page) =>

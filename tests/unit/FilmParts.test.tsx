@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FilmParts } from '@/components/detail/FilmParts';
 import { ItemStage } from '@/components/detail/ItemStage';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
+import { saveProgressAtom } from '@/store/progress';
 import { defaultSettings, settingsAtom } from '@/store/settings';
 import {
   type ArchiveFile,
@@ -69,6 +70,15 @@ const openSeries = async (count: number, more: ArchiveFile[] = []) => {
 const textTrack = { mode: 'disabled' };
 const textTracks = new EventTarget();
 
+/** jsdom knows neither the length nor whether something is running. */
+const playToEnd = (video: HTMLVideoElement) => {
+  Object.defineProperty(video, 'duration', { value: 1500, configurable: true });
+  Object.defineProperty(video, 'paused', { value: false, configurable: true });
+  fireEvent.loadedMetadata(video);
+  video.currentTime = 1500;
+  fireEvent.ended(video);
+};
+
 const partOf = (video: HTMLVideoElement) => /Series%20(\d+)/.exec(video.src)?.[1];
 
 describe('FilmParts', () => {
@@ -91,6 +101,15 @@ describe('FilmParts', () => {
       fireEvent.play(this);
     });
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: false });
+    // The places of the test before.
+    localStorage.clear();
+    getDefaultStore().set(saveProgressAtom, {
+      identifier: 'other',
+      file: 'other.mp4',
+      position: 100,
+      length: 1500,
+      isFinished: false,
+    });
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -108,7 +127,7 @@ describe('FilmParts', () => {
       screen.getByRole('button', { name: /^common:pause: 2 Part b.*partPlaying/ }),
     ).toBeTruthy();
 
-    fireEvent.ended(video);
+    playToEnd(video);
     expect(partOf(video)).toBe('2');
     expect(screen.getByText('partEnded')).toBeTruthy();
     expect(screen.getByRole('button', { name: /^common:play: 2 Part b.*partSeen/ })).toBeTruthy();
@@ -116,7 +135,7 @@ describe('FilmParts', () => {
     expect(partOf(video)).toBe('3');
     expect(screen.queryByText('partEnded')).toBeNull();
 
-    fireEvent.ended(video);
+    playToEnd(video);
     expect(screen.queryByRole('button', { name: /^nextPart/ })).toBeNull();
   });
 
@@ -124,7 +143,7 @@ describe('FilmParts', () => {
     getDefaultStore().set(settingsAtom, { ...defaultSettings, autoplayMedia: true });
     const video = await openSeries(3);
     fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
-    fireEvent.ended(video);
+    playToEnd(video);
     expect(partOf(video)).toBe('2');
     expect(
       screen.getByRole('button', { name: /^common:pause: 2 Part b.*partPlaying/ }),
@@ -251,7 +270,7 @@ describe('FilmParts', () => {
   it('goes on at the same place in another size', async () => {
     const video = await openSeries(2, [file(`${nameOf(0)}_512kb.mp4`, '240')]);
     fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
-    Object.defineProperty(video, 'paused', { value: false });
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
     video.currentTime = 42;
     video.playbackRate = 1.5;
     fireEvent.click(screen.getByLabelText('quality'));
@@ -269,5 +288,31 @@ describe('FilmParts', () => {
     fireEvent.loadedMetadata(video);
     expect(video.currentTime).toBe(0);
     expect(video.src).toContain('2%20Part%20b.mp4');
+  });
+
+  it('opens with the part that was on, goes on at its place, and knows the seen ones', async () => {
+    const store = getDefaultStore();
+    const own = { identifier: 'series', length: 1500 };
+    store.set(saveProgressAtom, {
+      ...own,
+      file: `${nameOf(0)}.mp4`,
+      position: 1500,
+      isFinished: true,
+    });
+    store.set(saveProgressAtom, {
+      ...own,
+      file: `${nameOf(1)}.mp4`,
+      position: 305,
+      isFinished: false,
+    });
+    const video = await openSeries(3);
+    expect(partOf(video)).toBe('2');
+    expect(screen.getByRole('button', { name: /1 Part a.*partSeen/ })).toBeTruthy();
+    // Opening the details alone loads nothing from the middle.
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(0);
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
+    fireEvent.play(video);
+    expect(video.currentTime).toBe(300);
   });
 });

@@ -15,6 +15,8 @@ export interface FilmVersion {
 export interface FilmPart {
   /** The version that plays if nobody chose another one. */
   url: string;
+  /** Its name on archive.org. */
+  file: string;
   title: string;
   folder: string;
   seconds?: number;
@@ -187,6 +189,7 @@ export const findPlayableVideoFiles = (
   );
   return parts.map((file, index) => ({
     url: downloadUrl(file, itemIdentifier),
+    file: file.name,
     title: titles[index],
     folder: splitFilePath(file).directory,
     seconds: secondsOf(file),

@@ -9,6 +9,7 @@ import {
   playlistAtom,
   playTrackAtIndexAtom,
 } from '@/store/audioPlayer';
+import { progressAtom, saveProgressAtom } from '@/store/progress';
 import { MediaType, type PlayableTrack } from '@/types';
 
 const formatMockTranslation = (key: string, params?: Record<string, string | number>): string => {
@@ -214,5 +215,83 @@ describe('AudioPlayer and PlaylistPanel', () => {
     fireEvent.change(timeline, { target: { value: '30' } });
     expect(audio.currentTime).toBe(30);
     expect(audio.volume).toBe(0.5);
+  });
+
+  describe('the place in a recording', () => {
+    const [first, second] = TRACKS.map((track, index) => ({
+      ...track,
+      fileName: `0${index + 1}.mp3`,
+    }));
+    const place = { identifier: 'audio-one', file: '01.mp3', position: 605, length: 1800 };
+
+    const openPlayer = (hasPlace: boolean) => {
+      vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+      vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+      const store = createStore();
+      if (hasPlace) store.set(saveProgressAtom, { ...place, isFinished: false });
+      store.set(playlistAtom, [first, second]);
+      store.set(currentTrackIndexAtom, 0);
+      const { container } = render(
+        <Provider store={store}>
+          <AudioPlayer />
+        </Provider>,
+      );
+      const audio = container.querySelector('audio') as HTMLAudioElement;
+      Object.defineProperty(audio, 'duration', { value: 1800, configurable: true });
+      const start = () => {
+        Object.defineProperty(audio, 'paused', { value: false, configurable: true });
+        fireEvent.loadedMetadata(audio);
+        fireEvent.play(audio);
+      };
+      const runTo = (seconds: number) => {
+        audio.currentTime = seconds;
+        fireEvent.timeUpdate(audio);
+      };
+      return { store, audio, start, runTo };
+    };
+
+    it('shows where it goes on, and goes there with the start', () => {
+      const { audio, start } = openPlayer(true);
+      const slider = screen.getByRole<HTMLInputElement>('slider', {
+        name: 'audiothek:player.seek',
+      });
+      expect([slider.value, slider.max]).toEqual(['600', '1800']);
+      // Nobody has asked for it yet, so nothing is loaded from there.
+      fireEvent.loadedMetadata(audio);
+      expect(audio.currentTime).toBe(0);
+      start();
+      expect(audio.currentTime).toBe(600);
+    });
+
+    it('stores the place now and then, when the page is left, and before the next track', () => {
+      vi.useFakeTimers({ now: 100_000 });
+      const { store, start, runTo } = openPlayer(false);
+      const position = () => store.get(progressAtom)[0]?.position;
+      start();
+      runTo(20);
+      expect(position()).toBe(20);
+      runTo(21);
+      expect(position()).toBe(20);
+      fireEvent(window, new Event('pagehide'));
+      expect(position()).toBe(21);
+      vi.advanceTimersByTime(5000);
+      runTo(26);
+      expect(position()).toBe(26);
+      runTo(28);
+      act(() => store.set(playTrackAtIndexAtom, 1));
+      expect(store.get(progressAtom)).toMatchObject([
+        { identifier: 'audio-one', file: '01.mp3', position: 28, length: 1800, isFinished: false },
+      ]);
+      vi.useRealTimers();
+    });
+
+    it('starts from the beginning again after the end', () => {
+      const { store, audio, start, runTo } = openPlayer(true);
+      start();
+      runTo(1799);
+      fireEvent.ended(audio);
+      expect(store.get(progressAtom)).toMatchObject([{ file: '01.mp3', isFinished: true }]);
+    });
   });
 });

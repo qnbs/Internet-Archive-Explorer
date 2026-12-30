@@ -33,6 +33,7 @@ describe('findPlayableVideoFiles', () => {
     ]);
     expect(parts[38]).toEqual({
       url: 'https://archive.org/download/SherlockHolmes1954/Sherlock%20Holmes%2039%20The%20Case.mp4',
+      file: 'Sherlock Holmes 39 The Case.mp4',
       title: '39 The Case',
       folder: '',
       seconds: 1629.04,

@@ -1,0 +1,52 @@
+import type { Progress } from '@/types/progress';
+
+export const MAX_PROGRESS_ENTRIES = 200;
+/** Whoever only looks in for a moment has not started yet. */
+const SECONDS_BEFORE_IT_COUNTS = 10;
+/** Goes back a little, so that one finds the way in again. */
+const OVERLAP_SECONDS = 5;
+const SECONDS_OF_SOMETHING_LONG = 600;
+
+export type MediaFile = Pick<Progress, 'identifier' | 'file'>;
+
+const isSame = (a: MediaFile, b: MediaFile): boolean =>
+  a.identifier === b.identifier && a.file === b.file;
+
+export const findProgress = (list: readonly Progress[], file: MediaFile): Progress | undefined =>
+  list.find((entry) => isSame(entry, file));
+
+/** Only the credits are left. Of something short, the last tenth. */
+export const isNearEnd = (position: number, length: number): boolean =>
+  length - position < Math.min(30, length / 10);
+
+/** The last one used comes first, and the oldest ones go. */
+export const withProgress = (list: readonly Progress[], next: Progress): readonly Progress[] => {
+  const before = findProgress(list, next);
+  const hasBegun = next.isFinished || next.position >= SECONDS_BEFORE_IT_COUNTS;
+  if (!hasBegun && (!before || before.isFinished)) return list;
+  const others = list.filter((entry) => !isSame(entry, next));
+  return [next, ...others].slice(0, MAX_PROGRESS_ENTRIES);
+};
+
+/**
+ * Where to go on, in seconds. Whoever skips to a song wants to hear it from its beginning, but not
+ * a chapter of a book.
+ */
+export const startOf = (progress: Progress | undefined, isSkipped = false): number => {
+  if (!progress || progress.isFinished) return 0;
+  if (isSkipped && progress.length < SECONDS_OF_SOMETHING_LONG) return 0;
+  return Math.max(0, progress.position - OVERLAP_SECONDS);
+};
+
+/**
+ * Which file of a find to go on with: the last one used, or the one after it if that was finished.
+ * Undefined if nothing was begun, or if the last file was finished.
+ */
+export const fileToGoOn = (
+  list: readonly Progress[],
+  identifier: string,
+  files: readonly string[],
+): string | undefined => {
+  const last = list.find((entry) => entry.identifier === identifier && files.includes(entry.file));
+  return last?.isFinished ? files[files.indexOf(last.file) + 1] : last?.file;
+};
