@@ -53,17 +53,45 @@ const caretAt = (x: number, y: number): { node: Node; offset: number } | null =>
   return range ? { node: range.startContainer, offset: range.startOffset } : null;
 };
 
-/** The place of the text at the upper edge of the box it is scrolled in. */
-const visiblePlace = (root: HTMLElement, box: HTMLElement): number | null => {
-  if (box.scrollTop <= 0) return 0;
-  const { top } = box.getBoundingClientRect();
-  const caret = caretAt(root.getBoundingClientRect().left + 2, top + 12);
+/** Where a text can be read while it is scrolled. */
+interface Frame {
+  top: number;
+  bottom: number;
+  scroller: Element;
+}
+
+const coveringBars = (side: 'top' | 'bottom'): DOMRect[] =>
+  [...document.querySelectorAll(`[data-covers="${side}"]`)]
+    .map((bar) => bar.getBoundingClientRect())
+    .filter(({ height }) => height > 0);
+
+/** What the bars leave of the page. One that has not reached its place yet covers nothing. */
+const pageFrame = (): Frame => ({
+  top: coveringBars('top')
+    .sort((a, b) => a.top - b.top)
+    .reduce((edge, bar) => (bar.top <= edge + 1 ? Math.max(edge, bar.bottom) : edge), 0),
+  bottom: Math.min(window.innerHeight, ...coveringBars('bottom').map(({ top }) => top)),
+  scroller: document.documentElement,
+});
+
+/** The box of a text, or the page if it has none. */
+const frameOf = (box: HTMLElement | null): Frame => {
+  if (!box) return pageFrame();
+  const { top, bottom } = box.getBoundingClientRect();
+  return { top, bottom, scroller: box };
+};
+
+/** The place of the text in the first line in sight. */
+const visiblePlace = (root: HTMLElement, { top }: Frame): number | null => {
+  const shown = root.getBoundingClientRect();
+  if (shown.top >= top) return 0;
+  const caret = caretAt(shown.left + 2, top + 12);
   return caret && placeOf(root, caret.node, caret.offset);
 };
 
 /** Where somebody wants to listen: at the selected words, or else at the first line in sight. */
-export const placeToStart = (root: HTMLElement, box: HTMLElement): number =>
-  selectedPlace(root) ?? visiblePlace(root, box) ?? 0;
+export const placeToStart = (root: HTMLElement, box: HTMLElement | null): number =>
+  selectedPlace(root) ?? visiblePlace(root, frameOf(box)) ?? 0;
 
 const NAME = 'read-aloud';
 
@@ -74,10 +102,16 @@ export const markRange = (range: Range | null): void => {
   else CSS.highlights.delete(NAME);
 };
 
-/** Scrolls the box only if the range is not in sight. */
-export const keepInSight = (range: Range, box: HTMLElement): void => {
-  const shown = range.getBoundingClientRect();
-  const { top, bottom, height } = box.getBoundingClientRect();
-  if (shown.top >= top && shown.bottom <= bottom) return;
-  box.scrollBy({ top: shown.top - top - height / 4, behavior: 'instant' });
+/** Scrolls the box, or else the page, only if the range is not in sight. */
+export const keepInSight = (range: Range, box: HTMLElement | null): void => {
+  // The second time for a bar that only came to its place while the page was scrolled.
+  for (let round = 0; round < 2; round += 1) {
+    const shown = range.getBoundingClientRect();
+    const { top, bottom, scroller } = frameOf(box);
+    if (shown.top >= top && shown.bottom <= bottom) return;
+    const free = Math.max(0, bottom - top - shown.height);
+    // Some of the text before it stays in sight, if there is room.
+    const above = Math.min((bottom - top) / 4, free);
+    scroller.scrollBy({ top: shown.top - top - above, behavior: 'instant' });
+  }
 };

@@ -210,7 +210,7 @@ describe('reading a text aloud', () => {
     finishLast();
     expect(last().text).toBe('The second paragraph.');
     expect(screen.getByText('readAloud:place 2/3')).toBeTruthy();
-    expect(screen.getByText('2 / 3')).toBeTruthy();
+    expect(screen.getByText('2/3')).toBeTruthy();
     finishLast();
     finishLast();
     expect(spoken).toHaveLength(4);

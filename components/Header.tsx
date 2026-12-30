@@ -32,7 +32,10 @@ const PhoneTopBar: React.FC<Pick<HeaderProps, 'onMenuClick' | 'onHomeClick'>> = 
   const { t } = useLanguage();
   const wallButton = `rounded-md hover:bg-wall-line focus-visible:outline-brand-bright ${FOCUS}`;
   return (
-    <div className="sticky top-0 z-20 flex h-14 items-center justify-between bg-wall pl-2 pr-1.5 text-on-wall md:hidden">
+    <div
+      data-covers="top"
+      className="sticky top-0 z-20 flex h-14 items-center justify-between bg-wall pl-2 pr-1.5 text-on-wall md:hidden"
+    >
       <button
         type="button"
         onClick={onHomeClick}
@@ -190,7 +193,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenCommandPalette, ...phoneAc
   return (
     <>
       <PhoneTopBar {...phoneActions} />
-      <header className="z-20 flex items-center gap-2 bg-page px-4 pb-1 pt-3 sm:px-6 md:sticky md:top-0 md:pb-3">
+      <header
+        data-covers="top"
+        className="z-20 flex items-center gap-2 bg-page px-4 pb-1 pt-3 sm:px-6 md:sticky md:top-0 md:pb-3"
+      >
         <div className="min-w-0 flex-1">
           <SearchBar />
         </div>

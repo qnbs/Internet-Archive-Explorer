@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Read a finished story of the Storyteller aloud, in the language it was written in. The app remembers that language with the story, also in the backup; for older stories it asks for a voice (#238).
 - Read books aloud in the Scriptorium and in the reader for books without scanned pages, from the selected words or from the first line in sight, with the voices of the device only. The sentence that is read is marked, paragraphs can be skipped, speed and voice are remembered, and music or a film stops for it. Without a voice for the language of the book the app says so, and sends the text to nobody (#238).
 - Add up to three finds from the library to an idea in the Storyteller. Only title, creator, kind and year go to the AI provider, and the finds stand below the story, marked as real next to a text that is made up (#144).
 - Finds made by war offices or listed under propaganda or racism come with a note that puts them in context, and never stand in "Added on this day" (#186).
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Every name in the bottom bar is whole again on phones up to 360 px wide, and dialogs leave more room for their content on a phone held sideways.
 - Saved games did not start any more after a backup was restored, because the backup left out their machine (#122).
 - “Back” on the page of a profile led to the start page if another profile was opened before. It now leads to where the first one was opened (#144).
 - Descriptions no longer break in the middle of a sentence, their lists stay whole, and links without a text are left out.

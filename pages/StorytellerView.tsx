@@ -45,7 +45,7 @@ const StorytellerView: React.FC = () => {
           text={formatAiError(failure, t)}
         />
       )}
-      {story && <StoryText story={story} />}
+      {story && <StoryText key={story.text} story={story} />}
     </div>
   );
 };

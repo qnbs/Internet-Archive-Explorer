@@ -8,7 +8,11 @@ export const focusMainContent = () =>
  * cannot tell (Firefox before 120) take it anyway: losing it after every click would be worse.
  * The element needs `tabIndex={-1}`.
  */
-export const takeLostFocus = (node: HTMLElement | null): void => {
+export const takeLostFocus = (node: HTMLElement | null, options?: FocusOptions): void => {
   const isFresh = navigator.userActivation?.hasBeenActive === false;
-  if (!isFresh && document.activeElement === document.body) node?.focus();
+  if (!isFresh && document.activeElement === document.body) node?.focus(options);
 };
+
+/** The same next to a text that somebody reads: the page stays where it is. */
+export const takeLostFocusInPlace = (node: HTMLElement | null): void =>
+  takeLostFocus(node, { preventScroll: true });

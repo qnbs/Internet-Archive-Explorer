@@ -71,7 +71,12 @@ describe('dataService import/export', () => {
     const finds = [
       { identifier: 'one', title: 'One', publicdate: '2004-01-01', mediatype: 'movies' },
     ];
-    const story = { draft: 'A lighthouse', text: 'It was dark.\n\nThen it was not.', finds };
+    const story = {
+      draft: 'A lighthouse',
+      text: 'It was dark.\n\nThen it was not.',
+      language: 'en',
+      finds,
+    };
     localStorage.setItem(STORY_KEYS.finds, JSON.stringify(finds));
     localStorage.setItem(STORY_KEYS.draft, JSON.stringify('Another idea'));
     localStorage.setItem(STORY_KEYS.story, JSON.stringify(story));

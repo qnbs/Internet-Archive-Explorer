@@ -172,6 +172,7 @@ export const AudioPlayer: React.FC = () => {
   return (
     <section
       aria-label={t('audiothek:player.nowPlaying')}
+      data-covers="bottom"
       className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 z-30 md:bottom-0 md:left-60 animate-fade-in motion-reduce:animate-none"
     >
       <div className="relative border-t border-line bg-raised px-3 py-2 text-ink shadow-dialog">

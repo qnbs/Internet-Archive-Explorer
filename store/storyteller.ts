@@ -1,3 +1,4 @@
+import type { Language } from '@/types';
 import type { StoryFind } from '@/utils/storyFinds';
 import { safeAtomWithStorage } from './safeStorage';
 
@@ -5,6 +6,8 @@ export interface Story {
   /** What it was written from. */
   draft: string;
   text: string;
+  /** The language it was written in. Older stories do not know it. */
+  language?: Language;
   /** The real finds that it may take up. */
   finds?: StoryFind[];
 }

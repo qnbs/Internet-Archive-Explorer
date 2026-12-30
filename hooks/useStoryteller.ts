@@ -30,7 +30,7 @@ export const useStoryteller = () => {
     void run(
       (signal) => generateStory(storyPrompt(prompt, finds), language, onReply, signal),
       (text) => {
-        setStory({ draft: prompt, text, finds });
+        setStory({ draft: prompt, text, finds, language });
         archiveAIGeneration(
           { origin, type: AIGenerationType.Story, content: text, language, prompt, sources: finds },
           addAIEntry,

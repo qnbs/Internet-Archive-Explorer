@@ -1,15 +1,15 @@
 import { useAtom } from 'jotai';
-import { Pause, Settings2, SkipBack, SkipForward, X } from 'lucide-react';
+import { Pause, Settings2, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { ChoiceField } from '@/components/ui/ChoiceField';
-import { FIELD_LABEL } from '@/components/ui/formStyles';
+import { FIELD_LABEL, ROW_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import type { useReadAloud } from '@/hooks/useReadAloud';
+import type { useSpokenText } from '@/hooks/useSpokenText';
 import { SPEEDS } from '@/store/playerSpeed';
 import { readingSpeedAtom } from '@/store/readAloud';
-import { takeLostFocus } from '@/utils/focus';
+import { takeLostFocusInPlace } from '@/utils/focus';
 
 const BUTTON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink hover:bg-raised aria-expanded:bg-label aria-expanded:text-label-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
@@ -64,7 +64,8 @@ const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ id, voices, voice, onPic
   );
 };
 
-type Reading = ReturnType<typeof useReadAloud>;
+type Spoken = ReturnType<typeof useSpokenText>;
+type Reading = Spoken['reading'];
 
 const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
   const { t } = useLanguage();
@@ -101,29 +102,50 @@ const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
       >
         <SkipForward className="h-5 w-5" aria-hidden />
       </button>
-      <span className="min-w-0 flex-1 px-2 tabular-nums text-soft">
+      <span className="min-w-0 flex-1 px-1 tabular-nums text-soft">
         {/* While it reads, the place would be told over the voice. */}
         <span className="sr-only" aria-live={isReading ? 'off' : 'polite'}>
           {t('readAloud:place', { paragraph: paragraph + 1, count })}
         </span>
-        <span aria-hidden="true">{`${paragraph + 1} / ${count}`}</span>
+        <span aria-hidden="true">{`${paragraph + 1}/${count}`}</span>
       </span>
     </>
   );
 };
 
-interface ControlsProps extends Omit<VoiceChoiceProps, 'id'> {
-  reading: Reading;
+interface SpokenProps {
+  spoken: Spoken;
 }
 
-const Controls: React.FC<ControlsProps> = ({ reading, voice, voices, onPickVoice }) => {
+/** The button that starts it. It is only there while the bar is not. */
+export const ReadAloudButton: React.FC<SpokenProps> = ({ spoken: { reading, start } }) => {
+  const { t } = useLanguage();
+  const [wasUsed, setWasUsed] = useState(false);
+  if (reading.isOpen) return null;
+  return (
+    <button
+      ref={wasUsed ? takeLostFocusInPlace : undefined}
+      type="button"
+      onClick={() => {
+        setWasUsed(true);
+        start();
+      }}
+      className={ROW_ACTION}
+    >
+      <Volume2 className="h-5 w-5" aria-hidden="true" />
+      {t('readAloud:start')}
+    </button>
+  );
+};
+
+const Controls: React.FC<SpokenProps> = ({ spoken: { reading, voice, voices, pick } }) => {
   const { t } = useLanguage();
   const [hasOptions, setHasOptions] = useState(false);
   const optionsId = useId();
   // The first choice of a voice leaves them open, or the field would vanish under the finger.
   const pickVoice = (voiceURI: string) => {
     setHasOptions(true);
-    onPickVoice(voiceURI);
+    pick(voiceURI);
   };
   return (
     <>
@@ -145,7 +167,7 @@ const Controls: React.FC<ControlsProps> = ({ reading, voice, voices, onPickVoice
       <button
         type="button"
         // The button that opened this bar is gone. Here it never starts or stops by accident.
-        ref={takeLostFocus}
+        ref={takeLostFocusInPlace}
         onClick={reading.close}
         aria-label={t('readAloud:stop')}
         className={BUTTON}
@@ -159,28 +181,24 @@ const Controls: React.FC<ControlsProps> = ({ reading, voice, voices, onPickVoice
   );
 };
 
-interface ReadAloudBarProps extends ControlsProps {
-  /** Why nothing can be heard. */
-  problem: string | null;
-}
-
-/** The buttons for a text that is read aloud. */
-export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ problem, ...controls }) => {
+/** The buttons for a text while it is read aloud. */
+export const ReadAloudBar: React.FC<SpokenProps> = ({ spoken }) => {
   const { t } = useLanguage();
-  const { isOpen } = controls.reading;
+  const { reading, voice, problem } = spoken;
+  const message = problem ?? (reading.hasFailed ? t('readAloud:failed') : null);
   return (
     <section
-      aria-label={isOpen ? t('readAloud:title') : undefined}
-      className={`flex shrink-0 flex-wrap items-center text-sm text-ink ${isOpen ? 'border-t border-line bg-page' : ''}`}
+      aria-label={reading.isOpen ? t('readAloud:title') : undefined}
+      className={`flex shrink-0 flex-wrap items-center text-sm text-ink ${reading.isOpen ? 'border-t border-line bg-page' : ''}`}
     >
       {/* Always there: screen readers miss a message that comes together with its place. */}
       <p
         role="status"
-        className={`px-3 [&:not(:empty)]:py-2 ${controls.voice ? 'basis-full' : 'min-w-0 flex-1'}`}
+        className={`px-3 [&:not(:empty)]:py-2 ${voice ? 'basis-full' : 'min-w-0 flex-1'}`}
       >
-        {isOpen && problem}
+        {reading.isOpen && message}
       </p>
-      {isOpen && <Controls {...controls} />}
+      {reading.isOpen && <Controls spoken={spoken} />}
     </section>
   );
 };

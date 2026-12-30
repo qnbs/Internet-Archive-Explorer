@@ -93,7 +93,7 @@ function useKeyboardSafeArea(): CSSProperties | undefined {
 function modalLayout(isChoice: boolean, colors: (typeof TONES)[ModalTone]) {
   if (isChoice) {
     return {
-      overlay: 'items-end sm:items-center sm:p-4',
+      overlay: 'items-end sm:items-center sm:p-4 sm:[@media(max-height:480px)]:p-2',
       panel: 'rounded-t-2xl pb-[env(safe-area-inset-bottom)] sm:rounded-[10px] sm:pb-0',
       panelStyle: { maxHeight: 'min(95%, 40rem)' } as React.CSSProperties,
       header: 'border-b-4 border-stripe bg-wall text-on-wall',
@@ -101,7 +101,8 @@ function modalLayout(isChoice: boolean, colors: (typeof TONES)[ModalTone]) {
     };
   }
   return {
-    overlay: 'items-center p-2 sm:p-4',
+    // A phone held sideways has no height to spare around and inside the dialog.
+    overlay: 'items-center p-2 sm:p-4 [@media(max-height:480px)]:p-2',
     panel: 'rounded-[10px]',
     panelStyle: undefined,
     header: `border-b ${colors.border}`,
@@ -120,7 +121,7 @@ export const Modal: React.FC<ModalProps> = ({
   leading,
   actions,
   footer,
-  bodyClassName = 'p-4 sm:p-6',
+  bodyClassName = 'p-4 sm:p-6 [@media(max-height:480px)]:py-3',
   describedBy,
   closeLabel,
   isTextOnly = false,
@@ -154,7 +155,9 @@ export const Modal: React.FC<ModalProps> = ({
         className={`flex w-full flex-col overflow-hidden shadow-dialog ${SIZES[size]} ${colors.panel} ${layout.panel}`}
         style={layout.panelStyle}
       >
-        <div className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 ${layout.header}`}>
+        <div
+          className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 [@media(max-height:480px)]:py-0.5 ${layout.header}`}
+        >
           {leading}
           <div className="min-w-0 flex-1">
             <h2
@@ -184,7 +187,7 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
         {footer && (
           <footer
-            className={`flex shrink-0 flex-wrap items-center justify-end gap-3 border-t px-4 py-3 ${colors.border}`}
+            className={`flex shrink-0 flex-wrap items-center justify-end gap-3 border-t px-4 py-3 [@media(max-height:480px)]:py-1.5 ${colors.border}`}
           >
             {footer}
           </footer>

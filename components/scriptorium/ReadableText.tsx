@@ -1,15 +1,8 @@
-import { Volume2 } from 'lucide-react';
 import React, { useMemo, useRef, useState } from 'react';
-import { ReadAloudBar } from '@/components/reading/ReadAloudBar';
-import { ROW_ACTION } from '@/components/ui/formStyles';
-import { useLanguage } from '@/hooks/useLanguage';
-import { useReadAloud } from '@/hooks/useReadAloud';
-import { useReadingMark } from '@/hooks/useReadingMark';
-import { useReadingVoice } from '@/hooks/useReadingVoice';
-import { takeLostFocus } from '@/utils/focus';
+import { ReadAloudBar, ReadAloudButton } from '@/components/reading/ReadAloudBar';
+import { useSpokenText } from '@/hooks/useSpokenText';
 import { buildHighlightSegments } from '@/utils/literalTextSearch';
 import { joinBrokenLines } from '@/utils/readableText';
-import { placeToStart } from '@/utils/textPlaces';
 import { DocumentSearchBar } from './DocumentSearchBar';
 
 const HighlightedPlainText: React.FC<{ text: string; query: string }> = ({ text, query }) => {
@@ -43,24 +36,11 @@ interface ReadableTextProps {
 
 /** The text of a book in readable lines, with a search in it, and a voice that reads it. */
 export const ReadableText: React.FC<ReadableTextProps> = ({ title, text, language }) => {
-  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const readable = useMemo(() => joinBrokenLines(text), [text]);
   const boxRef = useRef<HTMLElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const { voice, voices, pick, problem, language: code } = useReadingVoice(language);
-  const reading = useReadAloud({ text: readable, voice, language: code });
-  const { sentence, isOpen, hasFailed } = reading;
-
-  useReadingMark(textRef, boxRef, sentence);
-
-  const [wasOpen, setWasOpen] = useState(false);
-  const start = () => {
-    setWasOpen(true);
-    if (textRef.current && boxRef.current) {
-      reading.startAt(placeToStart(textRef.current, boxRef.current));
-    }
-  };
+  const spoken = useSpokenText({ text: readable, language, textRef, boxRef });
 
   return (
     <div className="flex h-full flex-col">
@@ -73,31 +53,15 @@ export const ReadableText: React.FC<ReadableTextProps> = ({ title, text, languag
       >
         <div
           ref={textRef}
-          lang={code}
+          lang={spoken.language}
           className="mx-auto max-w-[70ch] whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]"
         >
           <HighlightedPlainText text={readable} query={query} />
         </div>
       </section>
-      <ReadAloudBar
-        reading={reading}
-        voices={voices}
-        voice={voice}
-        onPickVoice={pick}
-        problem={problem ?? (hasFailed ? t('readAloud:failed') : null)}
-      />
+      <ReadAloudBar spoken={spoken} />
       <div className="flex shrink-0 items-start border-t border-line bg-page">
-        {!isOpen && (
-          <button
-            ref={wasOpen ? takeLostFocus : undefined}
-            type="button"
-            onClick={start}
-            className={ROW_ACTION}
-          >
-            <Volume2 className="h-5 w-5" aria-hidden="true" />
-            {t('readAloud:start')}
-          </button>
-        )}
+        <ReadAloudButton spoken={spoken} />
         <DocumentSearchBar text={readable} onSearch={setQuery} />
       </div>
     </div>
