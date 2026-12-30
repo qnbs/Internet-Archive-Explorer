@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FilmParts } from '@/components/detail/FilmParts';
 import { ItemStage } from '@/components/detail/ItemStage';
 import { ItemDetailProvider, useItemDetailContext } from '@/contexts/ItemDetailContext';
-import { saveProgressAtom } from '@/store/progress';
+import { filmToStartAtom, saveProgressAtom } from '@/store/progress';
 import { defaultSettings, settingsAtom } from '@/store/settings';
 import {
   type ArchiveFile,
@@ -53,6 +53,12 @@ const openSeries = async (count: number, more: ArchiveFile[] = []) => {
     metadata: { ...series },
     files: [...films, ...more],
   } as ArchiveMetadata);
+  const opened = renderDetails();
+  await screen.findAllByRole('listitem');
+  return Object.assign(opened.container.querySelector('video') as HTMLVideoElement, opened);
+};
+
+const renderDetails = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const { container, unmount } = render(
     <QueryClientProvider client={client}>
@@ -63,8 +69,7 @@ const openSeries = async (count: number, more: ArchiveFile[] = []) => {
       </ItemDetailProvider>
     </QueryClientProvider>,
   );
-  await screen.findAllByRole('listitem');
-  return Object.assign(container.querySelector('video') as HTMLVideoElement, { unmount, client });
+  return { container, unmount, client };
 };
 
 const textTrack = { mode: 'disabled' };
@@ -289,6 +294,19 @@ describe('FilmParts', () => {
     fireEvent.loadedMetadata(video);
     expect(video.currentTime).toBe(0);
     expect(video.src).toContain('2%20Part%20b.mp4');
+  });
+
+  it('starts by itself when somebody wants to go on, but only this one time', async () => {
+    const store = getDefaultStore();
+    store.set(filmToStartAtom, 'series');
+    // Closed again before the film was there.
+    vi.mocked(getItemMetadata).mockReturnValue(new Promise(() => undefined));
+    renderDetails().unmount();
+    expect(store.get(filmToStartAtom)).toBeNull();
+
+    store.set(filmToStartAtom, 'series');
+    await openSeries(3);
+    await screen.findByRole('button', { name: /^common:pause: 1 Part a/ });
   });
 
   it('stays with its part when the archive sends a newer record', async () => {

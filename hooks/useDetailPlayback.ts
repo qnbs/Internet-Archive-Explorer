@@ -1,5 +1,5 @@
 import { atom, useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { kindOf } from '@/components/shelf/finds';
 import { useFilm } from '@/hooks/useFilm';
 import {
@@ -29,6 +29,19 @@ const soundingIdAtom = atom((get) =>
   get(isPlayingAtom) ? (get(currentTrackAtom)?.identifier ?? null) : null,
 );
 
+/** Somebody wants to go on with this film. That counts for one time, also if it does not load. */
+const useWish = (identifier: string) => {
+  const [filmToStart, setFilmToStart] = useAtom(filmToStartAtom);
+  const [wantedId, setWantedId] = useState<string | null>(null);
+  useEffect(() => {
+    if (filmToStart !== identifier) return;
+    setWantedId(identifier);
+    setFilmToStart(null);
+  }, [filmToStart, identifier, setFilmToStart]);
+  const fulfil = useCallback(() => setWantedId(null), []);
+  return { isWished: wantedId === identifier, fulfil };
+};
+
 /** Starts a file once, unless somebody was faster, with this or with another one. */
 const useAutoplay = (
   identifier: string,
@@ -37,9 +50,9 @@ const useAutoplay = (
   start: () => void,
 ) => {
   const store = useStore();
-  const [filmToStart, setFilmToStart] = useAtom(filmToStartAtom);
+  const { isWished, fulfil } = useWish(identifier);
   const startsAlways = useAtomValue(autoplayMediaAtom);
-  const isWanted = startsAlways || filmToStart === identifier;
+  const isWanted = startsAlways || isWished;
   // Taken when the find opens, because its files may take a while to arrive.
   const idBefore = useRef<string | null>(null);
   useEffect(() => {
@@ -52,10 +65,10 @@ const useAutoplay = (
       const id = store.get(soundingIdAtom);
       const hasOtherBegun = id !== null && id !== idBefore.current;
       if (startedUrl.current !== url && !hasOtherBegun) start();
-      setFilmToStart(null);
+      fulfil();
     }, 100);
     return () => clearTimeout(timer);
-  }, [url, isWanted, startedUrl, start, store, setFilmToStart]);
+  }, [url, isWanted, startedUrl, start, store, fulfil]);
 };
 
 /** Recordings run in the player of the app, so that they go on when the details are closed. */
