@@ -1,0 +1,336 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ReadableText } from '@/components/scriptorium/ReadableText';
+import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
+import { readingSpeedAtom } from '@/store/readAloud';
+import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
+import { rangeOf } from '@/utils/textPlaces';
+import { localVoices, voicesFor } from '@/utils/voices';
+import en from '../../locales/en/readAloud.json';
+
+vi.mock('@/hooks/useLanguage', () => ({
+  useLanguage: () => ({
+    language: 'en',
+    t: (key: string, params?: Record<string, unknown>) =>
+      params ? `${key} ${Object.values(params).join('/')}` : key,
+  }),
+}));
+
+type Voice = SpeechSynthesisVoice;
+const voiceOf = (lang: string, extra: Partial<Voice> = {}): Voice => ({
+  lang,
+  name: extra.voiceURI ?? lang,
+  voiceURI: lang,
+  localService: true,
+  default: false,
+  ...extra,
+});
+
+class Utterance {
+  onstart?: () => void;
+  onend?: () => void;
+  onerror?: () => void;
+  voice?: Voice;
+  rate = 1;
+  constructor(readonly text: string) {}
+}
+
+let spoken: Utterance[] = [];
+let voices: Voice[] = [];
+const cancel = vi.fn();
+const last = () => spoken[spoken.length - 1];
+const finishLast = () => act(() => last().onend?.());
+
+let store = createStore();
+const TEXT = 'One is here. Two is there.\n\nThe second paragraph.\n\n* * *\n\nThe end.';
+const show = (language: string | undefined = 'eng', text = TEXT) =>
+  render(
+    <Provider store={store}>
+      <ReadableText title="Book" text={text} language={language} />
+    </Provider>,
+  );
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const status = () => screen.getByRole('status').textContent;
+
+// jsdom has no layout.
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  store = createStore();
+  spoken = [];
+  cancel.mockReset();
+  voices = [voiceOf('en-US'), voiceOf('de-DE')];
+  vi.stubGlobal('SpeechSynthesisUtterance', Utterance);
+  vi.stubGlobal('speechSynthesis', {
+    getVoices: () => voices,
+    speak: (utterance: Utterance) => spoken.push(utterance),
+    cancel,
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('what a voice gets to say', () => {
+  const said = (text: string, language = 'en') =>
+    paragraphsOf(text).map((paragraph) =>
+      sentencesOf(text, paragraph, language).map(({ start, end }) => text.slice(start, end)),
+    );
+
+  it('goes by paragraphs and sentences, and leaves out ornaments', () => {
+    expect(said(TEXT)).toEqual([
+      ['One is here.', 'Two is there.'],
+      ['The second paragraph.'],
+      ['The end.'],
+    ]);
+    expect(said('\n\n  \n')).toEqual([]);
+    expect(said('Größe? 42!', 'de')).toEqual([['Größe?', '42!']]);
+  });
+
+  it('does not stop after an abbreviation', () => {
+    expect(said('Mr. J. Fogg lived at No. 7, Saville Row. He was rich.')).toEqual([
+      ['Mr. J. Fogg lived at No. 7, Saville Row.', 'He was rich.'],
+    ]);
+    expect(said('Das ist z. B. Dr. Faust. Er liest.', 'de')).toEqual([
+      ['Das ist z. B. Dr. Faust.', 'Er liest.'],
+    ]);
+  });
+
+  it('cuts a sentence that is too long, and loses nothing', () => {
+    const long = `${'Some words and more, '.repeat(40)}end.`;
+    const [pieces] = said(long);
+    expect(Math.max(...pieces.map((piece) => piece.length))).toBeLessThanOrEqual(220);
+    expect(pieces.join('')).toBe(long);
+    const [letters] = said('x'.repeat(500));
+    expect(letters.join('')).toHaveLength(500);
+  });
+
+  it('finds the paragraph at a place', () => {
+    const paragraphs = paragraphsOf(TEXT);
+    expect([0, 27, 30, 9999].map((place) => paragraphAt(paragraphs, place))).toEqual([0, 1, 1, 2]);
+    expect(paragraphAt([], 5)).toBe(0);
+  });
+
+  it('finds the words on the page also where a search has marked something', () => {
+    const page = document.createElement('div');
+    page.innerHTML = 'One <mark>is</mark> here.';
+    expect(rangeOf(page, { start: 2, end: 9 })?.toString()).toBe('e is he');
+    expect(rangeOf(page, { start: 2, end: 99 })).toBeNull();
+  });
+});
+
+describe('voices', () => {
+  it('takes only those that say that they speak on the device', () => {
+    const unknown = { ...voiceOf('en-US'), localService: undefined } as unknown as Voice;
+    const remote = voiceOf('en-US', { localService: false });
+    expect(localVoices([unknown, remote, voices[0]])).toEqual([voices[0]]);
+  });
+
+  it('leaves out the variants that Chrome on Linux adds to every voice', () => {
+    const plain = voiceOf('en-US', { name: 'English (America) espeak-ng' });
+    const variant = voiceOf('en-US', { name: 'English (America)+Adam espeak-ng' });
+    expect(localVoices([variant, plain])).toEqual([plain]);
+  });
+
+  it('prefers the region, then what the system prefers, and never another language', () => {
+    const list = [
+      voiceOf('de_AT'),
+      voiceOf('de-CH', { default: true }),
+      voiceOf('de-DE'),
+      voiceOf('nl-NL'),
+    ];
+    expect(voicesFor(list, 'de-DE').map(({ lang }) => lang)).toEqual(['de-DE', 'de-CH', 'de_AT']);
+    expect(voicesFor(list, 'de')[0].lang).toBe('de-CH');
+  });
+});
+
+describe('reading a text aloud', () => {
+  it('says one sentence after the other, and closes at the end', () => {
+    show();
+    expect(spoken).toEqual([]);
+    press('readAloud:start');
+    expect(last()).toMatchObject({ text: 'One is here.', voice: voices[0], rate: 1 });
+    finishLast();
+    finishLast();
+    expect(last().text).toBe('The second paragraph.');
+    expect(screen.getByText('readAloud:place 2/3')).toBeTruthy();
+    expect(screen.getByText('2 / 3')).toBeTruthy();
+    finishLast();
+    finishLast();
+    expect(spoken).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'readAloud:start' })).toBeTruthy();
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+
+  it('begins with the sentence in which somebody has selected something', () => {
+    show();
+    const node = screen.getByText(/One is here/).firstChild as Text;
+    window.getSelection()?.setBaseAndExtent(node, TEXT.indexOf('is there'), node, TEXT.length);
+    press('readAloud:start');
+    expect(last().text).toBe('Two is there.');
+    window.getSelection()?.removeAllRanges();
+  });
+
+  it('goes on with the same sentence after a pause, and with another speed', () => {
+    show();
+    press('readAloud:start');
+    finishLast();
+    press('common:pause');
+    expect(store.get(isReadingAtom)).toBe(false);
+    press('readAloud:goOn');
+    expect(last().text).toBe('Two is there.');
+    act(() => store.set(readingSpeedAtom, 1.5));
+    expect(last()).toMatchObject({ text: 'Two is there.', rate: 1.5 });
+  });
+
+  it('counts every sentence once, and ignores what comes from before', () => {
+    show();
+    press('readAloud:start');
+    const [first] = spoken;
+    act(() => {
+      first.onend?.();
+      first.onend?.();
+    });
+    expect(spoken.map(({ text }) => text)).toEqual(['One is here.', 'Two is there.']);
+    press('readAloud:next');
+    expect(last().text).toBe('The second paragraph.');
+    act(() => {
+      spoken[1].onend?.();
+      spoken[1].onerror?.();
+    });
+    expect(spoken).toHaveLength(3);
+    expect(status()).toBe('');
+    press('readAloud:previous');
+    expect(last().text).toBe('One is here.');
+  });
+
+  it('stays paused at another paragraph until somebody goes on', () => {
+    show();
+    press('readAloud:start');
+    press('common:pause');
+    press('readAloud:next');
+    expect(spoken).toHaveLength(1);
+    press('readAloud:goOn');
+    expect(last().text).toBe('The second paragraph.');
+  });
+
+  it('is silent as soon as the page or the text is gone', () => {
+    const view = show();
+    press('readAloud:start');
+    cancel.mockClear();
+    view.unmount();
+    expect(cancel).toHaveBeenCalled();
+    expect(store.get(isReadingAtom)).toBe(false);
+    act(() => last().onend?.());
+    expect(spoken).toHaveLength(1);
+  });
+
+  it('is silent when somebody leaves the site', () => {
+    show();
+    press('readAloud:start');
+    cancel.mockClear();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(cancel).toHaveBeenCalled();
+  });
+});
+
+describe('only one sound at a time', () => {
+  it('silences a recording, and gives way to one without going on by itself', () => {
+    store.set(isPlayingAtom, true);
+    show();
+    press('readAloud:start');
+    expect(store.get(isPlayingAtom)).toBe(false);
+    expect(spoken).toHaveLength(1);
+
+    cancel.mockClear();
+    act(() => store.set(isPlayingAtom, true));
+    expect(cancel).toHaveBeenCalled();
+    act(() => store.set(isPlayingAtom, false));
+    expect(spoken).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'readAloud:goOn' })).toBeTruthy();
+  });
+
+  it('gives way to a film or a game', () => {
+    show();
+    press('readAloud:start');
+    act(() => store.set(pausePlayerAtom));
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+});
+
+describe('without a voice that fits', () => {
+  it('says so, and sends nothing to a service', () => {
+    voices = [voiceOf('fr-FR', { localService: false }), voiceOf('de-DE')];
+    store.set(isPlayingAtom, true);
+    show('fre');
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:noVoiceFor French');
+    expect(spoken).toEqual([]);
+    // Nothing is heard, so the music has no reason to stop.
+    expect(store.get(isPlayingAtom)).toBe(true);
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+
+  it('waits for the voices, but not forever', () => {
+    voices = [];
+    show();
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:looking');
+    act(() => vi.advanceTimersByTime(3000));
+    expect(status()).toBe('readAloud:noVoices');
+  });
+
+  it('begins when the voices come late', () => {
+    voices = [];
+    show();
+    press('readAloud:start');
+    voices = [voiceOf('en-GB')];
+    act(() => vi.advanceTimersByTime(3000));
+    expect(last().text).toBe('One is here.');
+  });
+
+  it('does not begin late if a recording was started in the meantime', () => {
+    voices = [];
+    show();
+    press('readAloud:start');
+    act(() => store.set(isPlayingAtom, true));
+    voices = [voiceOf('en-GB')];
+    act(() => vi.advanceTimersByTime(3000));
+    expect(spoken).toEqual([]);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('lets somebody choose if the archive does not know the language', () => {
+    show('');
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:unknownLanguage');
+    expect(spoken).toEqual([]);
+    expect(screen.getByRole('button', { name: /readAloud:voice/ })).toBeTruthy();
+  });
+
+  it('says when a voice fails or never begins, and tries again', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onerror?.());
+    expect(status()).toBe('readAloud:failed');
+    press('readAloud:goOn');
+    expect(status()).toBe('');
+    expect(spoken).toHaveLength(2);
+    act(() => vi.advanceTimersByTime(8000));
+    expect(status()).toBe('readAloud:failed');
+  });
+
+  it('works in a browser that cannot speak at all', () => {
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(window, 'speechSynthesis');
+    show();
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:noVoices');
+    expect(en.noVoices).toContain('not sent to a service');
+  });
+});

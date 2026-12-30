@@ -1,0 +1,155 @@
+import { useAtom } from 'jotai';
+import { Pause, Settings2, SkipBack, SkipForward, X } from 'lucide-react';
+import type React from 'react';
+import { useId, useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
+import { ChoiceField } from '@/components/ui/ChoiceField';
+import { FIELD_LABEL } from '@/components/ui/formStyles';
+import { useLanguage } from '@/hooks/useLanguage';
+import type { useReadAloud } from '@/hooks/useReadAloud';
+import { SPEEDS } from '@/store/playerSpeed';
+import { readingSpeedAtom } from '@/store/readAloud';
+import { takeLostFocus } from '@/utils/focus';
+
+const BUTTON =
+  'grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink hover:bg-raised aria-expanded:bg-label aria-expanded:text-label-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
+
+interface VoiceChoiceProps {
+  voices: readonly SpeechSynthesisVoice[];
+  voice: SpeechSynthesisVoice | undefined;
+  onPickVoice: (voiceURI: string) => void;
+}
+
+const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ voices, voice, onPickVoice }) => {
+  const { t, language } = useLanguage();
+  const [speed, setSpeed] = useAtom(readingSpeedAtom);
+  const id = useId();
+  return (
+    <div className="grid grid-cols-2 gap-3 border-t border-line px-2 py-3">
+      <div className="min-w-0">
+        <span id={`${id}-voice`} className={FIELD_LABEL}>
+          {t('readAloud:voice')}
+        </span>
+        <ChoiceField
+          compact
+          value={voice?.voiceURI ?? ''}
+          options={voices.map(({ voiceURI, name, lang }) => ({
+            value: voiceURI,
+            label: `${name} (${lang.replace('_', '-')})`,
+          }))}
+          onPick={onPickVoice}
+          placeholder={t('readAloud:pickVoice')}
+          aria-labelledby={`${id}-voice`}
+        />
+      </div>
+      <div className="min-w-0">
+        <span id={`${id}-speed`} className={FIELD_LABEL}>
+          {t('readAloud:speed')}
+        </span>
+        <ChoiceField
+          compact
+          value={String(speed)}
+          options={SPEEDS.map((own) => ({
+            value: String(own),
+            label: `${own.toLocaleString(language)}×`,
+          }))}
+          onPick={(picked) => setSpeed(SPEEDS.find((own) => String(own) === picked) ?? 1)}
+          aria-labelledby={`${id}-speed`}
+        />
+      </div>
+    </div>
+  );
+};
+
+type Reading = ReturnType<typeof useReadAloud>;
+
+const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
+  const { t } = useLanguage();
+  const { isReading, paragraph, count, play, pause, next, previous } = reading;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={isReading ? pause : play}
+        aria-label={t(isReading ? 'common:pause' : 'readAloud:goOn')}
+        className={BUTTON}
+      >
+        {isReading ? (
+          <Pause className="h-5 w-5" fill="currentColor" aria-hidden />
+        ) : (
+          <Icon name="play" className="h-5 w-5" />
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={previous}
+        disabled={paragraph === 0}
+        aria-label={t('readAloud:previous')}
+        className={BUTTON}
+      >
+        <SkipBack className="h-5 w-5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        onClick={next}
+        disabled={paragraph >= count - 1}
+        aria-label={t('readAloud:next')}
+        className={BUTTON}
+      >
+        <SkipForward className="h-5 w-5" aria-hidden />
+      </button>
+      <span className="min-w-0 flex-1 px-2 tabular-nums text-soft">
+        <span className="sr-only">{t('readAloud:place', { paragraph: paragraph + 1, count })}</span>
+        <span aria-hidden="true">{`${paragraph + 1} / ${count}`}</span>
+      </span>
+    </>
+  );
+};
+
+interface ReadAloudBarProps extends VoiceChoiceProps {
+  reading: Reading;
+  /** Why nothing can be heard. */
+  problem: string | null;
+}
+
+/** The buttons for a text that is read aloud. */
+export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ...choice }) => {
+  const { t } = useLanguage();
+  const [hasOptions, setHasOptions] = useState(false);
+  const canChoose = choice.voices.length > 0;
+  return (
+    <section
+      aria-label={t('readAloud:title')}
+      className="shrink-0 border-t border-line bg-page text-sm text-ink"
+    >
+      <p role="status" className="px-3 pt-2 empty:hidden">
+        {problem}
+      </p>
+      <div className="flex items-center px-1">
+        {choice.voice ? <PlayButtons reading={reading} /> : <span className="flex-1" />}
+        {canChoose && (
+          <button
+            type="button"
+            onClick={() => setHasOptions(!hasOptions)}
+            aria-expanded={hasOptions}
+            aria-label={t('readAloud:options')}
+            className={BUTTON}
+          >
+            <Settings2 className="h-5 w-5" aria-hidden />
+          </button>
+        )}
+        <button
+          type="button"
+          // The button that opened this bar is gone. Here it never starts or stops by accident.
+          ref={takeLostFocus}
+          onClick={reading.close}
+          aria-label={t('readAloud:stop')}
+          className={BUTTON}
+        >
+          <X className="h-5 w-5" aria-hidden />
+        </button>
+      </div>
+      {canChoose && (hasOptions || !choice.voice) && <ReadAloudOptions {...choice} />}
+    </section>
+  );
+};

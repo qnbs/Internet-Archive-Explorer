@@ -96,7 +96,19 @@ const findStartIndex = (
 export const pausePlayerAtom = atom(null, (_get, set) => {
   latestPlayRequestId += 1;
   set(isPlayingAtom, false);
+  set(readingAtom, false);
 });
+
+const readingAtom = atom(false);
+/** Whether a text is read aloud right now. Only one sound at a time: recordings make room for it. */
+export const isReadingAtom = atom(
+  // Whatever starts a recording ends the reading, without having to know about it.
+  (get) => get(readingAtom) && !get(isPlayingAtom),
+  (_get, set, isReading: boolean) => {
+    if (isReading) set(pausePlayerAtom);
+    set(readingAtom, isReading);
+  },
+);
 
 /** Goes on with a find that is in the playlist. Returns whether it is. */
 const startFrom = (get: Getter, set: Setter, identifier: string): boolean => {

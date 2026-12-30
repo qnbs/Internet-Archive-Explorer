@@ -1,7 +1,7 @@
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFilmVersion } from '@/hooks/useFilmVersion';
-import { isPlayingAtom, pausePlayerAtom } from '@/store/audioPlayer';
+import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
 import { finishedFilesAtom, progressAtom } from '@/store/progress';
 import { autoplayMediaAtom } from '@/store/settings';
 import { logger } from '@/utils/logger';
@@ -12,7 +12,9 @@ import { fileToGoOn } from '@/utils/progress';
 const useScreen = () => {
   const mediaRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const isPlayerOn = useAtomValue(isPlayingAtom);
+  const isRecordingOn = useAtomValue(isPlayingAtom);
+  const isReading = useAtomValue(isReadingAtom);
+  const isPlayerOn = isRecordingOn || isReading;
   const pausePlayer = useSetAtom(pausePlayerAtom);
   useEffect(() => {
     if (isPlayerOn) mediaRef.current?.pause();

@@ -14,6 +14,12 @@
     @apply bg-page text-ink;
   }
 
+  /* What is read aloud right now, see `markRange`. */
+  ::highlight(read-aloud) {
+    background-color: rgb(var(--label));
+    color: rgb(var(--label-ink));
+  }
+
   h1,
   h2 {
     @apply font-title;
