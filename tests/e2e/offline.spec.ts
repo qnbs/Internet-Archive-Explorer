@@ -192,7 +192,9 @@ test('a visit after a release loads only what has changed', async ({ context }) 
   await expectApp(first);
   await expectStored(first);
   await first.close();
-  const all = host.sent.splice(0);
+  // Every file once: the test switches off the browser's own cache, so the worker has to load the
+  // files of the first page again. A person's browser still has them.
+  const all = [...new Map(host.sent.splice(0).map((sent) => [sent.file, sent])).values()];
 
   host.publish(releases.two);
   const second = await visit(context);
@@ -202,7 +204,7 @@ test('a visit after a release loads only what has changed', async ({ context }) 
   const changed = [...host.sent];
   const sum = (sent: typeof all) => sent.reduce((total, { kB }) => total + kB, 0);
   const names = (sent: typeof all) => [...new Set(sent.map(({ file }) => file))];
-  console.log(`The whole app: ${sum(all).toFixed(1)} KB in ${names(all).length} files`);
+  console.log(`The whole app: ${sum(all).toFixed(1)} KB in ${all.length} files`);
   console.log(`After a release: ${sum(changed).toFixed(1)} KB in ${names(changed).length} files`);
   // The hash of a script changes with every script that it loads, so it is more than two files.
   expect(sum(changed)).toBeLessThan(sum(all) / 2);
