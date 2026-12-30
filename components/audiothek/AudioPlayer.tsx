@@ -1,8 +1,9 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { AlertCircle, ListMusic, Moon, Pause, SkipBack, SkipForward } from 'lucide-react';
 import type React from 'react';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
+import { PartFailed } from '@/components/PartFailed';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
   advanceOnTrackEndAtom,
@@ -15,7 +16,6 @@ import {
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
 import { speedAtom } from '@/store/playerSpeed';
-import { toastAtom } from '@/store/toast';
 import { loadPart } from '@/utils/loadPart';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
@@ -24,21 +24,11 @@ import { useAudioElement } from './useAudioElement';
 
 type PanelProps = { onClose: () => void };
 
-/** React keeps a failed file as failed, so it says that every time, and the sound goes on. */
-const PanelFailed: React.FC<PanelProps> = ({ onClose }) => {
-  const showToast = useSetAtom(toastAtom);
-  useEffect(() => {
-    showToast({ type: 'error', i18nKey: 'common:hubError.description' });
-    onClose();
-  }, [showToast, onClose]);
-  return null;
-};
-
 const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
   lazy(() =>
     loadPart(load).then(
       (Panel) => ({ default: Panel }),
-      () => ({ default: PanelFailed }),
+      () => ({ default: PartFailed }),
     ),
   );
 const PANELS = {
