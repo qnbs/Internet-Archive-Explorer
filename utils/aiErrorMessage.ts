@@ -8,7 +8,7 @@ const TEXT_KEYS: Readonly<Record<AiErrorCode, string>> = {
   CONTEXT: 'common:aiErrors.context',
   DISABLED: 'common:aiErrors.disabled',
   CANCELLED: 'common:aiErrors.cancelled',
-  NO_API_KEY: 'settings:apiKey.noKeyConfigured',
+  NO_API_KEY: 'common:aiErrors.noKey',
   INVALID_KEY: 'common:aiErrors.invalidKey',
   NO_ACCESS: 'common:aiErrors.noAccess',
   MODEL_NOT_FOUND: 'common:aiErrors.modelNotFound',

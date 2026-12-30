@@ -88,7 +88,6 @@ const NAMESPACES = [
   'reviewCard',
   'modals',
   'aiTools',
-  'settings',
   'commandPalette',
   'uploaders',
   'myArchive',
@@ -109,7 +108,8 @@ type AreaNamespace =
   | 'webArchive'
   | 'forYou'
   | 'imagesHub'
-  | 'books';
+  | 'books'
+  | 'settings';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

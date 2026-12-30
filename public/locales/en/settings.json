@@ -8,10 +8,6 @@
     "signInAction": "Sign in with OpenRouter",
     "signInHint": "Authorize a key for Archive Explorer on the OpenRouter site.",
     "signInUnavailable": "This browser cannot open OpenRouter sign-in. You can enter a key below.",
-    "signInConnected": "Connected through OpenRouter sign-in.",
-    "signInDeclined": "You cancelled the OpenRouter sign-in. You can try again or enter a key in Settings.",
-    "signInInvalid": "This OpenRouter sign-in is no longer valid. Start a new sign-in in Settings.",
-    "signInFailed": "OpenRouter sign-in could not finish. Try again or enter a key in Settings.",
     "disconnect": "Forget key here",
     "checked": "Key verified. Used {{used}} · Key limit {{limit}} · Remaining {{remaining}}",
     "models": "Choose a model",
@@ -182,7 +178,6 @@
     "pasteFailed": "Could not read clipboard",
     "clearConfirm": "Remove your saved Gemini API key?",
     "invalidFormat": "This does not look like a valid Gemini API key (expected format: AIza...).",
-    "noKeyConfigured": "Set up AI access in settings.",
     "storageNote": "The key stays in session storage for this tab. Other scripts on the same origin can access it."
   },
   "data": {

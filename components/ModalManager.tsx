@@ -25,7 +25,10 @@ const EmulatorModal = lazy(() =>
   loadPart(() => import('./EmulatorModal')).then((module) => ({ default: module.EmulatorModal })),
 );
 const CommandPalette = lazy(() =>
-  loadPart(() => import('./CommandPalette')).then((module) => ({ default: module.CommandPalette })),
+  // It also finds single settings.
+  loadPart(withTexts('settings', () => import('./CommandPalette'))).then((module) => ({
+    default: module.CommandPalette,
+  })),
 );
 const BookReaderModal = lazy(() =>
   loadPart(withTexts('books', () => import('./BookReaderModal'))).then((module) => ({
@@ -53,7 +56,7 @@ const AddTagsModal = lazy(() =>
   })),
 );
 const MagicOrganizeModal = lazy(() =>
-  loadPart(() => import('./library/MagicOrganizeModal')).then((module) => ({
+  loadPart(withTexts('settings', () => import('./library/MagicOrganizeModal'))).then((module) => ({
     default: module.MagicOrganizeModal,
   })),
 );

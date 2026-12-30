@@ -109,7 +109,8 @@
     "truncated": "Die Antwort wurde abgeschnitten. Versuche es mit einem kürzeren Text oder einem anderen Modell.",
     "empty": "Das Modell hat eine leere Antwort geschickt. Versuche es erneut.",
     "invalidFormat": "Die App kann die Antwort des Modells nicht lesen. Versuche es erneut oder wähle ein anderes Modell.",
-    "unknown": "Die KI-Anfrage ist fehlgeschlagen. Versuche es erneut."
+    "unknown": "Die KI-Anfrage ist fehlgeschlagen. Versuche es erneut.",
+    "noKey": "Richte deinen KI-Zugang in den Einstellungen ein."
   },
   "errorBoundary": {
     "title": "Da ist etwas durcheinandergeraten",
@@ -144,5 +145,11 @@
   "shelf": {
     "showAll": "Alle zeigen",
     "showAllCount": "Alle {{formattedCount}} zeigen"
+  },
+  "openRouterSignIn": {
+    "connected": "Über die OpenRouter-Anmeldung verbunden.",
+    "declined": "Du hast die OpenRouter-Anmeldung abgebrochen. Du kannst es erneut versuchen oder in den Einstellungen einen Schlüssel eingeben.",
+    "invalid": "Diese OpenRouter-Anmeldung ist nicht mehr gültig. Starte in den Einstellungen eine neue Anmeldung.",
+    "failed": "Die OpenRouter-Anmeldung konnte nicht abgeschlossen werden. Versuche es erneut oder gib in den Einstellungen einen Schlüssel ein."
   }
 }
