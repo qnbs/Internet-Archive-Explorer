@@ -22,6 +22,8 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
   );
   const text = useMemo(() => paragraphs.join(GAP), [paragraphs]);
   const spoken = useSpokenText({
+    // No find of the archive has such a name.
+    id: 'app:story',
     text,
     language: story.language,
     textRef,
@@ -52,10 +54,10 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
       {/* Below the header, which stays in place too, and is higher where fingers are used. */}
       <div
         data-covers="top"
-        className="sticky top-14 z-10 mt-2 border-b border-line bg-page md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]"
+        className="sticky top-14 z-10 mt-2 flex flex-wrap items-center border-b border-line bg-page text-sm md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]"
       >
         <ReadAloudButton spoken={spoken} />
-        <ReadAloudBar spoken={spoken} />
+        <ReadAloudBar spoken={spoken} className="grow" />
       </div>
       <div
         ref={textRef}

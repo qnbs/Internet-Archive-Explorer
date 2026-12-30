@@ -1,5 +1,5 @@
 import { useAtom } from 'jotai';
-import { Pause, Settings2, SkipBack, SkipForward, Volume2, X } from 'lucide-react';
+import { Pause, Settings2, SkipBack, SkipForward, Trash2, Volume2, X } from 'lucide-react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
@@ -118,23 +118,43 @@ interface SpokenProps {
 }
 
 /** The button that starts it. It is only there while the bar is not. */
-export const ReadAloudButton: React.FC<SpokenProps> = ({ spoken: { reading, start } }) => {
+export const ReadAloudButton: React.FC<SpokenProps> = ({ spoken: { reading, start, uses } }) => {
   const { t } = useLanguage();
-  const [wasUsed, setWasUsed] = useState(false);
   if (reading.isOpen) return null;
   return (
     <button
-      ref={wasUsed ? takeLostFocusInPlace : undefined}
+      key={uses}
+      ref={uses > 0 ? takeLostFocusInPlace : undefined}
       type="button"
-      onClick={() => {
-        setWasUsed(true);
-        start();
-      }}
+      onClick={start}
       className={ROW_ACTION}
     >
       <Volume2 className="h-5 w-5" aria-hidden="true" />
       {t('readAloud:start')}
     </button>
+  );
+};
+
+/** Leads back to where the voice was the last time. */
+const SavedPlace: React.FC<SpokenProps> = ({ spoken }) => {
+  const { t } = useLanguage();
+  if (spoken.savedParagraph === undefined) return null;
+  return (
+    <>
+      <button type="button" onClick={spoken.startAtSaved} className={`min-w-0 ${ROW_ACTION}`}>
+        <Icon name="play" className="h-5 w-5 shrink-0" />
+        {t('readAloud:startAtSaved', { paragraph: spoken.savedParagraph + 1 })}
+      </button>
+      <button
+        type="button"
+        onClick={spoken.forgetSaved}
+        aria-label={t('readAloud:forgetSaved')}
+        title={t('readAloud:forgetSaved')}
+        className={`ml-auto ${BUTTON}`}
+      >
+        <Trash2 className="h-5 w-5" aria-hidden="true" />
+      </button>
+    </>
   );
 };
 
@@ -181,24 +201,35 @@ const Controls: React.FC<SpokenProps> = ({ spoken: { reading, voice, voices, pic
   );
 };
 
-/** The buttons for a text while it is read aloud. */
-export const ReadAloudBar: React.FC<SpokenProps> = ({ spoken }) => {
+/** Always there: screen readers miss a message that comes together with its place. */
+const Message: React.FC<SpokenProps> = ({ spoken: { reading, voice, problem } }) => {
   const { t } = useLanguage();
-  const { reading, voice, problem } = spoken;
   const message = problem ?? (reading.hasFailed ? t('readAloud:failed') : null);
   return (
-    <section
-      aria-label={reading.isOpen ? t('readAloud:title') : undefined}
-      className={`flex shrink-0 flex-wrap items-center text-sm text-ink ${reading.isOpen ? 'border-t border-line bg-page' : ''}`}
+    <p
+      role="status"
+      className={`px-3 [&:not(:empty)]:py-2 ${reading.isOpen && !voice ? 'min-w-0 flex-1' : 'basis-full'}`}
     >
-      {/* Always there: screen readers miss a message that comes together with its place. */}
-      <p
-        role="status"
-        className={`px-3 [&:not(:empty)]:py-2 ${voice ? 'basis-full' : 'min-w-0 flex-1'}`}
-      >
-        {reading.isOpen && message}
-      </p>
-      {reading.isOpen && <Controls spoken={spoken} />}
+      {reading.isOpen && message}
+    </p>
+  );
+};
+
+/** The buttons for a text while it is read aloud, or the way back to where that ended. */
+export const ReadAloudBar: React.FC<SpokenProps & { className?: string }> = ({
+  spoken,
+  className = 'border-t border-line bg-page',
+}) => {
+  const { t } = useLanguage();
+  const { isOpen } = spoken.reading;
+  const isShown = isOpen || spoken.savedParagraph !== undefined;
+  return (
+    <section
+      aria-label={isShown ? t('readAloud:title') : undefined}
+      className={`flex shrink-0 flex-wrap items-center text-sm text-ink ${isShown ? className : ''}`}
+    >
+      <Message spoken={spoken} />
+      {isOpen ? <Controls spoken={spoken} /> : <SavedPlace spoken={spoken} />}
     </section>
   );
 };

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadableText } from '@/components/scriptorium/ReadableText';
 import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
 import { chosenVoicesAtom, readingSpeedAtom } from '@/store/readAloud';
+import { readingPlacesAtom, STORAGE_KEY } from '@/store/readingPlaces';
 import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
 import { rangeOf } from '@/utils/textPlaces';
 import { languageTag, localVoices, voicesFor } from '@/utils/voices';
@@ -47,7 +48,7 @@ const TEXT = 'One is here. Two is there.\n\nThe second paragraph.\n\n* * *\n\nTh
 const show = (language: string | undefined = 'eng', text = TEXT) =>
   render(
     <Provider store={store}>
-      <ReadableText title="Book" text={text} language={language} />
+      <ReadableText identifier="book" title="Book" text={text} language={language} />
     </Provider>,
   );
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
@@ -289,7 +290,7 @@ describe('reading a text aloud', () => {
   it('does not go on with another text that takes the place of this one', () => {
     const page = (text: string) => (
       <Provider store={store}>
-        <ReadableText key={text} title="Book" text={text} language="eng" />
+        <ReadableText key={text} identifier="book" title="Book" text={text} language="eng" />
       </Provider>
     );
     const view = render(page('The first book.'));
@@ -333,10 +334,22 @@ describe('only one sound at a time', () => {
     const page = (hasSecond: boolean) => (
       <Provider store={store}>
         <div data-testid="first">
-          <ReadableText title="First" text="The first book. It goes on." language="eng" />
+          <ReadableText
+            identifier="first"
+            title="First"
+            text="The first book. It goes on."
+            language="eng"
+          />
         </div>
         <div data-testid="second">
-          {hasSecond && <ReadableText title="Second" text="The second book." language="eng" />}
+          {hasSecond && (
+            <ReadableText
+              identifier="second"
+              title="Second"
+              text="The second book."
+              language="eng"
+            />
+          )}
         </div>
       </Provider>
     );
@@ -509,5 +522,68 @@ describe('without a voice that fits', () => {
     press('readAloud:start');
     expect(status()).toBe('readAloud:noVoices');
     expect(en.noVoices).toContain('not sent to a service');
+  });
+});
+
+describe('the place in a text', () => {
+  const places = () => store.get(readingPlacesAtom).map(({ text, paragraph }) => [text, paragraph]);
+  const readToSecondParagraph = () => {
+    press('readAloud:start');
+    finishLast();
+    finishLast();
+    expect(last().text).toBe('The second paragraph.');
+  };
+
+  it('is offered after a restart of the app, and starts there', () => {
+    const view = show();
+    readToSecondParagraph();
+    view.unmount();
+    store = createStore();
+    show();
+    expect(spoken).toHaveLength(3);
+    press('readAloud:startAtSaved 2');
+    expect(last().text).toBe('The second paragraph.');
+  });
+
+  it('is not kept for the first paragraph, and is gone at the end', () => {
+    show();
+    press('readAloud:start');
+    expect(places()).toEqual([]);
+    for (let count = 0; count < 3; count += 1) finishLast();
+    expect(places()).toEqual([['book', 2]]);
+    while (store.get(isReadingAtom)) finishLast();
+    expect(places()).toEqual([]);
+    expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
+  });
+
+  it('belongs to one version of one text', () => {
+    const view = show();
+    readToSecondParagraph();
+    view.unmount();
+    show('eng', `${TEXT} More.`);
+    expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
+  });
+
+  it('can be forgotten, and the focus is not lost', () => {
+    show();
+    readToSecondParagraph();
+    press('readAloud:stop');
+    const forget = screen.getByRole('button', { name: 'readAloud:forgetSaved' });
+    forget.focus();
+    fireEvent.click(forget);
+    expect(places()).toEqual([]);
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('[]');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'readAloud:start' }));
+  });
+
+  it('keeps what another tab has stored, and survives damaged entries', () => {
+    const other = { text: 'other', version: '1', paragraph: 4, usedAt: 1 };
+    show();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([{ text: 'broken' }, other]));
+    readToSecondParagraph();
+    expect(places()).toEqual([
+      ['book', 1],
+      ['other', 4],
+    ]);
   });
 });

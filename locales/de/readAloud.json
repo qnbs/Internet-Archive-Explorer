@@ -1,6 +1,8 @@
 {
   "title": "Vorlesen",
   "start": "Vorlesen",
+  "startAtSaved": "Weiter ab Absatz {{paragraph}}",
+  "forgetSaved": "Diese Stelle vergessen",
   "goOn": "Weiter vorlesen",
   "previous": "Voriger Absatz",
   "next": "Nächster Absatz",

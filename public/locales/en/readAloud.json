@@ -1,6 +1,8 @@
 {
   "title": "Read aloud",
   "start": "Read aloud",
+  "startAtSaved": "Go on at paragraph {{paragraph}}",
+  "forgetSaved": "Forget this place",
   "goOn": "Go on reading",
   "previous": "Previous paragraph",
   "next": "Next paragraph",
