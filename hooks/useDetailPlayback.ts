@@ -1,6 +1,7 @@
 import { atom, useAtomValue, useSetAtom, useStore } from 'jotai';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { kindOf } from '@/components/shelf/finds';
+import { useFilm } from '@/hooks/useFilm';
 import {
   currentTrackAtom,
   isPlayingAtom,
@@ -9,19 +10,17 @@ import {
 } from '@/store/audioPlayer';
 import { autoplayMediaAtom } from '@/store/settings';
 import type { ArchiveFile, ArchiveItemSummary, ArchiveMetadata } from '@/types';
-import { logger } from '@/utils/logger';
-import { findPlayableFile } from '@/utils/mediaUtils';
+import { findPlayableAudioFile } from '@/utils/audioUtils';
+import { type FilmPart, findPlayableVideoFiles } from '@/utils/mediaUtils';
 
-const resolvePlayableMedia = (
-  item: ArchiveItemSummary,
-  metadata: ArchiveMetadata | undefined,
-): { url: string; type: 'audio' | 'video' } | null => {
-  if (!metadata) return null;
+const NO_FILMS: readonly FilmPart[] = [];
+
+const findMedia = (item: ArchiveItemSummary, files: ArchiveFile[] = []) => {
   const kind = kindOf(item);
-  if (kind !== 'audio' && kind !== 'film') return null;
-  const type = kind === 'film' ? 'video' : 'audio';
-  const url = findPlayableFile(metadata.files ?? [], item.identifier, type);
-  return url ? { url, type } : null;
+  return {
+    films: kind === 'film' ? findPlayableVideoFiles(files, item.identifier) : NO_FILMS,
+    recordingUrl: kind === 'audio' ? findPlayableAudioFile(files, item.identifier) : null,
+  };
 };
 
 /** The find that can be heard right now. An album stays the same from track to track. */
@@ -66,29 +65,11 @@ const useRecording = (item: ArchiveItemSummary, files: ArchiveFile[] | undefined
   return { isInPlayer, isPlaying, start, pause };
 };
 
-/** A film has its own picture and controls. While it runs, the player is silent, and back. */
-const useFilm = () => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const mediaRef = useRef<HTMLVideoElement>(null);
-  const isPlayerOn = useAtomValue(isPlayingAtom);
-  const pausePlayer = useSetAtom(pausePlayerAtom);
-  useEffect(() => {
-    if (isPlayerOn) mediaRef.current?.pause();
-  }, [isPlayerOn]);
+type PlayableMedia = { url: string; type: 'audio' | 'video' };
 
-  const start = useCallback(() => {
-    mediaRef.current?.play().catch((e) => logger.error('Media play failed:', e));
-  }, []);
-  const pause = useCallback(() => mediaRef.current?.pause(), []);
-  const mediaEventListeners = {
-    onPlay: () => {
-      pausePlayer();
-      setIsPlaying(true);
-    },
-    onPause: () => setIsPlaying(false),
-    onEnded: () => setIsPlaying(false),
-  };
-  return { isPlaying, start, pause, mediaRef, mediaEventListeners };
+const mediaOf = (part: FilmPart | undefined, recordingUrl: string | null): PlayableMedia | null => {
+  if (part) return { url: part.url, type: 'video' };
+  return recordingUrl ? { url: recordingUrl, type: 'audio' } : null;
 };
 
 /** What can be heard or seen of a find, and the one button for it. */
@@ -97,11 +78,12 @@ export const useDetailPlayback = (
   metadata: ArchiveMetadata | undefined,
 ) => {
   const startedUrl = useRef<string | null>(null);
-  const playableMedia = useMemo(() => resolvePlayableMedia(item, metadata), [metadata, item]);
+  const { films, recordingUrl } = useMemo(() => findMedia(item, metadata?.files), [metadata, item]);
   const recording = useRecording(item, metadata?.files);
-  const { mediaRef, mediaEventListeners, ...film } = useFilm();
-  const { isPlaying, start, pause } = playableMedia?.type === 'video' ? film : recording;
+  const { mediaRef, mediaEventListeners, film, ...filmControl } = useFilm(films);
+  const playableMedia = mediaOf(film.part, recordingUrl);
   const url = playableMedia?.url;
+  const { isPlaying, start, pause } = film.part ? filmControl : recording;
   useEffect(() => {
     if (isPlaying && url) startedUrl.current = url;
   }, [isPlaying, url]);
@@ -111,6 +93,7 @@ export const useDetailPlayback = (
     isPlaying,
     isInPlayer: recording.isInPlayer,
     playableMedia,
+    film,
     mediaRef,
     handlePlayPause: isPlaying ? pause : start,
     mediaEventListeners,

@@ -25,7 +25,7 @@ const parseTrackNumber = (file: ArchiveFile): number => {
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 };
 
-const splitFilePath = (file: ArchiveFile) => {
+export const splitFilePath = (file: ArchiveFile) => {
   const slashIndex = file.name.lastIndexOf('/');
   const directory = slashIndex === -1 ? '' : file.name.slice(0, slashIndex);
   const baseName = file.name.slice(slashIndex + 1);
@@ -68,7 +68,8 @@ const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {
   return a.name < b.name ? -1 : 1;
 };
 
-const sortAudioFiles = (files: ArchiveFile[]): ArchiveFile[] =>
+/** By folder, track and name, so that 10 comes after 9. */
+export const inPlayingOrder = (files: ArchiveFile[]): ArchiveFile[] =>
   [...files].sort((a, b) => {
     const dirDiff = splitFilePath(a).directory.localeCompare(
       splitFilePath(b).directory,
@@ -121,7 +122,7 @@ export const findPlayableAudioFiles = (
     }
   }
 
-  return sortAudioFiles([...bestByTrack.values()])
+  return inPlayingOrder([...bestByTrack.values()])
     .map((file) => toPlayableAudioFile(file, itemIdentifier))
     .filter((track): track is PlayableAudioFile => track !== null);
 };

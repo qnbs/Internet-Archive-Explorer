@@ -48,7 +48,14 @@
     "loadFailed": "Das Fundstück ließ sich nicht laden",
     "notPlayable": "Dieses Programm läuft nicht im Browser. Du kannst es unter „Dateien“ herunterladen.",
     "restrictedAiNote": "Dieses Fundstück hat auf archive.org eingeschränkten Zugriff. Explorer lädt keinen gesperrten Volltext und überträgt keine ausgeliehenen Inhalte an KI-Dienste.",
-    "fewerFiles": "Weniger Dateien zeigen"
+    "fewerFiles": "Weniger Dateien zeigen",
+    "parts": "Teile ({{count}})",
+    "allParts": "Alle {{count}} Teile zeigen",
+    "fewerParts": "Weniger Teile zeigen",
+    "partPlaying": "Läuft",
+    "partSeen": "Gesehen",
+    "partEnded": "Dieser Teil ist zu Ende.",
+    "nextPart": "Weiter: {{title}}"
   },
   "bookReader": {
     "frame": "Buchansicht: {{title}}",

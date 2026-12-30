@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ArchiveFile } from '@/types';
 import { findPlayableAudioFile, findPlayableAudioFiles, formatTime } from '@/utils/audioUtils';
-import { findPlayableFile } from '@/utils/mediaUtils';
 
-describe('audioUtils and mediaUtils', () => {
+describe('audioUtils', () => {
   it('orders multi-track album files by track number and preserves folder slashes in URLs', () => {
     const files: ArchiveFile[] = [
       {
@@ -62,18 +61,11 @@ describe('audioUtils and mediaUtils', () => {
     ]);
   });
 
-  it('preserves nested folder paths for video and audio in findPlayableFile', () => {
-    const videoFiles = [
-      { name: 'reels/reel 1.mp4', source: 'derivative', format: 'h.264' },
-    ] as ArchiveFile[];
-    expect(findPlayableFile(videoFiles, 'film-1928', 'video')).toBe(
-      'https://archive.org/download/film-1928/reels/reel%201.mp4',
-    );
-
+  it('preserves nested folder paths of files without a format', () => {
     const missingFormatAudio = [
       { name: 'tracks/part 1.mp3', source: 'original', format: undefined },
     ] as unknown as ArchiveFile[];
-    expect(findPlayableFile(missingFormatAudio, 'radio-1928', 'audio')).toBe(
+    expect(findPlayableAudioFile(missingFormatAudio, 'radio-1928')).toBe(
       'https://archive.org/download/radio-1928/tracks/part%201.mp3',
     );
   });

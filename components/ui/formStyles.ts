@@ -10,6 +10,10 @@ export const FIELD =
 
 export const FIELD_LABEL = 'mb-2 block text-sm font-semibold text-ink';
 
+/** A row of a list that does something as a whole. */
+export const LIST_ROW =
+  'flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-md py-2 text-left hover:bg-raised active:bg-line focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board';
+
 /** The one main action of a view or dialog. */
 export const PRIMARY_ACTION = `${ACTION} bg-stripe text-label-ink hover:brightness-110 disabled:bg-line disabled:text-soft disabled:hover:brightness-100`;
 
