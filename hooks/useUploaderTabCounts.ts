@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
+import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { getItemCount } from '@/services/archiveService';
 import { countAccountUploads } from '@/services/profileUploads';
-import type { Profile, UploaderTab } from '@/types';
+import type { Profile, ProfileTab, UploaderTab } from '@/types';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
 import {
   accountOf,
   getAccount,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isCollection,
   isSearchOnly,
   reviewerOf,
 } from '@/utils/profileUtils';
@@ -26,11 +28,15 @@ const countWebPages = async (profile: Profile): Promise<number> => {
 };
 
 const UPLOADS: UploaderTab[] = ['uploads'];
+const WITH_PARTS: UploaderTab[] = ['uploads', 'collections'];
 const ACCOUNT_WITH_FAVORITES: UploaderTab[] = ['uploads', 'collections', 'favorites'];
 const ACCOUNT_NO_FAVORITES: UploaderTab[] = ['uploads', 'collections'];
 
 export const useUploaderTabCounts = (profile: Profile) => {
-  const isSearch = isSearchOnly(profile);
+  // The page counts them for its header anyway, and offers another try there if that fails.
+  const { stats, isLoading: isCounting } = useUploaderStats(profile);
+  const isWhole = isCollection(profile);
+  const isSearch = isWhole || isSearchOnly(profile);
   const hasVerifiedScreenname = Boolean(getVerifiedScreenname(profile));
   const baseTabs = hasVerifiedScreenname ? ACCOUNT_WITH_FAVORITES : ACCOUNT_NO_FAVORITES;
   const { data, isLoading } = useQuery({
@@ -54,8 +60,13 @@ export const useUploaderTabCounts = (profile: Profile) => {
       ];
     },
   });
+  const searchTabs = isWhole && stats?.collections ? WITH_PARTS : UPLOADS;
+  const [first, ...others] = isSearch ? searchTabs : (data ?? baseTabs);
+  const visibleTabs: ProfileTab[] = profile.curatedData
+    ? [first, 'about', ...others]
+    : [first, ...others];
   return {
-    visibleTabs: isSearch ? UPLOADS : (data ?? baseTabs),
-    isLoading: !isSearch && isLoading,
+    visibleTabs,
+    isLoading: isSearch ? isWhole && isCounting : isLoading,
   };
 };

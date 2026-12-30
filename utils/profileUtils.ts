@@ -64,6 +64,14 @@ export const pictureOf = (profile: Profile): string | undefined => {
   return known?.searchField === 'collection' ? known.searchUploader : accountOf(profile);
 };
 
+/** A collection that somebody looks after, shown as a profile. */
+export const isCollection = ({ curatedData, exactUploader }: Profile): boolean =>
+  curatedData?.searchField === 'collection' && !exactUploader;
+
+/** Whether the finds are what an account uploaded, and not what a search has found. */
+export const showsUploads = ({ type, curatedData, exactUploader }: Profile): boolean =>
+  type === 'uploader' && (!curatedData?.searchField || Boolean(exactUploader));
+
 /** The account whose collections and web pages belong to the profile. */
 export const getAccount = (profile: Profile): string =>
   profile.curatedData?.account ?? profile.searchIdentifier;

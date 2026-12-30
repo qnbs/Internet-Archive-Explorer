@@ -3,6 +3,7 @@ import type React from 'react';
 import { useId, useMemo, useState } from 'react';
 import { Spinner } from '@/components/Spinner';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
+import { ProfileAbout } from '@/components/uploader/ProfileAbout';
 import { ProfileHeader } from '@/components/uploader/ProfileHeader';
 import { UploaderCollections } from '@/components/uploader/UploaderCollections';
 import { UploaderFavorites } from '@/components/uploader/UploaderFavorites';
@@ -15,14 +16,15 @@ import { useUploaderStats } from '@/hooks/useUploaderStats';
 import { useUploaderTabCounts } from '@/hooks/useUploaderTabCounts';
 import { useUploadsOrder } from '@/hooks/useUploaderUploads';
 import { defaultUploaderDetailTabAtom } from '@/store/settings';
-import type { OwnAccountActions, Profile, UploaderTab, View } from '@/types';
+import type { OwnAccountActions, Profile, ProfileTab, View } from '@/types';
 import { withCuratedData } from '@/utils/curatedProfiles';
+import { showsUploads } from '@/utils/profileUtils';
 
 /** The tab that opens first in the settings, if this profile has it. */
 const useProfileTab = (profile: Profile) => {
   const preferred = useAtomValue(defaultUploaderDetailTabAtom);
   const { visibleTabs, isLoading } = useUploaderTabCounts(profile);
-  const [picked, setPicked] = useState<UploaderTab>();
+  const [picked, setPicked] = useState<ProfileTab>();
   const wanted = picked ?? preferred;
   const fallback = isLoading ? undefined : visibleTabs[0];
   return {
@@ -33,7 +35,8 @@ const useProfileTab = (profile: Profile) => {
   };
 };
 
-const OTHER_TABS: Record<Exclude<UploaderTab, 'uploads'>, React.FC<{ profile: Profile }>> = {
+const OTHER_TABS: Record<Exclude<ProfileTab, 'uploads'>, React.FC<{ profile: Profile }>> = {
+  about: ProfileAbout,
   collections: UploaderCollections,
   favorites: UploaderFavorites,
   reviews: UploaderReviewsTab,
@@ -85,7 +88,12 @@ const UploaderDetailView: React.FC<UploaderDetailViewProps> = ({
           <Tabs
             idBase={idBase}
             label={t('uploaderDetail:aria.profileSections')}
-            tabs={tabs.map((id) => ({ id, label: t(`uploaderDetail:tabs.${id}`) }))}
+            tabs={tabs.map((id) => ({
+              id,
+              label: t(
+                `uploaderDetail:tabs.${id === 'uploads' && !showsUploads(profile) ? 'finds' : id}`,
+              ),
+            }))}
             active={active}
             onChange={setPicked}
           />

@@ -3,7 +3,7 @@ import { createStore, Provider } from 'jotai';
 import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { useNavigation } from '@/hooks/useNavigation';
-import { activeViewAtom } from '@/store/app';
+import { activeViewAtom, profileReturnViewAtom, selectedProfileAtom } from '@/store/app';
 import { isBrowsingAllAtom, searchQueryAtom, showResultsAtom } from '@/store/search';
 
 const setup = () => {
@@ -38,5 +38,18 @@ describe('way to the start page', () => {
     act(() => result.current.navigateTo('movies'));
     act(() => result.current.navigateTo('explore'));
     expect(store.get(isBrowsingAllAtom)).toBe(false);
+  });
+});
+
+describe('way back from a profile', () => {
+  it('leads to where the first one was opened, also after a second', () => {
+    const { store, result } = setup();
+    act(() => store.set(activeViewAtom, 'uploaderHub'));
+    act(() => result.current.navigateToCreator('Jules Verne'));
+    act(() => result.current.navigateToCreator('H. G. Wells'));
+    expect(store.get(selectedProfileAtom)?.name).toBe('H. G. Wells');
+    expect(store.get(profileReturnViewAtom)).toBe('uploaderHub');
+    act(() => result.current.goBackFromProfile(store.get(profileReturnViewAtom)));
+    expect(store.get(activeViewAtom)).toBe('uploaderHub');
   });
 });

@@ -8,6 +8,7 @@ import {
   describeProfile,
   getProfileApiQuery,
   getVerifiedScreenname,
+  isCollection,
   isSearchOnly,
 } from '@/utils/profileUtils';
 import { FollowButton } from './FollowButton';
@@ -32,6 +33,7 @@ type Figure = 'total' | 'collections' | 'favorites' | 'reviews';
 
 /** Only what the archive can really say about this profile. */
 const figuresOf = (profile: Profile): Figure[] => {
+  if (isCollection(profile)) return ['total', 'collections'];
   if (isSearchOnly(profile)) return ['total'];
   return getVerifiedScreenname(profile)
     ? ['total', 'collections', 'favorites', 'reviews']
@@ -120,9 +122,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         <ProfileTile profile={profile} />
         <div className="min-w-0 flex-1">
           <h1
-            ref={ownAccount?.takesFocus ? takeLostFocus : undefined}
+            // What opened the profile is gone, and the focus with it.
+            ref={!ownAccount || ownAccount.takesFocus ? takeLostFocus : undefined}
             tabIndex={-1}
-            className="hyphens-auto text-2xl font-bold text-ink outline-none [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board sm:text-3xl"
+            className="text-2xl font-bold text-ink outline-none [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-board sm:text-3xl"
           >
             {profile.name}
           </h1>

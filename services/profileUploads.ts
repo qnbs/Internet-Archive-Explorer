@@ -5,10 +5,10 @@ import {
   getAccountUploads,
   searchArchive,
 } from '@/services/archiveService';
-import type { AccountUploads, ArchiveSearchResponse, MediaType, Profile } from '@/types';
+import { type AccountUploads, type ArchiveSearchResponse, MediaType, type Profile } from '@/types';
 import { SERVICE_I18N } from '@/types/archiveSchemas';
 import { escapeArchiveQueryLiteral } from '@/utils/archiveQuery';
-import { accountOf, getAccount, getProfileApiQuery } from '@/utils/profileUtils';
+import { accountOf, getAccount, getProfileApiQuery, isCollection } from '@/utils/profileUtils';
 import { buildArchiveQuery } from '@/utils/queryBuilder';
 
 const ofAccount = async (
@@ -48,6 +48,10 @@ export const loadProfileUploads = (
   return searchArchive(query, page, [sort], undefined, limit, options);
 };
 
+/** The collections within a collection, such as one for each band. */
+export const partsQuery = (profile: Profile): string =>
+  `${getProfileApiQuery(profile)} AND mediatype:collection`;
+
 /** Collections and web pages belong to the account, even if a profile shows works by name. */
 export const loadProfileHoldings = (
   profile: Profile,
@@ -55,6 +59,9 @@ export const loadProfileHoldings = (
   { page, limit }: { page: number; limit: number },
   options?: ArchiveRequestOptions,
 ): Promise<ArchiveSearchResponse> => {
+  if (isCollection(profile) && mediaType === MediaType.Collection) {
+    return searchArchive(partsQuery(profile), page, ['-downloads'], undefined, limit, options);
+  }
   const request = { page, limit, sort: '-publicdate', mediaType };
   const account = accountOf(profile);
   if (account) return ofAccount(account, request, options);

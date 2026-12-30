@@ -2,6 +2,8 @@
   "back": "Zurück",
   "tabs": {
     "uploads": "Uploads",
+    "finds": "Funde",
+    "about": "Über",
     "collections": "Sammlungen",
     "favorites": "Favoriten",
     "reviews": "Bewertungen",
@@ -38,5 +40,10 @@
   },
   "aria": {
     "profileSections": "Profilbereiche"
+  },
+  "about": {
+    "ownWords": "In eigenen Worten",
+    "source": "Aus dem Archiv, in der Sprache des Originals.",
+    "similar": "Ähnliche Profile"
   }
 }

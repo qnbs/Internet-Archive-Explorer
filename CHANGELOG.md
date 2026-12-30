@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The page of a profile has a tab “About”, with what a collection says about itself and similar profiles, and lists the collections within a collection, such as the 9,370 within the Live Music Archive (#144).
 - Browse the Uploader Hub by pictures: profiles and collections show their own sign from the archive, or a symbol where there is none. Profiles and collections have a tab each, the categories stand there with their numbers, whom somebody follows is one of them, and the 67 collections are a list instead of one field (#144).
 - Add thirteen profiles to the Uploader Hub, each looked up in the archive. Music, video and software had none at all. “The LEGO Archive” is gone, because the archive finds nothing under that name any more. The collection `toronto` is now called “Canadian Libraries”, as in the archive (#144).
 - Similar finds now have something in common: a row by the same creator and a row on the same topic, which names the topics. Before, every find of a collection had the same ten neighbours. A shelf that was left no longer keeps loading (#185).
@@ -38,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- “Back” on the page of a profile led to the start page if another profile was opened before. It now leads to where the first one was opened (#144).
 - Descriptions no longer break in the middle of a sentence, their lists stay whole, and links without a text are left out.
 - Open finds whose title, date, license or uploader is missing or a list. One odd field had hidden the whole find. A find without a title is shown with its identifier (#120).
 - Show every kind of find in "Added on this day". The recordings have the most views and had left no room for films, books, games and pictures.
