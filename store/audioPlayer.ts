@@ -107,16 +107,19 @@ interface Reader {
 }
 const claimAtom = atom<Reader | null>(null);
 /** Only one sound at a time: a reader ends recordings, and whatever starts a recording ends it. */
-export const readerAtom = atom(
-  (get) => {
-    const reader = get(claimAtom);
-    return reader?.isWaiting || !get(isPlayingAtom) ? reader : null;
-  },
-  (_get, set, reader: Reader) => {
-    if (!reader.isWaiting) set(pausePlayerAtom);
-    set(claimAtom, reader);
-  },
-);
+export const readerAtom = atom((get) => {
+  const reader = get(claimAtom);
+  return reader?.isWaiting || !get(isPlayingAtom) ? reader : null;
+});
+export const awaitVoiceAtom = atom(null, (_get, set, id: string) => {
+  set(claimAtom, { id, isWaiting: true });
+});
+/** A recording may have started in the very moment the voice came. Then the reader stays silent. */
+export const startReaderAtom = atom(null, (get, set, id: string) => {
+  if (get(claimAtom)?.id !== id) return;
+  set(pausePlayerAtom);
+  set(claimAtom, { id, isWaiting: false });
+});
 export const stopReaderAtom = atom(null, (get, set, id: string) => {
   if (get(claimAtom)?.id === id) set(claimAtom, null);
 });

@@ -175,6 +175,16 @@ describe('voices', () => {
     expect(last().voice?.lang).toBe('en-US');
   });
 
+  it('knows no language for a private code', () => {
+    expect(languageTag('x-foo')).toBeUndefined();
+  });
+
+  it('prefers no region if only the script is given', () => {
+    const list = [voiceOf('en-US'), { ...voiceOf('en-GB'), default: true }];
+    expect(voicesFor(list, 'en-Latn')[0].lang).toBe('en-GB');
+    expect(voicesFor(list, 'en-US')[0].lang).toBe('en-US');
+  });
+
   it('understands every way to write a language', () => {
     const written = ['eng', 'German', 'en-gb', 'en_GB', 'zh-Hans-CN', 'zh-Hant', 'Klingon', '?'];
     expect(written.map(languageTag)).toEqual([
@@ -428,6 +438,19 @@ describe('without a voice that fits', () => {
     act(() => store.set(isPlayingAtom, true));
     voices = [voiceOf('en-GB')];
     act(() => vi.advanceTimersByTime(3000));
+    expect(spoken).toEqual([]);
+    expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  it('leaves the recording alone that starts in the moment the voice comes', () => {
+    voices = [];
+    show();
+    press('readAloud:start');
+    voices = [voiceOf('en-GB')];
+    act(() => {
+      store.set(isPlayingAtom, true);
+      vi.advanceTimersByTime(3000);
+    });
     expect(spoken).toEqual([]);
     expect(store.get(isPlayingAtom)).toBe(true);
   });

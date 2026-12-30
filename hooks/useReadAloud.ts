@@ -1,7 +1,13 @@
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { speak } from '@/services/readAloud';
-import { isPlayingAtom, readerAtom, stopReaderAtom } from '@/store/audioPlayer';
+import {
+  awaitVoiceAtom,
+  isPlayingAtom,
+  readerAtom,
+  startReaderAtom,
+  stopReaderAtom,
+} from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
 import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
 
@@ -34,32 +40,9 @@ const useSentences = (text: string, language: string | undefined) => {
   return { paragraphs, sentencesIn };
 };
 
-/** Whether this one is the reader, of all that are on the page. */
-const useReader = () => {
-  const id = useId();
-  const [reader, setReader] = useAtom(readerAtom);
-  const stopReader = useSetAtom(stopReaderAtom);
-  const own = reader?.id === id ? reader : null;
-  return {
-    isReading: own?.isWaiting === false,
-    isWaiting: own?.isWaiting === true,
-    pause: useCallback(() => stopReader(id), [stopReader, id]),
-    wait: useCallback(() => setReader({ id, isWaiting: true }), [setReader, id]),
-    begin: useCallback(() => setReader({ id, isWaiting: false }), [setReader, id]),
-  };
-};
-
-/**
- * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
- * ends with it. Other sound only pauses it, and it never goes on by itself.
- */
-export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
+/** Where in the text it is, and what is said next. */
+const usePlace = (text: string, language: string | undefined) => {
   const { paragraphs, sentencesIn } = useSentences(text, language);
-  const { isReading, isWaiting, pause, wait, begin } = useReader();
-  const isPlayerOn = useAtomValue(isPlayingAtom);
-  const speed = useAtomValue(readingSpeedAtom);
-  const [isOpen, setIsOpen] = useState(false);
-  const [hasFailed, setHasFailed] = useState(false);
   const [paragraph, setParagraph] = useState(0);
   const [sentence, setSentence] = useState<Stretch | null>(null);
   /** Chosen by hand. A new one each time, so that the voice begins there again. */
@@ -67,24 +50,13 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   const place = useRef(wish);
   const fulfilled = useRef(wish);
 
-  const close = useCallback(() => {
-    pause();
-    setIsOpen(false);
-    setSentence(null);
-  }, [pause]);
-
-  // Otherwise it would begin to speak again when the recording is paused.
-  useEffect(() => {
-    if (isPlayerOn) pause();
-  }, [isPlayerOn, pause]);
-
-  useEffect(() => {
-    if (!isReading || !voice) return;
+  /** Returns what hands out one sentence after the other. */
+  const goOn = useCallback(() => {
     // After a pause, and with another voice or speed, it goes on with the same sentence.
     if (fulfilled.current !== wish) place.current = wish;
     fulfilled.current = wish;
     let next = place.current;
-    const sayNext = (): string | undefined => {
+    return (): string | undefined => {
       for (
         ;
         next.paragraph < paragraphs.length;
@@ -100,20 +72,7 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
       }
       return undefined;
     };
-    return speak({
-      voice,
-      rate: speed,
-      next: sayNext,
-      onEnd: close,
-      onLeave: pause,
-      onFail: () => {
-        pause();
-        setHasFailed(true);
-      },
-    });
-  }, [isReading, voice, speed, wish, paragraphs, sentencesIn, text, close, pause]);
-
-  useEffect(() => pause, [pause]);
+  }, [wish, paragraphs, sentencesIn, text]);
 
   const goTo = (index: number, letter = 0) => {
     const target = Math.min(Math.max(index, 0), Math.max(paragraphs.length - 1, 0));
@@ -126,24 +85,93 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
     setParagraph(target);
     setSentence(sentences[first] ?? null);
   };
+
+  return {
+    paragraph,
+    count: paragraphs.length,
+    sentence,
+    goOn,
+    goTo,
+    goToLetter: (letter: number) => goTo(paragraphAt(paragraphs, letter), letter),
+    unmark: useCallback(() => setSentence(null), []),
+  };
+};
+
+/** Whether this one is the reader, of all that are on the page. It begins once there is a voice. */
+const useReader = (hasVoice: boolean) => {
+  const id = useId();
+  const reader = useAtomValue(readerAtom);
+  const isPlayerOn = useAtomValue(isPlayingAtom);
+  const awaitVoice = useSetAtom(awaitVoiceAtom);
+  const startReader = useSetAtom(startReaderAtom);
+  const stopReader = useSetAtom(stopReaderAtom);
+  const own = reader?.id === id ? reader : null;
+  const isWaiting = own?.isWaiting === true;
+
+  const pause = useCallback(() => stopReader(id), [stopReader, id]);
+  // Otherwise it would begin to speak again when the recording is paused.
+  useEffect(() => {
+    if (isPlayerOn) pause();
+  }, [isPlayerOn, pause]);
+  useEffect(() => {
+    if (isWaiting && hasVoice) startReader(id);
+  }, [isWaiting, hasVoice, startReader, id]);
+  useEffect(() => pause, [pause]);
+
+  return {
+    isReading: own?.isWaiting === false,
+    pause,
+    wait: useCallback(() => awaitVoice(id), [awaitVoice, id]),
+  };
+};
+
+/**
+ * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
+ * ends with it. Other sound only pauses it, and it never goes on by itself.
+ */
+export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
+  const { paragraph, count, sentence, goOn, goTo, goToLetter, unmark } = usePlace(text, language);
+  const { isReading, pause, wait } = useReader(voice !== undefined);
+  const speed = useAtomValue(readingSpeedAtom);
+  const [isOpen, setIsOpen] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const close = useCallback(() => {
+    pause();
+    setIsOpen(false);
+    unmark();
+  }, [pause, unmark]);
+
+  useEffect(() => {
+    if (!isReading || !voice) return;
+    return speak({
+      voice,
+      rate: speed,
+      next: goOn(),
+      onEnd: close,
+      onLeave: pause,
+      onFail: () => {
+        pause();
+        setHasFailed(true);
+      },
+    });
+  }, [isReading, voice, speed, goOn, close, pause]);
+
   const play = useCallback(() => {
     setHasFailed(false);
     wait();
   }, [wait]);
-  useEffect(() => {
-    if (isWaiting && voice) begin();
-  }, [isWaiting, voice, begin]);
 
   return {
     isOpen,
     isReading,
     hasFailed,
     paragraph,
-    count: paragraphs.length,
+    count,
     /** What is said right now, or was said last. */
     sentence,
     startAt: (letter: number) => {
-      goTo(paragraphAt(paragraphs, letter), letter);
+      goToLetter(letter);
       setIsOpen(true);
       play();
     },

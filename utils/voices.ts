@@ -39,7 +39,7 @@ export const voicesFor = <V extends Voice>(voices: readonly V[], language?: stri
   if (!wanted) return [...voices];
   // Voices rarely name the script. "zh-TW" means "zh-Hant-TW".
   const { script, region } = wanted.maximize();
-  const isRegionMeant = wanted.baseName !== wanted.language;
+  const isRegionMeant = wanted.region !== undefined;
   const rank = ({ lang, default: isDefault }: V): number => {
     const own = localeOf(lang)?.maximize();
     return (
