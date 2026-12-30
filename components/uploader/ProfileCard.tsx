@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { Profile } from '@/types';
+import { isPlainClick } from '@/utils/linkClicks';
 import { profileHref } from '@/utils/profileAddress';
 import { describeProfile } from '@/utils/profileUtils';
 import { FollowButton } from './FollowButton';
@@ -30,7 +31,7 @@ const ProfileLink: React.FC<Pick<ProfileCardProps, 'profile' | 'onSelect'>> = ({
     );
   }
   const handleClick = (event: React.MouseEvent) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     event.preventDefault();
     onSelect(profile);
   };
