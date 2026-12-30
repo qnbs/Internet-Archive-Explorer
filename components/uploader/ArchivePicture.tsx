@@ -1,6 +1,15 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useCover } from '@/hooks/useCover';
+import { coverAddresses } from '@/utils/imageUtils';
+
+/** The archive never sends the portrait of an account with the permission to read it. */
+const addressesOf = (identifier: string) => {
+  const addresses = coverAddresses(identifier);
+  return identifier.startsWith('@')
+    ? addresses.filter(({ crossOrigin }) => !crossOrigin)
+    : addresses;
+};
 
 /**
  * The sign or portrait that a collection or an account has in the archive, on a label.
@@ -12,7 +21,7 @@ export const ArchivePicture: React.FC<{
   /** Stands there until the picture has come, and if none comes. */
   children: React.ReactNode;
 }> = ({ identifier, children }) => {
-  const cover = useCover(identifier);
+  const cover = useCover(identifier, addressesOf(identifier));
   const [shown, setShown] = useState('');
   const isShown = cover !== null && shown === cover.src;
   return (

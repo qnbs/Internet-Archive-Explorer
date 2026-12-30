@@ -1,5 +1,6 @@
 import type { ModalState } from '@/store/app';
 import type { Facets, Profile, View } from '@/types';
+import { readProfile, writeProfile } from '@/utils/profileAddress';
 import { readSearch, searchPart, writeSearch } from '@/utils/searchAddress';
 
 /** What the reader sees below the dialogs. */
@@ -30,6 +31,7 @@ export const writePage = (params: URLSearchParams, page: Page, defaultView: View
   const isBrowsingAll = isDiscover && page.isBrowsingAll && !namesFinds(params);
   if (isBrowsingAll) params.set('browse', 'all');
   else params.delete('browse');
+  writeProfile(params, page.profile);
 };
 
 /** `named` is what `?view=` says, whether or not there is such an area. */
@@ -39,6 +41,7 @@ export const readPage = (params: URLSearchParams) => {
     ...readSearch(params),
     isBrowsingAll,
     named: params.get('view'),
+    profile: readProfile(params),
     hasSearch: isBrowsingAll || searchPart(params) !== '',
   };
 };

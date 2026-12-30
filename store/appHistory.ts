@@ -317,8 +317,11 @@ class AppHistory {
   /** Takes the page over from the address. `unnamed` is the area if the address names none. */
   private showPage(unnamed: Page['view']) {
     const { store } = this;
-    const { profile } = this.step;
     const page = readPage(new URLSearchParams(window.location.search));
+    // A link names the profile only. The step also knows where it was opened from.
+    const profile =
+      this.step.profile ??
+      (page.profile && { profile: page.profile, returnView: 'uploaderHub' as const });
     // A search belongs to Discover, whatever area somebody chose to start with.
     let view = page.hasSearch ? 'explore' : unnamed;
     if (page.named !== null) view = isValidView(page.named) ? page.named : 'explore';
