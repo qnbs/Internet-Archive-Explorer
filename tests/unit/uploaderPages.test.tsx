@@ -214,7 +214,17 @@ it('opens what can be done with a collection, and closes it again', () => {
   expect(screen.queryByRole('button', { name: 'uploaderHub:guide.browse' })).toBeNull();
 });
 
-it('shows an object until the picture has come, and never the temple', () => {
+it('never asks for a picture that is the temple of the archive', () => {
+  store.set(uploaderHubSearchQueryAtom, 'iacl');
+  show(<UploaderHubView />);
+  fireEvent.click(screen.getByRole('tab', { name: 'uploaderHub:tabs.sources' }));
+  const row = button(/titles\.iacl/);
+  expect(row.querySelector('svg')).toBeTruthy();
+  expect(row.querySelector('img')).toBeNull();
+  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('uploaderHub:guide.texts');
+});
+
+it('shows an object until the picture has come, or if there is none', () => {
   const show = (identifier: string) =>
     render(
       <ArchivePicture identifier={identifier}>

@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Browse the Uploader Hub by pictures: every profile and every collection shows its own sign from the archive. Profiles and collections have a tab each, the categories stand there with their numbers, whom somebody follows is one of them, and the 67 collections are a list instead of one field (#144).
+- Browse the Uploader Hub by pictures: profiles and collections show their own sign from the archive, or a symbol where there is none. Profiles and collections have a tab each, the categories stand there with their numbers, whom somebody follows is one of them, and the 67 collections are a list instead of one field (#144).
 - Add thirteen profiles to the Uploader Hub, each looked up in the archive. Music, video and software had none at all. “The LEGO Archive” is gone, because the archive finds nothing under that name any more. The collection `toronto` is now called “Canadian Libraries”, as in the archive (#144).
 - Similar finds now have something in common: a row by the same creator and a row on the same topic, which names the topics. Before, every find of a collection had the same ten neighbours. A shelf that was left no longer keeps loading (#185).
 - Suggest finds only from collections that somebody looks after. The start page, “New in the archive”, trails and For You leave out open uploads, copies named after releases and finds that cannot be opened. The search stays complete (#179).

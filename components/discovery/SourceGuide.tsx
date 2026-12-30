@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
 import { Icon } from '@/components/icons/Icon';
 import type { IconName } from '@/components/icons/iconPaths';
+import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { LanguageField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL, SECONDARY_ACTION, TOGGLE } from '@/components/ui/formStyles';
 import { ArchivePicture } from '@/components/uploader/ArchivePicture';
@@ -228,19 +229,24 @@ export const SourceGuide: React.FC<SourceGuideProps> = ({ found, titleOf }) => {
           );
         })}
       </fieldset>
-      <ul className="grid grid-flow-dense gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
-        {found
-          .filter(({ media }) => media === section)
-          .map((source) => (
-            <SourceRow
-              key={source.id}
-              source={source}
-              title={titleOf(source)}
-              isOpen={source.id === openId}
-              onToggle={() => setOpenId(source.id === openId ? '' : source.id)}
-            />
-          ))}
-      </ul>
+      <section aria-label={t(`uploaderHub:guide.${section}`)}>
+        <div className="flex border-b-[3px] border-board">
+          <LabelHeading>{t(`uploaderHub:guide.${section}`)}</LabelHeading>
+        </div>
+        <ul className="grid gap-x-8 md:grid-cols-2 2xl:grid-cols-3">
+          {found
+            .filter(({ media }) => media === section)
+            .map((source) => (
+              <SourceRow
+                key={source.id}
+                source={source}
+                title={titleOf(source)}
+                isOpen={source.id === openId}
+                onToggle={() => setOpenId(source.id === openId ? '' : source.id)}
+              />
+            ))}
+        </ul>
+      </section>
     </div>
   );
 };
