@@ -137,7 +137,7 @@ const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
       aria-label={`${t('audiothek:player.options')}: ${state}`}
       aria-expanded={isOpen}
       aria-haspopup="dialog"
-      className={`flex-shrink-0 gap-1 text-sm font-semibold tabular-nums ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+      className={`flex-shrink-0 gap-1 px-2 text-sm font-semibold tabular-nums ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
     >
       {isSleepOn && <Moon className="h-4 w-4" aria-hidden="true" />}
       {speed}

@@ -20,6 +20,7 @@ const SpeedChoice: React.FC = () => {
         {t('audiothek:player.speed')}
       </h4>
       <Options
+        isGrid
         value={String(speed)}
         options={SPEEDS.map((own) => ({
           value: String(own),
@@ -52,6 +53,7 @@ const SleepChoice: React.FC = () => {
         {t('audiothek:player.sleep')}
       </h4>
       <Options
+        isGrid
         value={isTimed ? String(sleep.minutes) : (sleep ?? 'off')}
         options={[
           { value: 'off', label: t('audiothek:player.sleepOff') },
@@ -66,6 +68,7 @@ const SleepChoice: React.FC = () => {
       />
       <p id={statusId} role="status" className="mt-2 text-sm text-soft empty:hidden">
         {isTimed && t('audiothek:player.sleepAt', { time })}
+        {sleep === 'endOfPart' && t('audiothek:player.sleepAfterPart')}
       </p>
     </section>
   );
@@ -84,7 +87,7 @@ export const PlayerOptions: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       aria-label={t('audiothek:player.options')}
       className="absolute bottom-full right-2 mb-2 max-h-[calc(100dvh-12rem)] w-[min(24rem,calc(100vw-1rem))] overflow-y-auto rounded-xl border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none sm:right-4 md:max-h-[calc(100dvh-8rem)]"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-line py-1 pl-4 pr-2">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-raised py-1 pl-4 pr-2">
         <h3 className="font-bold">{t('audiothek:player.options')}</h3>
         <button
           type="button"

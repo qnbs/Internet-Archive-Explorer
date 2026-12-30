@@ -50,9 +50,10 @@
     "sleep": "Sleep timer",
     "sleepOff": "Off",
     "sleepMinutes": "{{count}} min",
-    "sleepEndOfPart": "End of this part",
+    "sleepEndOfPart": "This part",
     "sleepAt": "Fades out and stops at {{time}}.",
-    "sleepIsOn": "Sleep timer is on"
+    "sleepIsOn": "Sleep timer is on",
+    "sleepAfterPart": "Stops after this part."
   },
   "toast": {
     "noPlayableAudio": "No playable audio found for this item.",

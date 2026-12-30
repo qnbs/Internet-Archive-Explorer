@@ -50,9 +50,10 @@
     "sleep": "Einschlaf-Timer",
     "sleepOff": "Aus",
     "sleepMinutes": "{{count}} Min.",
-    "sleepEndOfPart": "Ende dieses Teils",
+    "sleepEndOfPart": "Dieser Teil",
     "sleepAt": "Wird leiser und endet um {{time}} Uhr.",
-    "sleepIsOn": "Einschlaf-Timer ist an"
+    "sleepIsOn": "Einschlaf-Timer ist an",
+    "sleepAfterPart": "Endet nach diesem Teil."
   },
   "toast": {
     "noPlayableAudio": "Für diesen Eintrag wurde keine abspielbare Audiodatei gefunden.",
