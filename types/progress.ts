@@ -1,28 +1,34 @@
 import { z } from 'zod';
 
+export const MAX_PROGRESS_ENTRIES = 200;
+
 const seconds = z.number().finite().nonnegative();
 
 /**
  * How far somebody got in one file of a find, the same for sound and film. It holds no address,
  * because the same file can come from the network or from the device.
  */
-export const progressSchema = z.object({
-  identifier: z.string().min(1).max(256),
-  /** Its name on archive.org. */
-  file: z.string().min(1).max(1024),
-  position: seconds,
-  length: seconds,
-  /** Milliseconds since 1970. */
-  usedAt: seconds,
-  isFinished: z.boolean(),
-});
+export const progressSchema = z
+  .object({
+    identifier: z.string().min(1).max(256),
+    /** Its name on archive.org. */
+    file: z.string().min(1).max(1024),
+    position: seconds,
+    length: seconds,
+    /** Milliseconds since 1970. */
+    usedAt: seconds,
+    isFinished: z.boolean(),
+  })
+  .refine(({ position, length }) => position <= length);
 
 export type Progress = z.infer<typeof progressSchema>;
 
+const readEntry = (entry: unknown): Progress[] => {
+  const { data } = progressSchema.safeParse(entry);
+  return data ? [data] : [];
+};
+
 /** A damaged entry is left out and does not cost the others. */
-export const progressListSchema = z.array(z.unknown()).transform((list) =>
-  list.flatMap((entry) => {
-    const { data } = progressSchema.safeParse(entry);
-    return data ? [data] : [];
-  }),
-);
+export const progressListSchema = z
+  .array(z.unknown())
+  .transform((list) => list.flatMap(readEntry).slice(0, MAX_PROGRESS_ENTRIES));

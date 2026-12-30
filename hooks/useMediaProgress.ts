@@ -46,7 +46,7 @@ const follow = (
     if (!isLoaded || !hasPlace) return;
     const { currentTime: position, duration: length } = media;
     // A live stream has no end.
-    if (Number.isFinite(length)) latest = { position, length };
+    if (Number.isFinite(length)) latest = { position: Math.min(position, length), length };
   };
   const on: Record<string, () => void> = {
     loadedmetadata: () => {

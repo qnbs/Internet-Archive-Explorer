@@ -286,6 +286,15 @@ describe('AudioPlayer and PlaylistPanel', () => {
       vi.useRealTimers();
     });
 
+    it('goes to the beginning with "next" if there is only one recording', () => {
+      const { store, audio, start, runTo } = openPlayer(false);
+      act(() => store.set(playlistAtom, [first]));
+      start();
+      runTo(100);
+      fireEvent.click(screen.getByRole('button', { name: 'audiothek:player.next' }));
+      expect(audio.currentTime).toBe(0);
+    });
+
     it('starts from the beginning again after the end', () => {
       const { store, audio, start, runTo } = openPlayer(true);
       start();

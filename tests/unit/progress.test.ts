@@ -2,14 +2,8 @@ import { createStore } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exportAllData, importData } from '@/services/dataService';
 import { progressAtom, STORAGE_KEY, saveProgressAtom } from '@/store/progress';
-import type { Progress } from '@/types/progress';
-import {
-  fileToGoOn,
-  isNearEnd,
-  MAX_PROGRESS_ENTRIES,
-  startOf,
-  withProgress,
-} from '@/utils/progress';
+import { MAX_PROGRESS_ENTRIES, type Progress } from '@/types/progress';
+import { fileToGoOn, isNearEnd, startOf, withProgress } from '@/utils/progress';
 
 const entry = (more: Partial<Progress> = {}): Progress => ({
   identifier: 'book',
@@ -96,6 +90,9 @@ describe('the store of the places', () => {
     const store = createStore();
     store.set(saveProgressAtom, place);
     expect(store.get(progressAtom)).toMatchObject([place]);
+    // Neither does a second file cost the first one.
+    store.set(saveProgressAtom, { ...place, file: '02.mp3' });
+    expect(store.get(progressAtom).map(({ file }) => file)).toEqual(['02.mp3', '01.mp3']);
   });
 
   it('leaves out damaged entries', () => {
@@ -103,6 +100,13 @@ describe('the store of the places', () => {
     const store = createStore();
     store.set(saveProgressAtom, { ...place, file: '02.mp3' });
     expect(store.get(progressAtom).map(({ file }) => file)).toEqual(['02.mp3', '01.mp3']);
+  });
+
+  it('takes no more than its limit from a backup, and no place behind the end', () => {
+    const many = Array.from({ length: 250 }, (_, index) => entry({ file: `${index}.mp3` }));
+    const progress = [entry({ file: 'odd.mp3', position: 1801 }), ...many];
+    importData(JSON.stringify({ version: 2, progress }));
+    expect(stored()).toEqual(many.slice(0, MAX_PROGRESS_ENTRIES));
   });
 
   it('is part of the backup, and an old backup changes nothing', () => {

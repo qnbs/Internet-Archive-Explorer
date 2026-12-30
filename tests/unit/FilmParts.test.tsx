@@ -291,6 +291,35 @@ describe('FilmParts', () => {
     expect(video.src).toContain('2%20Part%20b.mp4');
   });
 
+  it('does not forget the place if the size changes before the start', async () => {
+    getDefaultStore().set(saveProgressAtom, {
+      identifier: 'series',
+      file: `${nameOf(0)}.mp4`,
+      position: 305,
+      length: 1500,
+      isFinished: false,
+    });
+    const video = await openSeries(2, [file(`${nameOf(0)}_512kb.mp4`, '240')]);
+    let time = 0;
+    let hasJumped = false;
+    Object.defineProperty(video, 'currentTime', {
+      get: () => time,
+      set: (next: number) => {
+        time = next;
+        hasJumped = true;
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    fireEvent.click(screen.getByLabelText('quality'));
+    fireEvent.click(screen.getByRole('button', { name: '240p' }));
+    fireEvent.loadedMetadata(video);
+    // Browsers tell about every jump a moment later, also about one to the same place.
+    if (hasJumped) fireEvent.seeking(video);
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
+    fireEvent.play(video);
+    expect(video.currentTime).toBe(300);
+  });
+
   it('opens with the part that was on, goes on at its place, and knows the seen ones', async () => {
     const store = getDefaultStore();
     const own = { identifier: 'series', length: 1500 };

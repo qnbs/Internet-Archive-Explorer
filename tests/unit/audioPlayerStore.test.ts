@@ -8,12 +8,17 @@ import {
   currentTrackAtom,
   currentTrackIndexAtom,
   isPlayingAtom,
+  isSkippedAtom,
+  nextTrackAtom,
   pausePlayerAtom,
+  playerElementAtom,
   playItemAtom,
   playlistAtom,
   playTrackAtIndexAtom,
   removeFromPlaylistAtom,
+  togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { saveProgressAtom } from '@/store/progress';
 import { type ArchiveItemSummary, type ArchiveMetadata, MediaType } from '@/types';
 
 vi.mock('@/services/archiveService', () => ({
@@ -266,6 +271,62 @@ describe('audioPlayer store', () => {
     await store.set(playItemAtom, makeItem('album'), files);
     expect(store.get(currentTrackIndexAtom)).toBe(1);
     expect(store.get(isPlayingAtom)).toBe(true);
+  });
+
+  describe('with places from earlier', () => {
+    const files = ['1.mp3', '2.mp3', '3.mp3'].map((name) => ({
+      name,
+      source: 'original',
+      format: 'VBR MP3',
+    }));
+    const place = { identifier: 'book', file: '2.mp3', position: 300, length: 1800 };
+    const open = (isFinished: boolean) => {
+      const store = createStore();
+      store.set(saveProgressAtom, { ...place, isFinished });
+      return store;
+    };
+
+    it('opens a book with the chapter that was on, or with the one after it', () => {
+      const begun = open(false);
+      void begun.set(playItemAtom, makeItem('book'), files);
+      expect(begun.get(currentTrackIndexAtom)).toBe(1);
+      const finished = open(true);
+      void finished.set(playItemAtom, makeItem('book'), files);
+      expect(finished.get(currentTrackIndexAtom)).toBe(2);
+    });
+
+    it.each([
+      [
+        'the details',
+        (store: ReturnType<typeof createStore>) =>
+          void store.set(playItemAtom, makeItem('book'), files),
+      ],
+      ['the player', (store: ReturnType<typeof createStore>) => store.set(togglePlayPauseAtom)],
+    ])('does not repeat a finished chapter after a reload, from %s', (_name, press) => {
+      const store = open(false);
+      void store.set(playItemAtom, makeItem('book'), files);
+      store.set(pausePlayerAtom);
+      store.set(saveProgressAtom, { ...place, isFinished: true });
+      // Paused shortly before the end, it goes on there as long as the app is open.
+      store.set(playerElementAtom, { currentTime: 1780, ended: false } as HTMLAudioElement);
+      press(store);
+      expect(store.get(currentTrackIndexAtom)).toBe(1);
+
+      store.set(pausePlayerAtom);
+      store.set(playerElementAtom, { currentTime: 0, ended: false } as HTMLAudioElement);
+      press(store);
+      expect(store.get(currentTrackIndexAtom)).toBe(2);
+      expect(store.get(isPlayingAtom)).toBe(true);
+    });
+
+    it('takes a track that somebody chose as wanted, and the next one not', () => {
+      const store = open(false);
+      void store.set(playItemAtom, makeItem('book'), files);
+      store.set(nextTrackAtom);
+      expect(store.get(isSkippedAtom)).toBe(true);
+      store.set(playTrackAtIndexAtom, 1);
+      expect(store.get(isSkippedAtom)).toBe(false);
+    });
   });
 
   it('does not start a slow recording after something else has begun', async () => {

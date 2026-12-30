@@ -2,7 +2,7 @@ import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFilmVersion } from '@/hooks/useFilmVersion';
 import { isPlayingAtom, pausePlayerAtom } from '@/store/audioPlayer';
-import { progressAtom } from '@/store/progress';
+import { finishedFilesAtom, progressAtom } from '@/store/progress';
 import { autoplayMediaAtom } from '@/store/settings';
 import { logger } from '@/utils/logger';
 import type { FilmPart } from '@/utils/mediaUtils';
@@ -69,15 +69,12 @@ const usePart = (parts: readonly FilmPart[], firstUrl: string | undefined, start
 
 /** The addresses of the parts that somebody has seen to the end. */
 const useSeenUrls = (identifier: string, parts: readonly FilmPart[]): ReadonlySet<string> => {
-  const progress = useAtomValue(progressAtom);
+  // A text, so that nothing is drawn again while the place changes.
+  const finished = useAtomValue(useMemo(() => finishedFilesAtom(identifier), [identifier]));
   return useMemo(() => {
-    const seen = new Set(
-      progress
-        .filter((own) => own.identifier === identifier && own.isFinished)
-        .map((own) => own.file),
-    );
-    return new Set(parts.filter(({ file }) => seen.has(file)).map(({ url }) => url));
-  }, [progress, identifier, parts]);
+    const files = new Set<string>(JSON.parse(finished));
+    return new Set(parts.filter(({ file }) => files.has(file)).map(({ url }) => url));
+  }, [finished, parts]);
 };
 
 /** A film has its own picture and controls, and maybe many parts. */

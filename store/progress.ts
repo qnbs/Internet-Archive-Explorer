@@ -27,8 +27,23 @@ const readStored = (): readonly Progress[] | undefined => {
   }
 };
 
+/** The storage is full, so only the memory has everything. */
+const isUnsavedAtom = atom(false);
+
 export const saveProgressAtom = atom(null, (get, set, next: Omit<Progress, 'usedAt'>) => {
   // Another tab may have stored something since this one started.
-  const list = readStored() ?? get(progressAtom);
-  set(storedAtom, withProgress(list, { ...next, usedAt: Date.now() }));
+  const known = get(isUnsavedAtom) ? undefined : readStored();
+  const list = withProgress(known ?? get(progressAtom), { ...next, usedAt: Date.now() });
+  set(storedAtom, list);
+  set(isUnsavedAtom, readStored()?.[0]?.usedAt !== list[0]?.usedAt);
 });
+
+/** The files of a find that were heard or seen to the end, as one text. */
+export const finishedFilesAtom = (identifier: string) =>
+  atom((get) =>
+    JSON.stringify(
+      get(progressAtom).flatMap((own) =>
+        own.identifier === identifier && own.isFinished ? [own.file] : [],
+      ),
+    ),
+  );

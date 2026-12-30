@@ -1,6 +1,5 @@
-import type { Progress } from '@/types/progress';
+import { MAX_PROGRESS_ENTRIES, type Progress } from '@/types/progress';
 
-export const MAX_PROGRESS_ENTRIES = 200;
 /** Whoever only looks in for a moment has not started yet. */
 const SECONDS_BEFORE_IT_COUNTS = 10;
 /** Goes back a little, so that one finds the way in again. */

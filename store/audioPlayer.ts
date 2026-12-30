@@ -3,7 +3,7 @@ import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
-import { fileToGoOn } from '@/utils/progress';
+import { fileToGoOn, findProgress } from '@/utils/progress';
 import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
@@ -104,6 +104,15 @@ const startFrom = (get: Getter, set: Setter, identifier: string): boolean => {
   return true;
 };
 
+/** After a reload the playlist can still be at a chapter that was heard to its end. */
+const isAtHeardTrack = (get: Getter): boolean => {
+  const track = get(currentTrackAtom);
+  const audio = get(playerElementAtom);
+  if (!track?.fileName || (audio && audio.currentTime > 0 && !audio.ended)) return false;
+  const file = { identifier: track.identifier, file: track.fileName };
+  return findProgress(get(progressAtom), file)?.isFinished === true;
+};
+
 /**
  * With `files` it starts at once, within the click. Some browsers only allow sound then.
  */
@@ -111,7 +120,7 @@ export const playItemAtom = atom(
   null,
   async (get, set, item: ArchiveItemSummary, files?: ArchiveFile[]) => {
     const requestId = ++latestPlayRequestId;
-    if (get(currentTrackAtom)?.identifier === item.identifier) {
+    if (get(currentTrackAtom)?.identifier === item.identifier && !isAtHeardTrack(get)) {
       // It goes on where it was, and not from the first track.
       set(isPlayingAtom, true);
       return;
@@ -178,15 +187,19 @@ export const playTrackAtIndexAtom = atom(null, (get, set, index: number) => {
   const playlist = get(playlistAtom);
   if (index < 0 || index >= playlist.length) return;
   latestPlayRequestId += 1;
-  set(isSkippedAtom, true);
+  set(isSkippedAtom, false);
   set(currentTrackIndexAtom, index);
   set(isPlayingAtom, true);
 });
 
 export const togglePlayPauseAtom = atom(null, (get, set) => {
-  if (get(playlistAtom).length > 0) {
-    set(isPlayingAtom, (v) => !v);
+  if (get(playlistAtom).length === 0) return;
+  const track = get(currentTrackAtom);
+  if (track && !get(isPlayingAtom) && isAtHeardTrack(get)) {
+    startFrom(get, set, track.identifier);
+    return;
   }
+  set(isPlayingAtom, (v) => !v);
 });
 
 /**
@@ -206,25 +219,20 @@ export const advanceOnTrackEndAtom = atom(null, (get, set) => {
   }
 });
 
-export const nextTrackAtom = atom(null, (get, set) => {
-  const playlist = get(playlistAtom);
-  if (playlist.length === 0) return;
+/** Goes on in the row, from the last track to the first one and back. */
+const skip = (get: Getter, set: Setter, steps: 1 | -1) => {
+  const { length } = get(playlistAtom);
+  if (length === 0) return;
   latestPlayRequestId += 1;
-  const currentIndex = get(currentTrackIndexAtom);
+  // The same track again, which nobody loads a second time.
+  if (length === 1) set(seekAtom, 0);
   set(isSkippedAtom, true);
-  set(currentTrackIndexAtom, (currentIndex + 1) % playlist.length);
+  set(currentTrackIndexAtom, (get(currentTrackIndexAtom) + steps + length) % length);
   set(isPlayingAtom, true);
-});
+};
 
-export const prevTrackAtom = atom(null, (get, set) => {
-  const playlist = get(playlistAtom);
-  if (playlist.length === 0) return;
-  latestPlayRequestId += 1;
-  const currentIndex = get(currentTrackIndexAtom);
-  set(isSkippedAtom, true);
-  set(currentTrackIndexAtom, (currentIndex - 1 + playlist.length) % playlist.length);
-  set(isPlayingAtom, true);
-});
+export const nextTrackAtom = atom(null, (get, set) => skip(get, set, 1));
+export const prevTrackAtom = atom(null, (get, set) => skip(get, set, -1));
 
 export const removeFromPlaylistAtom = atom(null, (get, set, index: number) => {
   const playlist = get(playlistAtom);
