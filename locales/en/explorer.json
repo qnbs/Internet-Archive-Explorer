@@ -9,7 +9,8 @@
     "left": "{{time}} left",
     "remove": "Take {{title}} off the shelf and forget the place",
     "removeShort": "Take off the shelf",
-    "progress": "How far you got"
+    "progress": "How far you got",
+    "incomplete": "Not everything could be loaded."
   },
   "quickSearch": "Quick Searches",
   "searches": {

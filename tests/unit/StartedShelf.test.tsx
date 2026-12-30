@@ -145,6 +145,30 @@ describe('StartedShelf', () => {
     openShelf(place('film', 'Film.mp4'), place('book', '01 One.mp3'));
     await screen.findAllByRole('article');
     expect(names()).toEqual(['The film']);
+    expect(await screen.findByText('incomplete')).toBeTruthy();
+    vi.mocked(getItemMetadata).mockImplementation(recordOf);
+    fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
+    await waitFor(() => expect(names()).toEqual(['The book', 'The film']));
+    expect(screen.queryByText('incomplete')).toBeNull();
+  });
+
+  it('costs only itself if its own file does not load', async () => {
+    vi.doMock('@/components/home/StartedShelf', () => {
+      throw new Error('gone');
+    });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const { GoOn } = await import('@/components/home/GoOn');
+    const store = createStore();
+    store.set(saveProgressAtom, place('film', 'Film.mp4'));
+    render(
+      <Provider store={store}>
+        <GoOn />
+        <p>the rest</p>
+      </Provider>,
+    );
+    expect(await screen.findByText('description')).toBeTruthy();
+    expect(screen.getByText('the rest')).toBeTruthy();
+    vi.doUnmock('@/components/home/StartedShelf');
   });
 
   it('can be asked again without a connection', async () => {

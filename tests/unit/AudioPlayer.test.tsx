@@ -9,7 +9,7 @@ import {
   playlistAtom,
   playTrackAtIndexAtom,
 } from '@/store/audioPlayer';
-import { progressAtom, saveProgressAtom } from '@/store/progress';
+import { progressAtom, removeProgressAtom, saveProgressAtom } from '@/store/progress';
 import { MediaType, type PlayableTrack } from '@/types';
 
 const formatMockTranslation = (key: string, params?: Record<string, string | number>): string => {
@@ -293,6 +293,21 @@ describe('AudioPlayer and PlaylistPanel', () => {
       runTo(100);
       fireEvent.click(screen.getByRole('button', { name: 'audiothek:player.next' }));
       expect(audio.currentTime).toBe(0);
+    });
+
+    it('does not bring back a place that was removed while it plays', () => {
+      const { store, audio, start, runTo } = openPlayer(false);
+      start();
+      runTo(100);
+      act(() => store.set(removeProgressAtom, 'audio-one'));
+      runTo(110);
+      fireEvent.pause(audio);
+      expect(store.get(progressAtom)).toEqual([]);
+      // Whoever starts it again wants to go on with it later.
+      start();
+      runTo(120);
+      fireEvent.pause(audio);
+      expect(store.get(progressAtom)).toMatchObject([{ file: '01.mp3', position: 120 }]);
     });
 
     it('starts from the beginning again after the end', () => {

@@ -2,6 +2,7 @@ import { useSetAtom } from 'jotai';
 import type React from 'react';
 import { useRef } from 'react';
 import { ContentCarousel } from '@/components/ContentCarousel';
+import { ROW_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useStartedFinds } from '@/hooks/useStartedFinds';
 import { removeProgressAtom } from '@/store/progress';
@@ -13,7 +14,7 @@ import { StartedFind } from './StartedFind';
 const StartedShelf: React.FC = () => {
   const { t } = useLanguage();
   const shelfRef = useRef<HTMLDivElement>(null);
-  const { finds, isLoading, error, refetch } = useStartedFinds();
+  const { finds, isLoading, error, isIncomplete, refetch } = useStartedFinds();
   const removeProgress = useSetAtom(removeProgressAtom);
   if (isLoading) return <StartedShelfPlace />;
   if (finds.length === 0 && !error) return null;
@@ -41,6 +42,14 @@ const StartedShelf: React.FC = () => {
           return find && <StartedFind find={find} onRemove={() => remove(identifier)} />;
         }}
       />
+      {isIncomplete && (
+        <p role="status" className="text-soft">
+          {t('explorer:goOn.incomplete')}
+          <button type="button" onClick={refetch} className={ROW_ACTION}>
+            {t('common:retry')}
+          </button>
+        </p>
+      )}
     </div>
   );
 };

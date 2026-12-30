@@ -9,7 +9,8 @@
     "left": "noch {{time}}",
     "remove": "{{title}} vom Regal nehmen und die Stelle vergessen",
     "removeShort": "Vom Regal nehmen",
-    "progress": "Wie weit du bist"
+    "progress": "Wie weit du bist",
+    "incomplete": "Nicht alles konnte geladen werden."
   },
   "quickSearch": "Schnellsuche",
   "searches": {

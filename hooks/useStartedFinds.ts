@@ -57,6 +57,13 @@ const useSteadyIds = (list: readonly Progress[]): string[] => {
   return [...added, ...atFirst.filter((id) => ids.includes(id))];
 };
 
+/** One find that is out of reach, or not there yet, does not hide the others. */
+const stateOf = (hasFinds: boolean, isLoading: boolean, error: string | null) => ({
+  isLoading: !hasFinds && isLoading,
+  error: hasFinds ? null : error,
+  isIncomplete: hasFinds && error !== null,
+});
+
 /** What somebody has begun to hear or see. Most of it comes from the device. */
 export const useStartedFinds = () => {
   const { t } = useLanguage();
@@ -74,11 +81,10 @@ export const useStartedFinds = () => {
   const doneCount = answers.filter(({ data }) => data).length - finds.length;
   useEffect(() => setFinishedCount(doneCount), [doneCount]);
   const error = answers.find((answer) => answer.error)?.error;
+  const isLoading = answers.some(({ isPending }) => isPending);
   return {
-    finds,
-    isLoading: finds.length === 0 && answers.some(({ isPending }) => isPending),
-    // One find that is out of reach does not spoil the others.
-    error: finds.length === 0 && error ? formatArchiveError(error, t) : null,
+    finds: finds.slice(0, MAX_FINDS),
+    ...stateOf(finds.length > 0, isLoading, error ? formatArchiveError(error, t) : null),
     refetch: () => {
       for (const answer of answers) if (answer.error) void answer.refetch();
     },

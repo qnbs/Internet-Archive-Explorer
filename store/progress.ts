@@ -44,8 +44,18 @@ const write = (set: Setter, list: readonly Progress[]) => {
   set(isUnsavedAtom, !hasArrived);
 };
 
+/** Finds that were removed while they play. They stay forgotten until they start again. */
+const forgottenIdsAtom = atom<readonly string[]>([]);
+
+export const rememberAgainAtom = atom(null, (_get, set, identifier: string) =>
+  set(forgottenIdsAtom, (ids) =>
+    ids.includes(identifier) ? ids.filter((id) => id !== identifier) : ids,
+  ),
+);
+
 /** Forgets how far somebody got in all files of a find. */
 export const removeProgressAtom = atom(null, (get, set, identifier: string) => {
+  set(forgottenIdsAtom, (ids) => [...ids, identifier]);
   write(
     set,
     readList(get).filter((entry) => entry.identifier !== identifier),
@@ -56,6 +66,7 @@ export const removeProgressAtom = atom(null, (get, set, identifier: string) => {
 export const filmToStartAtom = atom<string | null>(null);
 
 export const saveProgressAtom = atom(null, (get, set, next: Omit<Progress, 'usedAt'>) => {
+  if (get(forgottenIdsAtom).includes(next.identifier)) return;
   write(set, withProgress(readList(get), { ...next, usedAt: Date.now() }));
 });
 
