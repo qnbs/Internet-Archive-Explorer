@@ -68,8 +68,14 @@ const findPart = (stem: string, partNames: ReadonlyMap<string, number>) => {
 };
 
 /** Whether the rest is only about the text. Otherwise the file belongs to a film that is missing. */
-const isAboutText = ({ language, note, isAutomatic }: SubtitleFile): boolean =>
-  Boolean(language) || !note || isAutomatic;
+const isAboutText = ({ note = '' }: SubtitleFile): boolean =>
+  wordsOf(note).every(
+    (word, index) =>
+      languageCode(word) !== undefined ||
+      QUALIFIER.test(` ${word}`) ||
+      // The country in "pt-BR".
+      (index > 0 && word.length === 2),
+  );
 
 const isBefore = (a: ArchiveFile, b: ArchiveFile): number => a.name.localeCompare(b.name);
 

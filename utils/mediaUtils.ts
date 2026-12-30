@@ -153,7 +153,7 @@ const groupBy = <Value>(values: Value[], nameOf: (value: Value) => string): Valu
 const joinQualities = (films: ArchiveFile[][]): ArchiveFile[][] => {
   const joined: ArchiveFile[][] = [];
   for (const film of films) {
-    const same = joined.find(([first]) => isSameLength(first, film[0]));
+    const same = joined.find((own) => own.every((file) => isSameLength(file, film[0])));
     if (same) same.push(...film);
     else joined.push([...film]);
   }

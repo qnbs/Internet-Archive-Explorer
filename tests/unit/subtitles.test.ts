@@ -52,6 +52,8 @@ describe('findSubtitles', () => {
         'Season 2/01.de.forced.srt',
         'Season 2/01 - Extra.srt',
         'Season 1/01 Lost.srt',
+        'Season 1/01 Lost.en.srt',
+        'Season 1/01 Lost.asr.srt',
         'Subs/01.srt',
       ),
       parts,

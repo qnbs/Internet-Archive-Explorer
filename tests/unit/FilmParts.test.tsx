@@ -23,6 +23,8 @@ vi.mock('@/hooks/useLanguage', () => ({
 vi.mock('@/services/archiveService', () => ({ getItemMetadata: vi.fn(), getSubtitles: vi.fn() }));
 const { getItemMetadata, getSubtitles } = await import('@/services/archiveService');
 
+const CUE = 'WEBVTT\n\n00:01.000 --> 00:02.000\nHello';
+
 const series: ArchiveItemSummary = {
   identifier: 'series',
   title: 'Series',
@@ -145,7 +147,7 @@ describe('FilmParts', () => {
     const createObjectURL = vi.fn(() => `blob:${(count += 1)}`);
     const revokeObjectURL = vi.fn();
     Object.assign(URL, { createObjectURL, revokeObjectURL });
-    vi.mocked(getSubtitles).mockImplementation(async (_, name) => `WEBVTT ${name}`);
+    vi.mocked(getSubtitles).mockImplementation(async (_, name) => `${CUE} ${name}`);
     const video = await openSeries(3, [
       file(`${nameOf(0)}.de.srt`),
       file(`${nameOf(0)}.asr.srt`),
@@ -176,7 +178,7 @@ describe('FilmParts', () => {
 
   it('follows the menu of the film when that switches the subtitles', async () => {
     Object.assign(URL, { createObjectURL: () => 'blob:1', revokeObjectURL: vi.fn() });
-    vi.mocked(getSubtitles).mockResolvedValue('WEBVTT');
+    vi.mocked(getSubtitles).mockResolvedValue(CUE);
     const video = await openSeries(2, [file(`${nameOf(0)}.de.srt`)]);
     fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
     fireEvent.click(screen.getByLabelText('subtitles'));
@@ -198,7 +200,7 @@ describe('FilmParts', () => {
 
   it('loads the very file that was chosen, also if two have the same language', async () => {
     Object.assign(URL, { createObjectURL: () => 'blob:1', revokeObjectURL: vi.fn() });
-    vi.mocked(getSubtitles).mockClear().mockResolvedValue('WEBVTT');
+    vi.mocked(getSubtitles).mockClear().mockResolvedValue(CUE);
     await openSeries(2, [file(`${nameOf(0)}.English.srt`), file(`${nameOf(0)}.en.srt`)]);
     fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
     fireEvent.click(screen.getByLabelText('subtitles'));
@@ -214,9 +216,36 @@ describe('FilmParts', () => {
     fireEvent.click(screen.getByLabelText('subtitles'));
     fireEvent.click(screen.getByRole('button', { name: 'subtitlesOnlyAutomatic' }));
     expect(await screen.findByRole('alert')).toBeTruthy();
-    vi.mocked(getSubtitles).mockResolvedValue('WEBVTT');
+    vi.mocked(getSubtitles).mockResolvedValue(CUE);
     fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('keeps the place if the size changes twice before the film has loaded', async () => {
+    const video = await openSeries(2, [file(`${nameOf(0)}_512kb.mp4`, '240')]);
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    video.currentTime = 42;
+    video.playbackRate = 1.5;
+    const pick = (size: string) => {
+      fireEvent.click(screen.getByLabelText('quality'));
+      fireEvent.click(screen.getByRole('button', { name: size }));
+    };
+    pick('240p');
+    // The new file is still loading, and the element starts from zero.
+    video.currentTime = 0;
+    video.playbackRate = 1;
+    pick('480p');
+    fireEvent.loadedMetadata(video);
+    expect([video.currentTime, video.playbackRate]).toEqual([42, 1.5]);
+  });
+
+  it('says so if the file of the subtitles holds none', async () => {
+    vi.mocked(getSubtitles).mockResolvedValue('<html>Not found</html>');
+    await openSeries(2, [file(`${nameOf(0)}.de.srt`)]);
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    fireEvent.click(screen.getByLabelText('subtitles'));
+    fireEvent.click(screen.getByRole('button', { name: 'German' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
   it('goes on at the same place in another size', async () => {

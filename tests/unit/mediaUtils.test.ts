@@ -111,6 +111,18 @@ describe('findPlayableVideoFiles', () => {
     expect(part.subtitles).toHaveLength(1);
   });
 
+  it('compares the length with every version, not only with the first', () => {
+    const found = findPlayableVideoFiles(
+      [
+        film('Reel.mp4', { length: '600' }),
+        film('Reel_HD.mp4', { length: '601' }),
+        film('Reel_SD.mp4', { length: '599' }),
+      ],
+      'find',
+    );
+    expect(found).toHaveLength(2);
+  });
+
   it.each([
     ['two seconds more', ['Reel.mp4', '600'], ['Reel_HD.mp4', '602'], ['Reel', 'Reel HD']],
     ['no length', ['Reel.mp4', ''], ['Reel_HD.mp4', ''], ['Reel', 'Reel HD']],

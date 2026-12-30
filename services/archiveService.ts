@@ -18,7 +18,6 @@ import { languageVariants } from '@/utils/itemLanguages';
 import { logger } from '@/utils/logger';
 import { withArchiveOrgConcurrency } from '@/utils/requestQueue';
 import { pickReviewBy } from '@/utils/reviews';
-import { toWebVtt } from '@/utils/subtitles';
 import { SW_CACHE_TIME_HEADER } from '@/utils/swCacheHeaders';
 
 const jotaiStore = getDefaultStore();
@@ -364,16 +363,14 @@ const loadTextFile = (identifier: string, name: string, options?: ArchiveRequest
   return withArchiveOrgConcurrency(() => readTextFile(url, identifier, options));
 };
 
-/** Loads the subtitles of a film in the format that browsers read. */
+/** Loads the subtitles of a film as they are, as SubRip or WebVTT. */
 export const getSubtitles = async (
   identifier: string,
   name: string,
   options?: ArchiveRequestOptions,
 ): Promise<string> => {
   try {
-    const text = toWebVtt(await loadTextFile(identifier, name, options));
-    if (text) return text;
-    throw new ArchiveServiceError(`${name} has no subtitles.`, 404, SERVICE_I18N.archive.noText);
+    return await loadTextFile(identifier, name, options);
   } catch (error) {
     return handleFetchError(error, `subtitles of ${identifier}`);
   }
