@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Descriptions no longer break in the middle of a sentence, their lists stay whole, and links without a text are left out.
 - Open finds whose title, date, license or uploader is missing or a list. One odd field had hidden the whole find. A find without a title is shown with its identifier (#120).
 - Show every kind of find in "Added on this day". The recordings have the most views and had left no room for films, books, games and pictures.
 - Play only one sound at a time. Recordings in the details of a find run in the player of the app and go on when the details are closed. A film and the player stop each other, and a game stops the player. The player has a volume control for the mouse (#180).
