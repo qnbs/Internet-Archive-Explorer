@@ -9,6 +9,7 @@ import { enableAiFeaturesAtom } from '@/store/settings';
 import type { ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import { resolveBookLendingInfo } from '@/utils/bookLending';
 import { AIToolsTab } from './AIToolsTab';
+import { ContextNote } from './detail/ContextNote';
 import { FilmParts } from './detail/FilmParts';
 import { ItemActions } from './detail/ItemActions';
 import { ItemFacts } from './detail/ItemFacts';
@@ -140,6 +141,10 @@ export const ItemDetailLayout: React.FC<ItemDetailLayoutProps> = ({
       <div className="min-w-0 space-y-5">
         <ItemStage />
         <ItemActions onEmulate={onEmulate} />
+        <ContextNote
+          creator={metadata?.metadata.creator ?? item.creator}
+          subject={metadata?.metadata.subject ?? item.subject}
+        />
         {lending.showLendingPanel && (
           <BookLendingPanel
             lending={lending}

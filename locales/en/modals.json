@@ -16,6 +16,12 @@
     "turnPhone": "Turn your phone sideways, then the picture is bigger.",
     "startAnyway": "Start anyway"
   },
+  "context": {
+    "title": "Some context",
+    "wartime": "This comes from a war office of the USA. It shows things the way that office saw them.",
+    "propaganda": "This is about propaganda, or it is propaganda itself. Look at who is speaking and what is missing.",
+    "racism": "Racism is a topic here or can be seen. Pictures and words may hurt."
+  },
   "details": {
     "alsoBy": "Also by {{name}}",
     "sameTopic": "On the same topic",

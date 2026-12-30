@@ -1,4 +1,5 @@
 import type { ArchiveItemSummary } from '@/types';
+import { NOTHING_DIFFICULT } from '@/utils/difficultMaterial';
 import { buildGameQuery } from '@/utils/games';
 import { NEW_FILM_SOURCES, PAINTINGS } from '@/utils/shelves';
 import { CHECKED_FILMS, IN_REACH } from '@/utils/trust';
@@ -34,7 +35,7 @@ export const addedOnQuery = (today: Date, from: readonly string[] = START_SOURCE
     dates.push(`${year}-${twoDigits(month + 1)}-${twoDigits(day)}`);
   }
   const sources = from.map((source) => `(${source})`).join(' OR ');
-  return `(${sources}) AND publicdate:(${dates.join(' OR ')})`;
+  return `(${sources}) AND publicdate:(${dates.join(' OR ')}) AND ${NOTHING_DIFFICULT}`;
 };
 
 /** Takes one find of each kind in turn, and no find twice. */
