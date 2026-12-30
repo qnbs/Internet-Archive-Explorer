@@ -32,17 +32,9 @@ import {
   toastAtom,
   waitingWorkerAtom,
 } from './store';
-import { loadAreaTexts } from './store/i18n';
 import type { BeforeInstallPromptEvent } from './store/pwa';
 import type { ConfirmationOptions, View } from './types';
-
-/** Loads a view together with the texts that only this view shows. */
-const withTexts =
-  <Part,>(texts: Parameters<typeof loadAreaTexts>[0], load: () => Promise<Part>) =>
-  async (): Promise<Part> => {
-    const [view] = await Promise.all([load(), loadAreaTexts(texts)]);
-    return view;
-  };
+import { withTexts } from './utils/withTexts';
 
 const ForYouView = lazy(() => loadPart(withTexts('forYou', () => import('./pages/ForYouView'))));
 const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
@@ -52,7 +44,9 @@ const ScriptoriumView = lazy(() => loadPart(() => import('./pages/ScriptoriumVie
 const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
 const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
 const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
-const ImagesHubView = lazy(() => loadPart(() => import('./pages/ImagesHubView')));
+const ImagesHubView = lazy(() =>
+  loadPart(withTexts('imagesHub', () => import('./pages/ImagesHubView'))),
+);
 const UploaderHubView = lazy(() =>
   loadPart(withTexts('sources', () => import('./pages/UploaderHubView'))),
 );

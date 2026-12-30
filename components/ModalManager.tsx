@@ -4,6 +4,7 @@ import { IsKnownToHistory } from '@/hooks/useModalFocusTrap';
 import { useNavigation } from '@/hooks/useNavigation';
 import type { ArchiveItemSummary } from '@/types';
 import { loadPart } from '@/utils/loadPart';
+import { withTexts } from '@/utils/withTexts';
 import { type ModalState, modalAtom } from '../store';
 import { ConfirmationModal } from './ConfirmationModal';
 import { Spinner } from './Spinner';
@@ -14,7 +15,8 @@ const ItemDetailModal = lazy(() =>
   })),
 );
 const ImageDetailModal = lazy(() =>
-  loadPart(() => import('./ImageDetailModal')).then((module) => ({
+  // It names the source of the picture with the texts of that area.
+  loadPart(withTexts('imagesHub', () => import('./ImageDetailModal'))).then((module) => ({
     default: module.ImageDetailModal,
   })),
 );
