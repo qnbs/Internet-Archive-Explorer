@@ -19,6 +19,7 @@ import {
   parseBackupJson,
   savedSearchSchema,
   storyDraftSchema,
+  storyFindsSchema,
   storySchema,
 } from '@/types/backupSchemas';
 import { progressListSchema } from '@/types/progress';
@@ -36,6 +37,7 @@ const MANAGED_STORAGE_KEYS = [
   I18N_KEYS.language,
   STORY_KEYS.draft,
   STORY_KEYS.story,
+  STORY_KEYS.finds,
   PROGRESS_KEY,
 ] as const;
 
@@ -107,6 +109,7 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
     [AI_ARCHIVE_KEY, data.aiArchive],
     [STORY_KEYS.draft, data.storyDraft],
     [STORY_KEYS.story, data.story],
+    [STORY_KEYS.finds, data.storyFinds],
     [PROGRESS_KEY, data.progress],
   ] as const;
   for (const [key, value] of values) {
@@ -173,6 +176,7 @@ export const exportAllData = (): string => {
     data.aiArchive = readList(AI_ARCHIVE_KEY);
     data.storyDraft = readValid(STORY_KEYS.draft, storyDraftSchema);
     data.story = readValid(STORY_KEYS.story, storySchema);
+    data.storyFinds = readValid(STORY_KEYS.finds, storyFindsSchema);
     data.progress = readValid(PROGRESS_KEY, progressListSchema);
     const lang = readStoredLanguage();
     if (lang) {

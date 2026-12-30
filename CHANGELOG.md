@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add up to three finds from the library to an idea in the Storyteller. Only title, creator, kind and year go to the AI provider, and the finds stand below the story, marked as real next to a text that is made up (#144).
 - Show every part of a film find, such as the episodes of a series, with its length and folder. After the end of a part the next one is offered, and starts by itself only if the settings say so (#181).
 - Offer the subtitles of films, also those that the archive made automatically, and the size of the picture if there are several. The same film in two qualities counts as one film (#181).
 - Add the shelf “Go on” at the top of the start page, with the books, series and recordings that were begun, how far that is, and a button to take one off. It is only there, and only loaded, if something was begun (#183).

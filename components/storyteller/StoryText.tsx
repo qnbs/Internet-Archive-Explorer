@@ -1,5 +1,6 @@
 import { Copy } from 'lucide-react';
 import type React from 'react';
+import { SourceItemCard } from '@/components/ai-archive/SourceItemCard';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
@@ -42,6 +43,19 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
             </p>
           ))}
       </div>
+      {story.finds && story.finds.length > 0 && (
+        <div className="mt-6 max-w-[66ch]">
+          <h3 className="font-semibold text-ink">{t('storyteller:withFinds')}</h3>
+          <p className="text-sm text-soft">{t('storyteller:withFindsHint')}</p>
+          <ul className="mt-2 divide-y divide-line border-y border-line">
+            {story.finds.map((find) => (
+              <li key={find.identifier} className="py-1">
+                <SourceItemCard source={find} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <button type="button" onClick={() => void copy()} className={`mt-6 ${SECONDARY_ACTION}`}>
         <Copy className="h-5 w-5" aria-hidden="true" />
         {t('storyteller:copy')}
