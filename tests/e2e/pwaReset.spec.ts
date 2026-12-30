@@ -13,6 +13,7 @@ test('resetting the app preserves caches and registrations of other apps on the 
   await page.getByRole('button', { name: 'Daten und App' }).click();
   await page.evaluate(async () => {
     await caches.open('ia-explorer-shell-v1');
+    await caches.open('ia-explorer-app-0a1b2c3d4e');
     await caches.open('internet-archive-explorer-v5');
     await caches.open('ia-explorer-sibling-v1');
     const siblingCache = await caches.open('sibling-app-cache');
@@ -51,6 +52,7 @@ test('resetting the app preserves caches and registrations of other apps on the 
       const siblingResponse = await caches.match('/sibling-offline.html');
       return {
         appCache: await caches.has('ia-explorer-shell-v1'),
+        versionCache: await caches.has('ia-explorer-app-0a1b2c3d4e'),
         legacyAppCache: await caches.has('internet-archive-explorer-v5'),
         similarForeignCache: await caches.has('ia-explorer-sibling-v1'),
         siblingContent: await siblingResponse?.text(),
@@ -60,6 +62,7 @@ test('resetting the app preserves caches and registrations of other apps on the 
     }),
   ).toEqual({
     appCache: false,
+    versionCache: false,
     legacyAppCache: false,
     similarForeignCache: true,
     siblingContent: 'Sibling offline page',

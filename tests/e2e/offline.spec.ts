@@ -215,6 +215,8 @@ test('covers are there without a connection, and are not asked for twice', async
   await expectApp(first);
   await expectStored(first);
   const shelf = '?view=library';
+  // The worker was not there yet for the covers of the very first page.
+  archive.asked.length = 0;
   const isShown = (page: Page) =>
     expect
       .poll(() =>
