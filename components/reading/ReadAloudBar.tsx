@@ -64,7 +64,8 @@ const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ id, voices, voice, onPic
   );
 };
 
-type Reading = ReturnType<typeof useReadAloud>;
+type Spoken = ReturnType<typeof useSpokenText>;
+type Reading = Spoken['reading'];
 
 const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
   const { t } = useLanguage();
