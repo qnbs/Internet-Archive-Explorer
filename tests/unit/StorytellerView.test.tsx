@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
 import StorytellerView from '@/pages/StorytellerView';
 import { AiError } from '@/services/ai/errors';
@@ -245,5 +245,73 @@ describe('StorytellerView', () => {
     expect(screen.getByRole('button', { name: /openSettings/ })).toBeTruthy();
     type('Eine Idee für später');
     expect(field().value).toBe('Eine Idee für später');
+  });
+});
+
+describe('reading a story aloud', () => {
+  const spoken: { text: string; voice?: { lang: string }; onend?: () => void }[] = [];
+  const voice = (lang: string) => ({ lang, name: lang, voiceURI: lang, localService: true });
+
+  beforeEach(() => {
+    spoken.length = 0;
+    // jsdom has no layout.
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+    Element.prototype.scrollBy = vi.fn();
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        constructor(readonly text: string) {}
+      },
+    );
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [voice('en-US'), voice('de-DE')],
+      speak: (utterance: (typeof spoken)[number]) => spoken.push(utterance),
+      cancel: vi.fn(),
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  const write = async (text: string) => {
+    generate.mockResolvedValue(text);
+    type('Ein Schiff');
+    press('write');
+    await screen.findByText(text.trim().split('\n\n')[0]);
+  };
+
+  it('is offered for a finished story only', async () => {
+    generate.mockReturnValue(new Promise(() => undefined));
+    show();
+    type('Ein Schiff');
+    press('write');
+    expect(screen.queryByRole('button', { name: 'readAloud:start' })).toBeNull();
+  });
+
+  it('speaks the language in which the story was written, one paragraph after the other', async () => {
+    show();
+    await write('  Es war einmal.\n\n\n Ende.');
+    press('readAloud:start');
+    expect(spoken[0]).toMatchObject({ text: 'Es war einmal.', voice: { lang: 'de-DE' } });
+    act(() => spoken[0].onend?.());
+    expect(spoken[1].text).toBe('Ende.');
+  });
+
+  it('ends when another story takes its place', async () => {
+    show();
+    await write('Es war einmal.');
+    press('readAloud:start');
+    await write('Ganz anders.');
+    expect(spoken).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'readAloud:start' })).toBeTruthy();
+  });
+
+  it('asks for a voice if an older story does not know its language', () => {
+    localStorage.setItem('storyteller-story', JSON.stringify({ draft: 'A', text: 'Es war.' }));
+    show();
+    press('readAloud:start');
+    expect(spoken).toEqual([]);
+    expect(screen.getByText('readAloud:unknownLanguage')).toBeTruthy();
   });
 });

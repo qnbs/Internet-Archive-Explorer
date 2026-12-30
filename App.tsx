@@ -53,7 +53,9 @@ const UploaderHubView = lazy(
 const UploaderDetailView = lazy(withTexts('uploaders', () => import('./pages/UploaderDetailView')));
 const SettingsView = lazy(withTexts('settings', () => import('./pages/SettingsView')));
 const HelpView = lazy(withTexts('help', () => import('./pages/HelpView')));
-const StorytellerView = lazy(withTexts('storyteller', () => import('./pages/StorytellerView')));
+const StorytellerView = lazy(
+  withTexts(['storyteller', 'readAloud'], () => import('./pages/StorytellerView')),
+);
 const MyArchiveView = lazy(() => loadPart(() => import('./pages/MyArchiveView')));
 const AIArchiveView = lazy(() => loadPart(() => import('./pages/AIArchiveView')));
 const WebArchiveView = lazy(withTexts('webArchive', () => import('./pages/WebArchiveView')));

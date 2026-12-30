@@ -53,17 +53,33 @@ const caretAt = (x: number, y: number): { node: Node; offset: number } | null =>
   return range ? { node: range.startContainer, offset: range.startOffset } : null;
 };
 
-/** The place of the text at the upper edge of the box it is scrolled in. */
-const visiblePlace = (root: HTMLElement, box: HTMLElement): number | null => {
-  if (box.scrollTop <= 0) return 0;
-  const { top } = box.getBoundingClientRect();
-  const caret = caretAt(root.getBoundingClientRect().left + 2, top + 12);
+/** Where a text can be read while it is scrolled. */
+interface Frame {
+  top: number;
+  bottom: number;
+  scroller: Element;
+}
+
+/** The box of a text, or what the bars at the top and bottom leave of the page. */
+const frameOf = (box: HTMLElement | null): Frame => {
+  if (!box) {
+    return { top: 120, bottom: window.innerHeight * 0.7, scroller: document.documentElement };
+  }
+  const { top, bottom } = box.getBoundingClientRect();
+  return { top, bottom, scroller: box };
+};
+
+/** The place of the text in the first line in sight. */
+const visiblePlace = (root: HTMLElement, { top }: Frame): number | null => {
+  const shown = root.getBoundingClientRect();
+  if (shown.top >= top) return 0;
+  const caret = caretAt(shown.left + 2, top + 12);
   return caret && placeOf(root, caret.node, caret.offset);
 };
 
 /** Where somebody wants to listen: at the selected words, or else at the first line in sight. */
-export const placeToStart = (root: HTMLElement, box: HTMLElement): number =>
-  selectedPlace(root) ?? visiblePlace(root, box) ?? 0;
+export const placeToStart = (root: HTMLElement, box: HTMLElement | null): number =>
+  selectedPlace(root) ?? visiblePlace(root, frameOf(box)) ?? 0;
 
 const NAME = 'read-aloud';
 
@@ -74,10 +90,10 @@ export const markRange = (range: Range | null): void => {
   else CSS.highlights.delete(NAME);
 };
 
-/** Scrolls the box only if the range is not in sight. */
-export const keepInSight = (range: Range, box: HTMLElement): void => {
+/** Scrolls the box, or else the page, only if the range is not in sight. */
+export const keepInSight = (range: Range, box: HTMLElement | null): void => {
   const shown = range.getBoundingClientRect();
-  const { top, bottom, height } = box.getBoundingClientRect();
+  const { top, bottom, scroller } = frameOf(box);
   if (shown.top >= top && shown.bottom <= bottom) return;
-  box.scrollBy({ top: shown.top - top - height / 4, behavior: 'instant' });
+  scroller.scrollBy({ top: shown.top - top - (bottom - top) / 4, behavior: 'instant' });
 };

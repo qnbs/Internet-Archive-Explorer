@@ -203,6 +203,7 @@ export const storyFindsSchema = z
 export const storySchema = z.object({
   draft: boundedString(),
   text: boundedString(500_000),
+  language: z.enum(['en', 'de']).optional().catch(undefined),
   finds: storyFindsSchema.optional().catch(undefined),
 });
 

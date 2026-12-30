@@ -1,15 +1,27 @@
 import { Copy } from 'lucide-react';
 import type React from 'react';
+import { Fragment, useRef } from 'react';
 import { SourceItemCard } from '@/components/ai-archive/SourceItemCard';
+import { ReadAloudBar, ReadAloudButton } from '@/components/reading/ReadAloudBar';
 import { LabelHeading } from '@/components/shelf/LabelHeading';
 import { SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useToast } from '@/contexts/ToastContext';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useSpokenText } from '@/hooks/useSpokenText';
 import type { Story } from '@/store/storyteller';
+
+const GAP = '\n\n';
 
 export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
   const { t } = useLanguage();
   const { addToast } = useToast();
+  const textRef = useRef<HTMLDivElement>(null);
+  const paragraphs = story.text.split(/\n{2,}/).flatMap((text) => text.trim() || []);
+  const spoken = useSpokenText({
+    text: paragraphs.join(GAP),
+    language: story.language,
+    textRef,
+  });
 
   const copy = async () => {
     try {
@@ -33,15 +45,25 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
           {story.draft}
         </p>
       </details>
-      <div className="mt-4 max-w-[66ch] space-y-4 text-[17px] leading-relaxed text-ink [overflow-wrap:anywhere]">
-        {story.text
-          .split(/\n{2,}/)
-          .filter((paragraph) => paragraph.trim())
-          .map((paragraph, index) => (
-            <p key={`${index}-${paragraph.slice(0, 20)}`} className="whitespace-pre-line">
-              {paragraph.trim()}
-            </p>
-          ))}
+      <div className="mt-2">
+        <ReadAloudButton spoken={spoken} />
+      </div>
+      {/* Below the header, which stays in place too. */}
+      <div className="sticky top-14 z-10 border-line shadow-[0_1px_0_rgb(var(--line))] md:top-[68px]">
+        <ReadAloudBar spoken={spoken} />
+      </div>
+      <div
+        ref={textRef}
+        lang={story.language}
+        className="mt-2 max-w-[66ch] space-y-4 text-[17px] leading-relaxed text-ink [overflow-wrap:anywhere]"
+      >
+        {paragraphs.map((paragraph, index) => (
+          <Fragment key={`${index}-${paragraph.slice(0, 20)}`}>
+            <p className="whitespace-pre-line">{paragraph}</p>
+            {/* Not to be seen, but the voice counts it. */}
+            {GAP}
+          </Fragment>
+        ))}
       </div>
       {story.finds && story.finds.length > 0 && (
         <div className="mt-6 max-w-[66ch]">
