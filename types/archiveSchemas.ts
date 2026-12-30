@@ -35,17 +35,51 @@ export const mediaTypeSchema = z.preprocess(
   z.enum(mediaTypeValues).catch('data'),
 );
 
-const optionalStringOrStringArray = z.union([z.string(), z.array(z.string())]).optional();
+/**
+ * Whoever uploads a find writes its metadata by hand. So every field can be missing, a list or a
+ * number. None of that may hide a find.
+ */
+const isText = (value: unknown): value is string | number =>
+  typeof value === 'string' || typeof value === 'number';
 
-/** Preserves valid string entries even when Archive.org returns a mixed/malformed language array. */
-const optionalLanguageSchema = z.preprocess((val) => {
-  if (typeof val === 'string') return val;
-  if (Array.isArray(val)) {
-    const valid = val.filter((entry): entry is string => typeof entry === 'string');
-    return valid.length > 0 ? valid : undefined;
-  }
-  return undefined;
-}, optionalStringOrStringArray.catch(undefined));
+/** One text. The first one, if there are several. */
+const optionalText = z.preprocess((value) => {
+  const text = [value].flat().find(isText);
+  return text === undefined ? undefined : String(text);
+}, z.string().optional());
+
+const optionalList = z.union([z.string(), z.array(z.string())]).optional();
+
+/** One text or several, as the find has them, without entries that are no text. */
+const optionalTexts = z.preprocess((value) => {
+  if (!Array.isArray(value)) return isText(value) ? String(value) : undefined;
+  const texts = value.filter(isText).map(String);
+  return texts.length > 0 ? texts : undefined;
+}, optionalList);
+
+/** A number is no language, whatever stands next to it. */
+const optionalLanguages = z.preprocess((value) => {
+  if (Array.isArray(value)) return value.filter((entry) => typeof entry !== 'number');
+  return typeof value === 'number' ? undefined : value;
+}, optionalTexts);
+
+/** The lists about reviews belong together by position, so an odd entry leaves a gap. */
+const textsInOrder = z.preprocess((value) => {
+  const textOf = (entry: unknown) => (isText(entry) ? String(entry) : '');
+  return Array.isArray(value) ? value.map(textOf) : textOf(value) || undefined;
+}, optionalList);
+
+/** Every find needs a name, also one whose title is missing or only spaces. */
+const withTitle = <T extends { identifier: string; title?: string }>(find: T) => ({
+  ...find,
+  title: find.title?.trim() || find.identifier,
+});
+
+/** Whether a find or a file is locked. One "true" is enough, however it is written. */
+const optionalLock = z.preprocess((value) => {
+  const answers = [value].flat().map(String);
+  return ['true', 'false'].find((answer) => answers.includes(answer));
+}, z.enum(['true', 'false']).optional());
 
 const optionalNumber = z.coerce.number().optional().catch(undefined);
 
@@ -53,29 +87,29 @@ const optionalNumber = z.coerce.number().optional().catch(undefined);
 export const archiveItemSummarySchema = z
   .object({
     identifier: z.string(),
-    title: optionalStringOrStringArray,
-    thumbnail: z.string().optional(),
-    language: optionalLanguageSchema,
-    creator: optionalStringOrStringArray,
-    publicdate: z.string().optional(),
-    year: z.coerce.string().optional(),
+    title: optionalText,
+    thumbnail: optionalText,
+    language: optionalLanguages,
+    creator: optionalTexts,
+    publicdate: optionalText,
+    year: optionalText,
     mediatype: mediaTypeSchema.optional(),
-    uploader: z.string().optional(),
-    collection: optionalStringOrStringArray,
-    subject: optionalStringOrStringArray.catch(undefined),
-    'access-restricted-item': z.enum(['true', 'false']).optional().catch(undefined),
+    uploader: optionalText,
+    collection: optionalTexts,
+    subject: optionalTexts,
+    'access-restricted-item': optionalLock,
     downloads: optionalNumber,
     week: optionalNumber,
     avg_rating: optionalNumber,
-    emulator: z.string().optional().catch(undefined),
-    reviewdate: z.string().optional(),
+    emulator: optionalText,
+    reviewdate: optionalText,
     // One entry for each review of the find, see `utils/reviews.ts`.
-    reviewer: optionalStringOrStringArray,
-    reviewtitle: optionalStringOrStringArray,
-    reviewbody: optionalStringOrStringArray,
+    reviewer: textsInOrder,
+    reviewtitle: textsInOrder,
+    reviewbody: textsInOrder,
   })
   .passthrough()
-  .transform((doc) => ({ ...doc, title: [doc.title].flat()[0] ?? doc.identifier }));
+  .transform(withTitle);
 
 export const archiveSearchResponseSchema = z.object({
   response: z.object({
@@ -119,17 +153,14 @@ export const accountUploadsSchema = z.object({
 export const archiveFileSchema = z
   .object({
     name: z.string(),
-    source: z.string(),
-    format: z.string().optional().default(''),
-    size: z.union([z.string(), z.number()]).optional(),
-    length: z.union([z.string(), z.number()]).optional(),
-    track: z.union([z.string(), z.number()]).optional(),
-    title: z.string().optional(),
-    height: z.union([z.string(), z.number()]).optional().catch(undefined),
-    private: z
-      .union([z.boolean(), z.enum(['true', 'false'])])
-      .optional()
-      .catch(undefined),
+    source: optionalText.transform((source) => source ?? ''),
+    format: optionalText.transform((format) => format ?? ''),
+    size: optionalText,
+    length: optionalText,
+    track: optionalText,
+    title: optionalText,
+    height: optionalText,
+    private: optionalLock,
   })
   .passthrough();
 
@@ -138,28 +169,30 @@ export const archiveMetadataSchema = z
     metadata: z
       .object({
         identifier: z.string(),
-        title: z.string(),
-        creator: optionalStringOrStringArray,
-        uploader: z.string().optional(),
-        publicdate: z.string(),
+        title: optionalText,
+        creator: optionalTexts,
+        uploader: optionalText,
+        publicdate: optionalText.transform((date) => date ?? ''),
         mediatype: mediaTypeSchema,
-        description: optionalStringOrStringArray,
-        licenseurl: z.string().optional(),
-        rights: z.string().optional().catch(undefined),
-        emulator: z.string().optional().catch(undefined),
-        year: z.coerce.string().optional(),
-        date: z.string().optional(),
-        language: optionalLanguageSchema,
-        collection: z.union([z.string(), z.array(z.string())]).optional(),
-        openlibrary_edition: optionalStringOrStringArray,
-        'access-restricted-item': z.enum(['true', 'false']).optional(),
+        description: optionalTexts,
+        licenseurl: optionalText,
+        rights: optionalText,
+        emulator: optionalText,
+        year: optionalText,
+        date: optionalText,
+        language: optionalLanguages,
+        collection: optionalTexts,
+        openlibrary_edition: optionalTexts,
+        'access-restricted-item': optionalLock,
       })
-      .passthrough(),
+      .passthrough()
+      .transform(withTitle),
     files: z.preprocess(
-      (val) => (val === null || val === undefined ? [] : val),
+      (files) =>
+        Array.isArray(files) ? files.filter((file) => typeof file?.name === 'string') : [],
       z.array(archiveFileSchema),
     ),
-    reviews: z.array(z.object({}).passthrough()).optional(),
+    reviews: z.array(z.object({}).passthrough()).optional().catch(undefined),
     similars: z
       .record(
         z.string(),
@@ -168,7 +201,8 @@ export const archiveMetadataSchema = z
           items: z.array(archiveItemSummarySchema),
         }),
       )
-      .optional(),
+      .optional()
+      .catch(undefined),
   })
   .passthrough();
 
