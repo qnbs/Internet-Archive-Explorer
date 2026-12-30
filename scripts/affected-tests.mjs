@@ -1,0 +1,44 @@
+/**
+ * Runs the unit tests that the changes since `main` can break: those that import a changed file,
+ * directly or through others. With --list it only names them.
+ * Tests that depend on something else, such as a text file, are not found. CI runs everything.
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { importersOf, reachedFrom } from './importGraph.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const git = (...args) => {
+  const { status, stdout, stderr } = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  if (status !== 0) throw new Error(`git ${args[0]} failed: ${stderr}`);
+  return stdout.split('\n').filter(Boolean);
+};
+
+const untracked = git('ls-files', '--others', '--exclude-standard');
+const [base] = git('merge-base', 'origin/main', 'HEAD');
+// Also what was deleted: its importers are the ones that break.
+const changed = [...git('diff', '--name-only', '--no-renames', base), ...untracked];
+
+const sources = new Map(
+  [...git('ls-files'), ...untracked]
+    .filter((file) => /\.(tsx?|m?js)$/.test(file) && fs.existsSync(path.join(root, file)))
+    .map((file) => [file, fs.readFileSync(path.join(root, file), 'utf8')]),
+);
+
+const tests = [...reachedFrom(changed, importersOf(sources, changed))]
+  .filter((file) => /^tests\/unit\/.*\.test\.tsx?$/.test(file) && sources.has(file))
+  .sort();
+
+console.log(
+  `[affected-tests] ${changed.length} changed files can break ${tests.length} unit tests:`,
+);
+for (const file of tests) console.log(`  ${file}`);
+
+if (tests.length > 0 && !process.argv.includes('--list')) {
+  // One worker, so that it also runs next to an editor on a small computer.
+  const args = ['exec', 'vitest', 'run', '--maxWorkers=1', ...tests];
+  process.exit(spawnSync('pnpm', args, { cwd: root, stdio: 'inherit' }).status ?? 1);
+}

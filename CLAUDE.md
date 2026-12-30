@@ -22,7 +22,7 @@ Detailed editor guide (global ESLint config vs. workspace): **CONTRIBUTING.md** 
 2. **Biome only** — lint/format via Biome CLI; **`noExplicitAny`** and **`useExhaustiveDependencies`** are **errors**; `pnpm run lint:ci` must produce no warnings.
 3. **PR bots** — address CodeAnt/Socket/review comments in the same PR.
 4. **Workspace overrides global** — `.vscode/settings.json` intentionally silences ESLint for this repo.
-5. **`graphify-out/`** is generated — excluded from lint in `biome.json`; do not manually maintain.
+5. **Code graphs**: `pnpm run test:affected` before a push; see **docs/CODE_GRAPHS.md**.
 6. **Deployment** — GitHub Pages primary on every push to `main`; `vercel.json` remains as reference but is no longer auto-deployed — see **docs/DEPLOYMENT.md**.
 
 ### Parent / Host CLAUDE.md

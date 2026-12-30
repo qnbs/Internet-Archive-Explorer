@@ -85,6 +85,7 @@ Your global User settings **do not** override these workspace keys for ESLint en
 **Cloud-first policy:** Full coverage runs, complete E2E, Lighthouse, and bundle reports are designed for **GitHub Actions**. Locally, prefer `pnpm run check` + `pnpm run test:unit` for daily work.
 
 ```bash
+pnpm run test:affected    # only the unit tests that your changes can break
 pnpm run test:unit        # Vitest — tests/unit/ only (serial / low RAM)
 pnpm run test:unit:coverage   # like CI; thresholds in vitest.config.ts
 ANALYZE=true pnpm run build   # like CI: bundle report for budget check

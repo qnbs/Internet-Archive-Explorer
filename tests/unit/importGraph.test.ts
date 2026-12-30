@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { importersOf, reachedFrom } from '../../scripts/importGraph.mjs';
+
+const SOURCES = new Map([
+  ['utils/a.ts', 'export const a = 1;'],
+  ['hooks/useA.ts', "import {\n  a,\n} from '@/utils/a';\nimport { atom } from 'jotai';"],
+  [
+    'components/Panel.tsx',
+    "import type { A } from '../utils/a';\nimport { useA } from '../hooks/useA';",
+  ],
+  ['components/Host.tsx', "const Panel = lazy(() => withTexts(['x'], () => import('./Panel')));"],
+  ['store/index.ts', "export { a } from '../utils/a';\nimport '../hooks/gone';"],
+  ['types/onlyType.ts', "import type { A } from '@/utils/a';"],
+  ['tests/unit/store.test.ts', "import { a } from '@/store';"],
+]);
+
+describe('what a change can reach', () => {
+  it('follows imports of every kind through all files', () => {
+    expect([...reachedFrom(['utils/a.ts'], importersOf(SOURCES))].sort()).toEqual([
+      'components/Host.tsx',
+      'components/Panel.tsx',
+      'hooks/useA.ts',
+      'store/index.ts',
+      'tests/unit/store.test.ts',
+      'utils/a.ts',
+    ]);
+  });
+
+  it('finds who still imports a file that is gone', () => {
+    const importers = importersOf(SOURCES, ['hooks/gone.ts']);
+    expect(reachedFrom(['hooks/gone.ts'], importers)).toContain('tests/unit/store.test.ts');
+  });
+
+  it('comes to an end where files import each other', () => {
+    const circle = new Map([
+      ['a.ts', "import './b';"],
+      ['b.ts', "import './a';"],
+    ]);
+    expect([...reachedFrom(['a.ts'], importersOf(circle))].sort()).toEqual(['a.ts', 'b.ts']);
+  });
+});
