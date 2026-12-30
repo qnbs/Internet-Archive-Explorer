@@ -60,7 +60,7 @@ const timeoutFetch = async (request, timeoutMs = NETWORK_TIMEOUT_MS, options = {
 
 const FILE_HASH_HEADER = 'X-App-File';
 
-/** Works in the background, also when somebody has asked to save data: then it loads nothing. */
+/** Somebody who saves data only gets what they use, and nothing in the background. */
 const savesData = () => self.navigator?.connection?.saveData === true;
 
 const notStored = (url) => (error) => console.warn('[SW] Not stored:', url, error);
@@ -115,7 +115,9 @@ const isComplete = async () => {
 
 /** Asks every open tab for its version and language. One that sleeps does not answer. */
 const askTabs = async () => {
-  const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  // Other apps can live on the same host, and they do not know the question.
+  const tabs = windows.filter(({ url }) => url.startsWith(self.registration.scope));
   const ask = (tab) =>
     new Promise((resolve) => {
       const { port1, port2 } = new MessageChannel();
@@ -236,15 +238,20 @@ const handleAppFile = async (event, request) => {
   return response;
 };
 
+/** Then a cache that looks foreign can be the one that the next version is filling right now. */
+const isNextVersionComing = () =>
+  Boolean(self.registration.installing || self.registration.waiting);
+
 /** The files of an older version stay until no tab uses them any more. */
 const removeOldCaches = async () => {
+  if (isNextVersionComing()) return;
   const old = (await caches.keys()).filter((n) => APP_CACHE_NAME.test(n) && !OWN_CACHES.has(n));
   const inUse = old.filter((name) => APP_FILES_CACHE_NAME.test(name));
   await Promise.all(old.filter((n) => !inUse.includes(n)).map((name) => caches.delete(name)));
   if (inUse.length === 0) return;
   const tabs = await askTabs();
-  if (tabs.every(({ version }) => version === RELEASE.version))
-    await Promise.all(inUse.map((name) => caches.delete(name)));
+  if (isNextVersionComing() || tabs.some(({ version }) => version !== RELEASE.version)) return;
+  await Promise.all(inUse.map((name) => caches.delete(name)));
 };
 
 /** Only for a first visit that breaks off: later the app itself opens without a connection. */

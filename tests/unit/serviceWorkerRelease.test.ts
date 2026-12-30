@@ -131,7 +131,7 @@ describe('opening the app', () => {
   });
 });
 
-describe('the files of the version before', () => {
+describe('the files of other versions', () => {
   const old = 'ia-explorer-static-v20';
 
   it('stay while a tab uses them', async () => {
@@ -149,8 +149,16 @@ describe('the files of the version before', () => {
     expect(worker.caches.store.has(OLD_CACHE)).toBe(true);
   });
 
-  it('go as soon as every tab has the new version', async () => {
-    const tabs = [{ version: 'bbbb', language: 'de' }];
+  it('stay if the next version is storing them right now', async () => {
+    const caches = new FakeCaches();
+    caches.put('ia-explorer-app-cccc', `${SCOPE}assets/app-c.js`, 'next app');
+    const worker = startWorker({ caches, release, isNextComing: true });
+    await worker.send('activate');
+    expect(caches.delete).not.toHaveBeenCalled();
+  });
+
+  it('go as soon as every tab has the new version, whatever other apps on the host do', async () => {
+    const tabs = [{ version: 'bbbb', language: 'de' }, { url: 'https://app.example/other-app/' }];
     const worker = startWorker({ caches: oldRelease(), release, fetch: host, tabs });
     const origin = 'https://app.example';
     await worker.send('message', { origin, data: { type: 'PAGE_IS_THERE' } });

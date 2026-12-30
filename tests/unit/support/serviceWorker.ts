@@ -7,6 +7,8 @@ export const SCOPE = `${ORIGIN}/Internet-Archive-Explorer/`;
 
 type Listener = (event: object) => void;
 interface Tab {
+  /** Another app on the same host, if it lies outside of this one. */
+  url?: string;
   version?: string;
   language?: string;
 }
@@ -58,6 +60,8 @@ interface Surroundings {
   tabs?: Tab[];
   language?: string;
   savesData?: boolean;
+  /** Another version is being stored at the same time. */
+  isNextComing?: boolean;
   /** Shortens every pause, so that a test does not have to wait. */
   speed?: number;
 }
@@ -70,6 +74,7 @@ export const startWorker = ({
   tabs = [],
   language = 'en-US',
   savesData = false,
+  isNextComing = false,
   speed = 1,
 }: Surroundings = {}) => {
   const listeners = new Map<string, Listener>();
@@ -79,6 +84,7 @@ export const startWorker = ({
   const placeholder = "const RELEASE = { version: 'dev', files: {} };";
   if (!source.includes(placeholder)) throw new Error('The build finds no place for its files.');
   const answerAs = (tab: Tab) => ({
+    url: tab.url ?? SCOPE,
     postMessage: (_question: unknown, [port]: MessagePort[]) =>
       tab.version && port.postMessage(tab),
   });
@@ -98,7 +104,7 @@ export const startWorker = ({
       self: {
         navigator: { language, connection: { saveData: savesData } },
         location: { origin: ORIGIN },
-        registration: { scope: SCOPE },
+        registration: { scope: SCOPE, installing: isNextComing ? {} : null },
         clients: { claim: vi.fn(async () => undefined), matchAll: async () => tabs.map(answerAs) },
         skipWaiting,
         addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
