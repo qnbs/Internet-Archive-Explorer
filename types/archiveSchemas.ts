@@ -75,7 +75,11 @@ const withTitle = <T extends { identifier: string; title?: string }>(find: T) =>
   title: find.title?.trim() || find.identifier,
 });
 
-const optionalLock = z.enum(['true', 'false']).optional().catch(undefined);
+/** Whether a find or a file is locked. One "true" is enough, however it is written. */
+const optionalLock = z.preprocess((value) => {
+  const answers = [value].flat().map(String);
+  return ['true', 'false'].find((answer) => answers.includes(answer));
+}, z.enum(['true', 'false']).optional());
 
 const optionalNumber = z.coerce.number().optional().catch(undefined);
 
@@ -156,10 +160,7 @@ export const archiveFileSchema = z
     track: optionalText,
     title: optionalText,
     height: optionalText,
-    private: z
-      .union([z.boolean(), z.enum(['true', 'false'])])
-      .optional()
-      .catch(undefined),
+    private: optionalLock,
   })
   .passthrough();
 

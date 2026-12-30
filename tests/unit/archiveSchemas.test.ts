@@ -125,6 +125,24 @@ describe('archiveSchemas', () => {
     expect(archiveMetadataSchema.parse(data).metadata).toMatchObject(expected);
   });
 
+  it.each([
+    ['true', 'true'],
+    [['true'], 'true'],
+    [['false', 'true'], 'true'],
+    [true, 'true'],
+    ['false', 'false'],
+    [['false'], 'false'],
+  ])('never loses that a find or a file is locked, given as %j', (lock, expected) => {
+    const metadata = { ...RECORD, 'access-restricted-item': lock };
+    const files = [{ name: 'book.txt', source: 'original', private: lock }];
+    const record = archiveMetadataSchema.parse({ metadata, files });
+    expect(record.metadata['access-restricted-item']).toBe(expected);
+    expect(String(record.files[0]?.private)).toBe(expected);
+    const docs = [{ identifier: 'a', 'access-restricted-item': lock }];
+    const found = archiveSearchResponseSchema.parse({ response: { numFound: 1, start: 0, docs } });
+    expect(found.response.docs[0]?.['access-restricted-item']).toBe(expected);
+  });
+
   it('shows a find whose files, reviews or similar finds are odd', () => {
     const files = [
       { name: 'one.mp3', source: 'original', title: ['Part', 'One'], length: ['60'], track: null },
