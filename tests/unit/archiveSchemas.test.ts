@@ -100,6 +100,7 @@ describe('archiveSchemas', () => {
     ['a list as title', { title: ['First', 'Second'] }, { title: 'First' }],
     ['an empty list as title', { title: [] }, { title: 'odd-find' }],
     ['no title', { title: undefined }, { title: 'odd-find' }],
+    ['spaces as title', { title: '  ' }, { title: 'odd-find' }],
     ['a number as title', { title: 1984 }, { title: '1984' }],
     ['no date of upload', { publicdate: undefined }, { publicdate: '' }],
     ['a list as date of upload', { publicdate: ['2001', '2002'] }, { publicdate: '2001' }],

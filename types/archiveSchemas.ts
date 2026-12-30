@@ -63,6 +63,12 @@ const textsInOrder = z.preprocess((value) => {
   return Array.isArray(value) ? value.map(textOf) : textOf(value) || undefined;
 }, optionalList);
 
+/** Every find needs a name, also one whose title is missing or only spaces. */
+const withTitle = <T extends { identifier: string; title?: string }>(find: T) => ({
+  ...find,
+  title: find.title?.trim() || find.identifier,
+});
+
 const optionalLock = z.enum(['true', 'false']).optional().catch(undefined);
 
 const optionalNumber = z.coerce.number().optional().catch(undefined);
@@ -93,7 +99,7 @@ export const archiveItemSummarySchema = z
     reviewbody: textsInOrder,
   })
   .passthrough()
-  .transform((doc) => ({ ...doc, title: doc.title || doc.identifier }));
+  .transform(withTitle);
 
 export const archiveSearchResponseSchema = z.object({
   response: z.object({
@@ -173,7 +179,7 @@ export const archiveMetadataSchema = z
         'access-restricted-item': optionalLock,
       })
       .passthrough()
-      .transform((record) => ({ ...record, title: record.title || record.identifier })),
+      .transform(withTitle),
     files: z.preprocess(
       (files) =>
         Array.isArray(files) ? files.filter((file) => typeof file?.name === 'string') : [],
