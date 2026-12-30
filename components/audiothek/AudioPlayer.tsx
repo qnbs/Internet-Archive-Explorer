@@ -21,6 +21,8 @@ const PlaylistPanel = lazy(() =>
   import('./PlaylistPanel').then((module) => ({ default: module.PlaylistPanel })),
 );
 
+const PlayerSession = lazy(() => import('./PlayerSession'));
+
 const ICON_BUTTON =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board transition-colors';
 
@@ -137,6 +139,9 @@ export const AudioPlayer: React.FC = () => {
           <PlayerTimeline className="w-full lg:max-w-xs lg:flex-1" />
           <PlayerVolume className="max-lg:!hidden" />
         </div>
+        <Suspense fallback={null}>
+          <PlayerSession track={currentTrack} />
+        </Suspense>
         <Suspense fallback={null}>
           {isPlaylistOpen && <PlaylistPanel onClose={() => setIsPlaylistOpen(false)} />}
         </Suspense>
