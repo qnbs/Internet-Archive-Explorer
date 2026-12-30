@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getArchiveThumbnailUrl } from '@/utils/imageUtils';
+import { getArchiveThumbnailUrl, isArchiveTemple } from '@/utils/imageUtils';
 
 const SECONDS_BACK = 15;
 const SECONDS_ON = 30;
@@ -83,6 +83,18 @@ const showNothing = () => {
   for (const action of ACTIONS) setHandler(action, null);
 };
 
+/** The archive also sends a picture for finds that have none, so the app looks at it first. */
+const addCover = (metadata: MediaMetadata, identifier: string) => {
+  const cover = new Image();
+  cover.onload = () => {
+    // It may come late, for a find that nobody hears any more. Then this changes nothing.
+    if (isArchiveTemple(cover)) return;
+    const sizes = `${cover.naturalWidth}x${cover.naturalHeight}`;
+    metadata.artwork = [{ src: cover.src, sizes }];
+  };
+  cover.src = getArchiveThumbnailUrl(identifier);
+};
+
 const PLACE_EVENTS = ['pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange'];
 
 /** Shows it as soon as it plays, and keeps the place right. Returns what ends that. */
@@ -95,7 +107,9 @@ const follow = (media: HTMLMediaElement, showAll: () => void): (() => void) => {
   const update = () => {
     if (shown === media) showPlace(media);
   };
-  if (shown === media || !media.paused) show();
+  // This runs again when only a button has changed. That takes nothing from what started later.
+  const isFree = !shown || shown.paused;
+  if (shown === media || (isFree && !media.paused)) show();
   media.addEventListener('play', show);
   for (const name of PLACE_EVENTS) media.addEventListener(name, update);
   return () => {
@@ -124,8 +138,9 @@ export const useMediaSession = (
   useEffect(() => {
     if (!media || !isSupported()) return;
     return follow(media, () => {
-      const artwork = [{ src: getArchiveThumbnailUrl(identifier) }];
-      navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album, artwork });
+      const metadata = new MediaMetadata({ title, artist, album });
+      navigator.mediaSession.metadata = metadata;
+      addCover(metadata, identifier);
       showButtons(media, () => latest.current, { hasNext, hasPrevious });
     });
   }, [media, identifier, title, artist, album, hasNext, hasPrevious]);

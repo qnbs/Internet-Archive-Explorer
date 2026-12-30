@@ -19,6 +19,8 @@ const HubErrorFallback: React.FC = () => {
 
 interface Props {
   children?: ReactNode;
+  /** Instead of the message in the place of the area. */
+  fallback?: ReactNode;
 }
 
 interface State {
@@ -39,7 +41,7 @@ class HubErrorBoundary extends React.Component<Props, State> {
 
   public render(): ReactNode {
     if (this.state.hasError) {
-      return <HubErrorFallback />;
+      return this.props.fallback ?? <HubErrorFallback />;
     }
     return this.props.children;
   }

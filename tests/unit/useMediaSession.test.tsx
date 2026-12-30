@@ -37,9 +37,23 @@ const start = (name: string, duration = 100) => {
   return media;
 };
 
+const covers: HTMLImageElement[] = [];
+/** jsdom loads no pictures. */
+const showCover = (width: number, height: number, cover = covers[covers.length - 1]) => {
+  Object.defineProperty(cover, 'naturalWidth', { value: width, configurable: true });
+  Object.defineProperty(cover, 'naturalHeight', { value: height, configurable: true });
+  fireEvent.load(cover);
+};
+
 describe('useMediaSession', () => {
   beforeEach(() => {
     handlers.clear();
+    covers.length = 0;
+    vi.stubGlobal('Image', function FakeImage() {
+      const cover = document.createElement('img');
+      covers.push(cover);
+      return cover;
+    });
     vi.stubGlobal(
       'MediaMetadata',
       class {
@@ -66,9 +80,23 @@ describe('useMediaSession', () => {
       title: 'Title one',
       artist: 'Ann, Bob',
       album: 'Album',
-      artwork: [{ src: 'https://archive.org/download/one/__ia_thumb.jpg' }],
     });
+    showCover(180, 120);
+    expect(session.metadata?.artwork).toEqual([
+      { src: 'https://archive.org/download/one/__ia_thumb.jpg', sizes: '180x120' },
+    ]);
     expect(session.playbackState).toBe('playing');
+  });
+
+  it('has no cover if the archive only sends its temple, or a late one of another find', () => {
+    render([<Player key="a" name="a" />, <Player key="b" name="b" />]);
+    start('a');
+    showCover(320, 220);
+    expect(session.metadata?.artwork).toBeUndefined();
+    const late = covers[covers.length - 1];
+    start('b');
+    showCover(180, 180, late);
+    expect(session.metadata?.artwork).toBeUndefined();
   });
 
   it('goes back 15 seconds and on 30, or as far as the device asks, within the file', () => {
@@ -122,6 +150,12 @@ describe('useMediaSession', () => {
     session.setPositionState.mockClear();
     fireEvent.seeked(first);
     expect(session.setPositionState).not.toHaveBeenCalled();
+    // The first one gets another button, but it did not start again.
+    rerender([
+      <Player key="a" name="a" buttons={{ next: vi.fn() }} />,
+      <Player key="b" name="b" />,
+    ]);
+    expect(session.metadata?.title).toBe('Title b');
     rerender([<Player key="b" name="b" />]);
     expect(session.metadata?.title).toBe('Title b');
     rerender([]);
