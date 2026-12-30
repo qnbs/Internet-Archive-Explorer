@@ -59,7 +59,8 @@ const toKey = (kind: InterestKind, term: string) => `${kind}:${term.trim().toLow
 
 export const isTopicKey = (key: string): boolean => key.startsWith(toKey('topic', ''));
 
-const isTelling = (term: string) =>
+/** Whether a name or key word says anything about a find. */
+export const isTelling = (term: string) =>
   term.length > 1 && term.length <= 60 && !EMPTY_WORDS.has(term.toLowerCase());
 
 interface Counted extends Interest {
@@ -105,7 +106,7 @@ const countTerms = (
 };
 
 /** Some records hold all their key words in one text. */
-const splitTopics = (topics: string[]) => topics.flatMap((topic) => topic.split(';'));
+export const splitTopics = (topics: string[]) => topics.flatMap((topic) => topic.split(';'));
 
 /** What to suggest finds for, the most telling first. Everything is worked out on the device. */
 export const findInterests = (
@@ -144,7 +145,7 @@ export const chooseInterests = (interests: readonly Interest[]): string[] => {
 };
 
 /** Sources to look for, but nothing to suggest to somebody who likes silent films. */
-const NAZI_PROPAGANDA = 'title:NSDAP OR subject:(NSDAP OR "nazi propaganda")';
+export const NO_PROPAGANDA = 'NOT (title:NSDAP OR subject:(NSDAP OR "nazi propaganda"))';
 
 /** The words of a search in any order, without signs that mean something to the archive. */
 const toWords = (term: string) =>
@@ -160,7 +161,7 @@ const isExpertSearch = (search: string) => /\w:\S/.test(search);
 const isPlain = (term: string) =>
   /^[\p{L}\p{N}]+(?:[ '-][\p{L}\p{N}]+)*$/u.test(term) && !/\b(?:AND|OR|NOT|TO)\b/.test(term);
 
-const asPhrase = (term: string) => `"${escapeArchiveQueryLiteral(term)}"`;
+export const asPhrase = (term: string) => `"${escapeArchiveQueryLiteral(term)}"`;
 
 /** What the search page looks for if somebody wants to see all of it. */
 export const searchFor = ({ kind, term }: Interest): string => {
@@ -188,8 +189,6 @@ export const queryOf = (interest: Interest): string => {
   return [
     parts[kind],
     mediaTypes.size > 0 ? `AND ${mediaTypeClause(mediaTypes)}` : 'AND NOT mediatype:collection',
-    ...(kind !== 'creator' && !/nsdap|nazi|propaganda/i.test(term)
-      ? [`AND NOT (${NAZI_PROPAGANDA})`]
-      : []),
+    ...(kind !== 'creator' && !/nsdap|nazi|propaganda/i.test(term) ? [`AND ${NO_PROPAGANDA}`] : []),
   ].join(' ');
 };

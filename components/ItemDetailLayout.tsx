@@ -74,7 +74,7 @@ const DetailTabs: React.FC<{
         detailsUrl={detailsUrl}
       />
     ),
-    related: () => <RelatedItems metadata={metadata} currentItemIdentifier={item.identifier} />,
+    related: () => <RelatedItems metadata={metadata} />,
     ai: () =>
       isRestricted ? (
         <div className="rounded-md border border-edge border-l-4 border-l-stripe bg-page p-4 text-sm text-ink">

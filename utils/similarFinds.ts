@@ -1,0 +1,145 @@
+import { type ArchiveItemSummary, type ArchiveMetadata, MediaType } from '@/types';
+import { asPhrase, isTelling, NO_PROPAGANDA, splitTopics } from '@/utils/interests';
+import { toList, yearOfWork } from '@/utils/itemFacts';
+import {
+  fitForShelf,
+  IN_REACH,
+  isOpenCollection,
+  lookedAfterOr,
+  preferTrusted,
+} from '@/utils/trust';
+
+type Metadata = ArchiveMetadata['metadata'];
+
+const MOST_CREATORS = 2;
+const MOST_TOPICS = 8;
+const MOST_COLLECTIONS = 4;
+/** So many finds fit a row. */
+export const MOST_SIMILAR = 12;
+
+/** Every audio book is an audio book. They say what kind of find it is, and not what it is about. */
+const KIND_WORDS = new Set([
+  'librivox',
+  'audiobook',
+  'audiobooks',
+  'audio book',
+  'audio books',
+  'live concert',
+  'podcast',
+  '78rpm',
+]);
+
+/** Folders for a whole kind of finds. */
+const KIND_COLLECTIONS =
+  /^(?:softwarelibrary|softwarelibrary_msdos|emulation|stream_only|audio_bookspoetry|inlibrary|printdisabled|internetarchivebooks|deemphasize|no-preview)$/;
+
+const unique = (texts: string[]) => [
+  ...new Map(texts.map((text) => [text.toLowerCase(), text])).values(),
+];
+
+const topicsOf = (find: Pick<Metadata, 'subject'>) =>
+  unique(
+    splitTopics(toList(find.subject))
+      .map((topic) => topic.trim())
+      .filter((topic) => isTelling(topic) && !KIND_WORDS.has(topic.toLowerCase())),
+  );
+
+/** What a find has in common with others. */
+export const tiesOf = (find: Metadata) => ({
+  creators: toList(find.creator).filter(isTelling).slice(0, MOST_CREATORS),
+  topics: topicsOf(find).slice(0, MOST_TOPICS),
+  collections: toList(find.collection)
+    .filter((name) => /^[\w.-]+$/.test(name) && !isOpenCollection(name))
+    .filter((name) => !KIND_COLLECTIONS.test(name))
+    .slice(0, MOST_COLLECTIONS),
+});
+
+const kindOfFind = ({ mediatype }: Metadata) => {
+  // Most games that cannot be borrowed start all the same.
+  if (mediatype === MediaType.Software) return 'mediatype:software';
+  const type = mediatype === MediaType.Audio ? '(audio OR etree)' : mediatype;
+  return `mediatype:${type} AND ${IN_REACH}`;
+};
+
+const anyOf = (field: string, names: string[]) =>
+  `${field}:(${names.map((name) => asPhrase(name)).join(' OR ')})`;
+
+/** What to ask the archive for. An empty text stands for nothing to ask. */
+export const similarQueries = (find: Metadata) => {
+  const { creators, topics, collections } = tiesOf(find);
+  const rules = `${kindOfFind(find)} AND ${NO_PROPAGANDA}`;
+  // Key words are the same everywhere. Without this, copies of videos would answer for a classic.
+  const within = `${lookedAfterOr(collections)} AND ${rules}`;
+  return {
+    creator: creators.length > 0 ? `${anyOf('creator', creators)} AND ${within}` : '',
+    topic: topics.length > 0 ? `${anyOf('subject', topics)} AND ${within}` : '',
+    collection: collections[0] ? `collection:(${collections[0]}) AND ${rules}` : '',
+  };
+};
+
+/** "Oregon Trail, The" and "MS-DOS: The Oregon Trail (CGA Graphics)" are the same game. */
+const nameOfWork = (title: string) => {
+  const words = title
+    .toLowerCase()
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')
+    .match(/[\p{L}\p{N}]+/gu)
+    ?.join(' ')
+    .replace(/^ms dos |\b(?:the|a|an)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return words || title.toLowerCase();
+};
+
+/** Leaves out the find itself, other copies of the same work, and what nobody can open. */
+const othersOf = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
+  const seen = new Set([nameOfWork(find.title)]);
+  return preferTrusted(
+    fitForShelf(finds).filter((other) => {
+      const name = nameOfWork(other.title);
+      if (other.identifier === find.identifier || seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    }),
+  );
+};
+
+export const similarBy = (find: Metadata, finds: readonly ArchiveItemSummary[]) =>
+  othersOf(find, finds).slice(0, MOST_SIMILAR);
+
+const YEARS_APART = 20;
+const nearness = (year: string | undefined, other: string | undefined) => {
+  if (!year || !other) return 0;
+  return Math.max(0, 1 - Math.abs(Number(year) - Number(other)) / YEARS_APART) / 5;
+};
+
+/** The finds that share the most telling key words first. A rare one says more than a common one. */
+export const similarByTopic = (find: Metadata, finds: readonly ArchiveItemSummary[]) => {
+  const own = new Map(topicsOf(find).map((topic) => [topic.toLowerCase(), topic]));
+  const sharedBy = (other: ArchiveItemSummary) =>
+    topicsOf(other)
+      .map((topic) => topic.toLowerCase())
+      .filter((topic) => own.has(topic));
+  const counts = new Map<string, number>();
+  const others = othersOf(find, finds).map((other) => ({ other, shared: sharedBy(other) }));
+  for (const topic of others.flatMap(({ shared }) => shared)) {
+    counts.set(topic, (counts.get(topic) ?? 0) + 1);
+  }
+  const weightOf = (topic: string) => 1 / Math.sqrt(counts.get(topic) ?? 1);
+  const year = yearOfWork(find);
+  const chosen = others
+    .filter(({ shared }) => shared.length > 0)
+    .map(({ other, shared }) => ({
+      other,
+      shared,
+      weight:
+        shared.reduce((sum, topic) => sum + weightOf(topic), 0) + nearness(year, yearOfWork(other)),
+    }))
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, MOST_SIMILAR);
+  const named = new Set(chosen.flatMap(({ shared }) => shared));
+  return {
+    finds: chosen.map(({ other }) => other),
+    /** The key words behind the row, in the order of the find. */
+    topics: [...own].filter(([topic]) => named.has(topic)).map(([, name]) => name),
+  };
+};

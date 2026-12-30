@@ -182,6 +182,7 @@ export const archiveMetadataSchema = z
         date: optionalText,
         language: optionalLanguages,
         collection: optionalTexts,
+        subject: optionalTexts,
         openlibrary_edition: optionalTexts,
         'access-restricted-item': optionalLock,
       })

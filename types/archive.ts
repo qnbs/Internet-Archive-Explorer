@@ -72,6 +72,7 @@ export interface ArchiveMetadata {
     date?: string;
     language?: string | string[];
     collection?: string | string[];
+    subject?: string | string[];
     openlibrary_edition?: string | string[];
     emulator?: string;
     'access-restricted-item'?: 'true' | 'false';
