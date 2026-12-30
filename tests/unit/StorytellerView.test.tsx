@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/contexts/ToastContext';
 import StorytellerView from '@/pages/StorytellerView';
 import { AiError } from '@/services/ai/errors';
 import { generateStory } from '@/services/aiService';
+import { aiArchiveAtom } from '@/store/aiArchive';
 import { modalAtom } from '@/store/app';
 import { libraryItemsAtom } from '@/store/favorites';
 import { type LibraryItem, MediaType } from '@/types';
@@ -89,13 +90,14 @@ describe('finds for a story', () => {
     expect(localStorage.getItem('storyteller-finds')).not.toContain('secret');
   });
 
-  it('stand below the story and can be opened, also after the next idea has others', async () => {
+  it('stand below the story and can be opened, also when the next idea has others', async () => {
     const store = showWithLibrary('Frankenstein', 'Metropolis');
     choose('Frankenstein');
     type('A storm');
     press('write');
     const heading = await screen.findByText('withFinds');
     press('removeFind Frankenstein');
+    choose('Metropolis');
     fireEvent.click(
       within(heading.parentElement as HTMLElement).getByRole('button', { name: /Frankenstein/ }),
     );
@@ -110,9 +112,49 @@ describe('finds for a story', () => {
     expect(within(screen.getByRole('dialog')).queryByRole('button', { name: /^Four/ })).toBeNull();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Two/ }));
     choose('One');
-    expect(screen.getByRole('button', { name: 'addFind' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'findsFull' }).hasAttribute('disabled')).toBe(true);
     press('removeFind Two');
     expect(screen.getByRole('button', { name: 'addFind' }).hasAttribute('disabled')).toBe(false);
+  });
+
+  it('show who made them before one is chosen', () => {
+    showWithLibrary('Frankenstein');
+    press('addFind');
+    expect(within(screen.getByRole('dialog')).getByText('Edison, 1910')).toBeTruthy();
+  });
+
+  it('never lose the place of the keyboard', async () => {
+    const focused = () => document.activeElement?.getAttribute('aria-label');
+    const store = showWithLibrary('One', 'Two', 'Three', 'Four');
+    choose('One');
+    choose('Two');
+    choose('Three');
+    // Three are enough, the picker is switched off.
+    await waitFor(() => expect(focused()).toBe('removeFind Three'));
+    press('removeFind Two');
+    expect(focused()).toBe('removeFind Three');
+    press('removeFind Three');
+    expect(focused()).toBe('removeFind One');
+    act(() => store.set(libraryItemsAtom, {}));
+    press('removeFind One');
+    expect(document.activeElement?.tagName).toBe('FIELDSET');
+  });
+
+  it('give the focus to the last find when the library has no other', async () => {
+    showWithLibrary('One');
+    choose('One');
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('removeFind One'),
+    );
+  });
+
+  it('go into the AI archive with the story', async () => {
+    const store = showWithLibrary('Frankenstein');
+    choose('Frankenstein');
+    type('A storm');
+    press('write');
+    await screen.findByText('Es war einmal.');
+    expect(store.get(aiArchiveAtom)[0].sources).toMatchObject([{ identifier: 'frankenstein' }]);
   });
 
   it('are not needed: without a library the view only says how to get some', async () => {

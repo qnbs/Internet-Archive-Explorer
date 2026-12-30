@@ -21,6 +21,7 @@ import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/
 import { STORAGE_KEYS as STORY_KEYS } from '@/store/storyteller';
 import { MediaType } from '@/types';
 import { BACKUP_VERSION_V2 } from '@/types/backupSchemas';
+import { toStoryFind } from '@/utils/storyFinds';
 
 const sampleLibraryItem = {
   identifier: 'good-item',
@@ -146,6 +147,28 @@ describe('dataService import/export', () => {
     expect(read(FAVORITES_KEYS.savedSearches)).toEqual([search, { ...search, name }]);
     expect(read(FAVORITES_KEYS.userCollections)).toMatchObject([{ id: 'c', name }]);
     expect(read(FAVORITES_KEYS.libraryItems)['good-item'].tags).toEqual(['sea', 'x'.repeat(128)]);
+  });
+
+  it('keeps the other finds for a story if one is damaged, and the rest of the backup too', () => {
+    const good = { identifier: 'one', title: 'One', publicdate: '', mediatype: 'movies' };
+    const longest = toStoryFind({
+      ...good,
+      identifier: 'long',
+      title: 'x'.repeat(2001),
+      mediatype: MediaType.Movies,
+    });
+    localStorage.setItem(STORY_KEYS.finds, JSON.stringify([{ title: 'No name' }, longest, good]));
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    const restored = JSON.parse(localStorage.getItem(STORY_KEYS.finds) ?? '[]');
+    expect(restored.map((find: { identifier: string }) => find.identifier)).toEqual([
+      'long',
+      'one',
+    ]);
+    const broken = { ...JSON.parse(exported), storyFinds: 'nonsense', storyDraft: 'An idea' };
+    importData(JSON.stringify(broken));
+    expect(JSON.parse(localStorage.getItem(STORY_KEYS.draft) ?? '')).toBe('An idea');
   });
 
   it('exports the rest when a stored story is damaged', () => {

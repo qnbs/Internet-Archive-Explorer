@@ -186,7 +186,14 @@ export const backupSchemaV1 = z.object({
 
 /** Texts of the Storyteller. A damaged one is left out and does not prevent the backup. */
 export const storyDraftSchema = boundedString();
-export const storyFindsSchema = z.array(archiveItemSummarySchema).max(MOST_STORY_FINDS);
+/** One damaged find is left out and does not take the others with it. */
+export const storyFindsSchema = z
+  .array(z.unknown())
+  .transform((finds) =>
+    finds
+      .flatMap((find) => archiveItemSummarySchema.safeParse(find).data ?? [])
+      .slice(0, MOST_STORY_FINDS),
+  );
 export const storySchema = z.object({
   draft: boundedString(),
   text: boundedString(500_000),
@@ -229,7 +236,7 @@ export const backupSchemaV2 = backupSchemaV1.extend({
   savedSearches: z.array(savedSearchSchema).optional(),
   storyDraft: storyDraftSchema.optional(),
   story: storySchema.optional(),
-  storyFinds: storyFindsSchema.optional(),
+  storyFinds: storyFindsSchema.optional().catch(undefined),
   progress: progressListSchema.optional(),
 });
 

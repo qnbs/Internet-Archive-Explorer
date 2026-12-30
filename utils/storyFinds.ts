@@ -10,6 +10,9 @@ export type StoryFind = Pick<
   'identifier' | 'title' | 'creator' | 'year' | 'mediatype' | 'publicdate'
 >;
 
+const MOST_LETTERS = 300;
+
+/** Short enough for a backup, however long the archive's texts are. */
 export const toStoryFind = ({
   identifier,
   title,
@@ -19,14 +22,13 @@ export const toStoryFind = ({
   publicdate,
 }: ArchiveItemSummary): StoryFind => ({
   identifier,
-  title,
-  creator,
+  title: title.slice(0, MOST_LETTERS),
+  creator: creator && toList(creator).map((name) => name.slice(0, MOST_LETTERS)),
   year,
   mediatype,
-  publicdate,
+  publicdate: publicdate ?? '',
 });
 
-const MOST_LETTERS = 300;
 const short = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, MOST_LETTERS);
 
 const describe = ({ title, creator, year, mediatype }: StoryFind) =>

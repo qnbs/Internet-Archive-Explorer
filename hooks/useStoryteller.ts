@@ -32,7 +32,7 @@ export const useStoryteller = () => {
       (text) => {
         setStory({ draft: prompt, text, finds });
         archiveAIGeneration(
-          { origin, type: AIGenerationType.Story, content: text, language, prompt },
+          { origin, type: AIGenerationType.Story, content: text, language, prompt, sources: finds },
           addAIEntry,
           autoArchive,
         );
