@@ -102,7 +102,10 @@ const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
         <SkipForward className="h-5 w-5" aria-hidden />
       </button>
       <span className="min-w-0 flex-1 px-2 tabular-nums text-soft">
-        <span className="sr-only">{t('readAloud:place', { paragraph: paragraph + 1, count })}</span>
+        {/* While it reads, the place would be told over the voice. */}
+        <span className="sr-only" aria-live={isReading ? 'off' : 'polite'}>
+          {t('readAloud:place', { paragraph: paragraph + 1, count })}
+        </span>
         <span aria-hidden="true">{`${paragraph + 1} / ${count}`}</span>
       </span>
     </>
@@ -141,7 +144,7 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
             type="button"
             onClick={() => setHasOptions(!hasOptions)}
             aria-expanded={hasOptions}
-            aria-controls={optionsId}
+            aria-controls={hasOptions ? optionsId : undefined}
             aria-label={t('readAloud:options')}
             className={BUTTON}
           >

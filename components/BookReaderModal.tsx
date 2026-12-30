@@ -49,11 +49,15 @@ const BookPages: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
 };
 
 /** The text of a book without scanned pages. */
-const BookText: React.FC<{ item: ArchiveItemSummary }> = ({ item }) => {
+const BookText: React.FC<Pick<ArchiveItemSummary, 'identifier' | 'title' | 'language'>> = ({
+  identifier,
+  title,
+  language,
+}) => {
   const { t } = useLanguage();
-  const { data: text, error, isFetching, refetch } = usePlainText(item.identifier);
+  const { data: text, error, isFetching, refetch } = usePlainText(identifier);
   const renderText = () => {
-    if (text) return <ReadableText title={item.title} text={text} />;
+    if (text) return <ReadableText title={title} text={text} language={language} />;
     if (error) {
       return (
         <LoadFailed
@@ -170,7 +174,11 @@ export const BookReaderModal: React.FC<BookReaderModalProps> = ({
     >
       {hasText && (
         <Layer isShown={isText}>
-          <BookText item={item} />
+          <BookText
+            identifier={item.identifier}
+            title={item.title}
+            language={metadata?.metadata.language ?? item.language}
+          />
         </Layer>
       )}
       {hasPages && (

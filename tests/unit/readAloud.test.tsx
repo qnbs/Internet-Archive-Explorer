@@ -153,6 +153,17 @@ describe('voices', () => {
     expect(voicesFor(list, 'de')[0].lang).toBe('de-CH');
   });
 
+  it('prefers the script of the text, also if only the region of a voice tells it', () => {
+    const first = (langs: string[], language: string) =>
+      voicesFor(
+        langs.map((lang) => voiceOf(lang)),
+        language,
+      )[0].lang;
+    expect(first(['zh-CN', 'zh-TW'], 'zh-Hant')).toBe('zh-TW');
+    expect(first(['sr-RS', 'sr-Latn-RS'], 'sr-Latn-RS')).toBe('sr-Latn-RS');
+    expect(first(['az-AZ', 'az-Cyrl-AZ'], 'az-Cyrl')).toBe('az-Cyrl-AZ');
+  });
+
   it('takes the region from the archive, and falls back to the language', () => {
     voices = [voiceOf('en-US', { default: true }), voiceOf('en-GB')];
     const view = show('en-GB');
@@ -171,8 +182,8 @@ describe('voices', () => {
       'de',
       'en-GB',
       'en-GB',
-      'zh-CN',
-      'zh-TW',
+      'zh-Hans-CN',
+      'zh-Hant',
       undefined,
       undefined,
     ]);
@@ -247,8 +258,11 @@ describe('reading a text aloud', () => {
     press('common:pause');
     press('readAloud:next');
     expect(spoken).toHaveLength(1);
+    // While it reads, the place would be told over the voice.
+    expect(screen.getByText('readAloud:place 2/3').getAttribute('aria-live')).toBe('polite');
     press('readAloud:goOn');
     expect(last().text).toBe('The second paragraph.');
+    expect(screen.getByText('readAloud:place 2/3').getAttribute('aria-live')).toBe('off');
   });
 
   it('is silent as soon as the page or the text is gone', () => {

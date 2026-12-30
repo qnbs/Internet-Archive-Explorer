@@ -35,7 +35,7 @@ const CommandPalette = lazy(() =>
   })),
 );
 const BookReaderModal = lazy(() =>
-  withTexts('books', () => import('./BookReaderModal'))().then((module) => ({
+  withTexts(['books', 'readAloud'], () => import('./BookReaderModal'))().then((module) => ({
     default: module.BookReaderModal,
   })),
 );

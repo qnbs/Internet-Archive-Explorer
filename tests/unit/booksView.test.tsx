@@ -197,8 +197,9 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
 
   it('shows the text itself if a book has no scanned pages, because the reader of the archive stays empty', async () => {
     const files = ['24176-8.txt', '24176-8.zip', 'pg24176.epub', '__ia_thumb.jpg'];
+    const { metadata } = makeMetadata('gunten');
     vi.mocked(getItemMetadata).mockResolvedValue({
-      ...makeMetadata('gunten'),
+      metadata: { ...metadata, language: 'ger' },
       files: files.map((name) => ({ name, source: 'original', format: 'Unknown' })),
     });
     vi.mocked(getItemPlainText)
@@ -207,7 +208,8 @@ describe('Books view, filters, BookReaderModal, and Scriptorium handoff (#128)',
     renderWithProviders(<BookReaderModal item={makeBook('gunten')} onClose={vi.fn()} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'common:retry' }));
-    expect(await screen.findByText('Man lernt hier sehr wenig')).toBeTruthy();
+    // The voice that reads it aloud goes by the language.
+    expect((await screen.findByText('Man lernt hier sehr wenig')).lang).toBe('de');
     expect(screen.getByLabelText('scriptorium:reader.searchDocument')).toBeTruthy();
     expect(document.querySelector('iframe')).toBeNull();
     expect(screen.queryByRole('button', { name: 'modals:bookReader.toPictures' })).toBeNull();
