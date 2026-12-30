@@ -8,6 +8,7 @@ import { progressAtom } from '@/store/progress';
 import type { ArchiveFile, ArchiveItemSummary, ArchiveMetadata } from '@/types';
 import type { Progress } from '@/types/progress';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
+import { toArchiveItemSummary } from '@/utils/archiveItemUtils';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
 import { findPlayableVideoFiles } from '@/utils/mediaUtils';
 import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
@@ -34,7 +35,7 @@ const partsOf = (item: ArchiveItemSummary, { files }: ArchiveMetadata) =>
 
 /** Nothing if everything of the find was heard or seen. */
 const toStartedFinds = (list: readonly Progress[], record: ArchiveMetadata): StartedFind[] => {
-  const item: ArchiveItemSummary = record.metadata;
+  const item = toArchiveItemSummary(record);
   const parts = partsOf(item, record);
   const files = parts.map(({ file }) => file);
   const file = fileToGoOn(list, item.identifier, files);
