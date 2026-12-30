@@ -85,6 +85,25 @@ const showNothing = () => {
 
 const PLACE_EVENTS = ['pause', 'loadedmetadata', 'durationchange', 'seeked', 'ratechange'];
 
+/** Shows it as soon as it plays, and keeps the place right. Returns what ends that. */
+const follow = (media: HTMLMediaElement, showAll: () => void): (() => void) => {
+  const show = () => {
+    shown = media;
+    showAll();
+    showPlace(media);
+  };
+  const update = () => {
+    if (shown === media) showPlace(media);
+  };
+  if (shown === media || !media.paused) show();
+  media.addEventListener('play', show);
+  for (const name of PLACE_EVENTS) media.addEventListener(name, update);
+  return () => {
+    media.removeEventListener('play', show);
+    for (const name of PLACE_EVENTS) media.removeEventListener(name, update);
+  };
+};
+
 const isSupported = () => 'mediaSession' in navigator && 'MediaMetadata' in window;
 
 /**
@@ -104,27 +123,11 @@ export const useMediaSession = (
 
   useEffect(() => {
     if (!media || !isSupported()) return;
-    const show = () => {
-      shown = media;
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title,
-        artist,
-        album,
-        artwork: [{ src: getArchiveThumbnailUrl(identifier) }],
-      });
+    return follow(media, () => {
+      const artwork = [{ src: getArchiveThumbnailUrl(identifier) }];
+      navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album, artwork });
       showButtons(media, () => latest.current, { hasNext, hasPrevious });
-      showPlace(media);
-    };
-    const update = () => {
-      if (shown === media) showPlace(media);
-    };
-    if (shown === media || !media.paused) show();
-    media.addEventListener('play', show);
-    for (const name of PLACE_EVENTS) media.addEventListener(name, update);
-    return () => {
-      media.removeEventListener('play', show);
-      for (const name of PLACE_EVENTS) media.removeEventListener(name, update);
-    };
+    });
   }, [media, identifier, title, artist, album, hasNext, hasPrevious]);
 
   useEffect(

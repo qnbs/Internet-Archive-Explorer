@@ -16,7 +16,8 @@ interface UseAudioElementOptions {
   track: PlayableTrack | null;
   isPlaying: boolean;
   onEnded: () => void;
-  onPlaybackStop: () => void;
+  /** Also when a call or the headset stops it, or when it did not start. */
+  onPlayingChange: (isPlaying: boolean) => void;
 }
 
 const NO_TRACK: Pick<PlayableTrack, 'playableUrl' | 'identifier' | 'fileName'> = {
@@ -29,6 +30,7 @@ interface ListenerHandlers {
   onTime: (seconds: number) => void;
   onDuration: (seconds: number) => void;
   onEnded: () => void;
+  onPlayingChange: (isPlaying: boolean) => void;
   onError: () => void;
 }
 
@@ -49,7 +51,7 @@ const attachAudioListeners = (
   audio: HTMLAudioElement,
   handlers: ListenerHandlers,
 ): (() => void) => {
-  const { activeUrlRef, onTime, onDuration, onEnded, onError } = handlers;
+  const { activeUrlRef, onTime, onDuration, onEnded, onPlayingChange, onError } = handlers;
   const handleTimeUpdate = () => {
     if (!isActiveTrack(audio, activeUrlRef.current)) return;
     const nextTime = readFiniteNonNegative(audio.currentTime);
@@ -62,6 +64,14 @@ const attachAudioListeners = (
   const handleEnded = () => {
     if (isActiveTrack(audio, activeUrlRef.current)) onEnded();
   };
+  const handlePlay = () => {
+    if (isActiveTrack(audio, activeUrlRef.current) && !audio.paused) onPlayingChange(true);
+  };
+  const handlePause = () => {
+    // The end has its own message. This one can come late, when somebody has pressed play again.
+    const hasStopped = audio.paused && !audio.ended;
+    if (hasStopped && isActiveTrack(audio, activeUrlRef.current)) onPlayingChange(false);
+  };
   const handleError = () => {
     if (!isActiveTrack(audio, activeUrlRef.current)) return;
     logger.error('Audio playback error.');
@@ -71,12 +81,16 @@ const attachAudioListeners = (
   audio.addEventListener('timeupdate', handleTimeUpdate);
   audio.addEventListener('durationchange', handleDurationChange);
   audio.addEventListener('ended', handleEnded);
+  audio.addEventListener('play', handlePlay);
+  audio.addEventListener('pause', handlePause);
   audio.addEventListener('error', handleError);
 
   return () => {
     audio.removeEventListener('timeupdate', handleTimeUpdate);
     audio.removeEventListener('durationchange', handleDurationChange);
     audio.removeEventListener('ended', handleEnded);
+    audio.removeEventListener('play', handlePlay);
+    audio.removeEventListener('pause', handlePause);
     audio.removeEventListener('error', handleError);
   };
 };
@@ -104,7 +118,7 @@ export const useAudioElement = ({
   track,
   isPlaying,
   onEnded,
-  onPlaybackStop,
+  onPlayingChange,
 }: UseAudioElementOptions) => {
   const { playableUrl: trackUrl, identifier, fileName: file = '' } = track ?? NO_TRACK;
   const store = useStore();
@@ -120,8 +134,8 @@ export const useAudioElement = ({
 
   const handleElementError = useCallback(() => {
     setPlaybackError(true);
-    onPlaybackStop();
-  }, [onPlaybackStop]);
+    onPlayingChange(false);
+  }, [onPlayingChange]);
 
   const resetTrackState = useCallback(() => {
     // Shows where it goes on, also before anybody starts it.
@@ -140,9 +154,10 @@ export const useAudioElement = ({
       onTime: (currentTime) => setTime((time) => ({ ...time, currentTime })),
       onDuration: (duration) => setTime((time) => ({ ...time, duration })),
       onEnded,
+      onPlayingChange,
       onError: handleElementError,
     });
-  }, [audio, onEnded, handleElementError, setTime]);
+  }, [audio, onEnded, onPlayingChange, handleElementError, setTime]);
 
   useEffect(() => {
     if (!audio || !trackUrl) return;

@@ -1,7 +1,7 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { AlertCircle, ListMusic, Pause, SkipBack, SkipForward } from 'lucide-react';
 import type React from 'react';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
@@ -13,6 +13,7 @@ import {
   prevTrackAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
 import { formatTrackSubtitle, TrackArtwork } from './TrackArtwork';
 import { useAudioElement } from './useAudioElement';
@@ -21,7 +22,13 @@ const PlaylistPanel = lazy(() =>
   import('./PlaylistPanel').then((module) => ({ default: module.PlaylistPanel })),
 );
 
-const PlayerSession = lazy(() => import('./PlayerSession'));
+/** The sound goes on without the lock screen if this file does not load. */
+const PlayerSession = lazy(() =>
+  import('./PlayerSession').catch((error) => {
+    logger.warn('No buttons on the lock screen', error);
+    return { default: () => null };
+  }),
+);
 
 const ICON_BUTTON =
   'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink hover:bg-page focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-board transition-colors';
@@ -80,13 +87,12 @@ export const AudioPlayer: React.FC = () => {
   const advanceOnTrackEnd = useSetAtom(advanceOnTrackEndAtom);
   const prev = useSetAtom(prevTrackAtom);
   const togglePlayPause = useSetAtom(togglePlayPauseAtom);
-  const stopPlayback = useCallback(() => setIsPlaying(false), [setIsPlaying]);
 
   const { audioRef, playbackError } = useAudioElement({
     track: currentTrack,
     isPlaying,
     onEnded: advanceOnTrackEnd,
-    onPlaybackStop: stopPlayback,
+    onPlayingChange: setIsPlaying,
   });
 
   if (!currentTrack) return null;
