@@ -72,6 +72,11 @@ describe('StartedShelf', () => {
     expect(screen.getAllByText(/^left/).map((text) => text.textContent)).toEqual(['left 20:00']);
   });
 
+  it('offers a finished film that somebody has begun again', async () => {
+    openShelf(place('film', 'Film.mp4', 1800), place('film', 'Film.mp4', 300));
+    expect(await screen.findByText('left 25:00')).toBeTruthy();
+  });
+
   it('is not there when everything was finished', async () => {
     openShelf(place('film', 'Film.mp4', 1800));
     await waitFor(() => expect(screen.queryByRole('region')).toBeNull());

@@ -10,7 +10,7 @@ import type { Progress } from '@/types/progress';
 import { formatArchiveError } from '@/utils/archiveErrorMessage';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
 import { findPlayableVideoFiles } from '@/utils/mediaUtils';
-import { fileToGoOn, findProgress } from '@/utils/progress';
+import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
 
 const MAX_FINDS = 12;
 
@@ -31,22 +31,16 @@ const partsOf = (item: ArchiveItemSummary, { files }: ArchiveMetadata) =>
         title: title ?? name.replace(/^.*\//, '').replace(/\.[^.]+$/, ''),
       }));
 
-/** Undefined if everything of the find was heard or seen. */
-const toStartedFind = (
-  list: readonly Progress[],
-  record: ArchiveMetadata,
-): StartedFind | undefined => {
+/** Nothing if everything of the find was heard or seen. */
+const toStartedFinds = (list: readonly Progress[], record: ArchiveMetadata): StartedFind[] => {
   const item: ArchiveItemSummary = record.metadata;
   const parts = partsOf(item, record);
   const files = parts.map(({ file }) => file);
   const file = fileToGoOn(list, item.identifier, files);
-  if (!file) return undefined;
+  if (!file) return [];
   const progress = findProgress(list, { identifier: item.identifier, file });
-  return {
-    item,
-    part: parts.length > 1 ? parts[files.indexOf(file)].title : undefined,
-    progress: progress?.isFinished ? undefined : progress,
-  };
+  const part = parts.length > 1 ? parts[files.indexOf(file)].title : undefined;
+  return [{ item, part, progress: progress && isDone(progress) ? undefined : progress }];
 };
 
 const idsOf = (list: readonly Progress[]): string[] => [
@@ -72,10 +66,7 @@ export const useStartedFinds = () => {
       queryFn: ({ signal }: { signal: AbortSignal }) => getItemMetadata(id, { signal }),
     })),
   });
-  const finds = answers.flatMap(({ data }) => {
-    const find = data && toStartedFind(list, data);
-    return find ? [find] : [];
-  });
+  const finds = answers.flatMap(({ data }) => (data ? toStartedFinds(list, data) : []));
   const error = answers.find((answer) => answer.error)?.error;
   return {
     finds,
