@@ -101,7 +101,8 @@ function modalLayout(isChoice: boolean, colors: (typeof TONES)[ModalTone]) {
     };
   }
   return {
-    overlay: 'items-center p-2 sm:p-4',
+    // A phone held sideways has no height to spare around and inside the dialog.
+    overlay: 'items-center p-2 sm:p-4 [@media(max-height:480px)]:p-2',
     panel: 'rounded-[10px]',
     panelStyle: undefined,
     header: `border-b ${colors.border}`,
@@ -154,7 +155,9 @@ export const Modal: React.FC<ModalProps> = ({
         className={`flex w-full flex-col overflow-hidden shadow-dialog ${SIZES[size]} ${colors.panel} ${layout.panel}`}
         style={layout.panelStyle}
       >
-        <div className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 ${layout.header}`}>
+        <div
+          className={`flex shrink-0 items-center gap-2 py-2 pl-4 pr-2 [@media(max-height:480px)]:py-0.5 ${layout.header}`}
+        >
           {leading}
           <div className="min-w-0 flex-1">
             <h2
@@ -184,7 +187,7 @@ export const Modal: React.FC<ModalProps> = ({
         </div>
         {footer && (
           <footer
-            className={`flex shrink-0 flex-wrap items-center justify-end gap-3 border-t px-4 py-3 ${colors.border}`}
+            className={`flex shrink-0 flex-wrap items-center justify-end gap-3 border-t px-4 py-3 [@media(max-height:480px)]:py-1.5 ${colors.border}`}
           >
             {footer}
           </footer>

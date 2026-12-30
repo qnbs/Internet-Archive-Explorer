@@ -186,3 +186,17 @@ test('menu: every area is reachable on every screen, also after turning the phon
       .toEqual([]);
   }
 });
+
+test('bottom bar: every name is whole on the narrowest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  // The longest name in bold, because it is the current one.
+  await page.goto('./?view=library');
+  const names = page.getByRole('navigation', { name: 'Schnellzugriff' }).getByRole('button');
+  await expect(names).toHaveCount(5);
+  const cut = await names
+    .locator('span')
+    .evaluateAll((all) =>
+      all.flatMap((name) => (name.scrollWidth > name.clientWidth ? (name.textContent ?? '') : [])),
+    );
+  expect(cut).toEqual([]);
+});
