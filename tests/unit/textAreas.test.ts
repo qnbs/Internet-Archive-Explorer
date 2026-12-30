@@ -30,22 +30,32 @@ interface Part {
   areas: string[];
 }
 
+const resolveAll = (from: string, targets: string[]): string[] =>
+  targets.flatMap((target) => resolve(from, target) ?? []);
+
+/** What a file shows itself, in one or several steps. */
+const importsOf = (file: string): string[] => {
+  const rest = read(file).replace(LOADED_WITH_TEXTS, '');
+  return resolveAll(
+    file,
+    [...rest.matchAll(IMPORTS)].map(([, fixed, lazy]) => fixed ?? lazy),
+  );
+};
+
+const partsOf = (file: string): Part[] =>
+  [...read(file).matchAll(LOADED_WITH_TEXTS)].flatMap(([, areas, target]) =>
+    resolveAll(file, [target]).map((part) => ({
+      file: part,
+      areas: [...areas.matchAll(/\w+/g)].map(String),
+    })),
+  );
+
 /** Everything that is on the page together with a part, and the parts that it loads later. */
 const lookAt = (entry: string) => {
   const files = new Set([entry]);
-  const later: Part[] = [];
-  for (const file of files) {
-    const source = read(file);
-    for (const [, areas, target] of source.matchAll(LOADED_WITH_TEXTS)) {
-      const part = resolve(file, target);
-      if (part) later.push({ file: part, areas: [...areas.matchAll(/\w+/g)].map(String) });
-    }
-    for (const [, fixed, lazy] of source.replace(LOADED_WITH_TEXTS, '').matchAll(IMPORTS)) {
-      const next = resolve(file, fixed ?? lazy);
-      if (next) files.add(next);
-    }
-  }
-  return { files, later };
+  // A set also hands out what is added on the way.
+  for (const file of files) importsOf(file).forEach((next) => void files.add(next));
+  return { files, later: [...files].flatMap(partsOf) };
 };
 
 /** Tables in `store/` and `utils/` only name a text. It is shown by a component or a hook. */

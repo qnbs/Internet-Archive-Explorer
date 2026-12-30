@@ -79,15 +79,13 @@ export const ReadableText: React.FC<ReadableTextProps> = ({ title, text, languag
           <HighlightedPlainText text={readable} query={query} />
         </div>
       </section>
-      {isOpen && (
-        <ReadAloudBar
-          reading={reading}
-          voices={voices}
-          voice={voice}
-          onPickVoice={pick}
-          problem={problem ?? (hasFailed ? t('readAloud:failed') : null)}
-        />
-      )}
+      <ReadAloudBar
+        reading={reading}
+        voices={voices}
+        voice={voice}
+        onPickVoice={pick}
+        problem={problem ?? (hasFailed ? t('readAloud:failed') : null)}
+      />
       <div className="flex shrink-0 items-start border-t border-line bg-page">
         {!isOpen && (
           <button

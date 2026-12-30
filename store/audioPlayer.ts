@@ -96,22 +96,31 @@ const findStartIndex = (
 export const pausePlayerAtom = atom(null, (_get, set) => {
   latestPlayRequestId += 1;
   set(isPlayingAtom, false);
-  set(readingAtom, false);
-  set(isReadingPlannedAtom, false);
+  set(claimAtom, null);
 });
 
-const readingAtom = atom(false);
-/** Somebody wants to listen, but the voice is missing yet. Any other sound calls it off. */
-export const isReadingPlannedAtom = atom(false);
-/** Whether a text is read aloud right now. Only one sound at a time: recordings make room for it. */
-export const isReadingAtom = atom(
-  // Whatever starts a recording ends the reading, without having to know about it.
-  (get) => get(readingAtom) && !get(isPlayingAtom),
-  (_get, set, isReading: boolean) => {
-    if (isReading) set(pausePlayerAtom);
-    set(readingAtom, isReading);
+/** Who reads a text aloud. A book can open over another text, and only one of them speaks. */
+interface Reader {
+  id: string;
+  /** The voice is missing yet. Until it is there, a recording goes on. */
+  isWaiting: boolean;
+}
+const claimAtom = atom<Reader | null>(null);
+/** Only one sound at a time: a reader ends recordings, and whatever starts a recording ends it. */
+export const readerAtom = atom(
+  (get) => {
+    const reader = get(claimAtom);
+    return reader?.isWaiting || !get(isPlayingAtom) ? reader : null;
+  },
+  (_get, set, reader: Reader) => {
+    if (!reader.isWaiting) set(pausePlayerAtom);
+    set(claimAtom, reader);
   },
 );
+export const stopReaderAtom = atom(null, (get, set, id: string) => {
+  if (get(claimAtom)?.id === id) set(claimAtom, null);
+});
+export const isReadingAtom = atom((get) => get(readerAtom)?.isWaiting === false);
 
 /** Goes on with a find that is in the playlist. Returns whether it is. */
 const startFrom = (get: Getter, set: Setter, identifier: string): boolean => {

@@ -13,7 +13,7 @@
   "looking": "Looking for voices on this device…",
   "noVoices": "This browser has no voices of its own on this device. The text is not sent to a service, so it cannot be read aloud here. You can add voices in the settings of your system.",
   "noVoiceFor": "There is no voice for {{language}} on this device. The text is not sent to a service. You can add voices in the settings of your system.",
-  "unknownLanguage": "The archive does not say which language this text has. Pick a voice that fits.",
+  "unknownLanguage": "It is not clear which language this text has. Pick a voice that fits.",
   "unknownNamed": "The app does not know the language “{{language}}”. Pick a voice that fits.",
   "failed": "The voice did not answer. Try again, or pick another one."
 }

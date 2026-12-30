@@ -13,7 +13,7 @@
   "looking": "Suche Stimmen auf diesem Gerät…",
   "noVoices": "Dieser Browser hat auf diesem Gerät keine eigenen Stimmen. Der Text wird an keinen Dienst geschickt, darum geht Vorlesen hier nicht. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",
   "noVoiceFor": "Auf diesem Gerät gibt es keine Stimme für {{language}}. Der Text wird an keinen Dienst geschickt. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",
-  "unknownLanguage": "Das Archiv nennt die Sprache dieses Textes nicht. Wähle eine Stimme, die passt.",
+  "unknownLanguage": "Es ist nicht klar, welche Sprache dieser Text hat. Wähle eine Stimme, die passt.",
   "unknownNamed": "Die App kennt die Sprache „{{language}}“ nicht. Wähle eine Stimme, die passt.",
   "failed": "Die Stimme hat nicht geantwortet. Versuch es noch einmal oder wähle eine andere."
 }

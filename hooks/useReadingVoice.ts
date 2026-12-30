@@ -9,6 +9,10 @@ import { languageTag, voicesFor } from '@/utils/voices';
 /** For texts whose language the archive does not say. */
 const UNKNOWN = 'unknown';
 
+/** "Undetermined", "multiple languages" and "no language" have codes too, but no voice. */
+const isLanguage = (value: string): boolean =>
+  !['und', 'mul', 'zxx'].includes(languageTag(value) ?? '');
+
 /** The archive also has languages that the app has no code for. Each keeps its own voice. */
 const keyOf = (value = UNKNOWN): string => languageTag(value) ?? value.toLowerCase();
 
@@ -20,7 +24,7 @@ export const useReadingVoice = (itemLanguage: unknown) => {
   const { t, language: ownLanguage } = useLanguage();
   const local = useLocalVoices();
   const [chosen, setChosen] = useAtom(chosenVoicesAtom);
-  const [value] = itemLanguageValues(itemLanguage);
+  const value = itemLanguageValues(itemLanguage).find(isLanguage);
   const language = value && languageTag(value);
   const voices = useMemo(() => voicesFor(local ?? [], language), [local, language]);
   const key = keyOf(value);

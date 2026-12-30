@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadableText } from '@/components/scriptorium/ReadableText';
@@ -319,6 +319,38 @@ describe('only one sound at a time', () => {
     expect(screen.getByRole('button', { name: 'readAloud:goOn' })).toBeTruthy();
   });
 
+  it('hands over to a second reader, such as a book that opens over the first', () => {
+    const page = (hasSecond: boolean) => (
+      <Provider store={store}>
+        <div data-testid="first">
+          <ReadableText title="First" text="The first book. It goes on." language="eng" />
+        </div>
+        <div data-testid="second">
+          {hasSecond && <ReadableText title="Second" text="The second book." language="eng" />}
+        </div>
+      </Provider>
+    );
+    const pressIn = (id: string, name: string) =>
+      fireEvent.click(within(screen.getByTestId(id)).getByRole('button', { name }));
+    const view = render(page(false));
+    pressIn('first', 'readAloud:start');
+    // One that only opens and closes changes nothing.
+    view.rerender(page(true));
+    view.rerender(page(false));
+    expect(store.get(isReadingAtom)).toBe(true);
+
+    view.rerender(page(true));
+    pressIn('second', 'readAloud:start');
+    act(() => spoken[0].onerror?.());
+    expect(spoken.map(({ text }) => text)).toEqual(['The first book.', 'The second book.']);
+    expect(store.get(isReadingAtom)).toBe(true);
+    view.rerender(page(false));
+    expect(store.get(isReadingAtom)).toBe(false);
+    expect(spoken).toHaveLength(2);
+    pressIn('first', 'readAloud:goOn');
+    expect(last().text).toBe('The first book.');
+  });
+
   it('gives way to a film or a game', () => {
     show();
     press('readAloud:start');
@@ -328,6 +360,19 @@ describe('only one sound at a time', () => {
 });
 
 describe('without a voice that fits', () => {
+  it('has the place for the message on the page before there is one', () => {
+    show();
+    // Screen readers miss a message that comes together with its place.
+    expect(status()).toBe('');
+  });
+
+  it.each(['und', 'mul', 'zxx'])('offers every voice for "%s", which is no language', (code) => {
+    show(code);
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:unknownLanguage');
+    expect(screen.getByRole('button', { name: /readAloud:voice/ })).toBeTruthy();
+  });
+
   it('says so, and sends nothing to a service', () => {
     voices = [voiceOf('fr-FR', { localService: false }), voiceOf('de-DE')];
     store.set(isPlayingAtom, true);

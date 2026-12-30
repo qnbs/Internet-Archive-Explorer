@@ -1,7 +1,7 @@
-import { useAtom, useAtomValue } from 'jotai';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { speak } from '@/services/readAloud';
-import { isPlayingAtom, isReadingAtom, isReadingPlannedAtom } from '@/store/audioPlayer';
+import { isPlayingAtom, readerAtom, stopReaderAtom } from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
 import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
 
@@ -34,20 +34,31 @@ const useSentences = (text: string, language: string | undefined) => {
   return { paragraphs, sentencesIn };
 };
 
+/** Whether this one is the reader, of all that are on the page. */
+const useReader = () => {
+  const id = useId();
+  const [reader, setReader] = useAtom(readerAtom);
+  const stopReader = useSetAtom(stopReaderAtom);
+  const own = reader?.id === id ? reader : null;
+  return {
+    isReading: own?.isWaiting === false,
+    isWaiting: own?.isWaiting === true,
+    pause: useCallback(() => stopReader(id), [stopReader, id]),
+    wait: useCallback(() => setReader({ id, isWaiting: true }), [setReader, id]),
+    begin: useCallback(() => setReader({ id, isWaiting: false }), [setReader, id]),
+  };
+};
+
 /**
  * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
  * ends with it. Other sound only pauses it, and it never goes on by itself.
  */
 export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   const { paragraphs, sentencesIn } = useSentences(text, language);
-  const [isOneRead, setIsReading] = useAtom(isReadingAtom);
-  const [isOnePlanned, setIsPlanned] = useAtom(isReadingPlannedAtom);
+  const { isReading, isWaiting, pause, wait, begin } = useReader();
   const isPlayerOn = useAtomValue(isPlayingAtom);
   const speed = useAtomValue(readingSpeedAtom);
   const [isOpen, setIsOpen] = useState(false);
-  // Another text may still be read while this one takes its place.
-  const isReading = isOpen && isOneRead;
-  const isPlanned = isOpen && isOnePlanned;
   const [hasFailed, setHasFailed] = useState(false);
   const [paragraph, setParagraph] = useState(0);
   const [sentence, setSentence] = useState<Stretch | null>(null);
@@ -56,10 +67,6 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   const place = useRef(wish);
   const fulfilled = useRef(wish);
 
-  const pause = useCallback(() => {
-    setIsReading(false);
-    setIsPlanned(false);
-  }, [setIsReading, setIsPlanned]);
   const close = useCallback(() => {
     pause();
     setIsOpen(false);
@@ -121,11 +128,11 @@ export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
   };
   const play = useCallback(() => {
     setHasFailed(false);
-    setIsPlanned(true);
-  }, [setIsPlanned]);
+    wait();
+  }, [wait]);
   useEffect(() => {
-    if (isPlanned && voice) setIsReading(true);
-  }, [isPlanned, voice, setIsReading]);
+    if (isWaiting && voice) begin();
+  }, [isWaiting, voice, begin]);
 
   return {
     isOpen,

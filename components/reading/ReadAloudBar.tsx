@@ -27,7 +27,7 @@ const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ id, voices, voice, onPic
   return (
     <div
       id={id}
-      className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-2 py-3"
+      className="grid basis-full grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-3 py-3"
     >
       <div className="min-w-0">
         <span id={`${id}-voice`} className={FIELD_LABEL}>
@@ -112,34 +112,24 @@ const PlayButtons: React.FC<{ reading: Reading }> = ({ reading }) => {
   );
 };
 
-interface ReadAloudBarProps extends Omit<VoiceChoiceProps, 'id'> {
+interface ControlsProps extends Omit<VoiceChoiceProps, 'id'> {
   reading: Reading;
-  /** Why nothing can be heard. */
-  problem: string | null;
 }
 
-/** The buttons for a text that is read aloud. */
-export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ...choice }) => {
+const Controls: React.FC<ControlsProps> = ({ reading, voice, voices, onPickVoice }) => {
   const { t } = useLanguage();
   const [hasOptions, setHasOptions] = useState(false);
   const optionsId = useId();
-  const { voice, voices, onPickVoice } = choice;
   // The first choice of a voice leaves them open, or the field would vanish under the finger.
   const pickVoice = (voiceURI: string) => {
     setHasOptions(true);
     onPickVoice(voiceURI);
   };
   return (
-    <section
-      aria-label={t('readAloud:title')}
-      className="shrink-0 border-t border-line bg-page text-sm text-ink"
-    >
-      <p role="status" className="px-3 pt-2 empty:hidden">
-        {problem}
-      </p>
-      <div className="flex items-center px-1">
-        {voice ? <PlayButtons reading={reading} /> : <span className="flex-1" />}
-        {voice && (
+    <>
+      {voice && (
+        <>
+          <PlayButtons reading={reading} />
           <button
             type="button"
             onClick={() => setHasOptions(!hasOptions)}
@@ -150,21 +140,47 @@ export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ reading, problem, ..
           >
             <Settings2 className="h-5 w-5" aria-hidden />
           </button>
-        )}
-        <button
-          type="button"
-          // The button that opened this bar is gone. Here it never starts or stops by accident.
-          ref={takeLostFocus}
-          onClick={reading.close}
-          aria-label={t('readAloud:stop')}
-          className={BUTTON}
-        >
-          <X className="h-5 w-5" aria-hidden />
-        </button>
-      </div>
+        </>
+      )}
+      <button
+        type="button"
+        // The button that opened this bar is gone. Here it never starts or stops by accident.
+        ref={takeLostFocus}
+        onClick={reading.close}
+        aria-label={t('readAloud:stop')}
+        className={BUTTON}
+      >
+        <X className="h-5 w-5" aria-hidden />
+      </button>
       {voices.length > 0 && (hasOptions || !voice) && (
         <ReadAloudOptions id={optionsId} voices={voices} voice={voice} onPickVoice={pickVoice} />
       )}
+    </>
+  );
+};
+
+interface ReadAloudBarProps extends ControlsProps {
+  /** Why nothing can be heard. */
+  problem: string | null;
+}
+
+/** The buttons for a text that is read aloud. */
+export const ReadAloudBar: React.FC<ReadAloudBarProps> = ({ problem, ...controls }) => {
+  const { t } = useLanguage();
+  const { isOpen } = controls.reading;
+  return (
+    <section
+      aria-label={isOpen ? t('readAloud:title') : undefined}
+      className={`flex shrink-0 flex-wrap items-center text-sm text-ink ${isOpen ? 'border-t border-line bg-page' : ''}`}
+    >
+      {/* Always there: screen readers miss a message that comes together with its place. */}
+      <p
+        role="status"
+        className={`px-3 [&:not(:empty)]:py-2 ${controls.voice ? 'basis-full' : 'min-w-0 flex-1'}`}
+      >
+        {isOpen && problem}
+      </p>
+      {isOpen && <Controls {...controls} />}
     </section>
   );
 };
