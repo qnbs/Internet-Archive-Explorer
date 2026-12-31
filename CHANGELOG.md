@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A sleep timer for reading aloud, next to voice and speed. It lets the sentence end, keeps the place, and is the same timer as in the player (#238).
 - Go on with reading aloud at the paragraph where it ended, also after closing the app. The place belongs to exactly this text, is part of the backup, and can be forgotten with one press (#238).
 - Read a finished story of the Storyteller aloud, in the language it was written in. The app remembers that language with the story, also in the backup; for older stories it asks for a voice (#238).
 - Read books aloud in the Scriptorium and in the reader for books without scanned pages, from the selected words or from the first line in sight, with the voices of the device only. The sentence that is read is marked, paragraphs can be skipped, speed and voice are remembered, and music or a film stops for it. Without a voice for the language of the book the app says so, and sends the text to nobody (#238).
