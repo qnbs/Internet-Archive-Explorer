@@ -144,15 +144,15 @@ export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = (
       </video>
       <NextPart />
       {isVisible && part && (
-        <FilmOptions part={part} src={src} onHeight={pickHeight} subtitles={subtitles} />
-      )}
-      {isVisible && screen && part && part.subtitles.length > 0 && (
-        <FilmTextButton
-          key={part.file}
-          screen={screen}
-          identifier={item.identifier}
-          files={part.subtitles}
-        />
+        <>
+          <FilmOptions part={part} src={src} onHeight={pickHeight} subtitles={subtitles} />
+          <FilmTextButton
+            key={part.file}
+            screen={screen}
+            identifier={item.identifier}
+            files={part.subtitles}
+          />
+        </>
       )}
     </>
   );

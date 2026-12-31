@@ -46,6 +46,14 @@ const STEPS: Record<string, (from: number, last: number) => number> = {
   End: (_, last) => last,
 };
 
+/** Not with `scrollIntoView`, which would also move the page, and with it a film out of sight. */
+const moveToMiddle = (line: Element) => {
+  const box = line.parentElement?.parentElement;
+  if (!box) return;
+  const [{ top, height }, frame] = [line, box].map((own) => own.getBoundingClientRect());
+  box.scrollTop += top - frame.top - (frame.height - height) / 2;
+};
+
 interface LinesProps {
   cues: readonly Cue[];
   /** The line that is heard, or -1. */
@@ -59,6 +67,20 @@ interface LinesProps {
   isWhole: boolean;
 }
 
+/** The whole text begins where the recording is. After that, nobody loses the line they are reading. */
+const useBeginning = (
+  listRef: React.RefObject<HTMLUListElement | null>,
+  current: number,
+  isWhole: boolean,
+) => {
+  const latest = useRef(current);
+  latest.current = current;
+  useEffect(() => {
+    const line = isWhole && listRef.current?.children[latest.current];
+    if (line) moveToMiddle(line);
+  }, [listRef, isWhole]);
+};
+
 const Lines: React.FC<LinesProps> = ({
   cues,
   current,
@@ -69,23 +91,10 @@ const Lines: React.FC<LinesProps> = ({
 }) => {
   const { t } = useLanguage();
   const listRef = useRef<HTMLUListElement>(null);
-  const latest = useRef(current);
-  latest.current = current;
   const [focused, setFocused] = useState<number>();
   const stop =
     [focused, current].find((own) => own !== undefined && shown.includes(own)) ?? shown[0];
-
-  // The whole text begins where the recording is. After that, nobody loses the line they are reading.
-  useEffect(() => {
-    if (!isWhole) return;
-    const list = listRef.current;
-    const line = list?.children[latest.current];
-    const box = list?.parentElement;
-    if (!line || !box) return;
-    // Not `scrollIntoView`, which would also move the page, and with it the film out of sight.
-    const [{ top, height }, frame] = [line, box].map((own) => own.getBoundingClientRect());
-    box.scrollTop += top - frame.top - (frame.height - height) / 2;
-  }, [isWhole]);
+  useBeginning(listRef, current, isWhole);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const buttons = [...(listRef.current?.querySelectorAll('button') ?? [])];
