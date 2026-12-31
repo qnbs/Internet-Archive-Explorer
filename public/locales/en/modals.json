@@ -73,7 +73,9 @@
     "subtitlesAutomatic": "{{name}}, created automatically",
     "subtitlesOnlyAutomatic": "Created automatically",
     "subtitlesFailed": "The subtitles could not be loaded.",
-    "quality": "Picture quality"
+    "quality": "Picture quality",
+    "filmText": "Search what is said",
+    "filmTextFailed": "The search could not be loaded."
   },
   "bookReader": {
     "frame": "Book reader: {{title}}",

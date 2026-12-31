@@ -73,7 +73,9 @@
     "subtitlesAutomatic": "{{name}}, automatisch erstellt",
     "subtitlesOnlyAutomatic": "Automatisch erstellt",
     "subtitlesFailed": "Die Untertitel konnten nicht geladen werden.",
-    "quality": "Bildqualität"
+    "quality": "Bildqualität",
+    "filmText": "Im Gesprochenen suchen",
+    "filmTextFailed": "Die Suche konnte nicht geladen werden."
   },
   "bookReader": {
     "frame": "Buchansicht: {{title}}",

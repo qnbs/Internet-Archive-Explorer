@@ -82,6 +82,7 @@ const openPlayer = (playlist = [track(1), track(2), track(3)]) => {
   return container.querySelector('audio') as HTMLAudioElement;
 };
 const WAIT = { timeout: 15_000 };
+const scroll = vi.fn();
 const openText = async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'text' }, WAIT));
   return within(await screen.findByRole('dialog', { name: 'recordingText:title' }, WAIT));
@@ -95,7 +96,12 @@ describe('the text of a recording', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
-    Element.prototype.scrollIntoView = vi.fn();
+    scroll.mockClear();
+    Object.defineProperty(Element.prototype, 'scrollTop', {
+      configurable: true,
+      get: () => 0,
+      set: scroll,
+    });
     getItemMetadata.mockReset().mockResolvedValue({ files: FILES } as unknown as ArchiveMetadata);
     getSubtitles.mockReset().mockResolvedValue(TEXT);
   });
@@ -167,7 +173,6 @@ describe('the text of a recording', () => {
     act(() => store.set(sleepAtom, sleep));
     const panel = await openText();
     const field = await panel.findByRole('searchbox', {}, WAIT);
-    const scroll = vi.mocked(Element.prototype.scrollIntoView);
     expect(scroll).toHaveBeenCalledTimes(1);
     fireEvent.change(field, { target: { value: 'mel blank SHOW' } });
     expect(await panel.findByText('recordingText:found 1', {}, WAIT)).toBeTruthy();

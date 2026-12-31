@@ -22,6 +22,10 @@ vi.mock('@/hooks/useLanguage', () => ({
   }),
 }));
 vi.mock('@/services/archiveService', () => ({ getItemMetadata: vi.fn(), getSubtitles: vi.fn() }));
+vi.mock('@/store/i18n', async (original) => ({
+  ...(await original<typeof import('@/store/i18n')>()),
+  loadAreaTexts: vi.fn().mockResolvedValue(undefined),
+}));
 const { getItemMetadata, getSubtitles } = await import('@/services/archiveService');
 
 const CUE = 'WEBVTT\n\n00:01.000 --> 00:02.000\nHello';
@@ -72,6 +76,7 @@ const renderDetails = () => {
   return { container, unmount, client };
 };
 
+const WAIT = { timeout: 15_000 };
 const textTrack = { mode: 'disabled' };
 const textTracks = new EventTarget();
 
@@ -244,6 +249,49 @@ describe('FilmParts', () => {
     vi.mocked(getSubtitles).mockResolvedValue(CUE);
     fireEvent.click(screen.getByRole('button', { name: 'common:retry' }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('plays from a line of its text, which loads only once it is opened', async () => {
+    vi.mocked(getSubtitles)
+      .mockClear()
+      .mockImplementation(
+        async (_, name) => `${CUE} ${name}\n\n02:00.500 --> 02:03.000\nGood night`,
+      );
+    const video = await openSeries(2, [file(`${nameOf(0)}.asr.srt`)]);
+    Object.defineProperty(video, 'readyState', { configurable: true, value: 4 });
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    const button = screen.getByRole('button', { name: 'filmText' });
+    expect(getSubtitles).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    const line = await screen.findByRole('button', { name: /playFrom 02:00 Good/ }, WAIT);
+    fireEvent.click(line);
+    expect(video.currentTime).toBe(120.5);
+    expect(video.play).toHaveBeenCalled();
+    fireEvent(video, new Event('timeupdate'));
+    expect(line.getAttribute('aria-current')).toBe('true');
+    fireEvent.click(button);
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    // The other part has no text, so nothing offers one.
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 2 Part b/ }));
+    expect(screen.queryByRole('button', { name: 'filmText' })).toBeNull();
+  });
+
+  it('goes to the line and not to the last place if the film has not loaded yet', async () => {
+    vi.mocked(getSubtitles).mockResolvedValue(`${CUE}\n\n02:00.500 --> 02:03.000\nGood night`);
+    const own = { identifier: 'series', file: `${nameOf(0)}.mp4` };
+    getDefaultStore().set(saveProgressAtom, {
+      ...own,
+      position: 700,
+      length: 1500,
+      isFinished: false,
+    });
+    const video = await openSeries(2, [file(`${nameOf(0)}.asr.srt`)]);
+    fireEvent.click(screen.getByRole('button', { name: /^common:play: 1 Part a/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'filmText' }));
+    fireEvent.click(await screen.findByRole('button', { name: /playFrom 02:00 Good/ }, WAIT));
+    Object.defineProperty(video, 'paused', { value: false, configurable: true });
+    fireEvent.loadedMetadata(video);
+    expect(video.currentTime).toBe(120.5);
   });
 
   it('keeps the place if the size changes twice before the film has loaded', async () => {

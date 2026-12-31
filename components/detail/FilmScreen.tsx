@@ -11,6 +11,7 @@ import { logger } from '@/utils/logger';
 import type { FilmPart } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
 import { FilmOptions } from './FilmOptions';
+import { FilmTextButton } from './FilmTextButton';
 import { useSubtitleLabel } from './subtitleLabel';
 
 type Film = ReturnType<typeof useItemDetailContext>['film'];
@@ -144,6 +145,14 @@ export const FilmScreen: React.FC<{ isVisible: boolean; className: string }> = (
       <NextPart />
       {isVisible && part && (
         <FilmOptions part={part} src={src} onHeight={pickHeight} subtitles={subtitles} />
+      )}
+      {isVisible && screen && part && part.subtitles.length > 0 && (
+        <FilmTextButton
+          key={part.file}
+          screen={screen}
+          identifier={item.identifier}
+          files={part.subtitles}
+        />
       )}
     </>
   );

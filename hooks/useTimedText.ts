@@ -9,7 +9,7 @@ import type { SubtitleFile } from '@/utils/subtitles';
 const NO_FILES: never[] = [];
 
 /** The lines of one of these texts. It is loaded as soon as something shows it. */
-const useTimedText = (identifier: string, texts: readonly SubtitleFile[]) => {
+export const useTimedText = (identifier: string, texts: readonly SubtitleFile[]) => {
   const [picked, pick] = useState<string>();
   const chosen = texts.find(({ name }) => name === picked) ?? texts[0];
   const { data, isError, isFetching, refetch } = useQuery({
