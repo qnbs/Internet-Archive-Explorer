@@ -437,6 +437,7 @@ pnpm run deploy   # gh-pages branch — prefer GitHub Actions
 | `CLAUDE.md` | Detailed architecture, state layers, feature checklist, known tech debt |
 | `CONTRIBUTING.md` | Local setup, editor config, commit format, PR workflow |
 | `docs/DEPLOYMENT.md` | GitHub Pages step-by-step; alternative hosting notes |
+| `docs/CODE_GRAPHS.md` | Find code and the tests of a change: `test:affected`, CodeGraph, graphify |
 | `docs/branch-protection.md` | Recommended GitHub branch protection |
 | `docs/release-process.md` | Semantic-versioning release process |
 | `.cursor/rules/internet-archive-explorer.mdc` | Cursor-specific project rules |
