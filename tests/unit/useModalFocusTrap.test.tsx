@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type ReactNode, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
@@ -42,6 +42,19 @@ describe('useModalFocusTrap', () => {
     fireEvent.keyDown(window, { key: 'Tab' });
 
     expect(document.activeElement).toBe(first);
+  });
+
+  it('takes the focus back if what had it goes away', async () => {
+    const { rerender } = render(
+      <TrapFixture isOpen onClose={vi.fn()}>
+        <button type="button">Retry</button>
+      </TrapFixture>,
+    );
+    const first = screen.getByRole('button', { name: 'First' });
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    act(() => screen.getByRole('button', { name: 'Retry' }).focus());
+    rerender(<TrapFixture isOpen onClose={vi.fn()} />);
+    await waitFor(() => expect(document.activeElement).toBe(first));
   });
 
   it('also wraps if buttons follow at which Tab does not stop', () => {

@@ -17,13 +17,17 @@ export const findRecordingTexts = (
   { identifier, fileName }: { identifier: string; fileName?: string },
 ): SubtitleFile[] => {
   const tracks = findPlayableAudioFiles([...files], identifier);
-  const index = tracks.findIndex(({ name }) => name === fileName);
+  // A saved playlist can hold another version of the track than the one that is best today.
+  // Without a name, only a find with one track leaves no doubt.
+  const wanted = fileName ?? (tracks.length === 1 ? tracks[0].name : '');
+  const identity = trackIdentityOf({ name: wanted });
+  const index = tracks.findIndex((track) => trackIdentityOf(track) === identity);
   if (index === -1) return [];
   // The text is named after the original, and the player may have a smaller version of it.
   const versions = new Map<string, string[]>();
   for (const file of files) {
-    const identity = trackIdentityOf(file);
-    versions.set(identity, [...(versions.get(identity) ?? []), withoutEnding(file.name)]);
+    const own = trackIdentityOf(file);
+    versions.set(own, [...(versions.get(own) ?? []), withoutEnding(file.name)]);
   }
   const namesOf = (name: string) => versions.get(trackIdentityOf({ name })) ?? [];
   return findSubtitles(
@@ -75,9 +79,10 @@ export const cuesOf = (webVtt: string): Cue[] => {
   return cues.sort((a, b) => a.start - b.start);
 };
 
-/** Accents, capital letters and punctuation make no difference. */
+/** Accents, capital letters and punctuation make no difference. "Don't" is one word. */
 const fold = (text: string): string =>
   foldLanguage(text)
+    .replace(/(\p{L})['’ʼ](?=\p{L})/gu, '$1')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 

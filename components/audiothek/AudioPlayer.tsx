@@ -32,24 +32,41 @@ import { useAudioElement } from './useAudioElement';
 
 type PanelProps = { onClose: () => void };
 
-/** Without `loadPart`: loading the page again would stop the sound and forget the sleep timer. */
-const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
-  lazy(() =>
-    load().then(
-      (Panel) => ({ default: Panel }),
-      () => ({ default: PartFailed }),
-    ),
-  );
-const PANELS = {
-  playlist: lazyPanel(() => import('./PlaylistPanel').then((part) => part.PlaylistPanel)),
-  options: lazyPanel(() => import('./PlayerOptions').then((part) => part.PlayerOptions)),
-  text: lazyPanel(() =>
+const LOADERS = {
+  playlist: () => import('./PlaylistPanel').then((part) => part.PlaylistPanel),
+  options: () => import('./PlayerOptions').then((part) => part.PlayerOptions),
+  text: () =>
     Promise.all([import('./RecordingText'), loadAreaTexts('recordingText')]).then(
       ([part]) => part.RecordingText,
     ),
-  ),
+} satisfies Record<string, () => Promise<React.FC<PanelProps>>>;
+type PanelName = keyof typeof LOADERS;
+
+/** Without `loadPart`: loading the page again would stop the sound and forget the sleep timer. */
+const lazyPanel = (name: PanelName) =>
+  lazy(() =>
+    LOADERS[name]().then(
+      (Panel: React.FC<PanelProps>) => ({ default: Panel }),
+      () => ({ default: failedPanel(name) }),
+    ),
+  );
+
+/** A part that failed stays so forever. The next time the panel opens, it needs a new one. */
+const failedPanel =
+  (name: PanelName): React.FC<PanelProps> =>
+  ({ onClose }) => {
+    const renew = () => {
+      PANELS[name] = lazyPanel(name);
+      onClose();
+    };
+    return <PartFailed onClose={renew} />;
+  };
+
+const PANELS = {
+  playlist: lazyPanel('playlist'),
+  options: lazyPanel('options'),
+  text: lazyPanel('text'),
 };
-type PanelName = keyof typeof PANELS;
 
 /**
  * The sound goes on if this file does not load, but without the lock screen, speed and sleep timer.
@@ -153,10 +170,11 @@ const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
   );
 };
 
-/** Only if there can be a text to open. */
+/** Only if there can be a text to open. While it is open the button stays, also for other tracks. */
 const TextButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
   const { t } = useLanguage();
-  if (useAtomValue(currentTrackAtom)?.hasTexts === false) return null;
+  const hasTexts = useAtomValue(currentTrackAtom)?.hasTexts !== false;
+  if (!hasTexts && !isOpen) return null;
   return (
     <button
       type="button"

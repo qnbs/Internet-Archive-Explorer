@@ -1,6 +1,7 @@
 import type React from 'react';
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { addDialogStep } from '@/store/appHistory';
+import { focusFirst, isFocusNowhere, keepFocusInside } from '@/utils/dialogFocus';
 
 interface UseModalFocusTrapProps {
   modalRef: React.RefObject<HTMLElement | null>;
@@ -8,47 +9,59 @@ interface UseModalFocusTrapProps {
   onClose: () => void;
 }
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), iframe';
-
 /** The history knows the dialogs of `modalAtom` already; all others tell it that they are open. */
 export const IsKnownToHistory = createContext(false);
 
 /** Open dialogs, last one on top. Only the top dialog reacts to keys. */
 const openDialogs: symbol[] = [];
 
-/** The Tab key stops only once in a group of choices: at the chosen one. */
-const isSkippedByTab = (element: HTMLElement, root: HTMLElement): boolean => {
-  if (!element.matches('input[type="radio"]:not(:checked)')) return false;
-  const name = JSON.stringify(element.getAttribute('name') ?? '');
-  return root.querySelector(`input[type="radio"][name=${name}]:checked`) !== null;
+const isTopDialog = (id: symbol): boolean => openDialogs[openDialogs.length - 1] === id;
+
+/**
+ * What has the focus can go away, such as "Try again" once that worked. The focus would then be
+ * nowhere. Returns what ends the watch.
+ */
+const watchFocus = (root: HTMLElement, id: symbol): (() => void) => {
+  let focused = document.activeElement;
+  const note = ({ target }: FocusEvent) => {
+    focused = target as Element;
+  };
+  const observer = new MutationObserver(() => {
+    if (focused?.isConnected) return;
+    focused = document.activeElement;
+    if (isFocusNowhere() && isTopDialog(id)) focusFirst(root);
+  });
+  root.addEventListener('focusin', note);
+  observer.observe(root, { childList: true, subtree: true });
+  return () => {
+    root.removeEventListener('focusin', note);
+    observer.disconnect();
+  };
 };
 
-const getFocusable = (root: HTMLElement | null): HTMLElement[] =>
-  root
-    ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (element) => element.tabIndex >= 0 && !isSkippedByTab(element, root),
-      )
-    : [];
-
-const keepFocusInside = (event: KeyboardEvent, root: HTMLElement | null) => {
-  const focusable = getFocusable(root);
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (!first || !last) return;
-
-  const edge = event.shiftKey ? first : last;
-  const isOutside = !root?.contains(document.activeElement);
-  if (document.activeElement === edge || isOutside) {
-    (event.shiftKey ? last : first).focus();
-    event.preventDefault();
-  }
+/** Puts the focus into the dialog and keeps it there. Returns what ends that. */
+const holdFocus = (modalRef: React.RefObject<HTMLElement | null>, id: symbol): (() => void) => {
+  let endWatch: (() => void) | undefined;
+  // Lazy content and transitions need a moment before an element can take focus.
+  const timeout = setTimeout(() => {
+    const root = modalRef.current;
+    if (!root) return;
+    focusFirst(root);
+    endWatch = watchFocus(root, id);
+  }, 100);
+  return () => {
+    clearTimeout(timeout);
+    endWatch?.();
+  };
 };
 
-const focusFirst = (root: HTMLElement | null) => {
-  if (!root || root.contains(document.activeElement)) return;
-  const preferred = root.querySelector<HTMLElement>('[data-autofocus]');
-  (preferred ?? getFocusable(root)[0])?.focus();
+/** To where it was before a dialog, unless something else took it by now. */
+const giveFocusBack = (to: HTMLElement | null) => {
+  // The page itself can be gone by now, in tests.
+  if (typeof document === 'undefined') return;
+  if (!document.contains(to) || !isFocusNowhere()) return;
+  // With another dialog still open, only an element inside a dialog may take the focus.
+  if (openDialogs.length === 0 || to?.closest('[aria-modal="true"]')) to?.focus();
 };
 
 /** Adds a dialog on top and locks page scrolling. Returns the function that undoes both. */
@@ -60,15 +73,7 @@ const pushDialog = (id: symbol): (() => void) => {
   return () => {
     openDialogs.splice(openDialogs.indexOf(id), 1);
     if (openDialogs.length === 0) document.body.style.overflow = '';
-    setTimeout(() => {
-      if (typeof document === 'undefined' || !previousFocus?.isConnected) return;
-      if (previousFocus.ownerDocument !== document) return;
-      if (document.activeElement !== document.body && document.activeElement?.isConnected) return;
-      // With another dialog still open, only an element inside a dialog may take the focus.
-      if (openDialogs.length === 0 || previousFocus.closest('[aria-modal="true"]')) {
-        previousFocus.focus();
-      }
-    }, 50);
+    setTimeout(() => giveFocusBack(previousFocus), 50);
   };
 };
 
@@ -97,18 +102,17 @@ export const useModalFocusTrap = ({ modalRef, isOpen, onClose }: UseModalFocusTr
     const removeDialog = pushDialog(id);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || openDialogs[openDialogs.length - 1] !== id) return;
+      if (event.isComposing || !isTopDialog(id)) return;
       if (event.key === 'Escape') onCloseRef.current();
       if (event.key === 'Tab') keepFocusInside(event, modalRef.current);
     };
     window.addEventListener('keydown', handleKeyDown);
 
-    // Lazy content and transitions need a moment before an element can take focus.
-    const focusTimeout = setTimeout(() => focusFirst(modalRef.current), 100);
+    const letGo = holdFocus(modalRef, id);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      clearTimeout(focusTimeout);
+      letGo();
       removeDialog();
     };
   }, [isOpen, modalRef]);

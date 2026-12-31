@@ -7,7 +7,7 @@ import type { useSubtitles } from '@/hooks/useSubtitles';
 import { formatBytes } from '@/utils/formatter';
 import type { FilmPart, FilmVersion } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
-import { useSubtitleLabel } from './subtitleLabel';
+import { useSubtitleOptions } from './subtitleLabel';
 
 interface FieldProps {
   label: string;
@@ -35,20 +35,12 @@ const SubtitleField: React.FC<{ files: SubtitleFile[]; subtitles: Subtitles }> =
   subtitles,
 }) => {
   const { t } = useLanguage();
-  const labels = files.map(useSubtitleLabel());
-  // Two texts can have the same label, for example if no name mentions a language.
-  const labelAt = (index: number) =>
-    labels.indexOf(labels[index]) === labels.lastIndexOf(labels[index])
-      ? labels[index]
-      : `${labels[index]} (${files[index].name})`;
+  const options = useSubtitleOptions(files);
   return (
     <Field
       label={t('modals:details.subtitles')}
       value={(subtitles.isOn && subtitles.chosen?.name) || ''}
-      options={[
-        { value: '', label: t('modals:details.subtitlesOff') },
-        ...files.map((file, index) => ({ value: file.name, label: labelAt(index) })),
-      ]}
+      options={[{ value: '', label: t('modals:details.subtitlesOff') }, ...options]}
       onPick={subtitles.pick}
     />
   );

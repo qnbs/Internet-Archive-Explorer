@@ -11,6 +11,7 @@ import {
   playlistAtom,
   sleepAtom,
 } from '@/store/audioPlayer';
+import { loadAreaTexts } from '@/store/i18n';
 import { type ArchiveFile, type ArchiveMetadata, MediaType, type PlayableTrack } from '@/types';
 
 vi.mock('@/hooks/useLanguage', () => ({
@@ -99,6 +100,16 @@ describe('the text of a recording', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  // The first one, because after it the part stays loaded.
+  it('opens at the next try if its own part did not load', async () => {
+    vi.mocked(loadAreaTexts).mockRejectedValueOnce(new Error('offline'));
+    openPlayer();
+    const button = screen.getByRole('button', { name: 'text' });
+    fireEvent.click(button);
+    await waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('false'), WAIT);
+    await openText();
+  });
+
   it('is asked for only when somebody opens it', async () => {
     openPlayer();
     expect(getItemMetadata).not.toHaveBeenCalled();
@@ -155,6 +166,21 @@ describe('the text of a recording', () => {
     expect(audio.currentTime).toBe(120.25);
   });
 
+  it('leaves another recording alone that began in the meantime', async () => {
+    const old = openPlayer();
+    isLoaded(old, 0);
+    const panel = await openText();
+    fireEvent.click(
+      await panel.findByRole('button', { name: /^recordingText:playFrom 02:00/ }, WAIT),
+    );
+    act(() => store.set(playlistAtom, []));
+    act(() => store.set(playlistAtom, [track(2)]));
+    const audio = document.querySelector('audio') as HTMLAudioElement;
+    expect(audio).not.toBe(old);
+    fireEvent(old, new Event('loadedmetadata'));
+    expect(audio.currentTime).toBe(0);
+  });
+
   it('marks the line that is heard, and stops the Tab key only there', async () => {
     openPlayer();
     const panel = await openText();
@@ -176,6 +202,27 @@ describe('the text of a recording', () => {
     act(() => store.set(currentTrackIndexAtom, 2));
     expect(await panel.findByText('recordingText:none', {}, WAIT)).toBeTruthy();
     expect(panel.queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('keeps the focus and its button if the next track has none', async () => {
+    openPlayer([track(1), track(3, { hasTexts: false })]);
+    const panel = await openText();
+    const [line] = await panel.findAllByRole('button', { name: /^recordingText:playFrom/ }, WAIT);
+    act(() => line.focus());
+    act(() => store.set(currentTrackIndexAtom, 1));
+    const close = await panel.findByRole('button', { name: 'recordingText:close' });
+    await waitFor(() => expect(document.activeElement).toBe(close));
+    expect(screen.getByRole('button', { name: 'text' })).toBeTruthy();
+  });
+
+  it('tells two versions apart that have the same name', async () => {
+    const more = [file('ep1.en.vtt', 'Web Video Text Tracks'), file('ep1.English.srt', 'SubRip')];
+    getItemMetadata.mockResolvedValue({ files: [...FILES, ...more] } as unknown as ArchiveMetadata);
+    openPlayer();
+    const panel = await openText();
+    fireEvent.click(await panel.findByLabelText('recordingText:version', {}, WAIT));
+    expect(await screen.findByRole('button', { name: 'English (ep1.en.vtt)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'English (ep1.English.srt)' })).toBeTruthy();
   });
 
   it('can be tried again if it does not load', async () => {

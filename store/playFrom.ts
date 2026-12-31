@@ -10,7 +10,8 @@ export const playFromAtom = atom(null, (get, set, { start }: { start: number }) 
     // Nobody has pressed play since the page was opened. Loaded, it would go to the last place.
     const address = audio.src;
     const go = () => {
-      if (audio.src === address) set(seekAtom, start);
+      const isSame = get(playerElementAtom) === audio && audio.src === address;
+      if (isSame) set(seekAtom, start);
     };
     audio.addEventListener('loadedmetadata', go, { once: true });
   }

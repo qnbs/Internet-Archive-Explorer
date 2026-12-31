@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Subtitles that the archive made from others no longer stand twice in the choice for a film (#239).
 - The Tab key stays in a dialog that ends with buttons it does not stop at (#239).
+- A dialog takes the focus back if the button that had it goes away, such as “Try again” once that worked (#239).
+- The panels of the player open at the next try if they did not load the first time (#239).
 - Reading aloud says so when the browser refuses at once or a voice falls silent without a word, and can be tried again. A voice that is only installed later no longer begins by itself (#238).
 - Every name in the bottom bar is whole again on phones up to 360 px wide, and dialogs leave more room for their content on a phone held sideways.
 - Saved games did not start any more after a backup was restored, because the backup left out their machine (#122).

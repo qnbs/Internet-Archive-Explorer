@@ -1,8 +1,8 @@
-import { useAtomValue, useSetAtom, useStore } from 'jotai';
+import { atom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { X } from 'lucide-react';
 import type React from 'react';
 import { memo, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useSubtitleLabel } from '@/components/detail/subtitleLabel';
+import { useSubtitleOptions } from '@/components/detail/subtitleLabel';
 import { ChoiceField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL } from '@/components/ui/formStyles';
 import { LoadFailed } from '@/components/ui/LoadFailed';
@@ -68,16 +68,20 @@ const Lines: React.FC<LinesProps> = ({ cues, shown, isWhole }) => {
   const listRef = useRef<HTMLUListElement>(null);
   const store = useStore();
   const playFrom = useSetAtom(playFromAtom);
-  const current = cueAt(cues, useAtomValue(playerTimeAtom).currentTime);
+  // Only another line draws the list anew, not every moment of the recording.
+  const currentAtom = useMemo(
+    () => atom((get) => cueAt(cues, get(playerTimeAtom).currentTime)),
+    [cues],
+  );
+  const current = useAtomValue(currentAtom);
   const [focused, setFocused] = useState<number>();
   const stop = [focused, current].find((own) => own !== undefined && shown.includes(own));
 
   // The whole text begins where the recording is. After that, nobody loses the line they are reading.
   useEffect(() => {
     if (!isWhole) return;
-    const now = shown.indexOf(cueAt(cues, store.get(playerTimeAtom).currentTime));
-    listRef.current?.children[now]?.scrollIntoView({ block: 'center' });
-  }, [cues, shown, isWhole, store]);
+    listRef.current?.children[store.get(currentAtom)]?.scrollIntoView({ block: 'center' });
+  }, [isWhole, currentAtom, store]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const buttons = [...(listRef.current?.querySelectorAll('button') ?? [])];
@@ -142,19 +146,14 @@ type Recording = ReturnType<typeof useRecordingText>;
 const Versions: React.FC<{ recording: Recording }> = ({ recording: { texts, chosen, pick } }) => {
   const { t } = useLanguage();
   const id = useId();
-  const labelOf = useSubtitleLabel();
+  const options = useSubtitleOptions(texts);
   if (texts.length < 2) return null;
   return (
     <div className="px-4 pb-2">
       <label htmlFor={id} className={FIELD_LABEL}>
         {t('recordingText:version')}
       </label>
-      <ChoiceField
-        id={id}
-        value={chosen?.name ?? ''}
-        options={texts.map((file) => ({ value: file.name, label: labelOf(file) }))}
-        onPick={pick}
-      />
+      <ChoiceField id={id} value={chosen?.name ?? ''} options={options} onPick={pick} />
     </div>
   );
 };
