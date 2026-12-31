@@ -35,14 +35,18 @@ const CommandPalette = lazy(() =>
   })),
 );
 const BookReaderModal = lazy(() =>
-  withTexts(['books', 'readAloud'], () => import('./BookReaderModal'))().then((module) => ({
-    default: module.BookReaderModal,
-  })),
+  withTexts(['books', 'readAloud', 'scriptorium'], () => import('./BookReaderModal'))().then(
+    (module) => ({
+      default: module.BookReaderModal,
+    }),
+  ),
 );
 const AddToScriptoriumModal = lazy(() =>
-  withTexts('books', () => import('./books/AddToScriptoriumModal'))().then((module) => ({
-    default: module.AddToScriptoriumModal,
-  })),
+  withTexts(['books', 'scriptorium'], () => import('./books/AddToScriptoriumModal'))().then(
+    (module) => ({
+      default: module.AddToScriptoriumModal,
+    }),
+  ),
 );
 const NewCollectionModal = lazy(() =>
   loadPart(() => import('./library/NewCollectionModal')).then((module) => ({

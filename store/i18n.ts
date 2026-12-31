@@ -79,9 +79,7 @@ const NAMESPACES = [
   'searchPopover',
   'itemCard',
   'recRoom',
-  'videothek',
   'audiothek',
-  'scriptorium',
   'favorites',
   'uploaderProfileCard',
   'uploaderDetail',
@@ -111,7 +109,9 @@ type AreaNamespace =
   | 'settings'
   | 'uploaders'
   | 'gameCard'
-  | 'readAloud';
+  | 'readAloud'
+  | 'scriptorium'
+  | 'videothek';
 const openedAreas = new Set<AreaNamespace>();
 
 type TranslationMap = Record<string, unknown>;

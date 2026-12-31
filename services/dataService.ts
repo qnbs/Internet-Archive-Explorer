@@ -7,6 +7,7 @@ import { STORAGE_KEYS as FAVORITES_KEYS } from '@/store/favorites';
 import { STORAGE_KEYS as I18N_KEYS } from '@/store/i18n';
 import { readPersistedRaw, writePersistedRaw } from '@/store/persistStorage';
 import { STORAGE_KEY as PROGRESS_KEY } from '@/store/progress';
+import { STORAGE_KEY as READING_PLACES_KEY } from '@/store/readingPlaces';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
 import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
@@ -23,6 +24,7 @@ import {
   storySchema,
 } from '@/types/backupSchemas';
 import { progressListSchema } from '@/types/progress';
+import { readingPlacesSchema } from '@/types/readingPlace';
 import { logger } from '@/utils/logger';
 
 const MANAGED_STORAGE_KEYS = [
@@ -39,6 +41,7 @@ const MANAGED_STORAGE_KEYS = [
   STORY_KEYS.story,
   STORY_KEYS.finds,
   PROGRESS_KEY,
+  READING_PLACES_KEY,
 ] as const;
 
 const snapshotManagedStorage = (): Record<string, string | null> => {
@@ -111,6 +114,7 @@ const commitBackup = (data: ParsedBackupV2): Record<string, unknown> | null => {
     [STORY_KEYS.story, data.story],
     [STORY_KEYS.finds, data.storyFinds],
     [PROGRESS_KEY, data.progress],
+    [READING_PLACES_KEY, data.readingPlaces],
   ] as const;
   for (const [key, value] of values) {
     if (value !== undefined) writePersistedRaw(key, JSON.stringify(value));
@@ -178,6 +182,7 @@ export const exportAllData = (): string => {
     data.story = readValid(STORY_KEYS.story, storySchema);
     data.storyFinds = readValid(STORY_KEYS.finds, storyFindsSchema);
     data.progress = readValid(PROGRESS_KEY, progressListSchema);
+    data.readingPlaces = readValid(READING_PLACES_KEY, readingPlacesSchema);
     const lang = readStoredLanguage();
     if (lang) {
       data.language = lang;

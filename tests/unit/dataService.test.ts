@@ -15,6 +15,8 @@ import { STORAGE_KEY as AI_ARCHIVE_KEY } from '@/store/aiArchive';
 import { STORAGE_KEYS as FAVORITES_KEYS } from '@/store/favorites';
 import { STORAGE_KEYS as I18N_KEYS } from '@/store/i18n';
 import * as persistStorage from '@/store/persistStorage';
+import { STORAGE_KEY as PROGRESS_KEY } from '@/store/progress';
+import { STORAGE_KEY as READING_PLACES_KEY } from '@/store/readingPlaces';
 import { STORAGE_KEY as SCRIPTORIUM_KEY } from '@/store/scriptorium';
 import { STORAGE_KEYS as SEARCH_KEYS } from '@/store/search';
 import { defaultSettings, STORAGE_KEYS as SETTINGS_KEYS, settingsAtom } from '@/store/settings';
@@ -86,6 +88,23 @@ describe('dataService import/export', () => {
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.draft) ?? '')).toBe('Another idea');
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.story) ?? '')).toEqual(story);
     expect(JSON.parse(localStorage.getItem(STORY_KEYS.finds) ?? '')).toEqual(finds);
+  });
+
+  it('keeps the places in films and in texts that were read aloud', () => {
+    const film = { identifier: 'film', file: 'a.mp4', position: 90, length: 600, usedAt: 5 };
+    const stored = {
+      [PROGRESS_KEY]: [{ ...film, isFinished: false }],
+      [READING_PLACES_KEY]: [{ text: 'book', version: 'a-1', paragraph: 12, usedAt: 7 }],
+    };
+    for (const [key, list] of Object.entries(stored)) {
+      localStorage.setItem(key, JSON.stringify([...list, { damaged: true }]));
+    }
+    const exported = exportAllData();
+    localStorage.clear();
+    importData(exported);
+    for (const [key, list] of Object.entries(stored)) {
+      expect(JSON.parse(localStorage.getItem(key) ?? '')).toEqual(list);
+    }
   });
 
   it('keeps searches of the library and the time of a note', () => {
