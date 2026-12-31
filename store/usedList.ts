@@ -7,7 +7,8 @@ interface Used {
 }
 type List<Entry> = readonly Entry[];
 
-const isSame = (a?: Used, b?: Used) => a?.usedAt === b?.usedAt;
+/** The time alone does not tell: two quick changes can have the same. */
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** What this tab could not store, on top of what is stored now. `before` was stored back then. */
 const merge = <Entry extends Used>(
@@ -58,9 +59,7 @@ export const usedList = <Entry extends Used>(
     const list = change(read(get));
     set(storedAtom, list);
     const stored = readStored() ?? [];
-    const hasArrived =
-      stored.length === list.length && get(listAtom).every((own, at) => isSame(own, stored[at]));
-    set(staleAtom, hasArrived ? null : stored);
+    set(staleAtom, isSame(stored, get(listAtom)) ? null : stored);
   });
 
   return { listAtom, changeAtom };

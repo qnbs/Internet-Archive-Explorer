@@ -138,6 +138,8 @@ describe('the store of the places', () => {
       store.set(saveProgressAtom, { ...place, identifier });
 
     it('stores its own changes next to those of another tab', () => {
+      // Quick changes can have the same time.
+      vi.spyOn(Date, 'now').mockReturnValue(1000);
       const [here, there] = [createStore(), createStore()];
       for (const name of ['gone here', 'gone there', 'old']) save(here, name);
       whileFull(() => {
