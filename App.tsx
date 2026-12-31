@@ -41,10 +41,10 @@ const ExplorerView = lazy(() => loadPart(() => import('./pages/ExplorerView')));
 const LibraryView = lazy(withTexts(['uploaders', 'gameCard'], () => import('./pages/LibraryView')));
 const BooksView = lazy(withTexts('books', () => import('./pages/BooksView')));
 const ScriptoriumView = lazy(
-  withTexts(['books', 'readAloud'], () => import('./pages/ScriptoriumView')),
+  withTexts(['scriptorium', 'books', 'readAloud'], () => import('./pages/ScriptoriumView')),
 );
 const RecRoomView = lazy(() => loadPart(() => import('./pages/RecRoomView')));
-const VideothekView = lazy(() => loadPart(() => import('./pages/VideothekView')));
+const VideothekView = lazy(withTexts('videothek', () => import('./pages/VideothekView')));
 const AudiothekView = lazy(() => loadPart(() => import('./pages/AudiothekView')));
 const ImagesHubView = lazy(withTexts('imagesHub', () => import('./pages/ImagesHubView')));
 const UploaderHubView = lazy(
