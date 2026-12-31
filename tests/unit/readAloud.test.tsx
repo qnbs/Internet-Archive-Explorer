@@ -678,6 +678,54 @@ describe('the place in a text', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'readAloud:start' }));
   });
 
+  it('never speaks by itself, neither after a restart nor with a text that takes the place', () => {
+    const view = show();
+    readToSecondParagraph();
+    view.unmount();
+    const before = spoken.length;
+    const next = show();
+    next.rerender(
+      <Provider store={store}>
+        <ReadableText identifier="other" title="Other" text="Another. Text." language="eng" />
+      </Provider>,
+    );
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(spoken).toHaveLength(before);
+    expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
+    expect(places()).toEqual([['book', 1]]);
+  });
+
+  it('stays forgotten, whatever the voice before still reports', () => {
+    const view = show();
+    readToSecondParagraph();
+    press('readAloud:stop');
+    press('readAloud:forgetSaved');
+    for (const utterance of spoken) {
+      act(() => utterance.onstart?.());
+      act(() => utterance.onend?.());
+    }
+    act(() => vi.advanceTimersByTime(60_000));
+    view.unmount();
+    store = createStore();
+    show();
+    expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('[]');
+  });
+
+  it('goes on reading if there is no room to store the place', () => {
+    show();
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    readToSecondParagraph();
+    finishLast();
+    expect(last().text).toBe('The end.');
+    press('readAloud:stop');
+    // Until the app is closed the place is still known.
+    expect(screen.getByRole('button', { name: 'readAloud:startAtSaved 3' })).toBeTruthy();
+    full.mockRestore();
+  });
+
   it('keeps what another tab has stored, and survives damaged entries', () => {
     const other = { text: 'other', version: '1', paragraph: 4, usedAt: 1 };
     show();
