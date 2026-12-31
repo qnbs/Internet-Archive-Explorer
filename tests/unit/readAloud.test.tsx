@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadableText } from '@/components/scriptorium/ReadableText';
 import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
 import { chosenVoicesAtom, readingSpeedAtom } from '@/store/readAloud';
-import { readingPlacesAtom, STORAGE_KEY } from '@/store/readingPlaces';
+import { forgetReadingPlaceAtom, readingPlacesAtom, STORAGE_KEY } from '@/store/readingPlaces';
 import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
 import { rangeOf } from '@/utils/textPlaces';
 import { languageTag, localVoices, voicesFor } from '@/utils/voices';
@@ -710,6 +710,34 @@ describe('the place in a text', () => {
     show();
     expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
     expect(localStorage.getItem(STORAGE_KEY)).toBe('[]');
+  });
+
+  it('ends where the voice was last, also if that is the beginning', () => {
+    show();
+    readToSecondParagraph();
+    press('readAloud:previous');
+    expect(last().text).toBe('One is here.');
+    press('readAloud:stop');
+    expect(places()).toEqual([]);
+    expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
+  });
+
+  it('keeps what changed while there was no room to store it', () => {
+    const other = { text: 'other', version: '1', paragraph: 4, usedAt: 1 };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([other]));
+    store = createStore();
+    show();
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    act(() => store.set(forgetReadingPlaceAtom, 'other'));
+    readToSecondParagraph();
+    expect(places()).toEqual([['book', 1]]);
+    full.mockRestore();
+    finishLast();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '')).toMatchObject([
+      { text: 'book', paragraph: 2 },
+    ]);
   });
 
   it('goes on reading if there is no room to store the place', () => {

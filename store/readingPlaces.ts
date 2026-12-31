@@ -1,37 +1,25 @@
 import { atom } from 'jotai';
 import { type ReadingPlace, readingPlacesSchema } from '@/types/readingPlace';
-import { readPersistedRaw } from './persistStorage';
-import { safeAtomWithStorage } from './safeStorage';
+import { usedList } from './usedList';
 
 export const STORAGE_KEY = 'read-aloud-places';
 
-const storedAtom = safeAtomWithStorage<unknown>(STORAGE_KEY, []);
-
-/** The last one used comes first. */
-export const readingPlacesAtom = atom<readonly ReadingPlace[]>(
-  (get) => readingPlacesSchema.safeParse(get(storedAtom)).data ?? [],
+const { listAtom, changeAtom } = usedList<ReadingPlace>(
+  STORAGE_KEY,
+  (stored) => readingPlacesSchema.safeParse(stored).data,
 );
 
-/** Another tab may have stored something since this one started. */
-const readStored = (): readonly ReadingPlace[] | undefined => {
-  try {
-    return readingPlacesSchema.safeParse(JSON.parse(readPersistedRaw(STORAGE_KEY) ?? 'null')).data;
-  } catch {
-    return undefined;
-  }
-};
+/** The last one used comes first. */
+export const readingPlacesAtom = listAtom;
 
-export const forgetReadingPlaceAtom = atom(null, (get, set, text: string) => {
-  const list = readStored() ?? get(readingPlacesAtom);
-  set(
-    storedAtom,
-    list.filter((place) => place.text !== text),
-  );
-});
+export const forgetReadingPlaceAtom = atom(null, (_get, set, text: string) =>
+  set(changeAtom, (list) => list.filter((place) => place.text !== text)),
+);
 
 /** A text has one place. A new version of it takes the place of the old one. */
-export const saveReadingPlaceAtom = atom(null, (get, set, place: Omit<ReadingPlace, 'usedAt'>) => {
-  const list = readStored() ?? get(readingPlacesAtom);
-  const others = list.filter(({ text }) => text !== place.text);
-  set(storedAtom, readingPlacesSchema.parse([{ ...place, usedAt: Date.now() }, ...others]));
-});
+export const saveReadingPlaceAtom = atom(null, (_get, set, place: Omit<ReadingPlace, 'usedAt'>) =>
+  set(changeAtom, (list) => {
+    const others = list.filter(({ text }) => text !== place.text);
+    return readingPlacesSchema.parse([{ ...place, usedAt: Date.now() }, ...others]);
+  }),
+);

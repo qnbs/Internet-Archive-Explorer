@@ -57,7 +57,7 @@ export const StoryText: React.FC<{ story: Story }> = ({ story }) => {
         className="sticky top-14 z-10 mt-2 flex flex-wrap items-center border-b border-line bg-page text-sm md:top-[4.5rem] md:[@media(pointer:fine)]:top-[4.25rem]"
       >
         <ReadAloudButton spoken={spoken} />
-        <ReadAloudBar spoken={spoken} className="grow" />
+        <ReadAloudBar spoken={spoken} className="max-w-full grow" />
       </div>
       <div
         ref={textRef}

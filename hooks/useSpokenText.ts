@@ -28,9 +28,11 @@ export const useSpokenText = ({ id, text, language, textRef, boxRef }: SpokenTex
 
   const { isReading, paragraph } = reading;
   useEffect(() => {
-    // At the first paragraph there is nothing to find again.
-    if (isReading && paragraph > 0) save(paragraph);
-  }, [isReading, paragraph, save]);
+    if (!isReading) return;
+    if (paragraph > 0) save(paragraph);
+    // At the first paragraph there is nothing to find again, not even an older place.
+    else forget();
+  }, [isReading, paragraph, save, forget]);
 
   return {
     ...voice,
