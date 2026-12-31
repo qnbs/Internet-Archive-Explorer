@@ -4,6 +4,12 @@ export interface Stretch {
   end: number;
 }
 
+/** What a voice says in one go: a sentence, or a part of a long one. */
+export interface Piece extends Stretch {
+  /** The sentence began in the piece before. */
+  isContinued: boolean;
+}
+
 /** Longer ones are cut: some voices give up after about fifteen seconds. */
 const MOST_LETTERS = 220;
 
@@ -33,8 +39,8 @@ export const paragraphsOf = (text: string): Stretch[] => {
   return found;
 };
 
-const cut = (text: string, { start, end }: Stretch): Stretch[] => {
-  const pieces: Stretch[] = [];
+const cut = (text: string, { start, end }: Stretch): Piece[] => {
+  const pieces: Piece[] = [];
   let from = start;
   while (end - from > MOST_LETTERS) {
     const part = text.slice(from, from + MOST_LETTERS);
@@ -43,10 +49,10 @@ const cut = (text: string, { start, end }: Stretch): Stretch[] => {
     const at = [comma, space].find((place) => place > MOST_LETTERS / 3) ?? MOST_LETTERS - 1;
     // A letter such as "𐐀" takes two places, and stays in one piece.
     const next = from + at + (/[\uD800-\uDBFF]/.test(text[from + at]) ? 0 : 1);
-    pieces.push({ start: from, end: next });
+    pieces.push({ start: from, end: next, isContinued: from > start });
     from = next;
   }
-  return [...pieces, { start: from, end }];
+  return [...pieces, { start: from, end, isContinued: from > start }];
 };
 
 /** After "Mr.", "J." and "z. B." the sentence goes on. After "No." only if a number follows. */
@@ -65,7 +71,7 @@ const sentenceEnds = (paragraph: string, language?: string): number[] => {
 };
 
 /** The sentences of a paragraph, in pieces that a voice gets through. */
-export const sentencesOf = (text: string, paragraph: Stretch, language?: string): Stretch[] => {
+export const sentencesOf = (text: string, paragraph: Stretch, language?: string): Piece[] => {
   const whole = text.slice(paragraph.start, paragraph.end);
   const goesOn = new Set(
     [...whole.matchAll(GOES_ON)].map((short) => short.index + short[0].length),

@@ -30,7 +30,7 @@ const EmulatorModal = lazy(() =>
 );
 const CommandPalette = lazy(() =>
   // It also finds single settings.
-  withTexts('settings', () => import('./CommandPalette'))().then((module) => ({
+  withTexts(['commandPalette', 'settings'], () => import('./CommandPalette'))().then((module) => ({
     default: module.CommandPalette,
   })),
 );

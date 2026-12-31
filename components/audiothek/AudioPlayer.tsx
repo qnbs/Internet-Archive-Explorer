@@ -5,6 +5,7 @@ import { lazy, Suspense, useCallback, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { PartFailed } from '@/components/PartFailed';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useSleep } from '@/hooks/useSleep';
 import {
   advanceOnTrackEndAtom,
   currentTrackAtom,
@@ -12,7 +13,6 @@ import {
   nextTrackAtom,
   playlistAtom,
   prevTrackAtom,
-  sleepAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
 import { speedAtom } from '@/store/playerSpeed';
@@ -121,7 +121,8 @@ const PlaylistButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
 const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
   const { t, language } = useLanguage();
   const speed = `${useAtomValue(speedAtom).toLocaleString(language)}×`;
-  const isSleepOn = useAtomValue(sleepAtom) !== null;
+  const [sleep] = useSleep();
+  const isSleepOn = sleep !== null;
   const state = [speed, isSleepOn && t('audiothek:player.sleepIsOn')].filter(Boolean).join(', ');
   return (
     <button

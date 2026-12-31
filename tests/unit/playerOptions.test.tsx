@@ -1,14 +1,17 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
 import {
+  awaitVoiceAtom,
   currentTrackIndexAtom,
   isPlayingAtom,
+  isReadingAtom,
   playerVolumeAtom,
   playlistAtom,
   playTrackAtIndexAtom,
   sleepAtom,
+  startReaderAtom,
 } from '@/store/audioPlayer';
 import { speedAtom } from '@/store/playerSpeed';
 import { MediaType, type PlayableTrack } from '@/types';
@@ -139,6 +142,28 @@ describe('speed and sleep timer', () => {
     expect(store.get(sleepAtom)).toBeNull();
     fireEvent.timeUpdate(audio);
     expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('is left to reading aloud while the player is paused', async () => {
+    const { store, audio } = await openPlayer();
+    act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(awaitVoiceAtom, 'text'));
+    act(() => store.set(startReaderAtom, 'text'));
+    expect(store.get(isReadingAtom)).toBe(true);
+    const sleep = { minutes: 15, endsAt: Date.now() - 1000 };
+    act(() => store.set(sleepAtom, sleep));
+    // Browsers also report this if somebody moves the place of a paused recording.
+    fireEvent.timeUpdate(audio);
+    // The clock for a pause would end it in the next moment.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(store.get(sleepAtom)).toEqual(sleep);
+  });
+
+  it('is off once its time has passed in a pause', async () => {
+    const { store } = await openPlayer();
+    act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() + 50 }));
+    await waitFor(() => expect(store.get(sleepAtom)).toBeNull());
   });
 
   it('also stops if its time comes while the next part is loading', async () => {

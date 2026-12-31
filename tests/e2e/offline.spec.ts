@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { fulfillArchive, seededStorage } from './support/archiveFixtures';
+import { fixtureSummary, fulfillArchive, seededStorage } from './support/archiveFixtures';
+import { installFakeVoice, saidOn } from './support/fakeVoice';
 import { buildRelease, type Host, startHost } from './support/releases';
 
 const AREAS = [
@@ -243,4 +244,60 @@ test('covers are there without a connection, and are not asked for twice', async
   disconnect();
   await first.goto(host.address + shelf);
   await isShown(first);
+});
+
+test('a text that is open is read aloud without a connection, and one that is missing is not', async ({
+  context,
+}) => {
+  await installFakeVoice(context);
+  await context.addInitScript(
+    (worksets) => localStorage.setItem('scriptorium-worksets-v2', JSON.stringify(worksets)),
+    [
+      {
+        id: 'w1',
+        name: 'Test workset',
+        documents: [
+          { ...fixtureSummary('fixture-text'), language: 'eng', notes: '', worksetId: 'w1' },
+        ],
+      },
+    ],
+  );
+  const { archive, disconnect } = await start(context);
+  await context.route('https://archive.org/cors/**', (route) => {
+    archive.asked.push(route.request().url());
+    if (!archive.isThere) return route.abort('internetdisconnected');
+    return route.fulfill({
+      contentType: 'text/plain',
+      headers: { 'access-control-allow-origin': '*' },
+      body: 'The first paragraph.\n\nThe second paragraph.\n\nThe end.',
+    });
+  });
+  const openDocument = (page: Page) => page.getByRole('button', { name: /^Dokument „/ }).click();
+  const readAloud = (page: Page) => page.getByRole('button', { name: 'Vorlesen', exact: true });
+
+  const page = await visit(context, '?view=scriptorium');
+  await page.getByRole('button', { name: 'Workset „Test workset“ öffnen' }).click();
+  await openDocument(page);
+  await expect(readAloud(page)).toBeVisible({ timeout: 30_000 });
+  await expectStored(page);
+  expect(archive.asked.some((url) => url.includes('/cors/'))).toBe(true);
+  disconnect();
+  archive.asked.length = 0;
+  await readAloud(page).click();
+  await expect
+    .poll(() => saidOn(page))
+    .toEqual(['The first paragraph.', 'The second paragraph.', 'The end.']);
+  expect(archive.asked).toEqual([]);
+  await page.close();
+
+  // The app opens again with the workset from before.
+  const cold = await visit(context, '?view=scriptorium');
+  await openDocument(cold);
+  const retry = cold.getByRole('button', { name: 'Wiederholen' });
+  await expect(retry).toBeVisible({ timeout: 60_000 });
+  await expect(readAloud(cold)).toHaveCount(0);
+  archive.isThere = true;
+  await retry.click();
+  await expect(readAloud(cold)).toBeVisible({ timeout: 30_000 });
+  expect(await saidOn(cold)).toEqual([]);
 });

@@ -1,12 +1,13 @@
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { useCallback, useEffect, useRef } from 'react';
 import { isPlayingAtom, playerVolumeAtom, sleepAtom } from '@/store/audioPlayer';
+import { sleepEndsAtAtom } from '@/store/sleepTimer';
 
 const FADE_MS = 10_000;
 
 /**
- * When somebody has started the player. From one part to the next it never stops, so that does not
- * count as a start.
+ * When somebody has started the player, or `null` while it is paused. From one part to the next it
+ * never stops, so that does not count as a start.
  */
 const useStartedAt = () => {
   const isPlaying = useAtomValue(isPlayingAtom);
@@ -14,7 +15,7 @@ const useStartedAt = () => {
   useEffect(() => {
     startedAt.current = isPlaying ? Date.now() : null;
   }, [isPlaying]);
-  return useCallback(() => startedAt.current ?? Date.now(), []);
+  return useCallback(() => startedAt.current, []);
 };
 
 /**
@@ -22,10 +23,9 @@ const useStartedAt = () => {
  * browsers slow down the clocks of a page that nobody sees.
  */
 export const useSleepTimer = (audio: HTMLAudioElement | null) => {
-  const [sleep, setSleep] = useAtom(sleepAtom);
+  const endsAt = useAtomValue(sleepEndsAtAtom);
+  const setSleep = useSetAtom(sleepAtom);
   const volume = useAtomValue(playerVolumeAtom);
-  const endsAt = sleep === null || sleep === 'endOfPart' ? null : sleep.endsAt;
-
   const startedAt = useStartedAt();
   useEffect(() => {
     if (!audio || endsAt === null) return;
@@ -35,6 +35,8 @@ export const useSleepTimer = (audio: HTMLAudioElement | null) => {
       setSleep(null);
     };
     const fade = () => {
+      // Somebody moves the place in a pause. The timer may belong to a text that is read aloud.
+      if (startedAt() === null) return;
       const left = endsAt - Date.now();
       if (left > 0) audio.volume = volume * Math.min(1, left / FADE_MS);
       else stop();
@@ -42,7 +44,7 @@ export const useSleepTimer = (audio: HTMLAudioElement | null) => {
     const checkAtStart = () => {
       if (endsAt > Date.now()) return;
       // Its time came while the next part was loading, or somebody has come back after it.
-      if (startedAt() >= endsAt) setSleep(null);
+      if ((startedAt() ?? Date.now()) >= endsAt) setSleep(null);
       else stop();
     };
     audio.addEventListener('timeupdate', fade);

@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadableText } from '@/components/scriptorium/ReadableText';
-import { isPlayingAtom, isReadingAtom, pausePlayerAtom } from '@/store/audioPlayer';
+import { isPlayingAtom, isReadingAtom, pausePlayerAtom, sleepAtom } from '@/store/audioPlayer';
 import { chosenVoicesAtom, readingSpeedAtom } from '@/store/readAloud';
 import { forgetReadingPlaceAtom, readingPlacesAtom, STORAGE_KEY } from '@/store/readingPlaces';
+import { sleepAfter } from '@/store/sleepTimer';
 import { paragraphAt, paragraphsOf, sentencesOf } from '@/utils/spokenText';
 import { rangeOf } from '@/utils/textPlaces';
 import { languageTag, localVoices, voicesFor } from '@/utils/voices';
@@ -54,7 +55,8 @@ const show = (language: string | undefined = 'eng', text = TEXT) =>
     </Provider>,
   );
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const status = () => screen.getByRole('status').textContent;
+/** The message of the bar. The sleep timer below has one of its own. */
+const status = () => screen.getAllByRole('status')[0].textContent;
 
 // jsdom has no layout.
 Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -773,5 +775,124 @@ describe('the place in a text', () => {
       ['book', 1],
       ['other', 4],
     ]);
+  });
+});
+
+describe('the sleep timer while a text is read', () => {
+  it('lets the sentence end, and keeps the place', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    expect(store.get(isReadingAtom)).toBe(true);
+    finishLast();
+    expect(spoken).toHaveLength(1);
+    expect(store.get(isReadingAtom)).toBe(false);
+    expect(store.get(sleepAtom)).toBeNull();
+    // Whoever fell asleep hears the last sentence again.
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
+  });
+
+  it('ends after the sentence if the speed is changed after its time', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    act(() => store.set(readingSpeedAtom, 1.5));
+    expect(spoken).toHaveLength(2);
+    finishLast();
+    expect(spoken.map(({ text }) => text)).toEqual(['One is here.', 'One is here.']);
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+
+  it('is over for somebody who only comes back after its time', () => {
+    show();
+    press('readAloud:start');
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    press('common:pause');
+    act(() => vi.advanceTimersByTime(20 * 60_000));
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
+    finishLast();
+    expect(last().text).toBe('Two is there.');
+    expect(store.get(sleepAtom)).toBeNull();
+  });
+
+  it('also lets a sentence end that is too long for one breath of the voice', () => {
+    const long = `${'Some words and more, '.repeat(20)}end.`;
+    show('eng', `${long} Two is there.`);
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    while (store.get(isReadingAtom) && spoken.length < 5) finishLast();
+    expect(spoken.map(({ text }) => text).join('')).toBe(long);
+    expect(store.get(sleepAtom)).toBeNull();
+    // Not only its last part is heard again.
+    const first = spoken[0].text;
+    press('readAloud:goOn');
+    expect(last().text).toBe(first);
+  });
+
+  it('does not keep a text open that ends with its time', () => {
+    show('eng', 'One is here.');
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    finishLast();
+    expect(screen.getByRole('button', { name: 'readAloud:start' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'readAloud:goOn' })).toBeNull();
+  });
+
+  it('is off once its time has passed in a pause', () => {
+    show();
+    press('readAloud:start');
+    press('readAloud:options');
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    press('common:pause');
+    act(() => vi.advanceTimersByTime(14 * 60_000));
+    expect(screen.getByText(/^readAloud:sleepAt /)).toBeTruthy();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(screen.queryByText(/^readAloud:sleepAt /)).toBeNull();
+    expect(store.get(sleepAtom)).toBeNull();
+  });
+
+  it('leaves the end of a part to the player', () => {
+    store.set(sleepAtom, 'endOfPart');
+    show();
+    press('readAloud:start');
+    finishLast();
+    expect(last().text).toBe('Two is there.');
+    expect(store.get(sleepAtom)).toBe('endOfPart');
+  });
+
+  it('names the end of a part that is set in the player, and does not switch it off', () => {
+    store.set(sleepAtom, 'endOfPart');
+    show();
+    press('readAloud:start');
+    press('readAloud:options');
+    expect(screen.getByText('readAloud:sleepWithPlayer')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /readAloud:sleep/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    const own = dialog.getByRole<HTMLButtonElement>('button', {
+      name: 'readAloud:sleepWithPlayer',
+    });
+    expect(own.disabled).toBe(true);
+    expect(screen.getByText('readAloud:sleepOnlyPlayer')).toBeTruthy();
+    expect(store.get(sleepAtom)).toBe('endOfPart');
+  });
+
+  it('is set next to the voice', () => {
+    show();
+    press('readAloud:start');
+    press('readAloud:options');
+    fireEvent.click(screen.getByRole('button', { name: /readAloud:sleep/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'readAloud:sleepMinutes 30' }));
+    expect(store.get(sleepAtom)).toMatchObject({ minutes: 30 });
+    expect(screen.getByText(/^readAloud:sleepAt /)).toBeTruthy();
   });
 });

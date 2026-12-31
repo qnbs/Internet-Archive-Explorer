@@ -9,7 +9,14 @@ import {
   stopReaderAtom,
 } from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
-import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
+import { endSleepAtom } from '@/store/sleepTimer';
+import {
+  type Piece,
+  paragraphAt,
+  paragraphsOf,
+  type Stretch,
+  sentencesOf,
+} from '@/utils/spokenText';
 
 interface ReadAloudOptions {
   text: string;
@@ -27,13 +34,20 @@ interface Place {
   sentence: number;
 }
 
+/** Where the sentence of this piece begins. */
+const beginningOf = (pieces: readonly Piece[], { paragraph, sentence }: Place): Place => {
+  let first = sentence;
+  while (pieces[first]?.isContinued) first -= 1;
+  return { paragraph, sentence: first };
+};
+
 /** The paragraphs of a text, and the sentences of each. */
 const useSentences = (text: string, language: string | undefined) => {
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
   // To divide a long paragraph takes time, and every sentence of it asks.
   const sentencesIn = useMemo(() => {
-    let known: { index: number; sentences: Stretch[] } | undefined;
-    return (index: number): Stretch[] => {
+    let known: { index: number; sentences: Piece[] } | undefined;
+    return (index: number): Piece[] => {
       if (known?.index !== index) {
         const stretch = paragraphs[index];
         known = { index, sentences: stretch ? sentencesOf(text, stretch, language) : [] };
@@ -54,29 +68,38 @@ const usePlace = (text: string, language: string | undefined) => {
   const place = useRef(wish);
   const fulfilled = useRef(wish);
 
-  /** Returns what hands out one sentence after the other. */
-  const goOn = useCallback(() => {
-    // After a pause, and with another voice or speed, it goes on with the same sentence.
-    if (fulfilled.current !== wish) place.current = wish;
-    fulfilled.current = wish;
-    let next = place.current;
-    return (): string | undefined => {
-      for (
-        ;
-        next.paragraph < paragraphs.length;
-        next = { paragraph: next.paragraph + 1, sentence: 0 }
-      ) {
+  /**
+   * Returns what hands out one sentence after the other. `mayGoOn` is asked between two of them: not
+   * before the first, not within a long one, and not after the last.
+   */
+  const goOn = useCallback(
+    (mayGoOn: () => boolean) => {
+      // After a pause, and with another voice or speed, it goes on with the same sentence.
+      if (fulfilled.current !== wish) place.current = wish;
+      fulfilled.current = wish;
+      let next = place.current;
+      let mayBegin = () => true;
+      return (): string | null | undefined => {
+        while (next.paragraph < paragraphs.length && !sentencesIn(next.paragraph)[next.sentence]) {
+          next = { paragraph: next.paragraph + 1, sentence: 0 };
+        }
         const said = sentencesIn(next.paragraph)[next.sentence];
-        if (!said) continue;
+        if (!said) return undefined;
+        if (!said.isContinued && !mayBegin()) {
+          // Whoever comes back hears the whole last sentence again.
+          place.current = beginningOf(sentencesIn(place.current.paragraph), place.current);
+          return null;
+        }
+        mayBegin = mayGoOn;
         place.current = next;
         setParagraph(next.paragraph);
         setSentence(said);
         next = { ...next, sentence: next.sentence + 1 };
         return text.slice(said.start, said.end);
-      }
-      return undefined;
-    };
-  }, [wish, paragraphs, sentencesIn, text]);
+      };
+    },
+    [wish, paragraphs, sentencesIn, text],
+  );
 
   const goTo = (index: number, letter = 0) => {
     const target = Math.min(Math.max(index, 0), Math.max(paragraphs.length - 1, 0));
@@ -153,6 +176,7 @@ export const useReadAloud = ({
   const { paragraph, count, sentence, goOn, goTo, goToLetter, unmark } = usePlace(text, language);
   const { isReading, pause, wait } = useReader(voice !== undefined, isVoiceToCome);
   const speed = useAtomValue(readingSpeedAtom);
+  const endSleep = useSetAtom(endSleepAtom);
   const [isOpen, setIsOpen] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -162,23 +186,29 @@ export const useReadAloud = ({
     unmark();
   }, [pause, unmark]);
 
+  // Another voice or speed begins the sentence again, which is not a new start for the sleep timer.
+  const startedAt = useRef(0);
+  useEffect(() => {
+    if (isReading) startedAt.current = Date.now();
+  }, [isReading]);
+
   useEffect(() => {
     if (!isReading || !voice) return;
     return speak({
       voice,
       rate: speed,
-      next: goOn(),
+      next: goOn(() => !endSleep(startedAt.current)),
       onEnd: () => {
         close();
         onFinished();
       },
-      onLeave: pause,
+      onRest: pause,
       onFail: () => {
         pause();
         setHasFailed(true);
       },
     });
-  }, [isReading, voice, speed, goOn, close, pause, onFinished]);
+  }, [isReading, voice, speed, goOn, endSleep, close, pause, onFinished]);
 
   const play = useCallback(() => {
     setHasFailed(false);
