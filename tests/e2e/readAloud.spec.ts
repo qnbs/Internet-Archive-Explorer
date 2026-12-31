@@ -70,3 +70,26 @@ for (const { language, start, options, timer } of [
     expect(hidden).toBeLessThanOrEqual(0);
   });
 }
+
+test('the voice keeps its room in a narrow part of a wide screen', async ({ context, page }) => {
+  await installFakeVoice(context);
+  await seedStorage(page, { ...seededStorage, 'storyteller-story': story });
+  await mockArchive(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('./?view=storyteller');
+  await page.getByRole('button', { name: 'Vorlesen', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Stimme, Tempo und Timer' }).click();
+  const field = page.getByRole('button', { name: 'Stimme', exact: true });
+  const speed = page.getByRole('button', { name: 'Tempo', exact: true });
+  const topOf = async (part: typeof field) => (await part.boundingBox())?.y;
+  expect(await topOf(speed)).toBe(await topOf(field));
+  // In the Scriptorium, the reader can be made this narrow by hand.
+  await field.evaluate((own) => {
+    const options = own.closest<HTMLElement>('[data-read-aloud-options]');
+    if (options) options.style.maxWidth = '280px';
+  });
+  expect(await topOf(speed)).toBeGreaterThan((await topOf(field)) ?? 0);
+  const cut = await field.locator('bdi').evaluate((own) => own.scrollWidth - own.clientWidth);
+  expect(cut).toBeLessThanOrEqual(0);
+});

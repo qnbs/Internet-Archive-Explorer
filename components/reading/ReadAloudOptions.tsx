@@ -69,42 +69,46 @@ export const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({
   const { t, language } = useLanguage();
   const [speed, setSpeed] = useAtom(readingSpeedAtom);
   return (
+    // The bar can be narrow on a wide screen, so it goes by its own width.
     <div
       id={id}
-      className="grid basis-full grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-line px-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+      data-read-aloud-options
+      className="basis-full border-t border-line [container-type:inline-size]"
     >
-      <div className="col-span-2 min-w-0 sm:col-span-1">
-        <span id={`${id}-voice`} className={FIELD_LABEL}>
-          {t('readAloud:voice')}
-        </span>
-        <ChoiceField
-          compact
-          value={voice?.voiceURI ?? ''}
-          options={voices.map(({ voiceURI, name, lang }) => ({
-            value: voiceURI,
-            label: `${name} (${lang.replace('_', '-')})`,
-          }))}
-          onPick={onPickVoice}
-          placeholder={t('readAloud:pickVoice')}
-          aria-labelledby={`${id}-voice`}
-        />
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 px-3 py-3 [@container(min-width:28rem)]:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="col-span-2 min-w-0 [@container(min-width:28rem)]:col-span-1">
+          <span id={`${id}-voice`} className={FIELD_LABEL}>
+            {t('readAloud:voice')}
+          </span>
+          <ChoiceField
+            compact
+            value={voice?.voiceURI ?? ''}
+            options={voices.map(({ voiceURI, name, lang }) => ({
+              value: voiceURI,
+              label: `${name} (${lang.replace('_', '-')})`,
+            }))}
+            onPick={onPickVoice}
+            placeholder={t('readAloud:pickVoice')}
+            aria-labelledby={`${id}-voice`}
+          />
+        </div>
+        <div className="min-w-0">
+          <span id={`${id}-speed`} className={FIELD_LABEL}>
+            {t('readAloud:speed')}
+          </span>
+          <ChoiceField
+            compact
+            value={String(speed)}
+            options={SPEEDS.map((own) => ({
+              value: String(own),
+              label: `${own.toLocaleString(language)}×`,
+            }))}
+            onPick={(picked) => setSpeed(SPEEDS.find((own) => String(own) === picked) ?? 1)}
+            aria-labelledby={`${id}-speed`}
+          />
+        </div>
+        <SleepChoice id={`${id}-sleep`} />
       </div>
-      <div className="min-w-0">
-        <span id={`${id}-speed`} className={FIELD_LABEL}>
-          {t('readAloud:speed')}
-        </span>
-        <ChoiceField
-          compact
-          value={String(speed)}
-          options={SPEEDS.map((own) => ({
-            value: String(own),
-            label: `${own.toLocaleString(language)}×`,
-          }))}
-          onPick={(picked) => setSpeed(SPEEDS.find((own) => String(own) === picked) ?? 1)}
-          aria-labelledby={`${id}-speed`}
-        />
-      </div>
-      <SleepChoice id={`${id}-sleep`} />
     </div>
   );
 };

@@ -3,8 +3,10 @@ import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
 import {
+  awaitVoiceAtom,
   currentTrackIndexAtom,
   isPlayingAtom,
+  isReadingAtom,
   playerVolumeAtom,
   playlistAtom,
   playTrackAtIndexAtom,
@@ -145,11 +147,15 @@ describe('speed and sleep timer', () => {
   it('is left to reading aloud while the player is paused', async () => {
     const { store, audio } = await openPlayer();
     act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(awaitVoiceAtom, 'text'));
     act(() => store.set(startReaderAtom, 'text'));
+    expect(store.get(isReadingAtom)).toBe(true);
     const sleep = { minutes: 15, endsAt: Date.now() - 1000 };
     act(() => store.set(sleepAtom, sleep));
     // Browsers also report this if somebody moves the place of a paused recording.
     fireEvent.timeUpdate(audio);
+    // The clock for a pause would end it in the next moment.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     expect(store.get(sleepAtom)).toEqual(sleep);
   });
 
