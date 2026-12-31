@@ -9,6 +9,7 @@ import { readingSpeedAtom } from '@/store/readAloud';
 import { SLEEP_MINUTES, sleepAfter } from '@/store/sleepTimer';
 
 const OFF = 'off';
+const END_OF_PART = 'endOfPart';
 
 interface VoiceChoiceProps {
   id: string;
@@ -20,23 +21,29 @@ interface VoiceChoiceProps {
 const SleepChoice: React.FC<{ labelId: string }> = ({ labelId }) => {
   const { t, language } = useLanguage();
   const [sleep, setSleep] = useAtom(sleepAtom);
-  // The player also has the end of a part, which means nothing here.
-  const timer = sleep === 'endOfPart' ? null : sleep;
+  // Only the player has parts. A choice made there is shown here, but not offered.
+  const isWithPlayer = sleep === END_OF_PART;
+  const timer = isWithPlayer ? null : sleep;
   const labelOf = (count: number) => {
     if (timer?.minutes !== count) return t('readAloud:sleepMinutes', { count });
     const at = new Date(timer.endsAt);
     const time = at.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
     return t('readAloud:sleepUntil', { count, time });
   };
+  const pick = (picked: string) => {
+    if (picked === OFF) setSleep(null);
+    else if (picked !== END_OF_PART) setSleep(sleepAfter(Number(picked)));
+  };
   return (
     <ChoiceField
       compact
-      value={String(timer?.minutes ?? OFF)}
+      value={isWithPlayer ? END_OF_PART : String(timer?.minutes ?? OFF)}
       options={[
         { value: OFF, label: t('readAloud:sleepOff') },
         ...SLEEP_MINUTES.map((count) => ({ value: String(count), label: labelOf(count) })),
+        ...(isWithPlayer ? [{ value: END_OF_PART, label: t('readAloud:sleepWithPlayer') }] : []),
       ]}
-      onPick={(picked) => setSleep(picked === OFF ? null : sleepAfter(Number(picked)))}
+      onPick={pick}
       aria-labelledby={labelId}
     />
   );

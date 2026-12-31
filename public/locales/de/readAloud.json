@@ -16,6 +16,7 @@
   "sleepOff": "Aus",
   "sleepMinutes": "{{count}} Min.",
   "sleepUntil": "{{count}} Min., bis {{time}}",
+  "sleepWithPlayer": "Mit dem Teil im Player",
   "looking": "Suche Stimmen auf diesem Gerät…",
   "noVoices": "Dieser Browser hat auf diesem Gerät keine eigenen Stimmen. Der Text wird an keinen Dienst geschickt, darum geht Vorlesen hier nicht. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",
   "noVoiceFor": "Auf diesem Gerät gibt es keine Stimme für {{language}}. Der Text wird an keinen Dienst geschickt. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",

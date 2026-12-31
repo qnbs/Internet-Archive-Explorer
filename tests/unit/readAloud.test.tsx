@@ -816,6 +816,18 @@ describe('the sleep timer while a text is read', () => {
     expect(store.get(sleepAtom)).toBe('endOfPart');
   });
 
+  it('names the end of a part that is set in the player, and does not switch it off', () => {
+    store.set(sleepAtom, 'endOfPart');
+    show();
+    press('readAloud:start');
+    press('readAloud:options');
+    expect(screen.getByText('readAloud:sleepWithPlayer')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /readAloud:sleep/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'readAloud:sleepWithPlayer' }));
+    expect(store.get(sleepAtom)).toBe('endOfPart');
+  });
+
   it('is set next to the voice', () => {
     show();
     press('readAloud:start');
