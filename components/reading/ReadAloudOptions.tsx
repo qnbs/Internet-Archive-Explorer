@@ -53,6 +53,7 @@ const SleepChoice: React.FC<{ id: string }> = ({ id }) => {
       </div>
       <p id={`${id}-time`} role="status" className="col-span-full text-soft empty:hidden">
         {time && t('readAloud:sleepAt', { time })}
+        {isWithPlayer && t('readAloud:sleepOnlyPlayer')}
       </p>
     </>
   );

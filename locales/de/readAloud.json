@@ -17,6 +17,7 @@
   "sleepMinutes": "{{count}} Min.",
   "sleepAt": "Endet um {{time}}, wenn der Satz zu Ende ist.",
   "sleepWithPlayer": "Mit dem Teil im Player",
+  "sleepOnlyPlayer": "Der Player hält nach dem Teil an. Das Vorlesen geht weiter.",
   "looking": "Suche Stimmen auf diesem Gerät…",
   "noVoices": "Dieser Browser hat auf diesem Gerät keine eigenen Stimmen. Der Text wird an keinen Dienst geschickt, darum geht Vorlesen hier nicht. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",
   "noVoiceFor": "Auf diesem Gerät gibt es keine Stimme für {{language}}. Der Text wird an keinen Dienst geschickt. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",

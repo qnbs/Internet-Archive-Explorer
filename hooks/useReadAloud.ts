@@ -34,6 +34,13 @@ interface Place {
   sentence: number;
 }
 
+/** Where the sentence of this piece begins. */
+const beginningOf = (pieces: readonly Piece[], { paragraph, sentence }: Place): Place => {
+  let first = sentence;
+  while (pieces[first]?.isContinued) first -= 1;
+  return { paragraph, sentence: first };
+};
+
 /** The paragraphs of a text, and the sentences of each. */
 const useSentences = (text: string, language: string | undefined) => {
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
@@ -62,8 +69,8 @@ const usePlace = (text: string, language: string | undefined) => {
   const fulfilled = useRef(wish);
 
   /**
-   * Returns what hands out one sentence after the other. `mayGoOn` is asked before each of them, but
-   * not within a long one, and not after the last.
+   * Returns what hands out one sentence after the other. `mayGoOn` is asked between two of them: not
+   * before the first, not within a long one, and not after the last.
    */
   const goOn = useCallback(
     (mayGoOn: () => boolean) => {
@@ -71,13 +78,19 @@ const usePlace = (text: string, language: string | undefined) => {
       if (fulfilled.current !== wish) place.current = wish;
       fulfilled.current = wish;
       let next = place.current;
+      let mayBegin = () => true;
       return (): string | null | undefined => {
         while (next.paragraph < paragraphs.length && !sentencesIn(next.paragraph)[next.sentence]) {
           next = { paragraph: next.paragraph + 1, sentence: 0 };
         }
         const said = sentencesIn(next.paragraph)[next.sentence];
         if (!said) return undefined;
-        if (!said.isContinued && !mayGoOn()) return null;
+        if (!said.isContinued && !mayBegin()) {
+          // Whoever comes back hears the whole last sentence again.
+          place.current = beginningOf(sentencesIn(place.current.paragraph), place.current);
+          return null;
+        }
+        mayBegin = mayGoOn;
         place.current = next;
         setParagraph(next.paragraph);
         setSentence(said);

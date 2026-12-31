@@ -795,15 +795,16 @@ describe('the sleep timer while a text is read', () => {
     expect(last().text).toBe('One is here.');
   });
 
-  it('also ends if the speed is changed after its time', () => {
+  it('ends after the sentence if the speed is changed after its time', () => {
     show();
     press('readAloud:start');
     act(() => last().onstart?.());
     act(() => store.set(sleepAtom, sleepAfter(15)));
     act(() => vi.advanceTimersByTime(15 * 60_000));
     act(() => store.set(readingSpeedAtom, 1.5));
-    act(() => last().onend?.());
-    expect(spoken.map(({ text }) => text)).not.toContain('Two is there.');
+    expect(spoken).toHaveLength(2);
+    finishLast();
+    expect(spoken.map(({ text }) => text)).toEqual(['One is here.', 'One is here.']);
     expect(store.get(isReadingAtom)).toBe(false);
   });
 
@@ -830,6 +831,10 @@ describe('the sleep timer while a text is read', () => {
     while (store.get(isReadingAtom) && spoken.length < 5) finishLast();
     expect(spoken.map(({ text }) => text).join('')).toBe(long);
     expect(store.get(sleepAtom)).toBeNull();
+    // Not only its last part is heard again.
+    const first = spoken[0].text;
+    press('readAloud:goOn');
+    expect(last().text).toBe(first);
   });
 
   it('does not keep a text open that ends with its time', () => {
@@ -877,6 +882,7 @@ describe('the sleep timer while a text is read', () => {
       name: 'readAloud:sleepWithPlayer',
     });
     expect(own.disabled).toBe(true);
+    expect(screen.getByText('readAloud:sleepOnlyPlayer')).toBeTruthy();
     expect(store.get(sleepAtom)).toBe('endOfPart');
   });
 

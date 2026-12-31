@@ -86,7 +86,6 @@ const NAMESPACES = [
   'reviewCard',
   'modals',
   'aiTools',
-  'commandPalette',
   'myArchive',
   'uploaderHub',
   'aiArchive',
@@ -98,6 +97,7 @@ const NAMESPACES = [
 ];
 /** Texts that only one area shows. They load together with it, see `loadAreaTexts`. */
 type AreaNamespace =
+  | 'commandPalette'
   | 'help'
   | 'sources'
   | 'publicDomain'
