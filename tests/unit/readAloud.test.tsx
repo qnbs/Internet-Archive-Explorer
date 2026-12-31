@@ -395,6 +395,28 @@ describe('without a voice that fits', () => {
     expect(screen.getByRole('button', { name: /readAloud:voice/ })).toBeTruthy();
   });
 
+  it('begins with the voice that somebody picks, but not once the bar is closed', () => {
+    show('und');
+    const pickFirst = () => {
+      fireEvent.click(screen.getByRole('button', { name: /readAloud:voice/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^en-US/ }));
+    };
+    press('readAloud:start');
+    act(() => vi.advanceTimersByTime(600_000));
+    expect(spoken).toEqual([]);
+    pickFirst();
+    expect(last().voice?.voiceURI).toBe('en-US');
+
+    cleanup();
+    store = createStore();
+    localStorage.clear();
+    show('und');
+    press('readAloud:start');
+    press('readAloud:stop');
+    act(() => store.set(chosenVoicesAtom, { unknown: 'en-US' }));
+    expect(spoken).toHaveLength(1);
+  });
+
   it('says so, and sends nothing to a service', () => {
     voices = [voiceOf('fr-FR', { localService: false }), voiceOf('de-DE')];
     store.set(isPlayingAtom, true);
