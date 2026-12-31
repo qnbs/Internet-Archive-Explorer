@@ -22,14 +22,14 @@ const isTopDialog = (id: symbol): boolean => openDialogs[openDialogs.length - 1]
  * nowhere. Returns what ends the watch.
  */
 const watchFocus = (root: HTMLElement, id: symbol): (() => void) => {
-  let focused = document.activeElement;
+  // Without anything to take it, the focus is still on what opened the dialog.
+  let focused = root.contains(document.activeElement) ? document.activeElement : null;
   const note = ({ target }: FocusEvent) => {
     focused = target as Element;
   };
   const observer = new MutationObserver(() => {
-    if (focused !== document.body && focused?.isConnected) return;
-    if (isFocusNowhere() && isTopDialog(id)) focusFirst(root);
-    focused = document.activeElement;
+    if (focused?.isConnected || !isTopDialog(id)) return;
+    if (!focused || isFocusNowhere()) focusFirst(root);
   });
   root.addEventListener('focusin', note);
   observer.observe(root, { childList: true, subtree: true });

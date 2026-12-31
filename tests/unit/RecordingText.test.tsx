@@ -8,6 +8,7 @@ import {
   currentTrackIndexAtom,
   isPlayingAtom,
   playerTimeAtom,
+  playItemAtom,
   playlistAtom,
   sleepAtom,
 } from '@/store/audioPlayer';
@@ -136,6 +137,24 @@ describe('the text of a recording', () => {
     expect(panel.queryByRole('searchbox')).toBeNull();
   });
 
+  it('is known for each track soon after a find was added', async () => {
+    openPlayer();
+    const item = { ...track(1), identifier: 'other' };
+    const files = ['a.mp3', 'b.mp3', 'b.en.vtt'].map((name) =>
+      file(name, name.endsWith('.mp3') ? 'VBR MP3' : ''),
+    );
+    act(() => void store.set(playItemAtom, item, files));
+    const known = () =>
+      store
+        .get(playlistAtom)
+        .filter(({ identifier }) => identifier === 'other')
+        .map(({ hasTexts }) => hasTexts);
+    // The sound does not wait for that.
+    expect(known()).toEqual([undefined, undefined]);
+    expect(store.get(isPlayingAtom)).toBe(true);
+    await waitFor(() => expect(known()).toEqual([false, true]), WAIT);
+  });
+
   it('is not offered if the find has none', () => {
     openPlayer([track(1, { hasTexts: false })]);
     expect(screen.queryByRole('button', { name: 'text' })).toBeNull();
@@ -180,6 +199,21 @@ describe('the text of a recording', () => {
     isLoaded(audio, 1);
     fireEvent(audio, new Event('loadedmetadata'));
     expect(audio.currentTime).toBe(120.25);
+  });
+
+  it('forgets the place if somebody goes to another recording and back before it loads', async () => {
+    const audio = openPlayer();
+    isLoaded(audio, 0);
+    const panel = await openText();
+    fireEvent.click(
+      await panel.findByRole('button', { name: /^recordingText:playFrom 02:00/ }, WAIT),
+    );
+    act(() => store.set(currentTrackIndexAtom, 1));
+    fireEvent(audio, new Event('emptied'));
+    act(() => store.set(currentTrackIndexAtom, 0));
+    fireEvent(audio, new Event('emptied'));
+    fireEvent(audio, new Event('loadedmetadata'));
+    expect(audio.currentTime).toBe(0);
   });
 
   it('leaves another recording alone that began in the meantime', async () => {

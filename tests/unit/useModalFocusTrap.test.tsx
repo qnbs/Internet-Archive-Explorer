@@ -76,13 +76,21 @@ describe('useModalFocusTrap', () => {
       useModalFocusTrap({ modalRef, isOpen: true, onClose: vi.fn() });
       return <div ref={modalRef}>{children}</div>;
     };
-    const { rerender } = render(<Late />);
+    const Page = ({ children }: { children?: ReactNode }) => (
+      <>
+        <button type="button">Opener</button>
+        <Late>{children}</Late>
+      </>
+    );
+    const { rerender } = render(<Page />);
+    const opener = screen.getByRole('button', { name: 'Opener' });
+    act(() => opener.focus());
     await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(document.activeElement).toBe(document.body);
+    expect(document.activeElement).toBe(opener);
     rerender(
-      <Late>
+      <Page>
         <button type="button">Late</button>
-      </Late>,
+      </Page>,
     );
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Late' })),

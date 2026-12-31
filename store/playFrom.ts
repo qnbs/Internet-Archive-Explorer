@@ -13,7 +13,10 @@ export const playFromAtom = atom(null, (get, set, { start }: { start: number }) 
       const isSame = get(playerElementAtom) === audio && audio.src === address;
       if (isSame) set(seekAtom, start);
     };
-    audio.addEventListener('loadedmetadata', go, { once: true });
+    // Another recording in the meantime ends the wait, also if this one comes back later.
+    const wait = new AbortController();
+    audio.addEventListener('loadedmetadata', go, { once: true, signal: wait.signal });
+    audio.addEventListener('emptied', () => wait.abort(), { once: true, signal: wait.signal });
   }
   set(isPlayingAtom, true);
 });
