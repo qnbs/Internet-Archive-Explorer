@@ -14,6 +14,8 @@ import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/sp
 interface ReadAloudOptions {
   text: string;
   voice: SpeechSynthesisVoice | undefined;
+  /** The browser is still looking for voices, or there is one to choose. */
+  isVoiceToCome: boolean;
   language: string | undefined;
 }
 
@@ -97,41 +99,51 @@ const usePlace = (text: string, language: string | undefined) => {
   };
 };
 
-/** Whether this one is the reader, of all that are on the page. It begins once there is a voice. */
-const useReader = (hasVoice: boolean) => {
+/** The right to speak, which only one of all readers on the page has. */
+const useClaim = () => {
   const id = useId();
   const reader = useAtomValue(readerAtom);
-  const isPlayerOn = useAtomValue(isPlayingAtom);
   const awaitVoice = useSetAtom(awaitVoiceAtom);
   const startReader = useSetAtom(startReaderAtom);
   const stopReader = useSetAtom(stopReaderAtom);
   const own = reader?.id === id ? reader : null;
-  const isWaiting = own?.isWaiting === true;
+  return {
+    isWaiting: own?.isWaiting === true,
+    isReading: own?.isWaiting === false,
+    wait: useCallback(() => awaitVoice(id), [awaitVoice, id]),
+    start: useCallback(() => startReader(id), [startReader, id]),
+    pause: useCallback(() => stopReader(id), [stopReader, id]),
+  };
+};
 
-  const pause = useCallback(() => stopReader(id), [stopReader, id]);
+/** Begins once there is a voice, and ends for other sound and with the page. */
+const useReader = (hasVoice: boolean, isVoiceToCome: boolean) => {
+  const { isWaiting, isReading, wait, start, pause } = useClaim();
+  const isPlayerOn = useAtomValue(isPlayingAtom);
+
   // Otherwise it would begin to speak again when the recording is paused.
   useEffect(() => {
     if (isPlayerOn) pause();
   }, [isPlayerOn, pause]);
   useEffect(() => {
-    if (isWaiting && hasVoice) startReader(id);
-  }, [isWaiting, hasVoice, startReader, id]);
+    if (isWaiting && hasVoice) start();
+  }, [isWaiting, hasVoice, start]);
+  // A voice that somebody installs much later does not begin by itself.
+  useEffect(() => {
+    if (isWaiting && !isVoiceToCome) pause();
+  }, [isWaiting, isVoiceToCome, pause]);
   useEffect(() => pause, [pause]);
 
-  return {
-    isReading: own?.isWaiting === false,
-    pause,
-    wait: useCallback(() => awaitVoice(id), [awaitVoice, id]),
-  };
+  return { isReading, pause, wait };
 };
 
 /**
  * Reads a text aloud with a voice of the device. It belongs to the page that shows the text, and
  * ends with it. Other sound only pauses it, and it never goes on by itself.
  */
-export const useReadAloud = ({ text, voice, language }: ReadAloudOptions) => {
+export const useReadAloud = ({ text, voice, isVoiceToCome, language }: ReadAloudOptions) => {
   const { paragraph, count, sentence, goOn, goTo, goToLetter, unmark } = usePlace(text, language);
-  const { isReading, pause, wait } = useReader(voice !== undefined);
+  const { isReading, pause, wait } = useReader(voice !== undefined, isVoiceToCome);
   const speed = useAtomValue(readingSpeedAtom);
   const [isOpen, setIsOpen] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);

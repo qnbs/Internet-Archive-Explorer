@@ -1,5 +1,21 @@
 /** If a voice has not begun by then, it will not begin at all. */
 const PATIENCE_MS = 8000;
+const LOOK_EVERY_MS = 2000;
+/** One look alone can fall between two events. */
+const LOOKS_IN_SILENCE = 2;
+
+/**
+ * Some voices fall silent and never say so. How long a sentence takes says nothing about that, but
+ * the browser knows whether it is still speaking. Returns what ends the watch.
+ */
+const watchForSilence = (synth: SpeechSynthesis, onSilent: () => void): (() => void) => {
+  let looks = 0;
+  const timer = setInterval(() => {
+    looks = synth.speaking || synth.pending ? 0 : looks + 1;
+    if (looks === LOOKS_IN_SILENCE) onSilent();
+  }, LOOK_EVERY_MS);
+  return () => clearInterval(timer);
+};
 
 interface SpeakOptions {
   voice: SpeechSynthesisVoice;
@@ -29,12 +45,17 @@ export const speak = ({
 }: SpeakOptions): (() => void) => {
   const synth = window.speechSynthesis;
   let isOver = false;
-  let patience: ReturnType<typeof setTimeout> | undefined;
+  /** Ends the wait for the current piece: first for its beginning, then for its end. */
+  let endWait = (): void => undefined;
+  const waitForStart = () => {
+    const timer = setTimeout(() => finish(onFail), PATIENCE_MS);
+    endWait = () => clearTimeout(timer);
+  };
 
   const stop = () => {
     if (isOver) return;
     isOver = true;
-    clearTimeout(patience);
+    endWait();
     window.removeEventListener('pagehide', leave);
     synth.cancel();
   };
@@ -44,33 +65,42 @@ export const speak = ({
     report();
   };
   const leave = () => finish(onLeave);
-  const sayNext = () => {
-    if (isOver) return;
-    const text = next();
-    if (text === undefined) {
-      finish(onEnd);
-      return;
-    }
+  const say = (text: string) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
     utterance.rate = rate;
     let isSaid = false;
     utterance.onstart = () => {
-      if (!isSaid) clearTimeout(patience);
+      if (isSaid || isOver) return;
+      endWait();
+      endWait = watchForSilence(synth, () => finish(onFail));
     };
     utterance.onend = () => {
       if (isSaid) return;
       isSaid = true;
-      clearTimeout(patience);
       sayNext();
     };
     utterance.onerror = () => {
       if (!isSaid) finish(onFail);
     };
-    clearTimeout(patience);
-    patience = setTimeout(() => finish(onFail), PATIENCE_MS);
+    waitForStart();
     synth.speak(utterance);
+  };
+  const sayNext = () => {
+    if (isOver) return;
+    endWait();
+    const text = next();
+    if (text === undefined) {
+      finish(onEnd);
+      return;
+    }
+    try {
+      say(text);
+    } catch {
+      // Some browsers refuse at once instead of reporting it.
+      finish(onFail);
+    }
   };
 
   // Some browsers go on talking after the page was left.

@@ -38,6 +38,8 @@ class Utterance {
 
 let spoken: Utterance[] = [];
 let voices: Voice[] = [];
+let isSpeaking = true;
+let reportVoices = () => undefined as void;
 const cancel = vi.fn();
 const last = () => spoken[spoken.length - 1];
 const finishLast = () => act(() => last().onend?.());
@@ -63,11 +65,21 @@ beforeEach(() => {
   spoken = [];
   cancel.mockReset();
   voices = [voiceOf('en-US'), voiceOf('de-DE')];
+  isSpeaking = true;
   vi.stubGlobal('SpeechSynthesisUtterance', Utterance);
   vi.stubGlobal('speechSynthesis', {
     getVoices: () => voices,
     speak: (utterance: Utterance) => spoken.push(utterance),
     cancel,
+    get speaking() {
+      return isSpeaking;
+    },
+    addEventListener: (_: string, listener: () => void) => {
+      reportVoices = listener;
+    },
+    removeEventListener: () => {
+      reportVoices = () => undefined;
+    },
   });
 });
 afterEach(() => {
@@ -383,6 +395,28 @@ describe('without a voice that fits', () => {
     expect(screen.getByRole('button', { name: /readAloud:voice/ })).toBeTruthy();
   });
 
+  it('begins with the voice that somebody picks, but not once the bar is closed', () => {
+    show('und');
+    const pickFirst = () => {
+      fireEvent.click(screen.getByRole('button', { name: /readAloud:voice/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^en-US/ }));
+    };
+    press('readAloud:start');
+    act(() => vi.advanceTimersByTime(600_000));
+    expect(spoken).toEqual([]);
+    pickFirst();
+    expect(last().voice?.voiceURI).toBe('en-US');
+
+    cleanup();
+    store = createStore();
+    localStorage.clear();
+    show('und');
+    press('readAloud:start');
+    press('readAloud:stop');
+    act(() => store.set(chosenVoicesAtom, { unknown: 'en-US' }));
+    expect(spoken).toHaveLength(1);
+  });
+
   it('says so, and sends nothing to a service', () => {
     voices = [voiceOf('fr-FR', { localService: false }), voiceOf('de-DE')];
     store.set(isPlayingAtom, true);
@@ -406,19 +440,12 @@ describe('without a voice that fits', () => {
 
   it('keeps looking if the browser reports voices and has none yet', () => {
     voices = [];
-    let report = () => undefined as void;
-    Object.assign(window.speechSynthesis, {
-      addEventListener: (_: string, listener: () => void) => {
-        report = listener;
-      },
-      removeEventListener: vi.fn(),
-    });
     show();
     press('readAloud:start');
-    act(() => report());
+    act(() => reportVoices());
     expect(status()).toBe('readAloud:looking');
     voices = [voiceOf('en-GB')];
-    act(() => report());
+    act(() => reportVoices());
     expect(last().text).toBe('One is here.');
   });
 
@@ -500,6 +527,81 @@ describe('without a voice that fits', () => {
     act(() => spoken[1].onstart?.());
     act(() => vi.advanceTimersByTime(8000));
     expect(status()).toBe('readAloud:failed');
+  });
+
+  it('says when the browser refuses at once, and tries again', () => {
+    const { speak } = window.speechSynthesis;
+    show();
+    window.speechSynthesis.speak = () => {
+      throw new Error('synthesis-unavailable');
+    };
+    press('readAloud:start');
+    expect(status()).toBe('readAloud:failed');
+    expect(store.get(isReadingAtom)).toBe(false);
+    window.speechSynthesis.speak = speak;
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
+    expect(status()).toBe('');
+  });
+
+  it('notices when a voice falls silent without a word, and can try again', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    isSpeaking = false;
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(status()).toBe('readAloud:failed');
+    expect(store.get(isReadingAtom)).toBe(false);
+    isSpeaking = true;
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
+    // The old voice wakes up again. It has nothing to say any more.
+    act(() => spoken[0].onend?.());
+    act(() => spoken[0].onerror?.());
+    expect(spoken).toHaveLength(2);
+    expect(store.get(isReadingAtom)).toBe(true);
+  });
+
+  it('gives a long sentence all the time it needs', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => vi.advanceTimersByTime(10 * 60_000));
+    expect(status()).toBe('');
+    finishLast();
+    expect(last().text).toBe('Two is there.');
+  });
+
+  it.each([
+    ['any voice', [], 'eng'],
+    ['one for the language', ['de-DE'], 'fre'],
+  ])('does not begin by itself if %s is only installed later', (_, first, language) => {
+    voices = first.map((lang) => voiceOf(lang));
+    show(language);
+    press('readAloud:start');
+    act(() => vi.advanceTimersByTime(3000));
+    voices = [voiceOf('en-GB'), voiceOf('fr-FR')];
+    act(() => reportVoices());
+    expect(spoken).toEqual([]);
+    press('readAloud:goOn');
+    expect(last().text).toBe('One is here.');
+  });
+
+  it('stays silent if the voices come after the bar was closed or the page left', () => {
+    voices = [];
+    const view = show();
+    press('readAloud:start');
+    act(() => vi.advanceTimersByTime(3000));
+    press('readAloud:stop');
+    voices = [voiceOf('en-GB')];
+    act(() => reportVoices());
+    expect(spoken).toEqual([]);
+    voices = [];
+    const report = reportVoices;
+    view.unmount();
+    voices = [voiceOf('en-GB')];
+    act(() => report());
+    expect(spoken).toEqual([]);
   });
 
   it('works in a browser that cannot speak at all', () => {
