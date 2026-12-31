@@ -1,0 +1,19 @@
+# What graphify leaves out, besides everything in .gitignore. See docs/CODE_GRAPHS.md.
+graphify-out/
+.codegraph/
+.claude/
+.cursor/
+.vscode/
+
+# A copy of locales/, written by scripts/sync-locales.mjs
+public/locales/
+
+pnpm-lock.yaml
+
+# Pictures and fonts have no code
+*.png
+*.jpg
+*.webp
+*.svg
+*.ico
+*.woff2
