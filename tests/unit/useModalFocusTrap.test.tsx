@@ -57,6 +57,38 @@ describe('useModalFocusTrap', () => {
     await waitFor(() => expect(document.activeElement).toBe(first));
   });
 
+  it('keeps the focus inside if it is on something that only takes it for now', async () => {
+    render(
+      <TrapFixture isOpen onClose={vi.fn()}>
+        <p tabIndex={-1} data-autofocus>
+          Loading
+        </p>
+      </TrapFixture>,
+    );
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Loading')));
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
+  });
+
+  it('takes the focus as soon as there is something to take it', async () => {
+    const Late = ({ children }: { children?: ReactNode }) => {
+      const modalRef = useRef<HTMLDivElement>(null);
+      useModalFocusTrap({ modalRef, isOpen: true, onClose: vi.fn() });
+      return <div ref={modalRef}>{children}</div>;
+    };
+    const { rerender } = render(<Late />);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(document.activeElement).toBe(document.body);
+    rerender(
+      <Late>
+        <button type="button">Late</button>
+      </Late>,
+    );
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Late' })),
+    );
+  });
+
   it('also wraps if buttons follow at which Tab does not stop', () => {
     render(
       <TrapFixture isOpen onClose={vi.fn()}>

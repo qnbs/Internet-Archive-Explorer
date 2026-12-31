@@ -1,5 +1,4 @@
 import type { ArchiveFile, PlayableAudioFile } from '@/types';
-import { isOpenFile } from '@/utils/bookAvailability';
 import { archiveFileUrl } from '@/utils/itemFacts';
 
 const AUDIO_FORMAT_PRIORITY = [
@@ -57,20 +56,6 @@ const getAudioRank = (file: ArchiveFile): number => {
 export const trackIdentityOf = (file: Pick<ArchiveFile, 'name'>): string => {
   const { directory, stem } = splitFilePath(file);
   return `${directory}/${stem}`;
-};
-
-/**
- * Whether there is a text with times for this track, or for the only one. Its name begins like that
- * of the track, and "part10" is another one than "part1".
- */
-export const hasTextsFor = (files: readonly ArchiveFile[], fileName?: string): boolean => {
-  const texts = files.filter((file) => /\.(vtt|srt)$/i.test(file.name) && isOpenFile(file));
-  if (!fileName) return texts.length > 0;
-  const track = trackIdentityOf({ name: fileName }).toLowerCase();
-  return texts.some(({ name }) => {
-    const text = trackIdentityOf({ name }).toLowerCase();
-    return text.startsWith(track) && !/[\p{L}\p{N}]/u.test(text.charAt(track.length));
-  });
 };
 
 const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {

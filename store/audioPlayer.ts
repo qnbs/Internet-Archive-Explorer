@@ -2,8 +2,9 @@ import { atom, type Getter, type Setter } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveFile, ArchiveItemSummary, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
-import { findPlayableAudioFiles, hasTextsFor } from '@/utils/audioUtils';
+import { findPlayableAudioFiles } from '@/utils/audioUtils';
 import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
+import { findTrackTexts } from '@/utils/recordingText';
 import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
 import { toastAtom } from './toast';
@@ -52,13 +53,14 @@ const deriveTrackTitle = (fileName: string): string => {
 const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] => {
   const tracks = findPlayableAudioFiles(files, item.identifier);
   const isMultiTrack = tracks.length > 1;
-  return tracks.map(({ url, duration, name, title }) => ({
+  const texts = findTrackTexts(files, tracks);
+  return tracks.map(({ url, duration, name, title }, index) => ({
     ...item,
     playableUrl: url,
     duration,
     fileName: name,
     trackTitle: title ?? (isMultiTrack ? deriveTrackTitle(name) : undefined),
-    hasTexts: hasTextsFor(files, isMultiTrack ? name : undefined),
+    hasTexts: texts[index].length > 0,
   }));
 };
 

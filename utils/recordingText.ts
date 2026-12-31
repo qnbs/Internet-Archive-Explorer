@@ -9,33 +9,42 @@ export interface Cue {
   text: string;
 }
 
-const withoutEnding = (name: string): string => name.replace(/\.[^./]+$/, '');
+const withoutEnding = ({ name }: Pick<ArchiveFile, 'name'>): string =>
+  name.replace(/\.[^./]+$/, '');
 
-/** The texts that belong to one track. Those that people wrote come first. */
+/** All sizes and formats of one track have the same. */
+const nameOf = (file: Pick<ArchiveFile, 'name'>): string =>
+  trackIdentityOf(file).replace(/^\//, '').toLowerCase();
+
+/** The texts of each track. Those that people wrote come first. */
+export const findTrackTexts = (
+  files: readonly ArchiveFile[],
+  tracks: readonly Pick<ArchiveFile, 'name'>[],
+): SubtitleFile[][] => {
+  // The text is named after the original, and the player may have a smaller version of it. So the
+  // name without a size counts as well, also if the find has no file that is called that.
+  const versions = new Map<string, string[]>();
+  for (const file of files) {
+    const own = nameOf(file);
+    versions.set(own, [...(versions.get(own) ?? [own]), withoutEnding(file)]);
+  }
+  return findSubtitles(
+    files,
+    tracks.map((track) => versions.get(nameOf(track)) ?? []),
+  );
+};
+
+/** The texts that belong to one track. */
 export const findRecordingTexts = (
   files: readonly ArchiveFile[],
   { identifier, fileName }: { identifier: string; fileName?: string },
 ): SubtitleFile[] => {
   const tracks = findPlayableAudioFiles([...files], identifier);
-  // A saved playlist can hold another version of the track than the one that is best today.
   // Without a name, only a find with one track leaves no doubt.
-  const wanted = fileName ?? (tracks.length === 1 ? tracks[0].name : '');
-  const identity = trackIdentityOf({ name: wanted });
-  const index = tracks.findIndex((track) => trackIdentityOf(track) === identity);
-  if (index === -1) return [];
-  // The text is named after the original, and the player may have a smaller version of it. So the
-  // name without a size counts as well, also if the find has no file that is called that.
-  const versions = new Map<string, string[]>();
-  for (const file of files) {
-    const own = trackIdentityOf(file);
-    const known = versions.get(own) ?? [own.replace(/^\//, '')];
-    versions.set(own, [...known, withoutEnding(file.name)]);
-  }
-  const namesOf = (name: string) => versions.get(trackIdentityOf({ name })) ?? [];
-  return findSubtitles(
-    files,
-    tracks.map(({ name }) => namesOf(name)),
-  )[index];
+  const name = fileName ?? (tracks.length === 1 ? tracks[0].name : '');
+  // A saved playlist can hold another version of the track than the one that is best today.
+  const index = tracks.findIndex((track) => nameOf(track) === nameOf({ name }));
+  return findTrackTexts(files, tracks)[index] ?? [];
 };
 
 const TIME = /(?:(\d+):)?(\d{1,2}):(\d{1,2})[.,](\d{1,3})/;

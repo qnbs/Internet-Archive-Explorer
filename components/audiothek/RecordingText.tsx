@@ -121,8 +121,9 @@ const Searchable: React.FC<{ cues: readonly Cue[]; isAutomatic: boolean }> = ({
   const all = useMemo(() => cues.map((_, index) => index), [cues]);
   const found = useMemo(() => (phrase ? search(phrase) : undefined), [phrase, search]);
   return (
-    // As high as it can be, so that the field stays in its place while somebody types.
-    <div className="flex h-[30rem] min-h-0 flex-col">
+    // As high as it can be, so that the field stays in its place while somebody types. On a phone
+    // that lies on its side there is no room for that, and the whole panel scrolls.
+    <div className="flex h-[30rem] min-h-0 flex-col [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:shrink-0">
       <div className="space-y-2 px-4 pb-2">
         <SearchField label={t('recordingText:search')} query={query} onChange={setQuery} />
         <p role="status" className="text-sm text-soft empty:hidden">
@@ -224,9 +225,9 @@ export const RecordingText: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('recordingText:title')}
-      className="absolute bottom-full right-2 mb-2 flex max-h-[calc(100dvh-12rem)] w-[min(30rem,calc(100vw-1rem))] flex-col rounded-xl border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none sm:right-4 md:max-h-[calc(100dvh-8rem)]"
+      className="absolute bottom-full right-2 mb-2 flex max-h-[calc(100dvh-12rem)] w-[min(30rem,calc(100vw-1rem))] flex-col overflow-y-auto rounded-xl [@media(max-height:30rem)]:scroll-pt-14 border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none sm:right-4 md:max-h-[calc(100dvh-8rem)]"
     >
-      <header className="flex shrink-0 items-center justify-between gap-2 py-1 pl-4 pr-2">
+      <header className="sticky top-0 z-10 mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-line bg-raised py-1 pl-4 pr-2">
         <h3 className="font-bold">{t('recordingText:title')}</h3>
         <button
           type="button"

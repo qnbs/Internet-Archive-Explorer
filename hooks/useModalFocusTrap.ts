@@ -27,9 +27,9 @@ const watchFocus = (root: HTMLElement, id: symbol): (() => void) => {
     focused = target as Element;
   };
   const observer = new MutationObserver(() => {
-    if (focused?.isConnected) return;
-    focused = document.activeElement;
+    if (focused !== document.body && focused?.isConnected) return;
     if (isFocusNowhere() && isTopDialog(id)) focusFirst(root);
+    focused = document.activeElement;
   });
   root.addEventListener('focusin', note);
   observer.observe(root, { childList: true, subtree: true });
