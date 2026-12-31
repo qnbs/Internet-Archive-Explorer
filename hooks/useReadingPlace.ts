@@ -20,6 +20,6 @@ export const useReadingPlace = (id: string, text: string) => {
       (paragraph: number) => save({ text: id, version, paragraph }),
       [save, id, version],
     ),
-    forget: useCallback(() => forget(id), [forget, id]),
+    forget: useCallback(() => forget({ text: id, version }), [forget, id, version]),
   };
 };

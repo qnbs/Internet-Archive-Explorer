@@ -125,6 +125,57 @@ describe('the store of the places', () => {
     expect(store.get(progressAtom).map(({ file }) => file)).toEqual(['02.mp3', '01.mp3']);
   });
 
+  describe('after the storage was full', () => {
+    const names = () => stored().map(({ identifier }) => identifier);
+    const whileFull = (change: () => void) => {
+      const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+      change();
+      full.mockRestore();
+    };
+    const save = (store: ReturnType<typeof createStore>, identifier: string) =>
+      store.set(saveProgressAtom, { ...place, identifier });
+
+    it('stores its own changes next to those of another tab', () => {
+      const [here, there] = [createStore(), createStore()];
+      for (const name of ['gone here', 'gone there', 'old']) save(here, name);
+      whileFull(() => {
+        save(here, 'new here');
+        here.set(removeProgressAtom, 'gone here');
+      });
+      there.set(removeProgressAtom, 'gone there');
+      save(there, 'new there');
+      whileFull(() => save(here, 'also new here'));
+      save(here, 'last');
+      expect(names().sort()).toEqual(['also new here', 'last', 'new here', 'new there', 'old']);
+      expect(here.get(progressAtom)).toEqual(stored());
+    });
+
+    it('takes the later place if both tabs have changed it', () => {
+      const [here, there] = [createStore(), createStore()];
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
+      save(here, 'both');
+      clock.mockReturnValue(2000);
+      whileFull(() => here.set(saveProgressAtom, { ...place, identifier: 'both', position: 100 }));
+      clock.mockReturnValue(3000);
+      there.set(saveProgressAtom, { ...place, identifier: 'both', position: 200 });
+      clock.mockReturnValue(4000);
+      save(here, 'last');
+      expect(stored().find(({ identifier }) => identifier === 'both')?.position).toBe(200);
+    });
+
+    it('notices a change that was not stored behind an entry from the future', () => {
+      const store = createStore();
+      const future = entry({ identifier: 'future', usedAt: Date.now() + 3_600_000 });
+      const old = entry({ identifier: 'old', usedAt: 1 });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([future, old]));
+      whileFull(() => save(store, 'old'));
+      save(store, 'last');
+      expect(stored().find(({ identifier }) => identifier === 'old')?.usedAt).toBeGreaterThan(1);
+    });
+  });
+
   it('leaves out damaged entries', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([{ file: 7 }, entry(), null]));
     const store = createStore();

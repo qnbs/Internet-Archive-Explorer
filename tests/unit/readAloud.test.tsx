@@ -722,6 +722,16 @@ describe('the place in a text', () => {
     expect(screen.queryByRole('button', { name: /startAtSaved/ })).toBeNull();
   });
 
+  it('leaves the place in another version alone, which another tab may have open', () => {
+    show();
+    readToSecondParagraph();
+    const newer = { text: 'book', version: 'newer', paragraph: 7, usedAt: Date.now() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([newer]));
+    press('readAloud:stop');
+    press('readAloud:forgetSaved');
+    expect(places()).toEqual([['book', 7]]);
+  });
+
   it('keeps what changed while there was no room to store it', () => {
     const other = { text: 'other', version: '1', paragraph: 4, usedAt: 1 };
     localStorage.setItem(STORAGE_KEY, JSON.stringify([other]));
@@ -730,7 +740,7 @@ describe('the place in a text', () => {
     const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError');
     });
-    act(() => store.set(forgetReadingPlaceAtom, 'other'));
+    act(() => store.set(forgetReadingPlaceAtom, { text: 'other', version: '1' }));
     readToSecondParagraph();
     expect(places()).toEqual([['book', 1]]);
     full.mockRestore();

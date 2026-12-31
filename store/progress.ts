@@ -12,6 +12,7 @@ export const STORAGE_KEY = 'app-media-progress-v1';
 const { listAtom, changeAtom } = usedList<Progress>(
   STORAGE_KEY,
   (stored) => progressListSchema.safeParse(stored).data,
+  ({ identifier, file }) => `${identifier}/${file}`,
 );
 
 /** The last one used comes first. */
