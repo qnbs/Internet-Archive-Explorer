@@ -59,9 +59,11 @@ interface LinesProps {
   cues: readonly Cue[];
   /** Which of the lines to show. */
   shown: readonly number[];
+  /** Nobody is searching. */
+  isWhole: boolean;
 }
 
-const Lines: React.FC<LinesProps> = ({ cues, shown }) => {
+const Lines: React.FC<LinesProps> = ({ cues, shown, isWhole }) => {
   const { t } = useLanguage();
   const listRef = useRef<HTMLUListElement>(null);
   const store = useStore();
@@ -70,11 +72,12 @@ const Lines: React.FC<LinesProps> = ({ cues, shown }) => {
   const [focused, setFocused] = useState<number>();
   const stop = [focused, current].find((own) => own !== undefined && shown.includes(own));
 
-  // Begins where the recording is. After that, nobody loses the line they are reading.
+  // The whole text begins where the recording is. After that, nobody loses the line they are reading.
   useEffect(() => {
+    if (!isWhole) return;
     const now = shown.indexOf(cueAt(cues, store.get(playerTimeAtom).currentTime));
     listRef.current?.children[now]?.scrollIntoView({ block: 'center' });
-  }, [cues, shown, store]);
+  }, [cues, shown, isWhole, store]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const buttons = [...(listRef.current?.querySelectorAll('button') ?? [])];
@@ -113,7 +116,8 @@ const Searchable: React.FC<{ cues: readonly Cue[]; isAutomatic: boolean }> = ({
   const all = useMemo(() => cues.map((_, index) => index), [cues]);
   const found = useMemo(() => (phrase ? search(phrase) : undefined), [phrase, search]);
   return (
-    <>
+    // As high as it can be, so that the field stays in its place while somebody types.
+    <div className="flex h-[30rem] min-h-0 flex-col">
       <div className="space-y-2 px-4 pb-2">
         <SearchField label={t('recordingText:search')} query={query} onChange={setQuery} />
         <p role="status" className="text-sm text-soft empty:hidden">
@@ -124,12 +128,12 @@ const Searchable: React.FC<{ cues: readonly Cue[]; isAutomatic: boolean }> = ({
         </p>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-        {isAutomatic && (
+        {isAutomatic && !found && (
           <p className="px-2 pb-2 text-sm text-soft">{t('recordingText:automatic')}</p>
         )}
-        <Lines key={phrase} cues={cues} shown={found ?? all} />
+        <Lines key={phrase} cues={cues} shown={found ?? all} isWhole={!found} />
       </div>
-    </>
+    </div>
   );
 };
 
@@ -208,7 +212,7 @@ export const RecordingText: React.FC<{ onClose: () => void }> = ({ onClose }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('recordingText:title')}
-      className="absolute bottom-full right-2 mb-2 flex h-[34rem] max-h-[calc(100dvh-12rem)] w-[min(30rem,calc(100vw-1rem))] flex-col rounded-xl border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none sm:right-4 md:max-h-[calc(100dvh-8rem)]"
+      className="absolute bottom-full right-2 mb-2 flex max-h-[calc(100dvh-12rem)] w-[min(30rem,calc(100vw-1rem))] flex-col rounded-xl border border-line bg-raised text-ink shadow-dialog animate-fade-in-left motion-reduce:animate-none sm:right-4 md:max-h-[calc(100dvh-8rem)]"
     >
       <header className="flex shrink-0 items-center justify-between gap-2 py-1 pl-4 pr-2">
         <h3 className="font-bold">{t('recordingText:title')}</h3>

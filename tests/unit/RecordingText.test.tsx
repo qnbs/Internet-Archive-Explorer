@@ -121,8 +121,16 @@ describe('the text of a recording', () => {
     act(() => store.set(sleepAtom, sleep));
     const panel = await openText();
     const field = await panel.findByRole('searchbox', {}, WAIT);
+    const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    expect(scroll).toHaveBeenCalledTimes(1);
     fireEvent.change(field, { target: { value: 'mel blank SHOW' } });
     expect(await panel.findByText('recordingText:found 1', {}, WAIT)).toBeTruthy();
+    fireEvent.change(field, { target: { value: 'good' } });
+    expect(await panel.findByRole('button', { name: /playFrom 00:00/ }, WAIT)).toBeTruthy();
+    // The first places that were found stay in sight.
+    expect(scroll).toHaveBeenCalledTimes(1);
+    fireEvent.change(field, { target: { value: 'mel blank SHOW' } });
+    await panel.findByRole('button', { name: /playFrom 00:05/ }, WAIT);
     fireEvent.click(panel.getByRole('button', { name: /^recordingText:playFrom 00:05/ }));
     expect(audio.currentTime).toBe(5);
     expect(store.get(isPlayingAtom)).toBe(true);

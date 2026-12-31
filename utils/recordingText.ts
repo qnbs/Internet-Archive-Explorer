@@ -3,10 +3,9 @@ import { findPlayableAudioFiles, trackIdentityOf } from '@/utils/audioUtils';
 import { foldLanguage } from '@/utils/itemLanguages';
 import { findSubtitles, type SubtitleFile } from '@/utils/subtitles';
 
-/** A line of a text, and when it is heard, in seconds. */
+/** A line of a text, and when it begins, in seconds. */
 export interface Cue {
   start: number;
-  end: number;
   text: string;
 }
 
@@ -49,9 +48,15 @@ const SIGNS: Record<string, string> = {
   '&rlm;': '',
 };
 
-const plain = (text: string): string =>
+/** A "<" always begins a tag. Without its end, only the sign itself goes. */
+const withoutTags = (text: string): string =>
   text
-    .replace(/<[^>]*>/g, '')
+    .split('<')
+    .map((part, index) => (index ? part.slice(part.indexOf('>') + 1) : part))
+    .join('');
+
+const plain = (text: string): string =>
+  withoutTags(text)
     .replace(/&(?:amp|lt|gt|nbsp|lrm|rlm);/g, (sign) => SIGNS[sign])
     .replace(/\s+/g, ' ')
     .trim();
@@ -63,9 +68,9 @@ export const cuesOf = (webVtt: string): Cue[] => {
     const lines = block.split('\n');
     const at = lines.findIndex((line) => line.includes('-->'));
     if (at === -1) continue;
-    const [start, end] = lines[at].split('-->').map(secondsOf);
+    const start = secondsOf(lines[at].split('-->')[0]);
     const text = plain(lines.slice(at + 1).join(' '));
-    if (text && Number.isFinite(start)) cues.push({ start, end, text });
+    if (text && Number.isFinite(start)) cues.push({ start, text });
   }
   return cues.sort((a, b) => a.start - b.start);
 };
@@ -84,7 +89,8 @@ export const searchIn = (cues: readonly Cue[]): ((phrase: string) => number[]) =
   let whole = '';
   const starts = cues.map(({ text }) => {
     const start = whole.length;
-    whole += `${fold(text)} `;
+    const line = fold(text);
+    if (line) whole += `${line} `;
     return start;
   });
   return (phrase) => {

@@ -1,8 +1,8 @@
 import { atom, type Getter, type Setter } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
-import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
+import type { ArchiveFile, ArchiveItemSummary, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
-import { findPlayableAudioFiles } from '@/utils/audioUtils';
+import { findPlayableAudioFiles, hasTextsFor } from '@/utils/audioUtils';
 import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
 import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
@@ -49,25 +49,18 @@ const deriveTrackTitle = (fileName: string): string => {
   return withoutExt.replace(/[_]+/g, ' ').trim() || baseName;
 };
 
-const toPlayableTracks = (
-  item: ArchiveItemSummary,
-  files: PlayableAudioFile[],
-): PlayableTrack[] => {
-  const isMultiTrack = files.length > 1;
-  return files.map((file) => ({
+const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] => {
+  const tracks = findPlayableAudioFiles(files, item.identifier);
+  const isMultiTrack = tracks.length > 1;
+  return tracks.map(({ url, duration, name, title }) => ({
     ...item,
-    playableUrl: file.url,
-    duration: file.duration,
-    fileName: file.name,
-    trackTitle: file.title ?? (isMultiTrack ? deriveTrackTitle(file.name) : undefined),
+    playableUrl: url,
+    duration,
+    fileName: name,
+    trackTitle: title ?? (isMultiTrack ? deriveTrackTitle(name) : undefined),
+    hasTexts: hasTextsFor(files, isMultiTrack ? name : undefined),
   }));
 };
-
-const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] =>
-  toPlayableTracks(item, findPlayableAudioFiles(files, item.identifier)).map((track) => ({
-    ...track,
-    hasTexts: files.some(({ name }) => /\.(vtt|srt)$/i.test(name)),
-  }));
 
 const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableTrack[]> => {
   try {

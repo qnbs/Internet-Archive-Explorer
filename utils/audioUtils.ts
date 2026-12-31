@@ -58,6 +58,20 @@ export const trackIdentityOf = (file: Pick<ArchiveFile, 'name'>): string => {
   return `${directory}/${stem}`;
 };
 
+/**
+ * Whether there is a text with times for this track, or for the only one. Its name begins like that
+ * of the track, and "part10" is another one than "part1".
+ */
+export const hasTextsFor = (files: readonly ArchiveFile[], fileName?: string): boolean => {
+  const texts = files.filter(({ name }) => /\.(vtt|srt)$/i.test(name));
+  if (!fileName) return texts.length > 0;
+  const track = trackIdentityOf({ name: fileName }).toLowerCase();
+  return texts.some(({ name }) => {
+    const text = trackIdentityOf({ name }).toLowerCase();
+    return text.startsWith(track) && !/[\p{L}\p{N}]/u.test(text.charAt(track.length));
+  });
+};
+
 const compareCandidateQuality = (a: ArchiveFile, b: ArchiveFile): number => {
   const rankDiff = getAudioRank(a) - getAudioRank(b);
   if (rankDiff !== 0) return rankDiff;
