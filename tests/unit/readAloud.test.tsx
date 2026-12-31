@@ -55,7 +55,8 @@ const show = (language: string | undefined = 'eng', text = TEXT) =>
     </Provider>,
   );
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const status = () => screen.getByRole('status').textContent;
+/** The message of the bar. The sleep timer below has one of its own. */
+const status = () => screen.getAllByRole('status')[0].textContent;
 
 // jsdom has no layout.
 Range.prototype.getBoundingClientRect = () => new DOMRect();
@@ -794,6 +795,18 @@ describe('the sleep timer while a text is read', () => {
     expect(last().text).toBe('One is here.');
   });
 
+  it('also ends if the speed is changed after its time', () => {
+    show();
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    act(() => store.set(readingSpeedAtom, 1.5));
+    act(() => last().onend?.());
+    expect(spoken.map(({ text }) => text)).not.toContain('Two is there.');
+    expect(store.get(isReadingAtom)).toBe(false);
+  });
+
   it('is over for somebody who only comes back after its time', () => {
     show();
     press('readAloud:start');
@@ -824,7 +837,10 @@ describe('the sleep timer while a text is read', () => {
     expect(screen.getByText('readAloud:sleepWithPlayer')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /readAloud:sleep/ }));
     const dialog = within(screen.getByRole('dialog'));
-    fireEvent.click(dialog.getByRole('button', { name: 'readAloud:sleepWithPlayer' }));
+    const own = dialog.getByRole<HTMLButtonElement>('button', {
+      name: 'readAloud:sleepWithPlayer',
+    });
+    expect(own.disabled).toBe(true);
     expect(store.get(sleepAtom)).toBe('endOfPart');
   });
 
@@ -835,6 +851,6 @@ describe('the sleep timer while a text is read', () => {
     fireEvent.click(screen.getByRole('button', { name: /readAloud:sleep/ }));
     fireEvent.click(screen.getByRole('button', { name: 'readAloud:sleepMinutes 30' }));
     expect(store.get(sleepAtom)).toMatchObject({ minutes: 30 });
-    expect(screen.getByText(/^readAloud:sleepUntil 30/)).toBeTruthy();
+    expect(screen.getByText(/^readAloud:sleepAt /)).toBeTruthy();
   });
 });

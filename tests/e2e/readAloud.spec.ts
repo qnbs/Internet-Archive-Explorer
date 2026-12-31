@@ -38,3 +38,35 @@ for (const { width, height } of [
     expect(Math.max(...edges)).toBeLessThanOrEqual(width);
   });
 }
+
+for (const { language, start, options, timer } of [
+  {
+    language: 'de',
+    start: 'Vorlesen',
+    options: 'Stimme, Tempo und Timer',
+    timer: 'Einschlaf-Timer',
+  },
+  { language: 'en', start: 'Read aloud', options: 'Voice, speed and timer', timer: 'Sleep timer' },
+]) {
+  test(`the sleep timer says until when, also on a narrow phone (${language})`, async ({
+    context,
+    page,
+  }) => {
+    await installFakeVoice(context);
+    const storage = { ...seededStorage, 'app-language': language, 'storyteller-story': story };
+    await seedStorage(page, storage);
+    await mockArchive(page);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('./?view=storyteller');
+    await page.getByRole('button', { name: start, exact: true }).click();
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await page.getByRole('button', { name: options }).click();
+    const field = page.getByRole('button', { name: timer });
+    await field.click();
+    await page.getByRole('dialog').getByRole('button', { name: /^45/ }).click();
+    await expect(field).toContainText('45 ');
+    await expect(page.getByText(/\d{1,2}:\d{2}.*(Satz|sentence)/)).toBeInViewport();
+    const hidden = await field.locator('bdi').evaluate((own) => own.scrollWidth - own.clientWidth);
+    expect(hidden).toBeLessThanOrEqual(0);
+  });
+}

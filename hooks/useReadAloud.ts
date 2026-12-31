@@ -164,13 +164,18 @@ export const useReadAloud = ({
     unmark();
   }, [pause, unmark]);
 
+  // Another voice or speed begins the sentence again, which is not a new start for the sleep timer.
+  const startedAt = useRef(0);
+  useEffect(() => {
+    if (isReading) startedAt.current = Date.now();
+  }, [isReading]);
+
   useEffect(() => {
     if (!isReading || !voice) return;
-    const startedAt = Date.now();
     return speak({
       voice,
       rate: speed,
-      mayGoOn: () => !endSleep(startedAt),
+      mayGoOn: () => !endSleep(startedAt.current),
       next: goOn(),
       onEnd: () => {
         close();

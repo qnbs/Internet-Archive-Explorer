@@ -18,34 +18,43 @@ interface VoiceChoiceProps {
   onPickVoice: (voiceURI: string) => void;
 }
 
-const SleepChoice: React.FC<{ labelId: string }> = ({ labelId }) => {
+const SleepChoice: React.FC<{ id: string }> = ({ id }) => {
   const { t, language } = useLanguage();
   const [sleep, setSleep] = useAtom(sleepAtom);
   // Only the player has parts. A choice made there is shown here, but not offered.
   const isWithPlayer = sleep === END_OF_PART;
   const timer = isWithPlayer ? null : sleep;
-  const labelOf = (count: number) => {
-    if (timer?.minutes !== count) return t('readAloud:sleepMinutes', { count });
-    const at = new Date(timer.endsAt);
-    const time = at.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
-    return t('readAloud:sleepUntil', { count, time });
-  };
-  const pick = (picked: string) => {
-    if (picked === OFF) setSleep(null);
-    else if (picked !== END_OF_PART) setSleep(sleepAfter(Number(picked)));
-  };
+  const time =
+    timer &&
+    new Date(timer.endsAt).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' });
   return (
-    <ChoiceField
-      compact
-      value={isWithPlayer ? END_OF_PART : String(timer?.minutes ?? OFF)}
-      options={[
-        { value: OFF, label: t('readAloud:sleepOff') },
-        ...SLEEP_MINUTES.map((count) => ({ value: String(count), label: labelOf(count) })),
-        ...(isWithPlayer ? [{ value: END_OF_PART, label: t('readAloud:sleepWithPlayer') }] : []),
-      ]}
-      onPick={pick}
-      aria-labelledby={labelId}
-    />
+    <>
+      <div className="min-w-0">
+        <span id={`${id}-label`} className={FIELD_LABEL}>
+          {t('readAloud:sleep')}
+        </span>
+        <ChoiceField
+          compact
+          value={isWithPlayer ? END_OF_PART : String(timer?.minutes ?? OFF)}
+          options={[
+            { value: OFF, label: t('readAloud:sleepOff') },
+            ...SLEEP_MINUTES.map((count) => ({
+              value: String(count),
+              label: t('readAloud:sleepMinutes', { count }),
+            })),
+            ...(isWithPlayer
+              ? [{ value: END_OF_PART, label: t('readAloud:sleepWithPlayer'), disabled: true }]
+              : []),
+          ]}
+          onPick={(picked) => setSleep(picked === OFF ? null : sleepAfter(Number(picked)))}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={`${id}-time`}
+        />
+      </div>
+      <p id={`${id}-time`} role="status" className="col-span-full text-soft empty:hidden">
+        {time && t('readAloud:sleepAt', { time })}
+      </p>
+    </>
   );
 };
 
@@ -94,12 +103,7 @@ export const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({
           aria-labelledby={`${id}-speed`}
         />
       </div>
-      <div className="min-w-0">
-        <span id={`${id}-sleep`} className={FIELD_LABEL}>
-          {t('readAloud:sleep')}
-        </span>
-        <SleepChoice labelId={`${id}-sleep`} />
-      </div>
+      <SleepChoice id={`${id}-sleep`} />
     </div>
   );
 };

@@ -263,15 +263,15 @@ test('a text that is open is read aloud without a connection, and one that is mi
     ],
   );
   const { archive, disconnect } = await start(context);
-  await context.route('https://archive.org/cors/**', (route) =>
-    archive.isThere
-      ? route.fulfill({
-          contentType: 'text/plain',
-          headers: { 'access-control-allow-origin': '*' },
-          body: 'The first paragraph.\n\nThe second paragraph.\n\nThe end.',
-        })
-      : route.abort('internetdisconnected'),
-  );
+  await context.route('https://archive.org/cors/**', (route) => {
+    archive.asked.push(route.request().url());
+    if (!archive.isThere) return route.abort('internetdisconnected');
+    return route.fulfill({
+      contentType: 'text/plain',
+      headers: { 'access-control-allow-origin': '*' },
+      body: 'The first paragraph.\n\nThe second paragraph.\n\nThe end.',
+    });
+  });
   const openDocument = (page: Page) => page.getByRole('button', { name: /^Dokument „/ }).click();
   const readAloud = (page: Page) => page.getByRole('button', { name: 'Vorlesen', exact: true });
 
@@ -280,6 +280,7 @@ test('a text that is open is read aloud without a connection, and one that is mi
   await openDocument(page);
   await expect(readAloud(page)).toBeVisible({ timeout: 30_000 });
   await expectStored(page);
+  expect(archive.asked.some((url) => url.includes('/cors/'))).toBe(true);
   disconnect();
   archive.asked.length = 0;
   await readAloud(page).click();

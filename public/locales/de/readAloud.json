@@ -15,7 +15,7 @@
   "sleep": "Einschlaf-Timer",
   "sleepOff": "Aus",
   "sleepMinutes": "{{count}} Min.",
-  "sleepUntil": "{{count}} Min., bis {{time}}",
+  "sleepAt": "Endet um {{time}}, wenn der Satz zu Ende ist.",
   "sleepWithPlayer": "Mit dem Teil im Player",
   "looking": "Suche Stimmen auf diesem Gerät…",
   "noVoices": "Dieser Browser hat auf diesem Gerät keine eigenen Stimmen. Der Text wird an keinen Dienst geschickt, darum geht Vorlesen hier nicht. Stimmen kannst du in den Einstellungen deines Systems hinzufügen.",

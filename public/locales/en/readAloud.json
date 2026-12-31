@@ -15,7 +15,7 @@
   "sleep": "Sleep timer",
   "sleepOff": "Off",
   "sleepMinutes": "{{count}} min",
-  "sleepUntil": "{{count}} min, until {{time}}",
+  "sleepAt": "Ends at {{time}}, once the sentence is over.",
   "sleepWithPlayer": "With the part in the player",
   "looking": "Looking for voices on this device…",
   "noVoices": "This browser has no voices of its own on this device. The text is not sent to a service, so it cannot be read aloud here. You can add voices in the settings of your system.",
