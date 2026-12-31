@@ -17,7 +17,7 @@ interface SpokenTextOptions {
 /** A text on the page that can be read aloud, for `ReadAloud`. */
 export const useSpokenText = ({ text, language, textRef, boxRef }: SpokenTextOptions) => {
   const voice = useReadingVoice(language);
-  const reading = useReadAloud({ text, voice: voice.voice, language: voice.language });
+  const reading = useReadAloud({ ...voice, text });
   useReadingMark(textRef, boxRef, reading.sentence);
 
   const start = () => {
