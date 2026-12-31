@@ -34,6 +34,7 @@ const Line = memo<LineProps>(({ cue, index, isCurrent, isStop, onPick, onFocus }
       <button
         type="button"
         tabIndex={isStop ? 0 : -1}
+        data-autofocus={isStop || undefined}
         aria-current={isCurrent ? 'true' : undefined}
         aria-label={t('recordingText:playFrom', { time, text: cue.text })}
         onClick={() => onPick(cue)}
@@ -161,7 +162,14 @@ const Versions: React.FC<{ recording: Recording }> = ({ recording: { texts, chos
 const Loading: React.FC = () => {
   const { t } = useLanguage();
   return (
-    <div role="status" aria-busy="true" className="space-y-2 p-4">
+    // It has the focus until the lines come, which then get it.
+    <div
+      role="status"
+      aria-busy="true"
+      tabIndex={-1}
+      data-autofocus
+      className="space-y-2 rounded-b-xl p-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-board"
+    >
       <span className="sr-only">{t('recordingText:loading')}</span>
       {['w-full', 'w-4/5', 'w-11/12', 'w-3/5'].map((width) => (
         <div
@@ -173,27 +181,32 @@ const Loading: React.FC = () => {
   );
 };
 
-const Content: React.FC<{ track: PlayableTrack }> = ({ track }) => {
+const Body: React.FC<{ recording: Recording }> = ({ recording }) => {
   const { t } = useLanguage();
-  const recording = useRecordingText(track);
   const { chosen, cues, hasNone, hasFailed, isRetrying, retry } = recording;
+  if (hasFailed) {
+    return (
+      <LoadFailed
+        isCompact
+        headingLevel={3}
+        message={t('recordingText:failed')}
+        isRetrying={isRetrying}
+        onRetry={retry}
+      />
+    );
+  }
   if (hasNone) return <p className="p-4 pt-0">{t('recordingText:none')}</p>;
+  if (!cues) return <Loading />;
+  const isAutomatic = chosen?.isAutomatic === true;
+  return <Searchable key={chosen?.name} cues={cues} isAutomatic={isAutomatic} />;
+};
+
+const Content: React.FC<{ track: PlayableTrack }> = ({ track }) => {
+  const recording = useRecordingText(track);
   return (
     <>
       <Versions recording={recording} />
-      {hasFailed && (
-        <LoadFailed
-          isCompact
-          headingLevel={3}
-          message={t('recordingText:failed')}
-          isRetrying={isRetrying}
-          onRetry={retry}
-        />
-      )}
-      {!hasFailed && !cues && <Loading />}
-      {cues && (
-        <Searchable key={chosen?.name} cues={cues} isAutomatic={chosen?.isAutomatic === true} />
-      )}
+      <Body recording={recording} />
     </>
   );
 };

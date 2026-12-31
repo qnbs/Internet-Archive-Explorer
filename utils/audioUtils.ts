@@ -1,4 +1,5 @@
 import type { ArchiveFile, PlayableAudioFile } from '@/types';
+import { isOpenFile } from '@/utils/bookAvailability';
 import { archiveFileUrl } from '@/utils/itemFacts';
 
 const AUDIO_FORMAT_PRIORITY = [
@@ -63,7 +64,7 @@ export const trackIdentityOf = (file: Pick<ArchiveFile, 'name'>): string => {
  * of the track, and "part10" is another one than "part1".
  */
 export const hasTextsFor = (files: readonly ArchiveFile[], fileName?: string): boolean => {
-  const texts = files.filter(({ name }) => /\.(vtt|srt)$/i.test(name));
+  const texts = files.filter((file) => /\.(vtt|srt)$/i.test(file.name) && isOpenFile(file));
   if (!fileName) return texts.length > 0;
   const track = trackIdentityOf({ name: fileName }).toLowerCase();
   return texts.some(({ name }) => {

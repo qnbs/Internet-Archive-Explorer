@@ -120,6 +120,22 @@ describe('the text of a recording', () => {
     expect(panel.getByText('recordingText:automatic')).toBeTruthy();
   });
 
+  it('has the focus on the line that is heard, so that the arrow keys work at once', async () => {
+    openPlayer();
+    act(() => store.set(playerTimeAtom, { currentTime: 6, duration: 200 }));
+    const panel = await openText();
+    const line = await panel.findByRole('button', { name: /playFrom 00:05/ }, WAIT);
+    await waitFor(() => expect(document.activeElement).toBe(line));
+  });
+
+  it('says that there is none if the file has times but no words', async () => {
+    getSubtitles.mockResolvedValue('WEBVTT\n\n00:01.000 --> 00:02.000\n\n');
+    openPlayer();
+    const panel = await openText();
+    expect(await panel.findByText('recordingText:none', {}, WAIT)).toBeTruthy();
+    expect(panel.queryByRole('searchbox')).toBeNull();
+  });
+
   it('is not offered if the find has none', () => {
     openPlayer([track(1, { hasTexts: false })]);
     expect(screen.queryByRole('button', { name: 'text' })).toBeNull();
@@ -185,10 +201,13 @@ describe('the text of a recording', () => {
     openPlayer();
     const panel = await openText();
     const lines = await panel.findAllByRole('button', { name: /^recordingText:playFrom/ }, WAIT);
+    await waitFor(() => expect(document.activeElement).toBe(lines[0]));
     act(() => store.set(playerTimeAtom, { currentTime: 6, duration: 200 }));
+    // Whoever is at a line stays there while the recording goes on.
+    expect(lines.map(({ tabIndex }) => tabIndex)).toEqual([0, -1, -1]);
     expect(lines.map((line) => line.getAttribute('aria-current'))).toEqual([null, 'true', null]);
-    expect(lines.map(({ tabIndex }) => tabIndex)).toEqual([-1, 0, -1]);
     act(() => lines[1].focus());
+    expect(lines.map(({ tabIndex }) => tabIndex)).toEqual([-1, 0, -1]);
     fireEvent.keyDown(lines[1], { key: 'ArrowDown' });
     expect(document.activeElement).toBe(lines[2]);
     fireEvent.keyDown(lines[2], { key: 'Home' });

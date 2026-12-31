@@ -23,11 +23,13 @@ export const findRecordingTexts = (
   const identity = trackIdentityOf({ name: wanted });
   const index = tracks.findIndex((track) => trackIdentityOf(track) === identity);
   if (index === -1) return [];
-  // The text is named after the original, and the player may have a smaller version of it.
+  // The text is named after the original, and the player may have a smaller version of it. So the
+  // name without a size counts as well, also if the find has no file that is called that.
   const versions = new Map<string, string[]>();
   for (const file of files) {
     const own = trackIdentityOf(file);
-    versions.set(own, [...(versions.get(own) ?? []), withoutEnding(file.name)]);
+    const known = versions.get(own) ?? [own.replace(/^\//, '')];
+    versions.set(own, [...known, withoutEnding(file.name)]);
   }
   const namesOf = (name: string) => versions.get(trackIdentityOf({ name })) ?? [];
   return findSubtitles(
