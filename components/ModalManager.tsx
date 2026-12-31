@@ -69,7 +69,7 @@ const MagicOrganizeModal = lazy(() =>
   })),
 );
 const InstallModal = lazy(() =>
-  loadPart(() => import('./modals/InstallModal')).then((module) => ({
+  withTexts('pwaModal', () => import('./modals/InstallModal'))().then((module) => ({
     default: module.InstallModal,
   })),
 );

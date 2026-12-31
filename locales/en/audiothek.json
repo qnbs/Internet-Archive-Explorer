@@ -46,6 +46,7 @@
     "volume": "Volume",
     "options": "Speed and sleep timer",
     "closeOptions": "Close speed and sleep timer",
+    "text": "Text of the recording",
     "speed": "Speed",
     "sleep": "Sleep timer",
     "sleepOff": "Off",

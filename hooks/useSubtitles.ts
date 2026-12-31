@@ -18,7 +18,7 @@ const useTextAddress = (text: string | undefined) => {
   return address;
 };
 
-const loadWebVtt = async (identifier: string, name: string, signal: AbortSignal) => {
+export const loadWebVtt = async (identifier: string, name: string, signal: AbortSignal) => {
   const text = toWebVtt(await getSubtitles(identifier, name, { signal }));
   if (!text) throw new Error(`${name} holds no subtitles.`);
   return text;

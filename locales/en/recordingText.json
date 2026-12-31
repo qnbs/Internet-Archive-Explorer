@@ -1,0 +1,15 @@
+{
+  "title": "Text of the recording",
+  "close": "Close the text",
+  "search": "Search the text",
+  "automatic": "Recognized automatically. The text can contain mistakes.",
+  "version": "Version",
+  "found_one": "1 place",
+  "found": "{{count}} places",
+  "notFound": "Nothing found. Texts that were recognized automatically often misspell names.",
+  "none": "There is no text for this recording.",
+  "failed": "The text could not be loaded.",
+  "loading": "Loading the text",
+  "lines": "Lines of the text",
+  "playFrom": "Play from {{time}}: {{text}}"
+}

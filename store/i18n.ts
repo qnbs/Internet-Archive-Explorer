@@ -91,7 +91,6 @@ const NAMESPACES = [
   'aiArchive',
   'updateNotification',
   'installBanner',
-  'pwaModal',
   'downloads',
   'pwa',
 ];
@@ -110,6 +109,8 @@ type AreaNamespace =
   | 'uploaders'
   | 'gameCard'
   | 'readAloud'
+  | 'recordingText'
+  | 'pwaModal'
   | 'scriptorium'
   | 'videothek';
 const openedAreas = new Set<AreaNamespace>();

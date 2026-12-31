@@ -1,5 +1,13 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { AlertCircle, ListMusic, Moon, Pause, SkipBack, SkipForward } from 'lucide-react';
+import {
+  AlertCircle,
+  ListMusic,
+  Moon,
+  Pause,
+  SkipBack,
+  SkipForward,
+  TextSearch,
+} from 'lucide-react';
 import type React from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
@@ -15,6 +23,7 @@ import {
   prevTrackAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { loadAreaTexts } from '@/store/i18n';
 import { speedAtom } from '@/store/playerSpeed';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
@@ -23,23 +32,45 @@ import { useAudioElement } from './useAudioElement';
 
 type PanelProps = { onClose: () => void };
 
+const LOADERS = {
+  playlist: () => import('./PlaylistPanel').then((part) => part.PlaylistPanel),
+  options: () => import('./PlayerOptions').then((part) => part.PlayerOptions),
+  text: () =>
+    Promise.all([import('./RecordingText'), loadAreaTexts('recordingText')]).then(
+      ([part]) => part.RecordingText,
+    ),
+} satisfies Record<string, () => Promise<React.FC<PanelProps>>>;
+type PanelName = keyof typeof LOADERS;
+
 /** Without `loadPart`: loading the page again would stop the sound and forget the sleep timer. */
-const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
+const lazyPanel = (name: PanelName) =>
   lazy(() =>
-    load().then(
-      (Panel) => ({ default: Panel }),
-      () => ({ default: PartFailed }),
+    LOADERS[name]().then(
+      (Panel: React.FC<PanelProps>) => ({ default: Panel }),
+      () => ({ default: failedPanel(name) }),
     ),
   );
+
+/** A part that failed stays so forever. The next time the panel opens, it needs a new one. */
+const failedPanel =
+  (name: PanelName): React.FC<PanelProps> =>
+  ({ onClose }) => {
+    const renew = () => {
+      PANELS[name] = lazyPanel(name);
+      onClose();
+    };
+    return <PartFailed onClose={renew} />;
+  };
+
 const PANELS = {
-  playlist: lazyPanel(() => import('./PlaylistPanel').then((part) => part.PlaylistPanel)),
-  options: lazyPanel(() => import('./PlayerOptions').then((part) => part.PlayerOptions)),
+  playlist: lazyPanel('playlist'),
+  options: lazyPanel('options'),
+  text: lazyPanel('text'),
 };
-type PanelName = keyof typeof PANELS;
 
 /**
- * The sound goes on if this file does not load, but without the lock screen, speed and sleep timer.
- * So the button for these two only shows once it is there.
+ * The sound goes on if this file does not load, but without the lock screen, speed, sleep timer and
+ * text. So the buttons for these only show once it is there.
  */
 const PlayerSession = lazy(() =>
   import('./PlayerSession').catch((error) => {
@@ -139,6 +170,25 @@ const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
   );
 };
 
+/** Only if there can be a text to open. While it is open the button stays, also for other tracks. */
+const TextButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t } = useLanguage();
+  const hasTexts = useAtomValue(currentTrackAtom)?.hasTexts !== false;
+  if (!hasTexts && !isOpen) return null;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={t('audiothek:player.text')}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`flex-shrink-0 ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      <TextSearch className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+};
+
 export const AudioPlayer: React.FC = () => {
   const { t } = useLanguage();
   const [openPanel, setOpenPanel] = useState<PanelName | null>(null);
@@ -203,7 +253,12 @@ export const AudioPlayer: React.FC = () => {
           </div>
           <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
             <PlayerTimeline className="min-w-0 flex-1" />
-            {hasSession && <OptionsButton {...openerOf('options')} />}
+            {hasSession && (
+              <>
+                <TextButton {...openerOf('text')} />
+                <OptionsButton {...openerOf('options')} />
+              </>
+            )}
           </div>
           <PlayerVolume className="max-lg:!hidden" />
         </div>

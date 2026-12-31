@@ -1,6 +1,6 @@
 import { atom, type Getter, type Setter } from 'jotai';
 import { getItemMetadata } from '@/services/archiveService';
-import type { ArchiveFile, ArchiveItemSummary, PlayableAudioFile, PlayableTrack } from '@/types';
+import type { ArchiveFile, ArchiveItemSummary, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
 import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
@@ -32,6 +32,9 @@ export const sleepAtom = atom<Sleep>(null);
 /** Whether the track is only the next one in the row, and not one that somebody looked for. */
 export const isSkippedAtom = atom(false);
 
+/** New tracks with the files of their find, until the player has looked which have a text. */
+export const addedAtom = atom<{ tracks: PlayableTrack[]; files: ArchiveFile[] }[]>([]);
+
 let latestPlayRequestId = 0;
 let playlistGeneration = 0;
 const inFlightQueueIds = new Set<string>();
@@ -49,27 +52,22 @@ const deriveTrackTitle = (fileName: string): string => {
   return withoutExt.replace(/[_]+/g, ' ').trim() || baseName;
 };
 
-const toPlayableTracks = (
-  item: ArchiveItemSummary,
-  files: PlayableAudioFile[],
-): PlayableTrack[] => {
-  const isMultiTrack = files.length > 1;
-  return files.map((file) => ({
+const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] => {
+  const tracks = findPlayableAudioFiles(files, item.identifier);
+  const isMultiTrack = tracks.length > 1;
+  return tracks.map(({ url, duration, name, title }) => ({
     ...item,
-    playableUrl: file.url,
-    duration: file.duration,
-    fileName: file.name,
-    trackTitle: file.title ?? (isMultiTrack ? deriveTrackTitle(file.name) : undefined),
+    playableUrl: url,
+    duration,
+    fileName: name,
+    trackTitle: title ?? (isMultiTrack ? deriveTrackTitle(name) : undefined),
   }));
 };
 
-const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] =>
-  toPlayableTracks(item, findPlayableAudioFiles(files, item.identifier));
-
-const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableTrack[]> => {
+const filesOf = async ({ identifier }: ArchiveItemSummary): Promise<ArchiveFile[]> => {
   try {
-    const metadata = await getItemMetadata(item.identifier);
-    return tracksOf(item, Array.isArray(metadata.files) ? metadata.files : []);
+    const { files } = await getItemMetadata(identifier);
+    return Array.isArray(files) ? files : [];
   } catch {
     return [];
   }
@@ -146,11 +144,11 @@ const isAtHeardTrack = (get: Getter): boolean => {
 };
 
 /**
- * With `files` it starts at once, within the click. Some browsers only allow sound then.
+ * With `known` files it starts at once, within the click. Some browsers only allow sound then.
  */
 export const playItemAtom = atom(
   null,
-  async (get, set, item: ArchiveItemSummary, files?: ArchiveFile[]) => {
+  async (get, set, item: ArchiveItemSummary, known?: ArchiveFile[]) => {
     const requestId = ++latestPlayRequestId;
     if (get(currentTrackAtom)?.identifier === item.identifier && !isAtHeardTrack(get)) {
       // It goes on where it was, and not from the first track.
@@ -159,8 +157,9 @@ export const playItemAtom = atom(
     }
     if (startFrom(get, set, item.identifier)) return;
 
-    const newTracks = files ? tracksOf(item, files) : await findAndPrepareTracks(item);
+    const files = known ?? (await filesOf(item));
     if (requestId !== latestPlayRequestId) return;
+    const newTracks = tracksOf(item, files);
 
     if (newTracks.length === 0) {
       set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
@@ -169,6 +168,7 @@ export const playItemAtom = atom(
     if (startFrom(get, set, item.identifier)) return;
     set(playlistAtom, [...get(playlistAtom), ...newTracks]);
     startFrom(get, set, item.identifier);
+    set(addedAtom, (added) => [...added, { tracks: newTracks, files }]);
   },
 );
 
@@ -185,8 +185,9 @@ export const addToQueueAtom = atom(
 
     inFlightQueueIds.add(queueKey);
     try {
-      const newTracks = await findAndPrepareTracks(item);
+      const files = await filesOf(item);
       if (generation !== playlistGeneration) return;
+      const newTracks = tracksOf(item, files);
 
       if (newTracks.length === 0) {
         set(toastAtom, { type: 'error', i18nKey: 'audiothek:toast.noPlayableAudio' });
@@ -200,6 +201,7 @@ export const addToQueueAtom = atom(
       }
 
       set(playlistAtom, [...freshPlaylist, ...newTracks]);
+      set(addedAtom, (added) => [...added, { tracks: newTracks, files }]);
       if (newTracks.length > 1) {
         set(toastAtom, {
           type: 'success',

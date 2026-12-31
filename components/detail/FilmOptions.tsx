@@ -5,21 +5,9 @@ import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { useSubtitles } from '@/hooks/useSubtitles';
 import { formatBytes } from '@/utils/formatter';
-import { nameOfLanguage } from '@/utils/itemLanguages';
 import type { FilmPart, FilmVersion } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
-
-/** "German, created automatically", or as much of it as the name of the file says. */
-export const useSubtitleLabel = () => {
-  const { t, language } = useLanguage();
-  return (file: SubtitleFile): string => {
-    const name = file.language ? nameOfLanguage(file.language, language) : file.note;
-    if (!file.isAutomatic) return name ?? t('modals:details.subtitlesPlain');
-    return name
-      ? t('modals:details.subtitlesAutomatic', { name })
-      : t('modals:details.subtitlesOnlyAutomatic');
-  };
-};
+import { useSubtitleOptions } from './subtitleLabel';
 
 interface FieldProps {
   label: string;
@@ -47,20 +35,12 @@ const SubtitleField: React.FC<{ files: SubtitleFile[]; subtitles: Subtitles }> =
   subtitles,
 }) => {
   const { t } = useLanguage();
-  const labels = files.map(useSubtitleLabel());
-  // Two texts can have the same label, for example if no name mentions a language.
-  const labelAt = (index: number) =>
-    labels.indexOf(labels[index]) === labels.lastIndexOf(labels[index])
-      ? labels[index]
-      : `${labels[index]} (${files[index].name})`;
+  const options = useSubtitleOptions(files);
   return (
     <Field
       label={t('modals:details.subtitles')}
       value={(subtitles.isOn && subtitles.chosen?.name) || ''}
-      options={[
-        { value: '', label: t('modals:details.subtitlesOff') },
-        ...files.map((file, index) => ({ value: file.name, label: labelAt(index) })),
-      ]}
+      options={[{ value: '', label: t('modals:details.subtitlesOff') }, ...options]}
       onPick={subtitles.pick}
     />
   );

@@ -79,10 +79,15 @@ const isAboutText = ({ note = '' }: SubtitleFile): boolean =>
 
 const isBefore = (a: ArchiveFile, b: ArchiveFile): number => a.name.localeCompare(b.name);
 
-/** Of a text that is there as `.srt` and `.vtt`, the one that browsers read. */
+/**
+ * Of a text that is there as `.srt` and `.vtt`, the one that browsers read. The archive also makes
+ * one from the other, under a longer name, and says so.
+ */
 const withoutDoubles = (files: ArchiveFile[]): ArchiveFile[] => {
   const byStem = new Map<string, ArchiveFile>();
+  const names = new Set(files.map(({ name }) => name));
   for (const file of files) {
+    if (names.has(String(file.original))) continue;
     const stem = stemOf(file.name);
     if (!byStem.has(stem) || /\.vtt$/i.test(file.name)) byStem.set(stem, file);
   }

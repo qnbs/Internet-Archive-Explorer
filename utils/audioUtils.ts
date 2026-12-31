@@ -25,7 +25,7 @@ const parseTrackNumber = (file: ArchiveFile): number => {
   return match ? Number(match[1]) : Number.POSITIVE_INFINITY;
 };
 
-export const splitFilePath = (file: ArchiveFile) => {
+export const splitFilePath = (file: Pick<ArchiveFile, 'name'>) => {
   const slashIndex = file.name.lastIndexOf('/');
   const directory = slashIndex === -1 ? '' : file.name.slice(0, slashIndex);
   const baseName = file.name.slice(slashIndex + 1);
@@ -52,7 +52,8 @@ const getAudioRank = (file: ArchiveFile): number => {
   return extIndex !== -1 ? AUDIO_FORMAT_PRIORITY.length + extIndex : Number.POSITIVE_INFINITY;
 };
 
-const getTrackIdentity = (file: ArchiveFile): string => {
+/** All sizes and formats of one track have the same. */
+export const trackIdentityOf = (file: Pick<ArchiveFile, 'name'>): string => {
   const { directory, stem } = splitFilePath(file);
   return `${directory}/${stem}`;
 };
@@ -115,7 +116,7 @@ export const findPlayableAudioFiles = (
     if (!Number.isFinite(getAudioRank(file))) continue;
     if (!archiveFileUrl(itemIdentifier, file.name, 'download')) continue;
 
-    const key = getTrackIdentity(file);
+    const key = trackIdentityOf(file);
     const existing = bestByTrack.get(key);
     if (!existing || compareCandidateQuality(file, existing) < 0) {
       bestByTrack.set(key, file);

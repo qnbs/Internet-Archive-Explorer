@@ -1,0 +1,15 @@
+{
+  "title": "Text der Aufnahme",
+  "close": "Text schließen",
+  "search": "Im Text suchen",
+  "automatic": "Automatisch erkannt. Der Text kann Fehler enthalten.",
+  "version": "Fassung",
+  "found_one": "1 Stelle",
+  "found": "{{count}} Stellen",
+  "notFound": "Nichts gefunden. Automatisch erkannte Texte schreiben Namen oft falsch.",
+  "none": "Zu dieser Aufnahme gibt es keinen Text.",
+  "failed": "Der Text konnte nicht geladen werden.",
+  "loading": "Text wird geladen",
+  "lines": "Zeilen des Textes",
+  "playFrom": "Ab {{time}} anhören: {{text}}"
+}
