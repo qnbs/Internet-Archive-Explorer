@@ -64,7 +64,10 @@ const toPlayableTracks = (
 };
 
 const tracksOf = (item: ArchiveItemSummary, files: ArchiveFile[]): PlayableTrack[] =>
-  toPlayableTracks(item, findPlayableAudioFiles(files, item.identifier));
+  toPlayableTracks(item, findPlayableAudioFiles(files, item.identifier)).map((track) => ({
+    ...track,
+    hasTexts: files.some(({ name }) => /\.(vtt|srt)$/i.test(name)),
+  }));
 
 const findAndPrepareTracks = async (item: ArchiveItemSummary): Promise<PlayableTrack[]> => {
   try {

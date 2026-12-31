@@ -159,6 +159,7 @@ export const archiveFileSchema = z
     length: optionalText,
     track: optionalText,
     title: optionalText,
+    original: optionalText,
     height: optionalText,
     private: optionalLock,
   })

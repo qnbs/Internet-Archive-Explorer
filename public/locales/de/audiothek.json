@@ -46,6 +46,7 @@
     "volume": "Lautstärke",
     "options": "Tempo und Einschlaf-Timer",
     "closeOptions": "Tempo und Einschlaf-Timer schließen",
+    "text": "Text der Aufnahme",
     "speed": "Tempo",
     "sleep": "Einschlaf-Timer",
     "sleepOff": "Aus",

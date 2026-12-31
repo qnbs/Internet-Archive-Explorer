@@ -1,9 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 
-function TrapFixture({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function TrapFixture({
+  isOpen,
+  onClose,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children?: ReactNode;
+}) {
   const modalRef = useRef<HTMLDivElement>(null);
   useModalFocusTrap({ modalRef, isOpen, onClose });
   if (!isOpen) return null;
@@ -11,6 +19,7 @@ function TrapFixture({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     <div ref={modalRef} role="dialog">
       <button type="button">First</button>
       <button type="button">Last</button>
+      {children}
     </div>
   );
 }
@@ -33,5 +42,18 @@ describe('useModalFocusTrap', () => {
     fireEvent.keyDown(window, { key: 'Tab' });
 
     expect(document.activeElement).toBe(first);
+  });
+
+  it('also wraps if buttons follow at which Tab does not stop', () => {
+    render(
+      <TrapFixture isOpen onClose={vi.fn()}>
+        <button type="button" tabIndex={-1}>
+          Next line
+        </button>
+      </TrapFixture>,
+    );
+    screen.getByRole('button', { name: 'Last' }).focus();
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'First' }));
   });
 });

@@ -27,9 +27,7 @@ const isSkippedByTab = (element: HTMLElement, root: HTMLElement): boolean => {
 const getFocusable = (root: HTMLElement | null): HTMLElement[] =>
   root
     ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (element) =>
-          (!root.closest('[data-choice-layer]') || element.tabIndex >= 0) &&
-          !isSkippedByTab(element, root),
+        (element) => element.tabIndex >= 0 && !isSkippedByTab(element, root),
       )
     : [];
 

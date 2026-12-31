@@ -110,6 +110,7 @@ type AreaNamespace =
   | 'uploaders'
   | 'gameCard'
   | 'readAloud'
+  | 'recordingText'
   | 'scriptorium'
   | 'videothek';
 const openedAreas = new Set<AreaNamespace>();

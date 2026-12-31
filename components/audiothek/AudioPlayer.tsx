@@ -1,5 +1,13 @@
 import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { AlertCircle, ListMusic, Moon, Pause, SkipBack, SkipForward } from 'lucide-react';
+import {
+  AlertCircle,
+  ListMusic,
+  Moon,
+  Pause,
+  SkipBack,
+  SkipForward,
+  TextSearch,
+} from 'lucide-react';
 import type React from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
@@ -15,6 +23,7 @@ import {
   prevTrackAtom,
   togglePlayPauseAtom,
 } from '@/store/audioPlayer';
+import { loadAreaTexts } from '@/store/i18n';
 import { speedAtom } from '@/store/playerSpeed';
 import { logger } from '@/utils/logger';
 import { PlayerTimeline, PlayerVolume } from './PlayerControls';
@@ -34,6 +43,11 @@ const lazyPanel = (load: () => Promise<React.FC<PanelProps>>) =>
 const PANELS = {
   playlist: lazyPanel(() => import('./PlaylistPanel').then((part) => part.PlaylistPanel)),
   options: lazyPanel(() => import('./PlayerOptions').then((part) => part.PlayerOptions)),
+  text: lazyPanel(() =>
+    Promise.all([import('./RecordingText'), loadAreaTexts('recordingText')]).then(
+      ([part]) => part.RecordingText,
+    ),
+  ),
 };
 type PanelName = keyof typeof PANELS;
 
@@ -139,6 +153,24 @@ const OptionsButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
   );
 };
 
+/** Only if there can be a text to open. */
+const TextButton: React.FC<OpenerProps> = ({ isOpen, onToggle }) => {
+  const { t } = useLanguage();
+  if (useAtomValue(currentTrackAtom)?.hasTexts === false) return null;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={t('audiothek:player.text')}
+      aria-expanded={isOpen}
+      aria-haspopup="dialog"
+      className={`flex-shrink-0 ${ICON_BUTTON} ${isOpen ? 'bg-accent-500/15 text-link' : ''}`}
+    >
+      <TextSearch className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+};
+
 export const AudioPlayer: React.FC = () => {
   const { t } = useLanguage();
   const [openPanel, setOpenPanel] = useState<PanelName | null>(null);
@@ -203,6 +235,7 @@ export const AudioPlayer: React.FC = () => {
           </div>
           <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
             <PlayerTimeline className="min-w-0 flex-1" />
+            <TextButton {...openerOf('text')} />
             {hasSession && <OptionsButton {...openerOf('options')} />}
           </div>
           <PlayerVolume className="max-lg:!hidden" />

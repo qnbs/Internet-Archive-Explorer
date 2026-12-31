@@ -5,21 +5,9 @@ import { FIELD_LABEL, SECONDARY_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { useSubtitles } from '@/hooks/useSubtitles';
 import { formatBytes } from '@/utils/formatter';
-import { nameOfLanguage } from '@/utils/itemLanguages';
 import type { FilmPart, FilmVersion } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
-
-/** "German, created automatically", or as much of it as the name of the file says. */
-export const useSubtitleLabel = () => {
-  const { t, language } = useLanguage();
-  return (file: SubtitleFile): string => {
-    const name = file.language ? nameOfLanguage(file.language, language) : file.note;
-    if (!file.isAutomatic) return name ?? t('modals:details.subtitlesPlain');
-    return name
-      ? t('modals:details.subtitlesAutomatic', { name })
-      : t('modals:details.subtitlesOnlyAutomatic');
-  };
-};
+import { useSubtitleLabel } from './subtitleLabel';
 
 interface FieldProps {
   label: string;

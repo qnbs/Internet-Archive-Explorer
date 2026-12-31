@@ -10,7 +10,8 @@ import { useSubtitles } from '@/hooks/useSubtitles';
 import { logger } from '@/utils/logger';
 import type { FilmPart } from '@/utils/mediaUtils';
 import type { SubtitleFile } from '@/utils/subtitles';
-import { FilmOptions, useSubtitleLabel } from './FilmOptions';
+import { FilmOptions } from './FilmOptions';
+import { useSubtitleLabel } from './subtitleLabel';
 
 type Film = ReturnType<typeof useItemDetailContext>['film'];
 

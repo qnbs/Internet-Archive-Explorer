@@ -51,6 +51,8 @@ export interface ArchiveFile {
   length?: string;
   track?: string;
   title?: string;
+  /** The file from which the archive made this one. */
+  original?: string;
   /** Of a picture or film, in pixels. */
   height?: string | number;
   private?: boolean | 'true' | 'false';

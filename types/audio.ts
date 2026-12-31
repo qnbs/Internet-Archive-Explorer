@@ -12,4 +12,6 @@ export interface PlayableTrack extends ArchiveItemSummary {
   duration?: string;
   trackTitle?: string;
   fileName?: string;
+  /** The find holds texts with times. Unknown for tracks that were saved before 1.5. */
+  hasTexts?: boolean;
 }
