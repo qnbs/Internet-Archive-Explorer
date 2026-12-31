@@ -20,10 +20,8 @@ const watchForSilence = (synth: SpeechSynthesis, onSilent: () => void): (() => v
 interface SpeakOptions {
   voice: SpeechSynthesisVoice;
   rate: number;
-  /** Asked before every piece. Without it, that piece is the first after a pause. */
-  mayGoOn: () => boolean;
-  /** The next piece to say. Nothing if the text is over. */
-  next: () => string | undefined;
+  /** The next piece to say, or `null` if it may not go on. Nothing if the text is over. */
+  next: () => string | null | undefined;
   onEnd: () => void;
   onFail: () => void;
   /** It may not go on, or the page was left. The browser may bring that back later, silent. */
@@ -37,15 +35,7 @@ interface SpeakOptions {
  * It has no pause: on Android `speechSynthesis.pause()` throws the text away. Whoever wants to go on
  * begins with the same piece again.
  */
-export const speak = ({
-  voice,
-  rate,
-  mayGoOn,
-  next,
-  onEnd,
-  onFail,
-  onRest,
-}: SpeakOptions): (() => void) => {
+export const speak = ({ voice, rate, next, onEnd, onFail, onRest }: SpeakOptions): (() => void) => {
   const synth = window.speechSynthesis;
   let isOver = false;
   /** Ends the wait for the current piece: first for its beginning, then for its end. */
@@ -93,13 +83,9 @@ export const speak = ({
   const sayNext = () => {
     if (isOver) return;
     endWait();
-    if (!mayGoOn()) {
-      finish(onRest);
-      return;
-    }
     const text = next();
-    if (text === undefined) {
-      finish(onEnd);
+    if (typeof text !== 'string') {
+      finish(text === null ? onRest : onEnd);
       return;
     }
     try {

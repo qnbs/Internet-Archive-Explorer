@@ -10,7 +10,13 @@ import {
 } from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
 import { endSleepAtom } from '@/store/sleepTimer';
-import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
+import {
+  type Piece,
+  paragraphAt,
+  paragraphsOf,
+  type Stretch,
+  sentencesOf,
+} from '@/utils/spokenText';
 
 interface ReadAloudOptions {
   text: string;
@@ -33,8 +39,8 @@ const useSentences = (text: string, language: string | undefined) => {
   const paragraphs = useMemo(() => paragraphsOf(text), [text]);
   // To divide a long paragraph takes time, and every sentence of it asks.
   const sentencesIn = useMemo(() => {
-    let known: { index: number; sentences: Stretch[] } | undefined;
-    return (index: number): Stretch[] => {
+    let known: { index: number; sentences: Piece[] } | undefined;
+    return (index: number): Piece[] => {
       if (known?.index !== index) {
         const stretch = paragraphs[index];
         known = { index, sentences: stretch ? sentencesOf(text, stretch, language) : [] };
@@ -55,29 +61,32 @@ const usePlace = (text: string, language: string | undefined) => {
   const place = useRef(wish);
   const fulfilled = useRef(wish);
 
-  /** Returns what hands out one sentence after the other. */
-  const goOn = useCallback(() => {
-    // After a pause, and with another voice or speed, it goes on with the same sentence.
-    if (fulfilled.current !== wish) place.current = wish;
-    fulfilled.current = wish;
-    let next = place.current;
-    return (): string | undefined => {
-      for (
-        ;
-        next.paragraph < paragraphs.length;
-        next = { paragraph: next.paragraph + 1, sentence: 0 }
-      ) {
+  /**
+   * Returns what hands out one sentence after the other. `mayGoOn` is asked before each of them, but
+   * not within a long one, and not after the last.
+   */
+  const goOn = useCallback(
+    (mayGoOn: () => boolean) => {
+      // After a pause, and with another voice or speed, it goes on with the same sentence.
+      if (fulfilled.current !== wish) place.current = wish;
+      fulfilled.current = wish;
+      let next = place.current;
+      return (): string | null | undefined => {
+        while (next.paragraph < paragraphs.length && !sentencesIn(next.paragraph)[next.sentence]) {
+          next = { paragraph: next.paragraph + 1, sentence: 0 };
+        }
         const said = sentencesIn(next.paragraph)[next.sentence];
-        if (!said) continue;
+        if (!said) return undefined;
+        if (!said.isContinued && !mayGoOn()) return null;
         place.current = next;
         setParagraph(next.paragraph);
         setSentence(said);
         next = { ...next, sentence: next.sentence + 1 };
         return text.slice(said.start, said.end);
-      }
-      return undefined;
-    };
-  }, [wish, paragraphs, sentencesIn, text]);
+      };
+    },
+    [wish, paragraphs, sentencesIn, text],
+  );
 
   const goTo = (index: number, letter = 0) => {
     const target = Math.min(Math.max(index, 0), Math.max(paragraphs.length - 1, 0));
@@ -175,8 +184,7 @@ export const useReadAloud = ({
     return speak({
       voice,
       rate: speed,
-      mayGoOn: () => !endSleep(startedAt.current),
-      next: goOn(),
+      next: goOn(() => !endSleep(startedAt.current)),
       onEnd: () => {
         close();
         onFinished();

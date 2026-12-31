@@ -9,6 +9,7 @@ import {
   playlistAtom,
   playTrackAtIndexAtom,
   sleepAtom,
+  startReaderAtom,
 } from '@/store/audioPlayer';
 import { speedAtom } from '@/store/playerSpeed';
 import { MediaType, type PlayableTrack } from '@/types';
@@ -139,6 +140,17 @@ describe('speed and sleep timer', () => {
     expect(store.get(sleepAtom)).toBeNull();
     fireEvent.timeUpdate(audio);
     expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('is left to reading aloud while the player is paused', async () => {
+    const { store, audio } = await openPlayer();
+    act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(startReaderAtom, 'text'));
+    const sleep = { minutes: 15, endsAt: Date.now() - 1000 };
+    act(() => store.set(sleepAtom, sleep));
+    // Browsers also report this if somebody moves the place of a paused recording.
+    fireEvent.timeUpdate(audio);
+    expect(store.get(sleepAtom)).toEqual(sleep);
   });
 
   it('is off once its time has passed in a pause', async () => {

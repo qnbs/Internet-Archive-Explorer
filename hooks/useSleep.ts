@@ -1,6 +1,7 @@
 import { useAtom, useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { isPlayingAtom, isReadingAtom, sleepAtom } from '@/store/audioPlayer';
+import { sleepEndsAtAtom } from '@/store/sleepTimer';
 
 /**
  * The sleep timer, for whatever shows or sets it. While something is heard, that ends with the timer.
@@ -11,7 +12,7 @@ export const useSleep = () => {
   const isPlaying = useAtomValue(isPlayingAtom);
   const isReading = useAtomValue(isReadingAtom);
   const isHeard = isPlaying || isReading;
-  const endsAt = sleep === null || sleep === 'endOfPart' ? null : sleep.endsAt;
+  const endsAt = useAtomValue(sleepEndsAtAtom);
   useEffect(() => {
     if (isHeard || endsAt === null) return;
     const timeout = setTimeout(() => setSleep(null), Math.max(0, endsAt - Date.now()));

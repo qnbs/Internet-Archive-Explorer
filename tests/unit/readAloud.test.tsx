@@ -820,6 +820,29 @@ describe('the sleep timer while a text is read', () => {
     expect(store.get(sleepAtom)).toBeNull();
   });
 
+  it('also lets a sentence end that is too long for one breath of the voice', () => {
+    const long = `${'Some words and more, '.repeat(20)}end.`;
+    show('eng', `${long} Two is there.`);
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    while (store.get(isReadingAtom) && spoken.length < 5) finishLast();
+    expect(spoken.map(({ text }) => text).join('')).toBe(long);
+    expect(store.get(sleepAtom)).toBeNull();
+  });
+
+  it('does not keep a text open that ends with its time', () => {
+    show('eng', 'One is here.');
+    press('readAloud:start');
+    act(() => last().onstart?.());
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    finishLast();
+    expect(screen.getByRole('button', { name: 'readAloud:start' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'readAloud:goOn' })).toBeNull();
+  });
+
   it('is off once its time has passed in a pause', () => {
     show();
     press('readAloud:start');

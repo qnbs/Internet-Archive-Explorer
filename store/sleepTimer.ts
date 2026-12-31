@@ -8,13 +8,19 @@ export const sleepAfter = (minutes: number): Sleep => ({
   endsAt: Date.now() + minutes * 60_000,
 });
 
+/** When the sound has to end, if that goes by the clock. */
+export const sleepEndsAtAtom = atom((get): number | null => {
+  const sleep = get(sleepAtom);
+  return sleep === null || sleep === 'endOfPart' ? null : sleep.endsAt;
+});
+
 /**
  * Whether what began at `startedAt` has to end now. The timer is off then, also if somebody has only
  * come back after its time: that begins anew.
  */
 export const endSleepAtom = atom(null, (get, set, startedAt: number): boolean => {
-  const sleep = get(sleepAtom);
-  if (sleep === null || sleep === 'endOfPart' || sleep.endsAt > Date.now()) return false;
+  const endsAt = get(sleepEndsAtAtom);
+  if (endsAt === null || endsAt > Date.now()) return false;
   set(sleepAtom, null);
-  return startedAt < sleep.endsAt;
+  return startedAt < endsAt;
 });
