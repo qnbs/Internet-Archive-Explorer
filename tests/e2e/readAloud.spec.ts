@@ -28,7 +28,7 @@ for (const { width, height } of [
     const bar = page.getByRole('region', { name: 'Vorlesen' });
     // At the end of the text the controls would go away.
     await bar.getByRole('button', { name: 'Pause' }).click();
-    await bar.getByRole('button', { name: 'Stimme und Tempo' }).click();
+    await bar.getByRole('button', { name: 'Stimme, Tempo und Timer' }).click();
     await expect(bar.getByText('Tempo', { exact: true })).toBeVisible();
 
     const edges = await bar
