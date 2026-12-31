@@ -3,7 +3,6 @@ import { getItemMetadata } from '@/services/archiveService';
 import type { ArchiveFile, ArchiveItemSummary, PlayableTrack } from '@/types';
 import type { Progress } from '@/types/progress';
 import { findPlayableAudioFiles } from '@/utils/audioUtils';
-import { logger } from '@/utils/logger';
 import { fileToGoOn, findProgress, isDone } from '@/utils/progress';
 import { progressAtom } from './progress';
 import { safeAtomWithStorage } from './safeStorage';
@@ -32,6 +31,9 @@ export const sleepAtom = atom<Sleep>(null);
 
 /** Whether the track is only the next one in the row, and not one that somebody looked for. */
 export const isSkippedAtom = atom(false);
+
+/** New tracks with the files of their find, until the player has looked which have a text. */
+export const addedAtom = atom<{ tracks: PlayableTrack[]; files: ArchiveFile[] }[]>([]);
 
 let latestPlayRequestId = 0;
 let playlistGeneration = 0;
@@ -68,27 +70,6 @@ const filesOf = async ({ identifier }: ArchiveItemSummary): Promise<ArchiveFile[
     return Array.isArray(files) ? files : [];
   } catch {
     return [];
-  }
-};
-
-/** Notes later which tracks have a text. Nothing waits for that, least of all the sound. */
-const noteTexts = async (set: Setter, tracks: PlayableTrack[], files: ArchiveFile[]) => {
-  try {
-    const { findTrackTexts } = await import('@/utils/recordingText');
-    const texts = findTrackTexts(
-      files,
-      tracks.map(({ fileName = '' }) => ({ name: fileName })),
-    );
-    const known = new Map(tracks.map((track, index) => [track.playableUrl, texts[index]]));
-    set(playlistAtom, (playlist) =>
-      playlist.map((track) => {
-        const own = known.get(track.playableUrl);
-        return own ? { ...track, hasTexts: own.length > 0 } : track;
-      }),
-    );
-  } catch (error) {
-    // The button stays, and its window finds out.
-    logger.warn('Not known which tracks have a text', error);
   }
 };
 
@@ -187,7 +168,7 @@ export const playItemAtom = atom(
     if (startFrom(get, set, item.identifier)) return;
     set(playlistAtom, [...get(playlistAtom), ...newTracks]);
     startFrom(get, set, item.identifier);
-    void noteTexts(set, newTracks, files);
+    set(addedAtom, (added) => [...added, { tracks: newTracks, files }]);
   },
 );
 
@@ -220,7 +201,7 @@ export const addToQueueAtom = atom(
       }
 
       set(playlistAtom, [...freshPlaylist, ...newTracks]);
-      void noteTexts(set, newTracks, files);
+      set(addedAtom, (added) => [...added, { tracks: newTracks, files }]);
       if (newTracks.length > 1) {
         set(toastAtom, {
           type: 'success',

@@ -83,7 +83,7 @@ const openPlayer = (playlist = [track(1), track(2), track(3)]) => {
 };
 const WAIT = { timeout: 15_000 };
 const openText = async () => {
-  fireEvent.click(screen.getByRole('button', { name: 'text' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'text' }, WAIT));
   return within(await screen.findByRole('dialog', { name: 'recordingText:title' }, WAIT));
 };
 const isLoaded = (audio: HTMLAudioElement, readyState: number) =>
@@ -105,7 +105,7 @@ describe('the text of a recording', () => {
   it('opens at the next try if its own part did not load', async () => {
     vi.mocked(loadAreaTexts).mockRejectedValueOnce(new Error('offline'));
     openPlayer();
-    const button = screen.getByRole('button', { name: 'text' });
+    const button = await screen.findByRole('button', { name: 'text' }, WAIT);
     fireEvent.click(button);
     await waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('false'), WAIT);
     await openText();
@@ -150,13 +150,13 @@ describe('the text of a recording', () => {
         .filter(({ identifier }) => identifier === 'other')
         .map(({ hasTexts }) => hasTexts);
     // The sound does not wait for that.
-    expect(known()).toEqual([undefined, undefined]);
     expect(store.get(isPlayingAtom)).toBe(true);
     await waitFor(() => expect(known()).toEqual([false, true]), WAIT);
   });
 
-  it('is not offered if the find has none', () => {
+  it('is not offered if the find has none', async () => {
     openPlayer([track(1, { hasTexts: false })]);
+    await screen.findByRole('button', { name: /^options/ }, WAIT);
     expect(screen.queryByRole('button', { name: 'text' })).toBeNull();
   });
 

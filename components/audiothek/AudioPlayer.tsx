@@ -69,8 +69,8 @@ const PANELS = {
 };
 
 /**
- * The sound goes on if this file does not load, but without the lock screen, speed and sleep timer.
- * So the button for these two only shows once it is there.
+ * The sound goes on if this file does not load, but without the lock screen, speed, sleep timer and
+ * text. So the buttons for these only show once it is there.
  */
 const PlayerSession = lazy(() =>
   import('./PlayerSession').catch((error) => {
@@ -253,8 +253,12 @@ export const AudioPlayer: React.FC = () => {
           </div>
           <div className="flex items-center gap-1 lg:max-w-sm lg:flex-1">
             <PlayerTimeline className="min-w-0 flex-1" />
-            <TextButton {...openerOf('text')} />
-            {hasSession && <OptionsButton {...openerOf('options')} />}
+            {hasSession && (
+              <>
+                <TextButton {...openerOf('text')} />
+                <OptionsButton {...openerOf('options')} />
+              </>
+            )}
           </div>
           <PlayerVolume className="max-lg:!hidden" />
         </div>
