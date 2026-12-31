@@ -25,7 +25,7 @@ const usePanel = () => {
 };
 
 /** Opens the text of the film below it. Nothing of that is loaded before. */
-export const FilmTextButton: React.FC<FilmTextProps> = (props) => {
+const Opener: React.FC<FilmTextProps> = (props) => {
   const { t } = useLanguage();
   const id = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -71,3 +71,9 @@ export const FilmTextButton: React.FC<FilmTextProps> = (props) => {
     </>
   );
 };
+
+type FilmTextButtonProps = Omit<FilmTextProps, 'screen'> & { screen: HTMLVideoElement | null };
+
+/** Only if the film has a text. */
+export const FilmTextButton: React.FC<FilmTextButtonProps> = ({ screen, ...film }) =>
+  screen && film.files.length > 0 ? <Opener screen={screen} {...film} /> : null;
