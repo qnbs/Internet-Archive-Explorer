@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudioPlayer } from '@/components/audiothek/AudioPlayer';
@@ -139,6 +139,13 @@ describe('speed and sleep timer', () => {
     expect(store.get(sleepAtom)).toBeNull();
     fireEvent.timeUpdate(audio);
     expect(pause).not.toHaveBeenCalled();
+  });
+
+  it('is off once its time has passed in a pause', async () => {
+    const { store } = await openPlayer();
+    act(() => store.set(isPlayingAtom, false));
+    act(() => store.set(sleepAtom, { minutes: 15, endsAt: Date.now() + 50 }));
+    await waitFor(() => expect(store.get(sleepAtom)).toBeNull());
   });
 
   it('also stops if its time comes while the next part is loading', async () => {

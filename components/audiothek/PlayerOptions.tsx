@@ -5,7 +5,7 @@ import { useId, useRef } from 'react';
 import { Options } from '@/components/ui/Options';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
-import { sleepAtom } from '@/store/audioPlayer';
+import { useSleep } from '@/hooks/useSleep';
 import { SPEEDS, speedAtom } from '@/store/playerSpeed';
 import { SLEEP_MINUTES, sleepAfter } from '@/store/sleepTimer';
 
@@ -36,7 +36,7 @@ const SleepChoice: React.FC = () => {
   const { t, language } = useLanguage();
   const headingId = useId();
   const statusId = useId();
-  const [sleep, setSleep] = useAtom(sleepAtom);
+  const [sleep, setSleep] = useSleep();
   const isTimed = sleep !== null && sleep !== 'endOfPart';
   const pick = (picked: string) => {
     if (picked === 'off') setSleep(null);

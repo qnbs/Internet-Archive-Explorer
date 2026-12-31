@@ -820,6 +820,19 @@ describe('the sleep timer while a text is read', () => {
     expect(store.get(sleepAtom)).toBeNull();
   });
 
+  it('is off once its time has passed in a pause', () => {
+    show();
+    press('readAloud:start');
+    press('readAloud:options');
+    act(() => store.set(sleepAtom, sleepAfter(15)));
+    press('common:pause');
+    act(() => vi.advanceTimersByTime(14 * 60_000));
+    expect(screen.getByText(/^readAloud:sleepAt /)).toBeTruthy();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(screen.queryByText(/^readAloud:sleepAt /)).toBeNull();
+    expect(store.get(sleepAtom)).toBeNull();
+  });
+
   it('leaves the end of a part to the player', () => {
     store.set(sleepAtom, 'endOfPart');
     show();

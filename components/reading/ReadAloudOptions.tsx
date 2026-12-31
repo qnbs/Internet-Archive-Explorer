@@ -3,7 +3,7 @@ import type React from 'react';
 import { ChoiceField } from '@/components/ui/ChoiceField';
 import { FIELD_LABEL } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
-import { sleepAtom } from '@/store/audioPlayer';
+import { useSleep } from '@/hooks/useSleep';
 import { SPEEDS } from '@/store/playerSpeed';
 import { readingSpeedAtom } from '@/store/readAloud';
 import { SLEEP_MINUTES, sleepAfter } from '@/store/sleepTimer';
@@ -20,7 +20,7 @@ interface VoiceChoiceProps {
 
 const SleepChoice: React.FC<{ id: string }> = ({ id }) => {
   const { t, language } = useLanguage();
-  const [sleep, setSleep] = useAtom(sleepAtom);
+  const [sleep, setSleep] = useSleep();
   // Only the player has parts. A choice made there is shown here, but not offered.
   const isWithPlayer = sleep === END_OF_PART;
   const timer = isWithPlayer ? null : sleep;
