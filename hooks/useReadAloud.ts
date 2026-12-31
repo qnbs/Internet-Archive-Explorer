@@ -9,6 +9,7 @@ import {
   stopReaderAtom,
 } from '@/store/audioPlayer';
 import { readingSpeedAtom } from '@/store/readAloud';
+import { endSleepAtom } from '@/store/sleepTimer';
 import { paragraphAt, paragraphsOf, type Stretch, sentencesOf } from '@/utils/spokenText';
 
 interface ReadAloudOptions {
@@ -153,6 +154,7 @@ export const useReadAloud = ({
   const { paragraph, count, sentence, goOn, goTo, goToLetter, unmark } = usePlace(text, language);
   const { isReading, pause, wait } = useReader(voice !== undefined, isVoiceToCome);
   const speed = useAtomValue(readingSpeedAtom);
+  const endSleep = useSetAtom(endSleepAtom);
   const [isOpen, setIsOpen] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -164,21 +166,23 @@ export const useReadAloud = ({
 
   useEffect(() => {
     if (!isReading || !voice) return;
+    const startedAt = Date.now();
     return speak({
       voice,
       rate: speed,
+      mayGoOn: () => !endSleep(startedAt),
       next: goOn(),
       onEnd: () => {
         close();
         onFinished();
       },
-      onLeave: pause,
+      onRest: pause,
       onFail: () => {
         pause();
         setHasFailed(true);
       },
     });
-  }, [isReading, voice, speed, goOn, close, pause, onFinished]);
+  }, [isReading, voice, speed, goOn, endSleep, close, pause, onFinished]);
 
   const play = useCallback(() => {
     setHasFailed(false);

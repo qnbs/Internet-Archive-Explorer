@@ -1,68 +1,15 @@
-import { useAtom } from 'jotai';
 import { Pause, Settings2, SkipBack, SkipForward, Trash2, Volume2, X } from 'lucide-react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
-import { ChoiceField } from '@/components/ui/ChoiceField';
-import { FIELD_LABEL, ROW_ACTION } from '@/components/ui/formStyles';
+import { ReadAloudOptions } from '@/components/reading/ReadAloudOptions';
+import { ROW_ACTION } from '@/components/ui/formStyles';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { useSpokenText } from '@/hooks/useSpokenText';
-import { SPEEDS } from '@/store/playerSpeed';
-import { readingSpeedAtom } from '@/store/readAloud';
 import { takeLostFocusInPlace } from '@/utils/focus';
 
 const BUTTON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-md text-ink hover:bg-raised aria-expanded:bg-label aria-expanded:text-label-ink disabled:opacity-50 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-2 focus-visible:outline-board';
-
-interface VoiceChoiceProps {
-  id: string;
-  voices: readonly SpeechSynthesisVoice[];
-  voice: SpeechSynthesisVoice | undefined;
-  onPickVoice: (voiceURI: string) => void;
-}
-
-const ReadAloudOptions: React.FC<VoiceChoiceProps> = ({ id, voices, voice, onPickVoice }) => {
-  const { t, language } = useLanguage();
-  const [speed, setSpeed] = useAtom(readingSpeedAtom);
-  return (
-    <div
-      id={id}
-      className="grid basis-full grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-line px-3 py-3"
-    >
-      <div className="min-w-0">
-        <span id={`${id}-voice`} className={FIELD_LABEL}>
-          {t('readAloud:voice')}
-        </span>
-        <ChoiceField
-          compact
-          value={voice?.voiceURI ?? ''}
-          options={voices.map(({ voiceURI, name, lang }) => ({
-            value: voiceURI,
-            label: `${name} (${lang.replace('_', '-')})`,
-          }))}
-          onPick={onPickVoice}
-          placeholder={t('readAloud:pickVoice')}
-          aria-labelledby={`${id}-voice`}
-        />
-      </div>
-      <div className="min-w-0">
-        <span id={`${id}-speed`} className={FIELD_LABEL}>
-          {t('readAloud:speed')}
-        </span>
-        <ChoiceField
-          compact
-          value={String(speed)}
-          options={SPEEDS.map((own) => ({
-            value: String(own),
-            label: `${own.toLocaleString(language)}×`,
-          }))}
-          onPick={(picked) => setSpeed(SPEEDS.find((own) => String(own) === picked) ?? 1)}
-          aria-labelledby={`${id}-speed`}
-        />
-      </div>
-    </div>
-  );
-};
 
 type Spoken = ReturnType<typeof useSpokenText>;
 type Reading = Spoken['reading'];

@@ -7,8 +7,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useModalFocusTrap } from '@/hooks/useModalFocusTrap';
 import { sleepAtom } from '@/store/audioPlayer';
 import { SPEEDS, speedAtom } from '@/store/playerSpeed';
-
-const MINUTES = [15, 30, 45, 60];
+import { SLEEP_MINUTES, sleepAfter } from '@/store/sleepTimer';
 
 const SpeedChoice: React.FC = () => {
   const { t, language } = useLanguage();
@@ -42,7 +41,7 @@ const SleepChoice: React.FC = () => {
   const pick = (picked: string) => {
     if (picked === 'off') setSleep(null);
     else if (picked === 'endOfPart') setSleep(picked);
-    else setSleep({ minutes: Number(picked), endsAt: Date.now() + Number(picked) * 60_000 });
+    else setSleep(sleepAfter(Number(picked)));
   };
   const time = isTimed
     ? new Date(sleep.endsAt).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
@@ -57,7 +56,7 @@ const SleepChoice: React.FC = () => {
         value={isTimed ? String(sleep.minutes) : (sleep ?? 'off')}
         options={[
           { value: 'off', label: t('audiothek:player.sleepOff') },
-          ...MINUTES.map((count) => ({
+          ...SLEEP_MINUTES.map((count) => ({
             value: String(count),
             label: t('audiothek:player.sleepMinutes', { count }),
           })),

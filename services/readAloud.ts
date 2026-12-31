@@ -20,12 +20,14 @@ const watchForSilence = (synth: SpeechSynthesis, onSilent: () => void): (() => v
 interface SpeakOptions {
   voice: SpeechSynthesisVoice;
   rate: number;
+  /** Asked before every piece. Without it, that piece is the first after a pause. */
+  mayGoOn: () => boolean;
   /** The next piece to say. Nothing if the text is over. */
   next: () => string | undefined;
   onEnd: () => void;
   onFail: () => void;
-  /** The page was left. The browser may bring it back later, silent. */
-  onLeave: () => void;
+  /** It may not go on, or the page was left. The browser may bring that back later, silent. */
+  onRest: () => void;
 }
 
 /**
@@ -38,10 +40,11 @@ interface SpeakOptions {
 export const speak = ({
   voice,
   rate,
+  mayGoOn,
   next,
   onEnd,
   onFail,
-  onLeave,
+  onRest,
 }: SpeakOptions): (() => void) => {
   const synth = window.speechSynthesis;
   let isOver = false;
@@ -64,7 +67,7 @@ export const speak = ({
     stop();
     report();
   };
-  const leave = () => finish(onLeave);
+  const leave = () => finish(onRest);
   const say = (text: string) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
@@ -90,6 +93,10 @@ export const speak = ({
   const sayNext = () => {
     if (isOver) return;
     endWait();
+    if (!mayGoOn()) {
+      finish(onRest);
+      return;
+    }
     const text = next();
     if (text === undefined) {
       finish(onEnd);
